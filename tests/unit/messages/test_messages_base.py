@@ -78,6 +78,17 @@ class MessagesBaseTests(unittest.TestCase):
             (root / 'plugin.json').write_text(json.dumps({'name': 'renamed'}))
             self.assertEqual('renamed', self.base.plugin_name_from(root / 'skills/x/scripts/a.py'))
 
+    def test_the_plugin_name_is_found_in_a_package_with_only_the_codex_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'skills/x/scripts').mkdir(parents=True)
+            (root / '.codex-plugin').mkdir()
+            (root / '.codex-plugin/plugin.json').write_text(json.dumps({'name': 'paper-boat'}))
+            self.assertEqual('paper-boat', self.base.plugin_name_from(root / 'skills/x/scripts/a.py'))
+            (root / '.claude-plugin').mkdir()
+            (root / '.claude-plugin/plugin.json').write_text(json.dumps({'name': 'claude-first'}))
+            self.assertEqual('claude-first', self.base.plugin_name_from(root / 'skills/x/scripts/a.py'))
+
     def test_every_failure_code_of_the_language_helper_is_in_the_base_catalogue(self):
         codes = set(re.findall(r"OperatorLanguageError\('([A-Z_]+)'", (SYNC / 'operator_language.py').read_text()))
         self.assertTrue(codes)
