@@ -1,0 +1,18 @@
+{
+  "commands": {
+    "no_repository": [
+      "git init",
+      "git remote add origin https://github.com/<owner>/{repo}.git"
+    ],
+    "no_origin": [
+      "git remote add origin https://github.com/<owner>/{repo}.git"
+    ]
+  },
+  "language_question": {
+    "question": "Welche Bediensprache soll ich verwenden? / Which operator language should I use?",
+    "choices": [
+      "Deutsch",
+      "English"
+    ]
+  }
+}

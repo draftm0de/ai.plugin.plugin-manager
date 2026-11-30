@@ -22,11 +22,11 @@
       "executable": false
     },
     "docs/standards/coding.md": {
-      "sha256": "43da9da322dccb2830af3abac71d1b2324177ebc50fac9a2da851207053dddc8",
+      "sha256": "b6b763586178c266f3cdbaf91035611229237d17f1314c900becbb761dfeca31",
       "executable": false
     },
     "docs/standards/messages.md": {
-      "sha256": "e569063b1ab53a2e2587e48a31d028d2d0b69b879cefbe1cea6dc12726d36863",
+      "sha256": "5a926544e285ef97991667edc553bb42de79302fccb47847daec9ba89dadb133",
       "executable": false
     },
     "docs/standards/skills.md": {
@@ -58,7 +58,7 @@
       "executable": false
     },
     "scripts/verify/conventions.py": {
-      "sha256": "933437b35265b0ed652a350fc03398fe682c922e8e0ddad8ecebd8dd76b315e7",
+      "sha256": "7c1c13121d8e4ec57af48201432aee3fced2d520b1e19e15486f05cea583b576",
       "executable": false
     },
     "scripts/verify/docs.py": {
@@ -81,6 +81,14 @@
       "sha256": "9975841a9daf948e0c6b0de96be311e7754b11a7bca3d0af55b64ca2b280d20c",
       "executable": false
     },
+    "skills/_shared/messages/base/de.json": {
+      "sha256": "d848a595aeaa18af44d1c23cb6f044475fc4d6dff9e54438ae33432ac2123904",
+      "executable": false
+    },
+    "skills/_shared/messages/base/en.json": {
+      "sha256": "f8fcfdd065bf6089116d6e7cf203793895c8d081ddb493a546613f9e5bcbc79e",
+      "executable": false
+    },
     "skills/_shared/references/operator-language-helper.md": {
       "sha256": "53bb1b1b5184bf241de6e0c7bacb64b2a32e3ad41b8f97a6f4b7be9585b75f27",
       "executable": false
@@ -90,11 +98,11 @@
       "executable": false
     },
     "skills/_shared/scripts/messages_base.py": {
-      "sha256": "158f9808697ed2c45fcfb3c23625e799ce275a832028f04e06d9de62ccf3cde0",
+      "sha256": "cd8edd2fc0589859bd5983c0e392032f6e0cc43ff5991b4341089d56c0cd7359",
       "executable": false
     },
     "skills/_shared/scripts/operator_language.py": {
-      "sha256": "3660c928e59a241bc4e3250ca63d39c76eb3a52e7c33bf0d9602121b030aba5e",
+      "sha256": "b50da094ba57995ba2d2f402750028d13c24d29d8817fb55bceaceddc9d875dc",
       "executable": false
     },
     "tests/README.md": {

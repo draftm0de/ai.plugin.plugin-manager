@@ -38,6 +38,7 @@ def isolated_helper(directory):
     target.mkdir(parents=True)
     shutil.copy2(GENERATOR / HELPER, target / 'operator_language.py')
     shutil.copy2(GENERATOR / 'scripts/messages_base.py', target / 'messages_base.py')  # its managed sibling for failure messages
+    shutil.copytree(GENERATOR / 'messages/base', target.parent / 'messages/base')
     return target / 'operator_language.py'
 
 

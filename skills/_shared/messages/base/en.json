@@ -1,0 +1,39 @@
+{
+  "layout": {
+    "failed": "The {action} action could not be completed, because {cause}. {changed}",
+    "stopped": "The {action} action was stopped, because {cause}. {changed}",
+    "then": "Then call /{plugin}:{skill} (in Codex: ${plugin}:{skill}) again.",
+    "nothing": "Nothing was changed.",
+    "unsure": "Whether anything was changed is not known."
+  },
+  "failures": {
+    "LANGUAGE_TAG_INVALID": {
+      "cause": "the language tag is not valid",
+      "fix": "Please use a tag such as de, en or pt-BR"
+    },
+    "LANGUAGE_PROJECT_MISSING": {
+      "cause": "the project folder does not exist",
+      "fix": "Please name an existing project folder"
+    },
+    "LANGUAGE_PATH_UNSAFE": {
+      "cause": "the path {path} contains a link",
+      "fix": "Please use a project folder in which .project is a plain folder, without links"
+    },
+    "LANGUAGE_PATH_CONFLICT": {
+      "cause": "{path} exists but is not a folder",
+      "fix": "Please move that entry away yourself"
+    },
+    "LANGUAGE_FORMAT_UNSUPPORTED": {
+      "cause": "the saved language setting {path} has a format this version does not read",
+      "fix": "Please move or rename that file (it is never converted or deleted)"
+    },
+    "ARGS_INVALID": {
+      "cause": "the call is incomplete or contains an unknown option",
+      "fix": "Please repeat the call as the skill describes it"
+    },
+    "UNKNOWN": {
+      "cause": "the cause is not known (an unexpected error)",
+      "fix": "Please repeat the call"
+    }
+  }
+}

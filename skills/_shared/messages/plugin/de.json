@@ -1,0 +1,330 @@
+{
+  "failures": {
+    "git_missing": {
+      "cause": "Git nicht installiert ist oder nicht gefunden wird",
+      "fix": "Bitte installiere Git"
+    },
+    "not_a_repository": {
+      "cause": "der Ordner {path} nicht als Git-Repository erkannt wird",
+      "fix": "Bitte initialisiere entweder in einer IDE (zum Beispiel VS Code) ein Git-Repository oder führe in einem Terminal in diesem Ordner `git init` aus"
+    },
+    "no_repository": {
+      "cause": "der Ordner {path} nicht als Git-Repository erkannt wird und noch keine GitHub-Adresse hat",
+      "fix": "Bitte führe in diesem Ordner aus (im Terminal oder in einer IDE wie VS Code)",
+      "after": "Das Repository muss auf GitHub noch nicht existieren."
+    },
+    "no_origin": {
+      "cause": "der Ordner {path} noch keine GitHub-Adresse hat",
+      "fix": "Bitte führe in diesem Ordner aus (im Terminal oder in einer IDE wie VS Code)",
+      "after": "Das Repository muss auf GitHub noch nicht existieren."
+    },
+    "inside_repository": {
+      "cause": "der Ordner {path} im Git-Repository {root} liegt",
+      "fix": "Bitte wähle den Ordner, der selbst das Repository ist"
+    },
+    "address_not_plain": {
+      "cause": "die Adresse {address} keine einfache GitHub-Adresse ist",
+      "fix": "Bitte verwende die Form `https://github.com/<owner>/<name>.git`, ohne Benutzername und Passwort"
+    },
+    "address_differs": {
+      "cause": "die angegebene Adresse {address} von der GitHub-Adresse des Ordners ({origin}) abweicht",
+      "fix": "Bitte verwende die Adresse des Ordners oder ändere zuerst die GitHub-Adresse des Ordners"
+    },
+    "other_content": {
+      "cause": "der Ordner {path} bereits andere Dateien enthält, die nicht zu einem Plugin gehören",
+      "fix": "Bitte beginne entweder in einem leeren Ordner oder verschiebe die anderen Dateien aus dem Ordner"
+    },
+    "existing_differs": {
+      "cause": "einige Dateien in {path} bereits mit anderem Inhalt vorhanden sind",
+      "fix": "Bitte behalte sie, wie sie sind, oder entscheide von Hand, welche Fassung bleibt (das Setup fragt bei jeder Datei nach)"
+    },
+    "unsupported_format": {
+      "cause": "die Datei {path} ein Format hat, das diese Version nicht liest",
+      "fix": "Bitte verschiebe die Datei oder benenne sie um (der Manager wandelt sie nie um und löscht sie nie)"
+    },
+    "unsupported_distribution": {
+      "cause": "die Datei {path} den Eintrag {key} verwendet, den diese Version nicht liest",
+      "fix": "Bitte benenne diesen Eintrag in der Datei in io.draftmode.distribution um und lass seinen Inhalt unverändert"
+    },
+    "not_configured": {
+      "cause": "dieser Ordner noch nicht konfiguriert ist",
+      "fix": "Bitte führe zuerst /{plugin}:setup (in Codex: ${plugin}:setup) aus"
+    },
+    "invalid_name": {
+      "cause": "der technische Name nicht gültig ist",
+      "fix": "Bitte gib einen Namen in Kleinbuchstaben mit Bindestrichen an (Buchstaben, Ziffern und einzelne Bindestriche, zum Beispiel `mein-plugin`)"
+    },
+    "empty_display_name": {
+      "cause": "der Anzeigename leer ist",
+      "fix": "Bitte gib einen Anzeigenamen an"
+    },
+    "empty_description": {
+      "cause": "die Beschreibung leer ist",
+      "fix": "Bitte gib eine Beschreibung an"
+    },
+    "nothing_to_change": {
+      "cause": "keine Änderung angegeben wurde",
+      "fix": "Bitte gib einen Namen, einen Anzeigenamen oder eine Beschreibung an"
+    },
+    "template_base": {
+      "cause": "der installierte Plugin Manager unvollständig oder beschädigt ist: Seine Vorlagen passen nicht zusammen",
+      "fix": "Bitte aktualisiere oder installiere den Plugin Manager neu und öffne eine neue Sitzung"
+    },
+    "no_decision": {
+      "cause": "es zur Datei {path} keine offene Entscheidung gibt",
+      "fix": "Bitte rufe /{plugin}:setup (in Codex: ${plugin}:setup) auf und nenne die behaltene Datei, die du zurückhaben willst"
+    },
+    "stale_decision": {
+      "cause": "sich die Datei {path} geändert hat, seit die Frage gestellt wurde",
+      "fix": "Bitte beantworte die Frage für den aktuellen Stand neu"
+    },
+    "gate_closed": {
+      "cause": "dieser Ordner noch nicht oder nur teilweise eingerichtet ist ({reason})",
+      "fix": "Bitte führe zuerst /{plugin}:setup (in Codex: ${plugin}:setup) aus"
+    },
+    "UNKNOWN": {
+      "cause": "die Ursache nicht bekannt ist (ein unerwarteter Fehler)",
+      "fix": "Bitte rufe entweder denselben Skill erneut auf (er prüft zuerst den Zustand, Wiederholen ist also sicher) oder führe `/{plugin}:verify` (in Codex: `${plugin}:verify`) für eine reine Lese-Prüfung des Ordners aus"
+    }
+  },
+  "changed": {
+    "language": "Die Sprache, die du gewählt hast, wurde gespeichert."
+  },
+  "write": {
+    "ask": "Ich möchte Datei(en) ändern:",
+    "may": "Darf ich schreiben?",
+    "declined": "Es wurde nichts geändert. Rufe /{plugin}:setup (in Codex: ${plugin}:setup) erneut auf, wenn ich schreiben darf.",
+    "create": "anlegen",
+    "change": "ändern",
+    "delete": "löschen",
+    "updated": "Aktualisiert habe ich:",
+    "created": "Neu angelegt habe ich:",
+    "removed": "Entfernt habe ich:"
+  },
+  "gate_reasons": {
+    "stop": "etwas in diesem Ordner blockiert die Einrichtung",
+    "language": "die Sprache ist noch nicht gesetzt",
+    "configure": "dieser Ordner ist noch nicht konfiguriert",
+    "skeleton": "einige benötigte Dateien oder Einstellungen fehlen oder sind veraltet",
+    "sync": "eine gemeinsame Datei braucht deine Entscheidung"
+  },
+  "questions": {
+    "kind": {
+      "question": "Plugin oder Marketplace?",
+      "choices": [
+        "Plugin",
+        "Marketplace"
+      ]
+    },
+    "name": {
+      "question": "Wie lautet der technische Name? Vorschlag: {suggestion}",
+      "choices": []
+    },
+    "display_name": {
+      "question": "Wie lautet der Anzeigename? Vorschlag: {suggestion}",
+      "choices": []
+    },
+    "publisher": {
+      "question": "Wer ist der Herausgeber?",
+      "choices": []
+    },
+    "description": {
+      "question": "Was tut das Plugin, in ein bis zwei Sätzen? Du kannst auch „Noch offen“ antworten.",
+      "choices": []
+    },
+    "documentation_languages": {
+      "question": "Welche Doku-Sprachen?",
+      "choices": [
+        "Deutsch und Englisch (Standard Deutsch)",
+        "Deutsch und Englisch (Standard Englisch)",
+        "Nur Deutsch",
+        "Nur Englisch"
+      ]
+    },
+    "license": {
+      "question": "Welche Lizenz?",
+      "choices": [
+        "MIT",
+        "Andere Lizenz",
+        "Später entscheiden"
+      ]
+    },
+    "copyright_year": {
+      "question": "Welches Jahr steht im Copyright?",
+      "choices": [
+        "{year}",
+        "Anderes Jahr"
+      ]
+    },
+    "rights_holder": {
+      "question": "Wer ist Rechteinhaber?",
+      "choices": [
+        "{publisher}",
+        "Jemand anderes"
+      ]
+    },
+    "marketplace": {
+      "question": "In welchen Marketplace gehört das Plugin?",
+      "choices": [
+        "{folder}",
+        "Anderer Marketplace-Ordner"
+      ]
+    },
+    "differs": {
+      "question": "{file} weicht von der Vorlage ab.",
+      "choices": [
+        "Meine Datei behalten",
+        "Vorlage übernehmen"
+      ]
+    },
+    "template_gone": {
+      "question": "Die Vorlage zu {file} ist entfallen.",
+      "choices": [
+        "Datei behalten",
+        "Datei löschen"
+      ]
+    },
+    "run_setup": {
+      "question": "Soll ich /plugin-manager:setup (in Codex: $plugin-manager:setup) jetzt ausführen?",
+      "choices": [
+        "Ja, ausführen",
+        "Nein, abbrechen"
+      ]
+    },
+    "new_value": {
+      "question": "Neuer Wert für „{field}“ (bisher: {current})?",
+      "choices": []
+    },
+    "change": {
+      "question": "Was soll sich ändern?",
+      "choices": [
+        "Technischer Name",
+        "Anzeigename",
+        "Beschreibung"
+      ]
+    }
+  },
+  "yes_no": [
+    "Ja",
+    "Nein"
+  ],
+  "docs": {
+    "report": {
+      "updated": "Neu geschrieben:",
+      "created": "Neu angelegt:",
+      "open": "Noch zu schreiben:",
+      "facts": "Fehlende Angaben:",
+      "notes": "Warnungen:",
+      "complete": "{kind} {name} Doku: vollständig",
+      "one": "{kind} {name} Doku: 1 Warnung",
+      "many": "{kind} {name} Doku: {count} Warnungen"
+    },
+    "fact_names": {
+      "url": "Adresse des Marketplace",
+      "market": "Name des Marketplace",
+      "id": "Plugin-Kennung"
+    },
+    "introduction": "Einleitung",
+    "plain_warnings": {
+      "assets/icon.png is missing (the single icon of the plugin)": "assets/icon.png fehlt (das eine Logo des Repositorys)"
+    },
+    "warnings": [
+      [
+        "Features lacks the entry (.+)",
+        "unter Features fehlt der Eintrag \\1"
+      ],
+      [
+        "Features names (.+), which is no skill of the plugin",
+        "unter Features steht \\1, das ist kein Skill des Plugins"
+      ],
+      [
+        "the feature (.+) needs a link to (.+)",
+        "beim Feature \\1 fehlt der Link auf \\2"
+      ],
+      [
+        "the feature (.+) has no explanation",
+        "beim Feature \\1 fehlt die Erklärung"
+      ],
+      [
+        "the explanation of (.+) has (\\d+) characters, at most (\\d+)",
+        "die Erklärung zu \\1 hat \\2 Zeichen, erlaubt sind höchstens \\3"
+      ],
+      [
+        "Plugins lacks the entry (.+)",
+        "unter Plugins fehlt der Eintrag \\1"
+      ],
+      [
+        "Plugins names (.+), which marketplace\\.json does not list",
+        "unter Plugins steht \\1, das marketplace.json nicht listet"
+      ],
+      [
+        "the entry (.+) needs a link to the README of the plugin \\((.*)\\)",
+        "beim Eintrag \\1 fehlt der Link auf die README des Plugins (\\2)"
+      ],
+      [
+        "no skill of the plugin has this name",
+        "kein Skill des Plugins heißt so"
+      ],
+      [
+        "page of the former structure; remove it \\(nothing is converted\\)",
+        "Seite der früheren Struktur; bitte entfernen (umgewandelt wird nichts)"
+      ],
+      [
+        "missing page",
+        "Seite fehlt"
+      ],
+      [
+        "unresolved template placeholders",
+        "enthält noch Platzhalter"
+      ],
+      [
+        "unclosed fenced block",
+        "ein Codeblock ist nicht geschlossen"
+      ],
+      [
+        "the headings must be exactly those of the generated page; run /plugin-manager:docs \\(in Codex: \\$plugin-manager:docs\\)",
+        "die Überschriften weichen von der erzeugten Seite ab; führe /plugin-manager:docs (in Codex: $plugin-manager:docs) aus"
+      ],
+      [
+        "(.+) is not linked to its page (.+)",
+        "\\1 ist nicht mit seiner Seite \\2 verlinkt"
+      ],
+      [
+        "level-two headings must match outline order",
+        "die ##-Überschriften stimmen nicht (Namen oder Reihenfolge)"
+      ],
+      [
+        "expected exactly one page title",
+        "genau eine #-Überschrift ist erforderlich"
+      ],
+      [
+        "machine-specific path",
+        "enthält einen Pfad deines Rechners"
+      ],
+      [
+        "missing language counterpart link",
+        "der Link zur anderen Sprache fehlt"
+      ],
+      [
+        "link escapes repository: (.+)",
+        "Link führt aus dem Repository hinaus: \\1"
+      ],
+      [
+        "missing link target: (.+)",
+        "Linkziel fehlt: \\1"
+      ],
+      [
+        "missing heading anchor: (.+)",
+        "Sprungmarke fehlt: \\1"
+      ],
+      [
+        "public link to ignored test artifacts",
+        "verlinkt auf ignorierte Testergebnisse"
+      ],
+      [
+        "the icon assets/icon\\.png must be referenced",
+        "das Logo assets/icon.png ist nicht eingebunden"
+      ]
+    ]
+  }
+}

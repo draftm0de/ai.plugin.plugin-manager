@@ -92,6 +92,10 @@ In einem Plugin sorgen die Sync-Dateien für gemeinsame Regeln, Prüfungen und C
 │   └── run_tests.py
 ├── skills/
 │   └── _shared/
+│       ├── messages/
+│       │   └── base/
+│       │       ├── de.json
+│       │       └── en.json
 │       ├── references/
 │       │   ├── operator-language-helper.md
 │       │   └── operator-language.md

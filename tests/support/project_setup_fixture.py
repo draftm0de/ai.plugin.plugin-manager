@@ -19,7 +19,7 @@ DRIVER = ROOT / 'tests/support/run_state.py'  # the real command line with a con
 # do not use this list at all; they use FictionalSandbox with fixed fictional bytes (see tests/CUSTOM.README.md).
 FILES = ('CLAUDE.md', 'scripts/plugin.py', 'scripts/verify/structure.py', 'scripts/run_tests.py',
          'AGENTS.md', 'docs/standards/coding.md', 'docs/standards/messages.md', 'docs/standards/testing.md', 'docs/standards/skills.md',
-         'skills/_shared/scripts/operator_language.py', 'skills/_shared/references/operator-language.md')
+         'skills/_shared/scripts/operator_language.py', 'skills/_shared/messages/base/de.json', 'skills/_shared/messages/base/en.json', 'skills/_shared/references/operator-language.md')
 PLUGIN = 'plugin-manager'  # running plugin whose evidence the helper manages
 LOCK = '.project/plugins/' + PLUGIN + '/skeleton.json'
 EVIDENCE = '.project/plugins/' + PLUGIN + '/config.json'

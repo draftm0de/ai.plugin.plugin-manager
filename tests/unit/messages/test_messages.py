@@ -1,4 +1,5 @@
 """R26: every failure becomes its message in Python, in one layout, in both languages, from one catalogue."""
+import json
 import re
 import unittest
 from pathlib import Path
@@ -14,16 +15,20 @@ FACTS = {'path': '/Users/demo/plugin.a', 'root': '/Users/demo', 'address': 'http
 class MessagesTests(unittest.TestCase):
     def setUp(self):
         self.messages = fx.load_state().messages
+        import messages_base
+        self.base = messages_base
+        self.texts = messages_base.Texts()
 
     def test_every_catalogue_entry_has_the_layout_in_both_languages_and_no_technical_words(self):
-        for code in self.messages.CATALOGUE:
+        for code in self.texts.failures('en'):
             for lang, headline, please in (('en', 'could not be completed, because', 'Please'), ('de', 'konnte nicht abgeschlossen werden, weil', 'Bitte')):
                 text = self.messages.render('setup', code, FACTS, lang, changed='language')
                 parts = text.split('\n\n')
-                if code in self.messages.COMMANDS:  # request with colon, code block, remaining sentences
+                commands = self.texts.neutral('commands', {})
+                if code in commands:  # request with colon, code block, remaining sentences
                     first, request, block, rest = parts[0], parts[1], parts[2], parts[3]
                     self.assertTrue(request.endswith(':'), code)
-                    self.assertEqual(['```bash', *[c.format(**FACTS) for c in self.messages.COMMANDS[code]], '```'], block.split('\n'))
+                    self.assertEqual(['```bash', *[c.format(**FACTS) for c in commands[code]], '```'], block.split('\n'))
                     second = request + ' ' + rest
                 else:
                     first, second = parts
@@ -51,9 +56,9 @@ class MessagesTests(unittest.TestCase):
         self.assertTrue(said['known'])
         self.assertIn('Der Ordner /Users/demo/p bereits andere Dateien enthält'.replace('Der', 'der'), said['message'])
 
-    def test_the_catalogue_extends_the_shared_one_and_a_broken_language_file_is_a_known_cause(self):
-        import messages_base
-        self.assertLessEqual(set(messages_base.BASE_CATALOGUE), set(self.messages.CATALOGUE))
+    def test_the_own_texts_extend_the_base_ones_and_a_broken_language_file_is_a_known_cause(self):
+        base = json.loads((ROOT / 'skills/_shared/messages/base/en.json').read_text())['failures']
+        self.assertLessEqual(set(base), set(self.texts.failures('en')))
         conflict = fx.load_state().Conflict('.project/operator.json', 'LANGUAGE_FORMAT_UNSUPPORTED', 'LANGUAGE_FORMAT_UNSUPPORTED')
         said = self.messages.explain('setup', conflict, 'en', changed='none', folder='/Users/demo/p')
         self.assertTrue(said['known'])
@@ -78,11 +83,22 @@ class MessagesTests(unittest.TestCase):
             codes |= set(re.findall(r"failure\('([a-z_]+)'", path.read_text()))
             codes |= set(re.findall(r"Failure\('([a-z_]+)'", path.read_text()))
         self.assertTrue(codes)
-        self.assertLessEqual(codes, set(self.messages.CATALOGUE))
+        for language in ('de', 'en'):
+            self.assertLessEqual(codes, set(self.texts.failures(language)), language)
         for path in (ROOT / 'skills').rglob('*.py'):  # no second place builds the layout
             if path.name != 'messages_base.py':  # only the managed module builds the layout, the Manager's catalogue included
                 self.assertNotIn('could not be completed, because', path.read_text(), path)
                 self.assertNotIn('was stopped, because', path.read_text(), path)
+
+    def test_both_languages_carry_the_same_texts_with_the_same_placeholders(self):  # R30
+        for part in ('base', 'plugin'):
+            german, english = (json.loads((ROOT / 'skills/_shared/messages' / part / (language + '.json')).read_text(encoding='utf-8')) for language in ('de', 'en'))
+            self.assertEqual(set(german), set(english), part)
+            for name in set(german) - {'docs', 'questions', 'yes_no'}:  # compared elsewhere or different by nature
+                self.assertEqual(set(german[name]), set(english[name]), (part, name))
+            for code, entry in german.get('failures', {}).items():
+                for key, text in entry.items():
+                    self.assertEqual(sorted(re.findall(r'\{[a-z_]+\}', text)), sorted(re.findall(r'\{[a-z_]+\}', english['failures'][code][key])), (code, key))
 
     def test_the_gate_message_is_deterministic_in_both_languages(self):
         self.assertEqual('The docs action was stopped, because this folder is not set up yet, or only partly (a shared file needs your decision). Nothing was changed.\n\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first. Then call /plugin-manager:docs (in Codex: $plugin-manager:docs) again.',

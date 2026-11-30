@@ -9,7 +9,7 @@ import tempfile
 
 
 class OperatorLanguageError(ValueError):
-    """A failure of this helper with a catalogue code (messages_base.BASE_CATALOGUE) and the facts of its wording."""
+    """A failure of this helper with a message code (messages/base) and the facts of its wording."""
 
     def __init__(self, code, **facts):
         super().__init__(code)
@@ -70,9 +70,9 @@ def main():
         print(json.dumps(preference(args.root, args.language)))
     except (ValueError, OSError) as exc:
         sys.path.insert(0, str(Path(__file__).resolve().parent))  # the entry file locates its own scripts folder
-        from messages_base import BASE_CATALOGUE, plugin_name_from, render_failure
+        from messages_base import Texts, plugin_name_from, render_failure
         code, facts = (exc.code, exc.facts) if isinstance(exc, OperatorLanguageError) else ('UNKNOWN', {})
-        parser.exit(1, render_failure(BASE_CATALOGUE, code, args.message_language, plugin_name_from(__file__), args.skill, **facts) + '\n')
+        parser.exit(1, render_failure(Texts(), code, args.message_language, plugin_name_from(__file__), args.skill, **facts) + '\n')
 
 
 if __name__ == '__main__':

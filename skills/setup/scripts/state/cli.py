@@ -1,6 +1,8 @@
 """Command line of the setup state helper."""
 import argparse
 import json
+import sys
+import messages_base
 from .context import Context
 from . import preferences
 from . import questions
@@ -19,6 +21,14 @@ def conflict_of(result):
 
 
 def main(argv=None, source_root=None, manager_root=None):
+    try:
+        return _run(argv, source_root, manager_root)
+    except messages_base.TextsError:  # unreadable message texts: the emergency message
+        sys.stderr.write(messages_base.render_failure(messages_base.Texts(), 'UNKNOWN', None, messages.PLUGIN, 'setup') + '\n')
+        return 1
+
+
+def _run(argv, source_root, manager_root):
     """Command line. source_root/manager_root are for code callers (tests with mock data); the command line has no such option."""
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='operation', required=True)

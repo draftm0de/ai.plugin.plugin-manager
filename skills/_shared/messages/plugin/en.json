@@ -1,0 +1,231 @@
+{
+  "failures": {
+    "git_missing": {
+      "cause": "Git is not installed or cannot be found",
+      "fix": "Please install Git"
+    },
+    "not_a_repository": {
+      "cause": "the folder {path} is not recognised as a Git repository",
+      "fix": "Please either initialise a Git repository in an IDE (for example VS Code) or run `git init` in a terminal in that folder"
+    },
+    "no_repository": {
+      "cause": "the folder {path} is not recognised as a Git repository and has no GitHub address yet",
+      "fix": "Please run this in that folder (in a terminal or an IDE such as VS Code)",
+      "after": "The repository does not have to exist on GitHub yet."
+    },
+    "no_origin": {
+      "cause": "the folder {path} has no GitHub address yet",
+      "fix": "Please run this in that folder (in a terminal or an IDE such as VS Code)",
+      "after": "The repository does not have to exist on GitHub yet."
+    },
+    "inside_repository": {
+      "cause": "the folder {path} lies inside the Git repository {root}",
+      "fix": "Please choose the folder that is itself the repository"
+    },
+    "address_not_plain": {
+      "cause": "the address {address} is not a plain GitHub address",
+      "fix": "Please use the form `https://github.com/<owner>/<name>.git`, without user name or password"
+    },
+    "address_differs": {
+      "cause": "the given address {address} differs from the GitHub address of the folder ({origin})",
+      "fix": "Please use the address of the folder, or change the GitHub address of the folder first"
+    },
+    "other_content": {
+      "cause": "the folder {path} already holds other files that are not part of a plugin",
+      "fix": "Please either start in an empty folder or move the other files out of the folder"
+    },
+    "existing_differs": {
+      "cause": "some files in {path} already exist with other content",
+      "fix": "Please keep them as they are, or choose by hand which version stays (the setup asks for each file)"
+    },
+    "unsupported_format": {
+      "cause": "the file {path} has a format this version does not read",
+      "fix": "Please move or rename the file (the Manager never converts or deletes it)"
+    },
+    "unsupported_distribution": {
+      "cause": "the file {path} uses the entry {key}, which this version does not read",
+      "fix": "Please rename that entry in the file to io.draftmode.distribution and leave its content as it is"
+    },
+    "not_configured": {
+      "cause": "this folder is not configured yet",
+      "fix": "Please run /{plugin}:setup (in Codex: ${plugin}:setup) first"
+    },
+    "invalid_name": {
+      "cause": "the technical name is not valid",
+      "fix": "Please give a name in lowercase kebab-case (letters, digits and single hyphens, for example `my-plugin`)"
+    },
+    "empty_display_name": {
+      "cause": "the display name is empty",
+      "fix": "Please give a display name"
+    },
+    "empty_description": {
+      "cause": "the description is empty",
+      "fix": "Please give a description"
+    },
+    "nothing_to_change": {
+      "cause": "no change was given",
+      "fix": "Please give a name, a display name or a description"
+    },
+    "template_base": {
+      "cause": "the installed Plugin Manager is incomplete or damaged: its templates do not fit together",
+      "fix": "Please update or reinstall the Plugin Manager and open a new session"
+    },
+    "no_decision": {
+      "cause": "there is no open question for the file {path}",
+      "fix": "Please call /{plugin}:setup (in Codex: ${plugin}:setup) and say which kept file you want to take back"
+    },
+    "stale_decision": {
+      "cause": "the file {path} changed after the question was asked",
+      "fix": "Please answer the question again for the current state"
+    },
+    "gate_closed": {
+      "cause": "this folder is not set up yet, or only partly ({reason})",
+      "fix": "Please run /{plugin}:setup (in Codex: ${plugin}:setup) first"
+    },
+    "UNKNOWN": {
+      "cause": "the cause is not known (an unexpected error)",
+      "fix": "Please either call the same skill again (it checks the state first, so repeating is safe) or run `/{plugin}:verify` (in Codex: `${plugin}:verify`) for a read-only check of the folder"
+    }
+  },
+  "changed": {
+    "language": "The language you chose was saved."
+  },
+  "write": {
+    "ask": "I would like to change file(s):",
+    "may": "May I write?",
+    "declined": "Nothing was changed. Call /{plugin}:setup (in Codex: ${plugin}:setup) again when I may write.",
+    "create": "create",
+    "change": "change",
+    "delete": "delete",
+    "updated": "I updated:",
+    "created": "I created:",
+    "removed": "I removed:"
+  },
+  "gate_reasons": {
+    "stop": "something in this folder blocks the setup",
+    "language": "the language is not set yet",
+    "configure": "this folder is not configured yet",
+    "skeleton": "some required files or settings are missing or outdated",
+    "sync": "a shared file needs your decision"
+  },
+  "questions": {
+    "kind": {
+      "question": "Plugin or marketplace?",
+      "choices": [
+        "Plugin",
+        "Marketplace"
+      ]
+    },
+    "name": {
+      "question": "What is the technical name? Suggestion: {suggestion}",
+      "choices": []
+    },
+    "display_name": {
+      "question": "What is the display name? Suggestion: {suggestion}",
+      "choices": []
+    },
+    "publisher": {
+      "question": "Who is the publisher?",
+      "choices": []
+    },
+    "description": {
+      "question": "What does the plugin do, in one or two sentences? You may also answer \"Still open\".",
+      "choices": []
+    },
+    "documentation_languages": {
+      "question": "Which documentation languages?",
+      "choices": [
+        "German and English (default German)",
+        "German and English (default English)",
+        "German only",
+        "English only"
+      ]
+    },
+    "license": {
+      "question": "Which licence?",
+      "choices": [
+        "MIT",
+        "Another licence",
+        "Decide later"
+      ]
+    },
+    "copyright_year": {
+      "question": "Which year goes into the copyright notice?",
+      "choices": [
+        "{year}",
+        "Another year"
+      ]
+    },
+    "rights_holder": {
+      "question": "Who holds the rights?",
+      "choices": [
+        "{publisher}",
+        "Someone else"
+      ]
+    },
+    "marketplace": {
+      "question": "Which marketplace does the plugin belong to?",
+      "choices": [
+        "{folder}",
+        "Another marketplace folder"
+      ]
+    },
+    "differs": {
+      "question": "{file} differs from the template.",
+      "choices": [
+        "Keep my file",
+        "Adopt template"
+      ]
+    },
+    "template_gone": {
+      "question": "The template of {file} is gone.",
+      "choices": [
+        "Keep file",
+        "Delete file"
+      ]
+    },
+    "run_setup": {
+      "question": "Run /plugin-manager:setup (in Codex: $plugin-manager:setup) now?",
+      "choices": [
+        "Yes, run it",
+        "No, stop"
+      ]
+    },
+    "new_value": {
+      "question": "New value for \"{field}\" (currently: {current})?",
+      "choices": []
+    },
+    "change": {
+      "question": "What should change?",
+      "choices": [
+        "Technical name",
+        "Display name",
+        "Description"
+      ]
+    }
+  },
+  "yes_no": [
+    "Yes",
+    "No"
+  ],
+  "docs": {
+    "report": {
+      "updated": "Rewritten:",
+      "created": "Created:",
+      "open": "Still to be written:",
+      "facts": "Missing facts:",
+      "notes": "Warnings:",
+      "complete": "{kind} {name} docs: complete",
+      "one": "{kind} {name} docs: 1 warning",
+      "many": "{kind} {name} docs: {count} warnings"
+    },
+    "fact_names": {
+      "url": "marketplace address",
+      "market": "marketplace name",
+      "id": "plugin id"
+    },
+    "introduction": "introduction",
+    "plain_warnings": {},
+    "warnings": []
+  }
+}

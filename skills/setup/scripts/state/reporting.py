@@ -129,12 +129,12 @@ def gate(ctx, target, action, language=None):
     try:
         data = status(ctx, target)
     except Conflict as conflict:
-        reason = messages.GATE_REASONS['en']['stop']
+        reason = messages.gate_reason('stop', 'en')
         return {'operation': 'gate', 'ok': False, 'ready': False, 'next': 'stop', 'target': str(target),
                 'reason': reason, 'detail': str(conflict.reason), 'run': '/plugin-manager:setup',
                 'message': messages.gate_message(action, 'stop', lang), 'target_code_executed': False}
     ready = bool(data['ok']) and data['next'] == 'ready'
-    reason = '' if ready else messages.GATE_REASONS['en'].get(data['next'], 'the state is not ready')
+    reason = '' if ready else messages.gate_reason(data['next'], 'en')
     detail = '; '.join(str(c.get('reason', '')) for c in data['conflicts']) or None
     return {'operation': 'gate', 'ok': ready, 'ready': ready, 'next': data['next'], 'target': data['target'],
             'reason': reason, 'detail': detail, 'run': None if ready else '/plugin-manager:setup',

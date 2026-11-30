@@ -92,6 +92,10 @@ In a plugin the synced files provide shared rules, checks and CI. `skills/_share
 │   └── run_tests.py
 ├── skills/
 │   └── _shared/
+│       ├── messages/
+│       │   └── base/
+│       │       ├── de.json
+│       │       └── en.json
 │       ├── references/
 │       │   ├── operator-language-helper.md
 │       │   └── operator-language.md

@@ -50,7 +50,7 @@ class QuestionCatalogue(unittest.TestCase):
             entry = questions.questions(language)['run_setup']
             for part in (entry['question'], *entry['choices']):
                 self.assertIn(part, read('skills/_shared/flows/gate.md'))
-        self.assertIn(questions.LANGUAGE_QUESTION[0], read('skills/setup/flows/language.md'))
+        self.assertIn(questions.questions('en')['language']['question'], read('skills/setup/flows/language.md'))
 
     def test_the_command_answers_in_the_saved_language_and_writes_nothing(self):
         helper = str(ROOT / 'skills/setup/scripts/setup_state.py')

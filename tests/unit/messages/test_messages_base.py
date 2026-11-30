@@ -4,13 +4,15 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
-SYNC = ROOT / 'skills/_shared/templates/plugin/sync/skills/_shared/scripts'
+SHARED = ROOT / 'skills/_shared/templates/plugin/sync/skills/_shared'
+SYNC = SHARED / 'scripts'
 FORBIDDEN = re.compile(r'\b(exit|json|stderr|traceback|schema|evidence|hash|lock|manifest|migration|generator)\b|\b(Ihr|Ihre|Ihren|Ihrer|Ihnen)\b', re.I)
 
 
@@ -29,11 +31,26 @@ class MessagesBaseTests(unittest.TestCase):
     def setUp(self):
         self.base = load('messages_base')
 
+    def own(self, entry, commands=None):
+        """The base texts plus one fictional own failure OWN, in a temporary folder."""
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        folder = Path(directory.name)
+        shutil.copytree(SHARED / 'messages/base', folder / 'base')
+        (folder / 'plugin').mkdir()
+        for language in ('de', 'en'):
+            data = {'failures': {'OWN': {key: value[language] for key, value in entry.items()}}}
+            (folder / 'plugin' / (language + '.json')).write_text(json.dumps(data), encoding='utf-8')
+        if commands:
+            (folder / 'plugin/neutral.json').write_text(json.dumps({'commands': {'OWN': commands}}))
+        return folder
+
     def test_every_base_entry_has_the_layout_in_both_languages_without_technical_words(self):
-        for code in self.base.BASE_CATALOGUE:
+        texts = self.base.Texts()
+        for code in texts.failures('en'):
             for language, headline, please, again in (('en', 'could not be completed, because', 'Please', 'Then call /demo:count (in Codex: $demo:count) again.'),
                                                       ('de', 'konnte nicht abgeschlossen werden, weil', 'Bitte', 'Rufe danach /demo:count (in Codex: $demo:count) erneut auf.')):
-                text = self.base.render_failure(self.base.BASE_CATALOGUE, code, language, 'demo', 'count', path='/p')
+                text = self.base.render_failure(texts, code, language, 'demo', 'count', path='/p')
                 first, second = text.split('\n\n')
                 self.assertIn(headline, first, code)
                 self.assertTrue(second.startswith(please), code)
@@ -41,19 +58,32 @@ class MessagesBaseTests(unittest.TestCase):
                 self.assertNotIn('{', text, code)
                 self.assertIsNone(FORBIDDEN.search(text), (code, language, text))
 
-    def test_a_code_outside_the_catalogue_is_reported_as_not_known_and_extensions_use_the_same_layout(self):
-        text = self.base.render_failure(self.base.BASE_CATALOGUE, 'NO_SUCH_CODE', 'de', 'demo', 'count')
+    def test_a_code_without_a_wording_is_reported_as_not_known_and_own_texts_use_the_same_layout(self):
+        text = self.base.render_failure(self.base.Texts(), 'NO_SUCH_CODE', 'de', 'demo', 'count')
         self.assertIn('weil die Ursache nicht bekannt ist', text)
-        own = dict(self.base.BASE_CATALOGUE, OWN={'cause': {'en': 'x {path}', 'de': 'y {path}'}, 'fix': {'en': 'Please z', 'de': 'Bitte w'}})
+        own = self.base.Texts(self.own({'cause': {'en': 'x {path}', 'de': 'y {path}'}, 'fix': {'en': 'Please z', 'de': 'Bitte w'}}))
         self.assertIn('because x /a.', self.base.render_failure(own, 'OWN', 'en', 'demo', 'count', path='/a'))
         self.assertEqual('en', self.base.pick_language('fr'))
         self.assertEqual('de', self.base.pick_language('de-AT'))
 
     def test_a_fix_made_of_commands_stands_in_one_code_block_between_request_and_repeat(self):
-        own = dict(self.base.BASE_CATALOGUE, OWN={'cause': {'en': 'x', 'de': 'y'}, 'fix': {'en': 'Please run', 'de': 'Bitte f\u00fchre aus'},
-                                                  'commands': ['git init', 'cd {path}'], 'after': {'en': 'It is local.', 'de': 'Das bleibt lokal.'}})
+        own = self.base.Texts(self.own({'cause': {'en': 'x', 'de': 'y'}, 'fix': {'en': 'Please run', 'de': 'Bitte f\u00fchre aus'},
+                                        'after': {'en': 'It is local.', 'de': 'Das bleibt lokal.'}}, ['git init', 'cd {path}']))
         parts = self.base.render_failure(own, 'OWN', 'en', 'demo', 'count', path='/a').split('\n\n')
         self.assertEqual(['Please run:', '```bash\ngit init\ncd /a\n```', 'It is local. Then call /demo:count (in Codex: $demo:count) again.'], parts[1:])
+
+    def test_missing_or_damaged_texts_give_the_emergency_message_never_an_error(self):
+        entry = {'cause': {'en': 'x', 'de': 'y'}, 'fix': {'en': 'Please z', 'de': 'Bitte w'}}
+        damaged = [self.own(entry) for _ in range(4)]
+        (damaged[0] / 'base/de.json').unlink()
+        (damaged[1] / 'plugin/de.json').write_text('not json')
+        (damaged[2] / 'plugin/de.json').write_text(json.dumps({'layout': {}}))  # the layout is managed
+        (damaged[3] / 'plugin/de.json').write_text(json.dumps({'failures': {'OWN': {'cause': 'y'}}}))
+        for folder in damaged:
+            text = self.base.render_failure(self.base.Texts(folder), 'OWN', 'de', 'demo', 'count')
+            first, second = text.split('\n\n')
+            self.assertIn('because the message texts of the plugin cannot be read', first)
+            self.assertTrue(second.endswith('Then call /demo:count (in Codex: $demo:count) again.'), text)
 
     def test_a_failure_no_script_reported_has_a_finished_text_that_claims_nothing(self):
         out, err = io.StringIO(), io.StringIO()
@@ -65,7 +95,7 @@ class MessagesBaseTests(unittest.TestCase):
         self.assertIn('incomplete or contains an unknown option', err.getvalue())
 
     def test_a_stop_says_was_stopped_and_a_named_change_replaces_nothing_was_changed(self):
-        text = self.base.render_failure(self.base.BASE_CATALOGUE, 'UNKNOWN', 'en', 'demo', 'count', changed='The language you chose was saved.', stopped=True)
+        text = self.base.render_failure(self.base.Texts(), 'UNKNOWN', 'en', 'demo', 'count', changed='The language you chose was saved.', stopped=True)
         self.assertTrue(text.startswith('The count action was stopped, because the cause is not known (an unexpected error). The language you chose was saved.'))
 
     def test_the_plugin_name_comes_from_plugin_json_never_from_a_constant(self):
@@ -89,10 +119,11 @@ class MessagesBaseTests(unittest.TestCase):
             (root / '.claude-plugin/plugin.json').write_text(json.dumps({'name': 'claude-first'}))
             self.assertEqual('claude-first', self.base.plugin_name_from(root / 'skills/x/scripts/a.py'))
 
-    def test_every_failure_code_of_the_language_helper_is_in_the_base_catalogue(self):
+    def test_every_failure_code_of_the_language_helper_is_worded_in_the_base_texts(self):
         codes = set(re.findall(r"OperatorLanguageError\('([A-Z_]+)'", (SYNC / 'operator_language.py').read_text()))
         self.assertTrue(codes)
-        self.assertLessEqual(codes, set(self.base.BASE_CATALOGUE))
+        for language in ('de', 'en'):
+            self.assertLessEqual(codes, set(self.base.Texts().failures(language)))
 
     def test_the_helper_prints_a_finished_message_in_the_requested_language_and_no_raw_text(self):
         with tempfile.TemporaryDirectory() as raw:
@@ -128,8 +159,8 @@ class MessagesBaseTests(unittest.TestCase):
             self.assertNotIn('Traceback', err.getvalue())
 
     def test_the_manager_ships_byte_identical_copies(self):
-        for name in ('messages_base.py', 'operator_language.py'):
-            self.assertEqual((SYNC / name).read_bytes(), (ROOT / 'skills/_shared/scripts' / name).read_bytes(), name)
+        for name in ('scripts/messages_base.py', 'scripts/operator_language.py', 'messages/base/de.json', 'messages/base/en.json'):
+            self.assertEqual((SHARED / name).read_bytes(), (ROOT / 'skills/_shared' / name).read_bytes(), name)
 
 
 if __name__ == '__main__':

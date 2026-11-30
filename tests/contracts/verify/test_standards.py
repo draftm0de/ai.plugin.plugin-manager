@@ -142,11 +142,26 @@ class StandardsTests(unittest.TestCase):
         (script.parent / 'messages.py').write_text("MESSAGE = 'The count action was stopped, because x'\n")  # no file name is exempt
         self.assertIn('builds a failure message itself', self.errors())
 
-    def test_every_failure_code_used_in_the_scripts_needs_a_catalogue_entry(self):  # R32
+    def test_every_failure_code_used_in_the_scripts_needs_a_wording_in_every_language(self):  # R32
         scripts = self.plugin / 'skills/_shared/scripts'
         (scripts / 'work.py').write_text("from messages_base import Failure\nraise Failure('NO_ENTRY_FOR_THIS')\n")
-        self.assertIn('failure codes without a catalogue entry: NO_ENTRY_FOR_THIS', self.errors())
-        (scripts / 'catalogue.py').write_text("CATALOGUE = {'NO_ENTRY_FOR_THIS': {}}\n")
+        self.assertIn('failure codes without a wording: NO_ENTRY_FOR_THIS', self.errors())
+        own = self.plugin / 'skills/_shared/messages/plugin'
+        own.mkdir(parents=True)
+
+        def word(language, **data):
+            (own / (language + '.json')).write_text(json.dumps(data))
+
+        entry = {'failures': {'NO_ENTRY_FOR_THIS': {'cause': '{path} x', 'fix': 'y'}}}
+        word('en', **entry)
+        self.assertIn('plugin/de.json is missing or not readable', self.errors())
+        word('de', failures={})
+        self.assertIn('NO_ENTRY_FOR_THIS is not worded in every language', self.errors())
+        word('de', failures={'NO_ENTRY_FOR_THIS': {'cause': 'x', 'fix': 'y'}})
+        self.assertIn('different placeholders per language', self.errors())
+        word('de', layout={}, **entry)
+        self.assertIn('has a layout of its own', self.errors())
+        word('de', **entry)
         self.assertTrue(skill_verify.verify(self.plugin, 'plugin')['structure_valid'])
 
     def test_test_folders_follow_the_standard(self):  # R32

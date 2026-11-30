@@ -22,6 +22,8 @@ Managed by the plugin manager and identical in every plugin. Do not edit it here
   (`plugin_name_from` of the managed `messages_base.py`); it is never a constant in the code, so that renaming the plugin
   changes nothing else.
 - Shared scripts are code, never part of the context.
+- Wording a person reads is data in static files, loaded through the context, never a constant in code (see
+  `messages.md`).
 
 ## Data and formats
 
@@ -34,8 +36,8 @@ Managed by the plugin manager and identical in every plugin. Do not edit it here
 
 ## Failures
 
-- A failure a person can reach carries a catalogue code and the facts of its wording (see `messages.md`). Never raise a
+- A failure a person can reach carries a message code and the facts of its wording (see `messages.md`). Never raise a
   free text for a person; a failure without a code is reported as "cause not known".
-- The managed helpers raise failures with a code too (`operator_language.py`: `LANGUAGE_*`). The plugin's catalogue extends
-  the `BASE_CATALOGUE` of the managed `messages_base.py`, which already holds these codes.
+- The managed helpers raise failures with a code too (`operator_language.py`: `LANGUAGE_*`); the managed base texts
+  already word them.
 - Never run a repair command, retry silently or guess a cause.

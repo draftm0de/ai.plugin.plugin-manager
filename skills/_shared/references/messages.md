@@ -54,9 +54,9 @@ the remaining sentences follow it. Otherwise the second part is one paragraph. K
 
 ## The wording is not yours
 
-The wording of every known cause, in both languages, lives in one place: the catalogue of
-`../../setup/scripts/state/messages.py` (R26); the layout comes from the managed `../scripts/messages_base.py`. Scripts raise a failure with a code; the command prints the finished
-message. You write that message unchanged, you never compose, translate, shorten or extend it.
+The wording of every known cause, in both languages, is data in `../messages/` (`base/` managed, `plugin/` the
+Manager's own, one file per language, R26); the layout comes from the managed `../scripts/messages_base.py`. Scripts
+raise a failure with a code; the command prints the finished message. You write that message unchanged, you never compose, translate, shorten or extend it.
 
 - A helper answer (setup state helper) carries the finished text in `message`.
 - A command line (`workflows.py`, `modify.py`) prints it on stderr. The line `[Technical details, only when the
@@ -67,11 +67,11 @@ message. You write that message unchanged, you never compose, translate, shorten
 - Known causes today: `git_missing`, `not_a_repository`, `no_repository`, `no_origin`,
   `inside_repository`, `address_not_plain`, `address_differs`, `other_content`, `existing_differs`,
   `unsupported_format`, `not_configured`, `invalid_name`, `empty_display_name`, `empty_description`,
-  `nothing_to_change`, and the closed gate. A new cause is a new entry in the catalogue, never a sentence in a flow.
+  `nothing_to_change`, and the closed gate. A new cause is a new entry in the text files of every language, never a sentence in a flow.
 
 ## Unknown causes
 
-A failure without a catalogue code gets the "cause not known" message from the same module; do not guess:
+A failure without a message code gets the "cause not known" message from the same module; do not guess:
 
 - When a command ends without a finished message (an error of the host, a crash), run
   `python3 -B "../../setup/scripts/setup_state.py" explain --action <skill> --message-language <language> --error "<raw text>"`
