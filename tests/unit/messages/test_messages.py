@@ -66,6 +66,14 @@ class MessagesTests(unittest.TestCase):
         unknown = self.messages.explain('setup', RuntimeError('x'), 'en')['message']
         self.assertIn('Whether anything was changed is not known.', unknown)
 
+    def test_the_plugin_name_comes_from_the_context(self):  # standards/coding.md: context instead of globals
+        context = self.messages.MessageContext(plugin='fictional-plugin')
+        for text in (self.messages.gate_message('docs', 'sync', 'en', context), self.messages.write_declined('en', context),
+                     self.messages.render('setup', 'not_configured', FACTS, 'en', context=context)):
+            self.assertIn('/fictional-plugin:setup', text)
+            self.assertNotIn('plugin-manager', text)
+        self.assertFalse(hasattr(self.messages, 'PLUGIN'))
+
     def test_the_language_is_the_requested_one_else_the_saved_one_else_english(self):
         import tempfile, json
         with tempfile.TemporaryDirectory() as tmp:

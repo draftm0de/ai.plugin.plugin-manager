@@ -24,7 +24,8 @@ def main(argv=None, source_root=None, manager_root=None):
     try:
         return _run(argv, source_root, manager_root)
     except messages_base.TextsError:  # unreadable message texts: the emergency message
-        sys.stderr.write(messages_base.render_failure(messages_base.Texts(), 'UNKNOWN', None, messages.PLUGIN, 'setup') + '\n')
+        context = messages.MessageContext()
+        sys.stderr.write(messages_base.render_failure(context.texts, 'UNKNOWN', None, context.plugin, 'setup') + '\n')
         return 1
 
 

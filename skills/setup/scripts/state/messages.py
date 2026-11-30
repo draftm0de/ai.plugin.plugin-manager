@@ -2,7 +2,8 @@
 
 The wording is data in skills/_shared/messages (R30); the layout lives only in the managed
 skills/_shared/scripts/messages_base.py (render_failure). The entry files put that folder on the import path. Every
-function takes the texts as an optional context; without one the texts of this plugin are read. No state, and no file
+function that builds wording takes one optional context (the texts and the name of the running plugin); without one the
+default context of this plugin is created. No state, and no file
 access except those texts and the optional operator language. A failure with a known code gets its wording, anything
 else the "cause not known" wording; the raw error text is only returned as detail."""
 import json
@@ -12,7 +13,6 @@ import messages_base
 
 LANGUAGES = messages_base.LANGUAGES
 pick = messages_base.pick_language
-PLUGIN = messages_base.plugin_name_from(messages_base.__file__)  # read from plugin.json, never a constant
 
 # the actions of the person a message can name
 ACTIONS = ('setup', 'docs', 'modify', 'verify')
@@ -25,34 +25,40 @@ FILE_CODES = ('no_decision', 'stale_decision')  # their {path} is the file, not 
 CONFLICT_CODES = {'no_decision': 'no_decision', 'stale_decision': 'stale_decision', 'template_base': 'template_base', 'not_fresh': 'other_content', 'config_format': 'unsupported_format', 'not_configured': 'not_configured'}
 
 
-def _texts(texts):
-    return texts or messages_base.Texts()
+class MessageContext:
+    """What a message is built from: the texts and the name of the running plugin. The default context reads both from the
+    plugin this package belongs to (the name from its plugin.json); code callers, tests included, pass their own."""
+
+    def __init__(self, texts=None, plugin=None):
+        self.texts = texts or messages_base.Texts()
+        self.plugin = plugin or messages_base.plugin_name_from(messages_base.__file__)
 
 
-def write_request(entries, language=None, texts=None):
+def write_request(entries, language=None, context=None):
     """The question naming every file that is about to be written; `entries` are (path, create|change|delete)."""
     if not entries:
         return None
-    words = _texts(texts).section('write', pick(language))
+    words = (context or MessageContext()).texts.section('write', pick(language))
     lines = ['* %s (%s)' % (path, words[action]) for path, action in sorted(entries)]
     return '\n\n'.join((words['ask'], '\n'.join(lines), words['may']))
 
 
-def write_declined(language=None, texts=None):
-    return _texts(texts).section('write', pick(language))['declined'].format(plugin=PLUGIN)
+def write_declined(language=None, context=None):
+    context = context or MessageContext()
+    return context.texts.section('write', pick(language))['declined'].format(plugin=context.plugin)
 
 
-def write_result(updated=(), created=(), removed=(), language=None, texts=None):
+def write_result(updated=(), created=(), removed=(), language=None, context=None):
     """The files that were written, one list per kind of change; None when nothing was written."""
-    words = _texts(texts).section('write', pick(language))
+    words = (context or MessageContext()).texts.section('write', pick(language))
     blocks = [words[key] + '\n' + '\n'.join('- ' + path for path in sorted(paths))
               for key, paths in (('updated', updated), ('created', created), ('removed', removed)) if paths]
     return '\n\n'.join(blocks) or None
 
 
-def gate_reason(next_state, language=None, texts=None):
+def gate_reason(next_state, language=None, context=None):
     """Why a writing skill stops (the {reason} of gate_closed)."""
-    reasons = _texts(texts).section('gate_reasons', pick(language))
+    reasons = (context or MessageContext()).texts.section('gate_reasons', pick(language))
     return reasons.get(next_state, reasons['stop'])
 
 
@@ -85,15 +91,15 @@ def language_for(root, requested=None):
     return requested if requested in LANGUAGES else pick(saved_language(root))
 
 
-def render_plain(code, facts, language='en', texts=None):
+def render_plain(code, facts, language='en', context=None):
     """Cause and fix in one line, for the text of the exception (not the message to the person)."""
-    texts = _texts(texts)
-    entry = texts.failures(language)[code]
+    context = context or MessageContext()
+    entry = context.texts.failures(language)[code]
     text = entry['cause'] + '; ' + entry['fix']
-    commands = texts.neutral('commands', {}).get(code)
+    commands = context.texts.neutral('commands', {}).get(code)
     if commands:
         text += ': ' + ', '.join('`%s`' % line for line in commands)
-    return text.format_map(_Facts(dict(facts, plugin=PLUGIN)))
+    return text.format_map(_Facts(dict(facts, plugin=context.plugin)))
 
 
 class _Facts(dict):
@@ -101,27 +107,27 @@ class _Facts(dict):
         return '{' + key + '}'
 
 
-def render(action, code, facts=None, language=None, changed=None, stopped=False, texts=None):
+def render(action, code, facts=None, language=None, changed=None, stopped=False, context=None):
     """The finished message in the managed layout. `changed` is one of CHANGED; without it a known cause stopped before
     any write, and for a cause that is not known it is not known whether something changed."""
-    texts, lang, sentence = _texts(texts), pick(language), None
+    context, lang, sentence = context or MessageContext(), pick(language), None
     if changed == 'language':
         try:
-            sentence = texts.section('changed', lang)[changed]
+            sentence = context.texts.section('changed', lang)[changed]
         except (messages_base.TextsError, KeyError):
             pass  # render_failure reports unreadable texts
-    return messages_base.render_failure(texts, code, lang, PLUGIN, action, changed=sentence, stopped=stopped,
+    return messages_base.render_failure(context.texts, code, lang, context.plugin, action, changed=sentence, stopped=stopped,
                                         unsure=changed not in CHANGED and code == 'UNKNOWN', **(facts or {}))
 
 
-def gate_message(action, next_state, language=None, texts=None):
+def gate_message(action, next_state, language=None, context=None):
     """The stop of a writing skill at a closed gate."""
     lang = pick(language)
     try:
-        reason = gate_reason(next_state, lang, texts)
+        reason = gate_reason(next_state, lang, context)
     except (messages_base.TextsError, KeyError):
         reason = ''  # render_failure reports unreadable texts
-    return render(action, 'gate_closed', {'reason': reason}, lang, changed='none', stopped=True, texts=texts)
+    return render(action, 'gate_closed', {'reason': reason}, lang, changed='none', stopped=True, context=context)
 
 
 def classify(error, folder=None):
@@ -137,8 +143,8 @@ def classify(error, folder=None):
     return 'UNKNOWN', {}
 
 
-def explain(action, error, language=None, changed=None, folder=None, texts=None):
+def explain(action, error, language=None, changed=None, folder=None, context=None):
     """Message and technical detail for any error. The detail is for the person only on request."""
     code, facts = classify(error, folder)
-    return {'message': render(action, code, facts, language, changed, texts=texts),
+    return {'message': render(action, code, facts, language, changed, context=context),
             'known': code != 'UNKNOWN', 'code': code, 'detail': str(error)}
