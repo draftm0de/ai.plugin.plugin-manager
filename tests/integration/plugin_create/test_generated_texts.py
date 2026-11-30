@@ -1,4 +1,4 @@
-"""Texts the Manager writes into files come from its message files and templates (R6, R8, R30, R53, R54).
+"""Texts the Manager writes into files come from its message files and templates (R6, R14, R30, R53, R54).
 Expectations are literals; the other texts used to show the source are fictional."""
 import json
 from pathlib import Path
