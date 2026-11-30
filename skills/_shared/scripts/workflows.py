@@ -12,6 +12,8 @@ import sys
 import tempfile
 sys.dont_write_bytecode = True
 SKILL = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SKILL / 'scripts'))
+from messages_base import Texts  # noqa: E402
 
 
 def failure(code, **facts):
@@ -260,15 +262,15 @@ def template_files(kind, root):
     return files
 
 
-def marketplace_start_page(language, filename, title, plugins):
+def marketplace_start_page(language, filename, title, plugins, texts=None):
     """The start page a new marketplace receives, in the expected structure; its texts then belong to the person."""
     from documentation import fill_listings
     text = (SKILL/'templates/documentation/marketplace'/filename).read_text(encoding='utf-8')
-    summary = {'de': 'Dieser Marketplace listet Plugins für Claude und Codex. Füge ihn einmal hinzu und installiere daraus, was du brauchst; wie, steht unter [Installation](docs/de/installation.md).',
-               'en': 'This marketplace lists plugins for Claude and Codex. Add it once and install what you need from it; [Installation](docs/en/installation.md) shows how.'}[language]
+    texts = texts or Texts()
+    summary = texts.section('files', language)['marketplace_summary']
     listed = [(entry.get('displayName') or entry['name'], entry.get('description', ''), entry.get('repository', '')) for entry in plugins]
     text = text.replace('{{TITLE}}', title).replace('{{SUMMARY}}', summary)
-    return fill_listings(text, language, plugins=listed).rstrip('\n') + '\n'
+    return fill_listings(text, language, plugins=listed, texts=texts).rstrip('\n') + '\n'
 
 
 def marketplace_pages(root, config, url):
@@ -533,10 +535,11 @@ def associate(root, marketplace, repository=None, drop_missing_old=False, plugin
                     'Review, commit and push them in their repositories yourself. Nothing was committed, pushed, installed or published.'}
 
 
-def complete_skeleton_documentation(stage, title, marketplace=None):
+def complete_skeleton_documentation(stage, title, marketplace=None, texts=None):
     """Replace the scaffold pages of a newly staged repository by the finished skeleton pages of
     templates/skeleton-docs (real Markdown, same layout as templates/); never touches existing user documentation."""
     from documentation import fill_listings, installation_facts, language_policy, page_layout, skill_page, skills_info, template_text, validate, write_generated_pages
+    texts = texts or Texts()
     policy = language_policy(stage)
     skills = skills_info(sorted(p.parent for p in (stage/'skills').glob('*/SKILL.md')))
     facts = installation_facts(stage, marketplace=marketplace)
@@ -549,17 +552,17 @@ def complete_skeleton_documentation(stage, title, marketplace=None):
         if relative.endswith(('/installation.md', '/skills.md', '/concepts.md', '/development.md', '/files.md')):
             continue  # generated below
         text = template_text(template, policy, base=SKILL/'templates/skeleton-docs')
-        pending = 'Noch nicht implementiert.' if language == 'de' else 'Not implemented yet.'
+        pending = texts.section('files', language)['not_implemented']
         (stage/relative).parent.mkdir(parents=True, exist_ok=True)
-        text = fill_listings(text.replace('{{TITLE}}', title), language, skills, section_text=pending)
+        text = fill_listings(text.replace('{{TITLE}}', title), language, skills, section_text=pending, texts=texts)
         (stage/relative).write_text(text, encoding='utf-8')
     for language in policy['languages']:
-        pending = 'Noch nicht implementiert.' if language == 'de' else 'Not implemented yet.'
+        pending = texts.section('files', language)['not_implemented']
         for number, (name, _) in enumerate(skills, 1):
             target = stage/'docs'/language/'skills'/(name + '.md')
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(skill_page(name, number, policy, language, base=SKILL/'templates/skeleton-docs', text=pending), encoding='utf-8')
-    write_generated_pages(stage, policy, facts, unknown=True)  # a new repository states what is open
+    write_generated_pages(stage, policy, facts, unknown=True, texts=texts)  # a new repository states what is open
     errors = validate(stage)
     if errors:
         raise ValueError('Skeleton documentation validation failed: ' + '; '.join(errors))
@@ -604,7 +607,7 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
     if root == market or root.is_relative_to(market) or market.is_relative_to(root):
         raise ValueError('Use separate plugin and marketplace repositories')
     identity(name, display_name)
-    description = description or "Unimplemented plugin skeleton; domain requirements are pending."
+    description = description or Texts().neutral('skeleton_description')
     from licensing import plan as license_plan, document
     license_decision = license_plan(root, license, license_file, copyright_year, copyright_holder)
     if not root.exists():
@@ -631,7 +634,8 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
         stage = Path(directory).resolve()/'plugin'
         stub = Path(directory).resolve()/'source'/name
         stub.mkdir(parents=True)
-        (stub/"SKILL.md").write_text("---\nname: " + name + "\ndescription: Unimplemented plugin skeleton; no domain behavior is available.\n---\n\n# Plugin skeleton\n\nBefore any interaction, read and follow `../_shared/references/operator-language.md`.\n\n<!-- plugin-skeleton: unimplemented -->\n\nThis is a nonfunctional development skeleton. Do not perform domain actions or claim capabilities. Read SCOPE.md in the source repository and clarify requirements before implementing. Remove the skeleton marker only after implementing and reviewing the agreed behavior.\n")
+        (stub/"SKILL.md").write_text((SKILL/'templates/skeleton-skill/entry.md').read_text(encoding='utf-8')
+                                     .replace('{{SKILL_NAME}}', name), encoding='utf-8')
         scaffold_plugin(stub, stage, languages, default_language, origin, author, name)
         manifest = read(stage/'plugin.json')
         manifest['description'] = description

@@ -9,6 +9,7 @@ import sys
 sys.dont_write_bytecode = True
 
 from documentation import SKILL, inspect, scaffold, validate
+from messages_base import Texts
 from repository_policy import hygiene, python_payload
 
 UNSAFE = {'.local', '.env', '.git', '.tmp', '.DS_Store', '__pycache__', 'node_modules', 'dist'}
@@ -197,7 +198,7 @@ def scaffold_plugin(source, output, languages=None, default_language=None, repos
             if path.suffix in ('.pem','.key'):
                 raise ValueError(f'Private key-like file in source: {relative}')
             files[str(Path('skills') / name / relative)] = path.read_bytes()
-    manifest = {'$schema': 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', 'name': plugin_name, 'description': f'Plugin bundling the {name} skill.',
+    manifest = {'$schema': 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', 'name': plugin_name, 'description': Texts().neutral('skeleton_description'),
                 'extensions': {'io.draftmode.distribution': {'skillRoot': 'skills', 'catalogs': False}}}
     if repository:
         if not re.fullmatch(r'https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repository):

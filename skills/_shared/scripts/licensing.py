@@ -44,20 +44,19 @@ def plan(root, license_id, license_file, copyright_year, copyright_holder):
             'file': existing[0].name if existing else 'LICENSE', 'content': content}
 
 
-def document(stage, decision):
+def record(decision, templates=TEMPLATES):
+    """The text of docs/license.md for a decision, from its template."""
+    name = 'record.md' if decision['identifier'] else 'record-deferred.md'
+    text = (templates/name).read_text(encoding='utf-8')
+    return text.replace('{{IDENTIFIER}}', decision['identifier'] or '').replace('{{FILE}}', decision['file'] or '')
+
+
+def document(stage, decision, templates=TEMPLATES):
     """Persist the decision once in docs/license.md; no start page gets a license line."""
-    selected = decision['identifier']
-    if selected:
-        lines = [f'# License / Lizenz\n\n{selected}: [License text / Lizenztext](../{decision["file"]}).',
-                 'The selected license file is present. / Die gewählte Lizenzdatei ist vorhanden.']
-    else:
-        lines = ['# License / Lizenz',
-                 'The licensing decision was explicitly deferred; no license is granted by this scaffold. / '
-                 'Die Lizenzentscheidung wurde ausdrücklich vertagt; dieses Gerüst erteilt keine Lizenz.']
-    (stage/'docs/license.md').write_text('\n\n'.join(lines) + '\n')
+    (stage/'docs/license.md').write_text(record(decision, templates), encoding='utf-8')
 
 
-def check(root, decision):
+def check(root, decision, templates=TEMPLATES):
     import json
     errors = []
     for name in ('plugin.json', '.claude-plugin/plugin.json'):
@@ -69,13 +68,12 @@ def check(root, decision):
             errors.append('Selected license file missing or changed')
     elif any((root/name).exists() for name in ('LICENSE', 'LICENSE.md', 'LICENSE.txt')):
         errors.append('Deferred decision conflicts with an existing license file')
-    record = root/'docs/license.md'
-    if not record.is_file() or record.is_symlink():
+    page = root/'docs/license.md'
+    if not page.is_file() or page.is_symlink():
         errors.append('Persistent licensing decision missing')
     else:
-        text = record.read_text()
-        expected = (f'{decision["identifier"]}: [License text / Lizenztext](../{decision["file"]})'
-                    if decision['identifier'] else 'The licensing decision was explicitly deferred')
+        text = page.read_text(encoding='utf-8')
+        expected = record(decision, templates).split('\n\n')[1].strip()  # the paragraph that states the decision
         if expected not in text:
             errors.append('Persistent licensing decision differs')
     return {'status': decision['status'], 'identifier': decision['identifier'],

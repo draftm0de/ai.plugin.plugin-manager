@@ -22,8 +22,10 @@ Managed by the plugin manager and identical in every plugin. Do not edit it here
   (`plugin_name_from` of the managed `messages_base.py`); it is never a constant in the code, so that renaming the plugin
   changes nothing else.
 - Shared scripts are code, never part of the context.
-- Wording a person reads is data in static files, loaded through the context, never a constant in code (see
-  `messages.md`).
+- Wording a person reads is data in static files, loaded through the context, never a constant in code. This covers
+  messages and answers (see `messages.md`) and every sentence or word the code writes into a file: a whole text is a
+  template file, a sentence or word the code inserts stands in the text file of each language. Format is not wording and
+  may stay in code: file and field names, Markdown marks, call forms and patterns a check compares against.
 
 ## Data and formats
 

@@ -326,5 +326,12 @@
         "das Logo assets/icon.png ist nicht eingebunden"
       ]
     ]
+  },
+  "files": {
+    "marketplace_summary": "Dieser Marketplace listet Plugins für Claude und Codex. Füge ihn einmal hinzu und installiere daraus, was du brauchst; wie, steht unter [Installation](docs/de/installation.md).",
+    "not_implemented": "Noch nicht implementiert.",
+    "more": "Mehr dazu",
+    "not_set": "(noch nicht festgelegt)",
+    "wanted_plugin": "das gewünschte Plugin"
   }
 }

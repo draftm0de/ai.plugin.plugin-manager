@@ -55,7 +55,10 @@ Acceptance: `create --kind plugin` requires an explicit license identifier or ex
 Source: skills/_shared/scripts/licensing.py
 Source: skills/_shared/scripts/workflows.py
 Source: skills/setup/flows/configure.md
+Source: skills/_shared/templates/licenses/record.md
+Source: skills/_shared/templates/licenses/record-deferred.md
 Test: tests/integration/plugin_create/test_licensing.py
+Test: tests/integration/plugin_create/test_generated_texts.py
 
 ## R7: Repeated creation detects existing products before license validation
 
@@ -74,8 +77,11 @@ Acceptance: `create --kind plugin` creates only a new nonfunctional skeleton. It
 Source: skills/_shared/scripts/workflows.py
 Source: skills/setup/flows/configure.md
 Source: skills/_shared/references/workflows.md
+Source: skills/_shared/templates/skeleton-skill/entry.md
+Source: skills/_shared/messages/plugin/neutral.json
 Test: tests/integration/plugin_create/test_workflows.py
 Test: tests/behavior/plugin_create_acceptance.md
+Test: tests/integration/plugin_create/test_generated_texts.py
 
 ## R9: Project-scoped operator language for generated plugins
 
@@ -333,6 +339,7 @@ Test: tests/contracts/payload/test_payload_complete.py
 Test: tests/unit/messages/test_messages_base.py
 Test: tests/integration/operator_language/test_cli.py
 Test: tests/unit/operator_language/test_validation.py
+Test: tests/integration/plugin_create/test_generated_texts.py
 
 ## R31: Model tests of a plugin: the managed runner and its own runners
 
@@ -565,8 +572,11 @@ Acceptance: The docs skill selects the languages, runs the helper, which writes 
 Source: skills/docs/SKILL.md
 Source: skills/docs/references/workflow.md
 Source: skills/_shared/scripts/documentation.py
+Source: skills/_shared/messages/plugin/de.json
+Source: skills/_shared/messages/plugin/en.json
 Test: tests/contracts/verify/test_ci_checks.py
 Test: tests/integration/update/test_docs_result.py
+Test: tests/integration/plugin_create/test_generated_texts.py
 
 ## R54: The documentation of a marketplace
 
@@ -576,8 +586,11 @@ Source: skills/_shared/templates/documentation/marketplace/docs/de/installation.
 Source: skills/_shared/templates/documentation/marketplace/docs/de/development.md
 Source: skills/_shared/scripts/verify/docs.py
 Source: skills/_shared/scripts/workflows.py
+Source: skills/_shared/messages/plugin/de.json
+Source: skills/_shared/messages/plugin/en.json
 Test: tests/integration/update/test_marketplace_docs.py
 Test: tests/integration/marketplace_create/test_workflows.py
+Test: tests/integration/plugin_create/test_generated_texts.py
 
 
 ## R55: Fixed questions and terms

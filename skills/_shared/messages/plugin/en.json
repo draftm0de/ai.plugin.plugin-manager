@@ -227,5 +227,12 @@
     "introduction": "introduction",
     "plain_warnings": {},
     "warnings": []
+  },
+  "files": {
+    "marketplace_summary": "This marketplace lists plugins for Claude and Codex. Add it once and install what you need from it; [Installation](docs/en/installation.md) shows how.",
+    "not_implemented": "Not implemented yet.",
+    "more": "More",
+    "not_set": "(not set yet)",
+    "wanted_plugin": "the plugin you want"
   }
 }
