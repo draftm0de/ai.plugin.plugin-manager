@@ -446,6 +446,15 @@ def state_helper():
     return state
 
 
+def check_distribution(root):
+    """Name the cause of an unsupported distribution key to the person; the structure check rejects it as well."""
+    path = root/'plugin.json'
+    extensions = read(path, {}).get('extensions', {})
+    other = sorted(key for key in extensions if key.endswith('.distribution') and key != 'io.draftmode.distribution')
+    if other:
+        raise failure('unsupported_distribution', path=path, key=', '.join(other))
+
+
 def load_evidence(root, plugin):
     """Valid configuration evidence (schema 2) of the running plugin through the central helper, as ValueError."""
     helper = state_helper()
@@ -473,6 +482,7 @@ def associate(root, marketplace, repository=None, drop_missing_old=False, plugin
     if not kinds[evidence['kind']]['requires_marketplace']:
         raise ValueError('Only a plugin belongs to a marketplace; this workpackage is configured as ' + evidence['kind'])
     verifier = module(SKILL/'scripts/verify/__init__.py', 'trusted_verify')
+    check_distribution(root)
     verifier.plugin(root)
     manifest = read(root/'plugin.json')
     if repository_url(manifest['repository']) != origin:

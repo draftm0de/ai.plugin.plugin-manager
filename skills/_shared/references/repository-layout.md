@@ -42,7 +42,6 @@ Read `references/release-distribution.md`.
 ## No embedded plugins
 
 - Every plugin, the Plugin Manager included, has its own repository; a marketplace embeds none and owns only its catalogs.
-- Do not modify the earlier zyris.skill.manager repository.
 
 ## Prerequisites and local checkout semantics
 

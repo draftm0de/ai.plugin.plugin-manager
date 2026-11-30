@@ -123,7 +123,7 @@ class AuditTests(unittest.TestCase):
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 (self.output / 'skills').rename(destination)
                 manifest = json.loads(manifest_path.read_text())
-                manifest['extensions']['io.zyris.distribution']['skillRoot'] = location
+                manifest['extensions']['io.draftmode.distribution']['skillRoot'] = location
                 manifest_path.write_text(json.dumps(manifest))
                 before = {str(p): p.read_bytes() for p in self.output.rglob('*') if p.is_file()}
                 report = audit.audit(self.output)

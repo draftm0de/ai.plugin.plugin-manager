@@ -26,7 +26,7 @@ class PluginPayloadTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text)
             (root / 'plugin.json').write_text(json.dumps({'name': 'fictional', 'description': 'Fictional',
-                'extensions': {'io.zyris.distribution': {'skillRoot': 'skills', 'catalogs': False}}}))
+                'extensions': {'io.draftmode.distribution': {'skillRoot': 'skills', 'catalogs': False}}}))
             previous = payload_module.ROOT
             self.addCleanup(setattr, payload_module, 'ROOT', previous)
             payload_module.ROOT = root

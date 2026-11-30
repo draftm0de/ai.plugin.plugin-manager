@@ -30,7 +30,7 @@
         ]
       }
     },
-    "io.zyris.distribution": {
+    "io.draftmode.distribution": {
       "skillRoot": "skills",
       "files": {
         "README.md": "skills/_shared/templates/package/README.md",

@@ -85,6 +85,12 @@ CATALOGUE = {
         'de': ('die Datei {path} ein Format hat, das diese Version nicht liest',
                'verschiebe die Datei oder benenne sie um (der Manager wandelt sie nie um und löscht sie nie)'),
     },
+    'unsupported_distribution': {
+        'en': ('the file {path} uses the entry {key}, which this version does not read',
+               'rename that entry in the file to io.draftmode.distribution and leave its content as it is'),
+        'de': ('die Datei {path} den Eintrag {key} verwendet, den diese Version nicht liest',
+               'benenne diesen Eintrag in der Datei in io.draftmode.distribution um und lass seinen Inhalt unverändert'),
+    },
     'not_configured': {
         'en': ('this folder is not configured yet', 'run /plugin-manager:setup (in Codex: $plugin-manager:setup) first'),
         'de': ('dieser Ordner noch nicht konfiguriert ist', 'führe zuerst /plugin-manager:setup (in Codex: $plugin-manager:setup) aus'),

@@ -31,7 +31,7 @@ class SharedInstallerTests(SharedInstallerTestsFixture, unittest.TestCase):
                 self.manifest['version'] = '1.0.0'
             else:
                 shutil.copytree(self.root/'skills', self.root/'custom/skills')
-                self.manifest['extensions']['io.zyris.distribution']['skillRoot'] = 'custom/skills'
+                self.manifest['extensions']['io.draftmode.distribution']['skillRoot'] = 'custom/skills'
             self.write_manifest()
             with patch.object(packaging, 'ROOT', self.root), self.assertRaises(ValueError):
                 packaging.payload()
@@ -61,8 +61,20 @@ class SharedInstallerTests(SharedInstallerTestsFixture, unittest.TestCase):
         self.assertNotIn('version', json.loads(catalog.read_text()))
 
 
+    def test_another_distribution_key_is_rejected_before_any_write(self):  # R1
+        self.manifest['extensions'] = {'io.example.distribution': {'skillRoot': 'skills'}}
+        self.write_manifest()
+        before = {str(p): p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        with patch.object(engine, 'ROOT', self.root), patch.object(packaging, 'ROOT', self.root):
+            for call in (engine.configuration, engine.repository_metadata, packaging.payload,
+                         lambda: engine.repository_files(self.manifest)):
+                with self.assertRaisesRegex(ValueError, 'Unsupported distribution key in plugin.json: io.example.distribution'):
+                    call()
+        self.assertEqual(before, {str(p): p.read_bytes() for p in self.root.rglob('*') if p.is_file()})
+
+
     def test_different_marketplace_name_is_rejected(self):
-        self.manifest['extensions']['io.zyris.distribution']['marketplace'] = 'another-marketplace'
+        self.manifest['extensions']['io.draftmode.distribution']['marketplace'] = 'another-marketplace'
         self.write_manifest()
         with patch.object(engine, 'ROOT', self.root):
             with self.assertRaisesRegex(ValueError, 'Unsupported distribution'):
@@ -78,11 +90,11 @@ class SharedInstallerTests(SharedInstallerTestsFixture, unittest.TestCase):
                 source = self.root / relative
                 source.parent.mkdir(parents=True, exist_ok=True)
                 source.write_text('Fictional local output')
-                self.manifest['extensions']['io.zyris.distribution']['files'] = {'assets/leak.txt': relative}
+                self.manifest['extensions']['io.draftmode.distribution']['files'] = {'assets/leak.txt': relative}
                 self.write_manifest()
                 with self.assertRaisesRegex(ValueError, 'Generated/local'):
                     engine.configuration(self.root)
-        self.manifest['extensions']['io.zyris.distribution']['files'] = {'dist/leak.txt': 'plugin.json'}
+        self.manifest['extensions']['io.draftmode.distribution']['files'] = {'dist/leak.txt': 'plugin.json'}
         self.write_manifest()
         with self.assertRaisesRegex(ValueError, 'Generated/local'):
             engine.configuration(self.root)
@@ -91,7 +103,7 @@ class SharedInstallerTests(SharedInstallerTestsFixture, unittest.TestCase):
     def test_manifest_paths_and_identity_are_validated(self):
         with patch.object(engine,'ROOT',self.root), patch.object(packaging,'ROOT',self.root):
             for cfg in ({'skillRoot':'../external'},{'skillRoot':'skills','files':{'../escape':'plugin.json'}},{'skillRoot':'skills','files':{'plugin.json':'plugin.json'}}):
-                self.manifest['extensions']['io.zyris.distribution']=cfg;self.write_manifest()
+                self.manifest['extensions']['io.draftmode.distribution']=cfg;self.write_manifest()
                 with self.assertRaises(ValueError):packaging.payload()
             self.manifest['name']='../bad';self.write_manifest()
             with self.assertRaises(ValueError):engine.configuration()

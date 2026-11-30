@@ -46,7 +46,7 @@
       "executable": false
     },
     "scripts/plugin.py": {
-      "sha256": "50c43c6e2ba1a2c8c3733a2620f6501cb2ce1f4388467678adc075ac41dd4cde",
+      "sha256": "b05895d138665131e744bdf33a358d3c5c4976ff7035db54c5a324a1736dead7",
       "executable": false
     },
     "scripts/run_tests.py": {
@@ -78,7 +78,7 @@
       "executable": false
     },
     "scripts/verify/structure.py": {
-      "sha256": "8b3bf773ff392b02545df1bc1bc908470eef07f56009e458ae35d0aea2801841",
+      "sha256": "9975841a9daf948e0c6b0de96be311e7754b11a7bca3d0af55b64ca2b280d20c",
       "executable": false
     },
     "skills/_shared/references/operator-language-helper.md": {

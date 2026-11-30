@@ -48,12 +48,27 @@ class ConfigureWorkflowTests(WorkflowFixture, unittest.TestCase):
         self.create_configured()
         path = self.plugin/'plugin.json'; original = json.loads(path.read_text())
         for invalid in ({'marketplace':'new-plugin'}, {'bogus':1}, {'catalogs':0}, {'files':'invalid'}, {'files':{'../escape':'plugin.json'}}):
-            value = json.loads(json.dumps(original)); value['extensions']['io.zyris.distribution'] = invalid
+            value = json.loads(json.dumps(original)); value['extensions']['io.draftmode.distribution'] = invalid
             path.write_text(json.dumps(value))
             before = {str(p):p.read_bytes() for base in (self.plugin,self.market) for p in base.rglob('*') if p.is_file()}
             with self.assertRaisesRegex(ValueError, 'Unsupported distribution|Distribution files|Unsafe or reserved'):
                 flow.associate(self.plugin,self.market)
             self.assertEqual(before, {str(p):p.read_bytes() for base in (self.plugin,self.market) for p in base.rglob('*') if p.is_file()})
+
+    def test_another_distribution_key_is_named_and_nothing_is_written(self):
+        """R1: an unsupported key is never ignored; associate and modify name it before any write."""
+        self.create_configured()
+        path = self.plugin/'plugin.json'; value = json.loads(path.read_text())
+        value['extensions']['io.example.distribution'] = value['extensions'].pop('io.draftmode.distribution', {'skillRoot': 'skills'})
+        path.write_text(json.dumps(value))
+        before = {str(p):p.read_bytes() for base in (self.plugin,self.market) for p in base.rglob('*') if p.is_file()}
+        modify = flow.module(ROOT/'skills/modify/scripts/modify.py', 'modify_under_test')
+        for call in (lambda: flow.associate(self.plugin,self.market), lambda: modify.modify(self.plugin, description='Changed')):
+            with self.assertRaises(ValueError) as raised:
+                call()
+            self.assertEqual('unsupported_distribution', raised.exception.code)
+            self.assertIn('io.example.distribution', str(raised.exception))
+        self.assertEqual(before, {str(p):p.read_bytes() for base in (self.plugin,self.market) for p in base.rglob('*') if p.is_file()})
 
     def test_second_marketplace_requires_the_explicit_change(self):
         """R21: a plugin belongs to exactly one marketplace; association_files (creation) never adds a second one."""

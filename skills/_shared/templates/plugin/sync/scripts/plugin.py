@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG_KEY = 'io.zyris.distribution'
+CONFIG_KEY = 'io.draftmode.distribution'
 
 
 def strict_json(text):
@@ -50,6 +50,15 @@ def source_path(root, relative):
     return path
 
 
+def distribution(manifest):
+    """The distribution configuration. Another `*.distribution` key is an unsupported format, never ignored."""
+    extensions = manifest.get('extensions', {})
+    other = sorted(key for key in extensions if key.endswith('.distribution') and key != CONFIG_KEY)
+    if other:
+        raise ValueError('Unsupported distribution key in plugin.json: ' + ', '.join(other) + '; only ' + CONFIG_KEY + ' is read')
+    return extensions.get(CONFIG_KEY, {})
+
+
 def configuration(root=None):
     root = Path(root) if root is not None else ROOT
     manifest = strict_json(read_file(root / 'plugin.json'))
@@ -64,7 +73,7 @@ def configuration(root=None):
         raise ValueError('Plugin description is required')
     if not isinstance(manifest.get('extensions', {}), dict):
         raise ValueError('extensions must be an object')
-    config = manifest.get('extensions', {}).get(CONFIG_KEY, {})
+    config = distribution(manifest)
     if not isinstance(config, dict) or set(config) - {'skillRoot', 'files', 'catalogs'}:
         raise ValueError('Unsupported distribution configuration')
     if not isinstance(config.get('catalogs', True), bool):
@@ -109,7 +118,7 @@ def repository_files(manifest=None):
     if 'version' in manifest:
         raise ValueError('Repository distribution follows commits; remove version from plugin.json')
     name = manifest['name']
-    config = manifest.get('extensions', {}).get(CONFIG_KEY, {})
+    config = distribution(manifest)
     market = name
     if 'marketplace' in config:
         raise ValueError('Unsupported distribution configuration: marketplace')

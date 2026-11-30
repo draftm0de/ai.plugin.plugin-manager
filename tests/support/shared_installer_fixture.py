@@ -31,7 +31,7 @@ class SharedInstallerTestsFixture:
         source.mkdir(parents=True)
         (source / 'SKILL.md').write_text('---\nname: fictional-skill\ndescription: Fictional test\n---\n# Test')
         self.manifest = {'name':'fictional-product', 'repository':'https://github.com/example/fictional-product','description':'Fictional plugin',
-            'extensions': {'io.zyris.distribution':{'skillRoot':'skills'}}}
+            'extensions': {'io.draftmode.distribution':{'skillRoot':'skills'}}}
         self.write_manifest()
         self.market = attach(self.root)
         subprocess.run([sys.executable, '-B', 'scripts/marketplace.py', 'sync'], cwd=self.market, check=True, capture_output=True)

@@ -18,7 +18,11 @@ def plugin(root):
         raise ValueError('Repository plugin manifests must not pin a version')
     if not isinstance(manifest.get('description'), str) or not manifest['description'].strip():
         raise ValueError('Plugin description is missing')
-    distribution = manifest.get('extensions', {}).get('io.zyris.distribution', {})
+    extensions = manifest.get('extensions', {})
+    other = sorted(key for key in extensions if key.endswith('.distribution') and key != 'io.draftmode.distribution')
+    if other:
+        raise ValueError('Unsupported distribution key in plugin.json: ' + ', '.join(other) + '; only io.draftmode.distribution is read')
+    distribution = extensions.get('io.draftmode.distribution', {})
     if (not isinstance(distribution, dict) or set(distribution) - {'skillRoot', 'files', 'catalogs'}
             or not isinstance(distribution.get('catalogs', False), bool)):
         raise ValueError('Unsupported distribution configuration')

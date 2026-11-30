@@ -30,7 +30,7 @@ class LocalPluginTests(unittest.TestCase):
             (path / 'skills/example').mkdir(parents=True)
             (path / 'skills/example/SKILL.md').write_text('---\nname: example\ndescription: Fictional.\n---\n# Example\n')
             (path / 'plugin.json').write_text(json.dumps({'name': name, 'description': 'Fictional', 'repository': repository,
-                'extensions': {'io.zyris.distribution': {'skillRoot': 'skills', 'catalogs': False}}}))
+                'extensions': {'io.draftmode.distribution': {'skillRoot': 'skills', 'catalogs': False}}}))
             entries.append({'name': name, 'displayName': name, 'description': 'Fictional', 'repository': repository + '.git'})
         (self.root / 'marketplace.json').write_text(json.dumps(
             {'name': 'fictional-market', 'displayName': 'Fictional Market', 'owner': {'name': 'Fixture'}, 'plugins': entries}))

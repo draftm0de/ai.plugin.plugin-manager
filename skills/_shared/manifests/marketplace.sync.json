@@ -34,7 +34,7 @@
       "executable": false
     },
     "scripts/plugin_payload.py": {
-      "sha256": "dcfae767d3c354e8320feb84142e7c9f1a06adeb951ee271e8c312f2c9599ec1",
+      "sha256": "b2c381f272f2f21bff43063196225bc75b428b7b93393c88f2a177b2148043aa",
       "executable": false
     },
     "scripts/run_tests.py": {
@@ -58,7 +58,7 @@
       "executable": false
     },
     "scripts/verify/structure.py": {
-      "sha256": "8b3bf773ff392b02545df1bc1bc908470eef07f56009e458ae35d0aea2801841",
+      "sha256": "9975841a9daf948e0c6b0de96be311e7754b11a7bca3d0af55b64ca2b280d20c",
       "executable": false
     },
     "tests/README.md": {
@@ -66,7 +66,7 @@
       "executable": false
     },
     "tests/contracts/test_local_plugins.py": {
-      "sha256": "e6cb9786c61a7b9f4b488845bb38cdc1d697d50de4aedda4a975d99f4aaecdc6",
+      "sha256": "c616f4ed3082cdc17de9a207cb79b13b35dbcc634fb70aee4c3fa8bb7170f940",
       "executable": false
     },
     "tests/contracts/test_marketplace_catalogs.py": {
@@ -74,7 +74,7 @@
       "executable": false
     },
     "tests/contracts/test_plugin_payload.py": {
-      "sha256": "f977bbff456bde97d023baefa3279766451be40f43e51831844b4c88e613ff41",
+      "sha256": "c3de3e9e4780f32a6eba947cc6d0c54dcd825d5278a52061bf6cc97acf00f103",
       "executable": false
     },
     "tests/contracts/test_run_tests.py": {

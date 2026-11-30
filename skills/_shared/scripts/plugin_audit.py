@@ -55,7 +55,10 @@ def audit(root):
     portable = root / 'plugin.json'
     if portable.is_file():
         try:
-            config = json.loads(portable.read_text()).get('extensions', {}).get('io.zyris.distribution', {})
+            extensions = json.loads(portable.read_text()).get('extensions', {})
+            layout_issues.extend('Unsupported distribution key ' + key for key in sorted(extensions)
+                                 if key.endswith('.distribution') and key != 'io.draftmode.distribution')
+            config = extensions.get('io.draftmode.distribution', {})
             if config.get('skillRoot', 'skills') != 'skills':
                 layout_issues.append('skillRoot must be skills')
         except (ValueError, AttributeError):
@@ -195,7 +198,7 @@ def scaffold_plugin(source, output, languages=None, default_language=None, repos
                 raise ValueError(f'Private key-like file in source: {relative}')
             files[str(Path('skills') / name / relative)] = path.read_bytes()
     manifest = {'$schema': 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', 'name': plugin_name, 'description': f'Plugin bundling the {name} skill.',
-                'extensions': {'io.zyris.distribution': {'skillRoot': 'skills', 'catalogs': False}}}
+                'extensions': {'io.draftmode.distribution': {'skillRoot': 'skills', 'catalogs': False}}}
     if repository:
         if not re.fullmatch(r'https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repository):
             raise ValueError('Repository must be a GitHub repository URL')

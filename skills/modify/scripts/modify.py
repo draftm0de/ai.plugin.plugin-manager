@@ -88,6 +88,7 @@ def available_marketplace(root, evidence):
 
 def modify_plugin(root, evidence, name, display_name, description, plugin, dry_run=False):
     verifier = flow.module(flow.SKILL / 'scripts/verify/__init__.py', 'trusted_verify')
+    flow.check_distribution(root)
     verifier.plugin(root)
     manifest = flow.read(root / 'plugin.json')
     if manifest['name'] != evidence['artifact']:

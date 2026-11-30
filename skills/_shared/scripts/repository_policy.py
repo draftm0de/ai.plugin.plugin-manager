@@ -46,7 +46,7 @@ def hygiene(root):
                     errors.append('Symlink ignore file: '+str(path.relative_to(root)))
                 else:
                     rules.append(path)
-        with tempfile.TemporaryDirectory(prefix='zyris-ignore-') as td:
+        with tempfile.TemporaryDirectory(prefix='policy-ignore-') as td:
             temp = Path(td)
             result = git(temp, 'init', '--quiet', '--template=')
             if result.returncode:

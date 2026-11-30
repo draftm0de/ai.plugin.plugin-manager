@@ -1,4 +1,4 @@
-# Common ZYRIS local and generated files (all directory depths).
+# Common local and generated files (all directory depths).
 .DS_Store
 .idea/
 .tmp/
