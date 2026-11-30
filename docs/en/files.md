@@ -100,6 +100,7 @@ In a plugin the synced files provide shared rules, checks and CI. `skills/_share
 │           └── operator_language.py
 ├── tests/
 │   ├── behavior/
+│   │   ├── model_call.py
 │   │   └── run_cases.py
 │   ├── contracts/
 │   │   └── test_operator_language.py

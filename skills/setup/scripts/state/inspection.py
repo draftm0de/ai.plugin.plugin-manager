@@ -20,13 +20,13 @@ def inspect(ctx, root, requested_language):
         try:
             language.validate_language(requested_language)
         except ValueError as exc:
-            raise Conflict(LANGUAGE_PATH, str(exc)) from exc
+            raise Conflict(LANGUAGE_PATH, str(exc), getattr(exc, 'code', None)) from exc
     templates = template_sources.load_templates(ctx)
     fsafe.check_chain(root, '.project', 'dir')
     try:
         preference = language.preference(root)
     except (ValueError, OSError) as exc:  # includes corrupt JSON (JSONDecodeError)
-        raise Conflict(LANGUAGE_PATH, str(exc)) from exc
+        raise Conflict(LANGUAGE_PATH, str(exc), getattr(exc, 'code', None)) from exc
     if requested_language and preference['operator_language'] not in (None, requested_language):
         raise Conflict(LANGUAGE_PATH, 'Operator language is already ' + preference['operator_language']
                        + '; changing it is not part of setup')

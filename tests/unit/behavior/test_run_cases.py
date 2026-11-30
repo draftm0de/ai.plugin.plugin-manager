@@ -54,6 +54,7 @@ class GradingTests(unittest.TestCase):
             (plugin / 'tests/behavior').mkdir(parents=True)
             copy = plugin / 'tests/behavior/run_cases.py'
             copy.write_bytes(RUNNER.read_bytes())
+            copy.with_name('model_call.py').write_bytes(RUNNER.with_name('model_call.py').read_bytes())
             result = subprocess.run([sys.executable, '-B', str(copy), '--list'], capture_output=True, text=True)
             self.assertEqual((0, True), (result.returncode, 'NOT RUN' in result.stdout))
             (plugin / 'tests/fixtures/skills').mkdir(parents=True)

@@ -19,6 +19,7 @@ class SkillEntrypointTests(unittest.TestCase):
             text = path.read_text()
             self.assertEqual(path.parent.name, re.search(r'^name: (.+)$', text, re.M)[1])
             self.assertIn('../_shared/WORKFLOWS.md', text)
+            self.assertIn('../_shared/references/operator-language.md', text, path)  # every public skill loads the language rules (R9)
             for relative in re.findall(r'`(\.\./_shared/[^`]+)`', text):
                 self.assertTrue((path.parent/relative.split(' ', 1)[0]).is_file(), relative)
         self.assertFalse((root/'skills/_shared/SKILL.md').exists())

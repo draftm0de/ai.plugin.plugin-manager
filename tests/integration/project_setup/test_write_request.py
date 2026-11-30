@@ -5,6 +5,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'skills/setup/scripts'))
+sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
 from state import messages, reporting  # noqa: E402
 
 

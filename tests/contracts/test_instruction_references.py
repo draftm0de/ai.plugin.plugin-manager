@@ -5,7 +5,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 SHARED = ROOT / 'skills/_shared'
-SCRIPT = re.compile(r'[\w./<>{},-]*\.py\b')
+SCRIPT = re.compile(r'[\w./<>{},*-]*\.py\b')
 
 
 def instruction_files():
@@ -16,7 +16,7 @@ def instruction_files():
 
 def exists(name, file):
     name = name.replace('<plugin-root>/', '')
-    if '<' in name or '{' in name or name.startswith('/path/to/'):
+    if '<' in name or '{' in name or '*' in name or name.startswith('/path/to/'):
         return True  # a placeholder, not a file name
     if '/' not in name:
         return any((ROOT / 'skills').rglob(name)) or any((ROOT / 'scripts').rglob(name))

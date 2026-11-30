@@ -10,6 +10,7 @@ Detect plugin or marketplace structure and report production-readiness gaps. Dis
 ## Read first
 
 - `../_shared/WORKFLOWS.md` for the rules every action shares; the rules of this action are here.
+- `../_shared/references/operator-language.md` for the language of everything the person reads, with TARGET as the project. verify is read-only: call the helper without `--set`.
 
 ## Start
 

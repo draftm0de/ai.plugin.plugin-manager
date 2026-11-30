@@ -68,9 +68,14 @@ class StandardsTests(unittest.TestCase):
             self.assertIn(case, text)
         self.assertNotIn('shows the consequences first and writes only after an explicit yes', text)
 
-    def test_the_native_layer_is_for_real_external_tools_and_stays_out_of_make_test(self):  # R57
+    def test_the_layers_are_separated_by_what_is_checked_and_with_what(self):  # R57, R31, R59
         text = ' '.join((SOURCE / 'testing.md').read_text().split())
-        self.assertIn('| `tests/native/` | real external tools, such as host CLIs or npm, with isolated profiles |', text)
+        for sentence in ('| `tests/native/` | a real external tool, such as npm or a host command that asks no model | isolated profiles; no model, no sign-in |',
+                         'Whenever a model answers, a host run included, it is a model test under `tests/behavior/`.',
+                         'No test and no runner reads the live web', 'what a plugin does for the person, such as searching, reading or crawling websites, is not restricted',
+                         'A model is started only through the managed `tests/behavior/model_call.py`.',
+                         'A plugin may have runners of its own beside it', 'Reading is not restricted there, and every such run says so.'):
+            self.assertIn(sentence, text)
         self.assertIn('`make test` runs unit, integration and contracts only, never native or model tests', text)
 
     def test_every_call_names_plugin_and_skill_also_with_a_single_skill(self):  # R58
@@ -134,6 +139,8 @@ class StandardsTests(unittest.TestCase):
         self.assertIn('builds a failure message itself', self.errors())
         script.write_text("MESSAGE = 'a plain text'\n")
         self.assertTrue(skill_verify.verify(self.plugin, 'plugin')['structure_valid'])
+        (script.parent / 'messages.py').write_text("MESSAGE = 'The count action was stopped, because x'\n")  # no file name is exempt
+        self.assertIn('builds a failure message itself', self.errors())
 
     def test_every_failure_code_used_in_the_scripts_needs_a_catalogue_entry(self):  # R32
         scripts = self.plugin / 'skills/_shared/scripts'

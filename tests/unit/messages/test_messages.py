@@ -8,7 +8,7 @@ from tests.support import project_setup_fixture as fx
 ROOT = Path(__file__).resolve().parents[3]
 FORBIDDEN = re.compile(r'\b(exit|json|stderr|traceback|schema|evidence|hash|lock|manifest|migration|generator)\b|'
                        r'\b(Öffnen|Führen|Rufen|Prüfen|Starten|Wählen|Verwenden|Geben|Nutzen|Legen|Setzen) Sie\b|\b(Ihr|Ihre|Ihrem|Ihren|Ihrer|Ihnen)\b', re.I)
-FACTS = {'path': '/Users/demo/plugin.a', 'root': '/Users/demo', 'address': 'https://x.test/a.git', 'origin': 'https://github.com/o/n.git', 'repo': 'plugin.a', 'key': 'io.example.distribution'}
+FACTS = {'path': '/Users/demo/plugin.a', 'root': '/Users/demo', 'address': 'https://x.test/a.git', 'origin': 'https://github.com/o/n.git', 'repo': 'plugin.a', 'key': 'io.example.distribution', 'reason': 'a shared file needs your decision'}
 
 
 class MessagesTests(unittest.TestCase):
@@ -51,6 +51,16 @@ class MessagesTests(unittest.TestCase):
         self.assertTrue(said['known'])
         self.assertIn('Der Ordner /Users/demo/p bereits andere Dateien enthält'.replace('Der', 'der'), said['message'])
 
+    def test_the_catalogue_extends_the_shared_one_and_a_broken_language_file_is_a_known_cause(self):
+        import messages_base
+        self.assertLessEqual(set(messages_base.BASE_CATALOGUE), set(self.messages.CATALOGUE))
+        conflict = fx.load_state().Conflict('.project/operator.json', 'LANGUAGE_FORMAT_UNSUPPORTED', 'LANGUAGE_FORMAT_UNSUPPORTED')
+        said = self.messages.explain('setup', conflict, 'en', changed='none', folder='/Users/demo/p')
+        self.assertTrue(said['known'])
+        self.assertIn('the saved language setting /Users/demo/p/.project/operator.json has a format this version does not read. Nothing was changed.', said['message'])
+        unknown = self.messages.explain('setup', RuntimeError('x'), 'en')['message']
+        self.assertIn('Whether anything was changed is not known.', unknown)
+
     def test_the_language_is_the_requested_one_else_the_saved_one_else_english(self):
         import tempfile, json
         with tempfile.TemporaryDirectory() as tmp:
@@ -70,14 +80,14 @@ class MessagesTests(unittest.TestCase):
         self.assertTrue(codes)
         self.assertLessEqual(codes, set(self.messages.CATALOGUE))
         for path in (ROOT / 'skills').rglob('*.py'):  # no second place builds the layout
-            if path.name not in ('messages.py', 'messages_base.py'):  # the Manager's catalogue module and the managed layout of the plugins
+            if path.name != 'messages_base.py':  # only the managed module builds the layout, the Manager's catalogue included
                 self.assertNotIn('could not be completed, because', path.read_text(), path)
                 self.assertNotIn('was stopped, because', path.read_text(), path)
 
     def test_the_gate_message_is_deterministic_in_both_languages(self):
-        self.assertEqual('The docs action was stopped, because this folder is not set up yet, or only partly (a shared file needs your decision).\n\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first.',
+        self.assertEqual('The docs action was stopped, because this folder is not set up yet, or only partly (a shared file needs your decision). Nothing was changed.\n\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first. Then call /plugin-manager:docs (in Codex: $plugin-manager:docs) again.',
                          self.messages.gate_message('docs', 'sync', 'en'))
-        self.assertEqual('Die Aktion modify wurde abgebrochen, weil dieser Ordner noch nicht oder nur teilweise eingerichtet ist (eine gemeinsame Datei braucht deine Entscheidung).\n\nFühre zuerst /plugin-manager:setup (in Codex: $plugin-manager:setup) aus.',
+        self.assertEqual('Die Aktion modify wurde abgebrochen, weil dieser Ordner noch nicht oder nur teilweise eingerichtet ist (eine gemeinsame Datei braucht deine Entscheidung). Es wurde nichts geändert.\n\nBitte führe zuerst /plugin-manager:setup (in Codex: $plugin-manager:setup) aus. Rufe danach /plugin-manager:modify (in Codex: $plugin-manager:modify) erneut auf.',
                          self.messages.gate_message('modify', 'sync', 'de'))
 
 

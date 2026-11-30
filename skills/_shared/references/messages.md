@@ -55,7 +55,7 @@ the remaining sentences follow it. Otherwise the second part is one paragraph. K
 ## The wording is not yours
 
 The wording of every known cause, in both languages, lives in one place: the catalogue of
-`../../setup/scripts/state/messages.py` (R26). Scripts raise a failure with a code; the command prints the finished
+`../../setup/scripts/state/messages.py` (R26); the layout comes from the managed `../scripts/messages_base.py`. Scripts raise a failure with a code; the command prints the finished
 message. You write that message unchanged, you never compose, translate, shorten or extend it.
 
 - A helper answer (setup state helper) carries the finished text in `message`.

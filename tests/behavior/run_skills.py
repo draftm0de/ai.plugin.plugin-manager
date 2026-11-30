@@ -15,7 +15,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
@@ -123,38 +122,30 @@ def run_case(cli, case, output, timeout):
     output.mkdir(parents=True, exist_ok=False)
     prompt = build_prompt(case)
     (output / 'prompt.txt').write_text(prompt)
-    with tempfile.TemporaryDirectory(prefix='fictional-skill-') as directory:
-        work = Path(directory).resolve()
-        schema_file, response = work / 'schema.json', work / 'response.json'
-        schema_file.write_text(json.dumps(SCHEMA))
-        started = datetime.now(timezone.utc).isoformat()
-        try:
-            proc = subprocess.run(review.command(cli, schema_file, response, SCHEMA), input=prompt, cwd=work, text=True,
-                                  capture_output=True, timeout=timeout, check=False)
-            code, stdout, stderr = proc.returncode, proc.stdout, proc.stderr
-        except subprocess.TimeoutExpired as exc:
-            code, stdout, stderr = 124, (exc.stdout or b'').decode(errors='replace') if isinstance(exc.stdout, bytes) else (exc.stdout or ''), ''
-        (output / 'stdout.jsonl').write_text(stdout)
-        (output / 'stderr.txt').write_text(stderr)
-        errors, report, metadata = [], None, {}
-        if code:
-            errors.append('CLI exit code ' + str(code))
-        try:
-            if cli == 'claude':
-                envelope = json.loads(stdout)
-                metadata = {'model_usage': envelope.get('modelUsage'), 'cost_usd': envelope.get('total_cost_usd')}
-                if envelope.get('is_error'):
-                    errors.append('Claude reported an error')
-                report = envelope.get('structured_output') or review.parse_report(envelope.get('result', ''))
-            else:
-                report = review.parse_report(response.read_text())
-                for line in stdout.splitlines():
-                    item = json.loads(line).get('item', {})
-                    if item.get('type') in ('command_execution', 'mcp_tool_call', 'web_search', 'file_change'):
-                        errors.append('unexpected tool use: ' + item['type'])
-            errors += grade(case, report)
-        except (ValueError, TypeError, AttributeError, KeyError, OSError) as exc:
-            errors.append('Invalid/missing model answer: ' + str(exc))
+    started = datetime.now(timezone.utc).isoformat()
+    done = review.model_call.ask(cli, prompt, SCHEMA, timeout)
+    code, stdout = done['code'], done['stdout']
+    (output / 'stdout.jsonl').write_text(stdout)
+    (output / 'stderr.txt').write_text(done['stderr'])
+    errors, report, metadata = [], None, {}
+    if code:
+        errors.append('CLI exit code ' + str(code))
+    try:
+        if cli == 'claude':
+            envelope = json.loads(stdout)
+            metadata = {'model_usage': envelope.get('modelUsage'), 'cost_usd': envelope.get('total_cost_usd')}
+            if envelope.get('is_error'):
+                errors.append('Claude reported an error')
+            report = envelope.get('structured_output') or review.parse_report(envelope.get('result', ''))
+        else:
+            report = review.parse_report(done['response'])
+            for line in stdout.splitlines():
+                item = json.loads(line).get('item', {})
+                if item.get('type') in ('command_execution', 'mcp_tool_call', 'web_search', 'file_change'):
+                    errors.append('unexpected tool use: ' + item['type'])
+        errors += grade(case, report)
+    except (ValueError, TypeError, AttributeError, KeyError, OSError) as exc:
+        errors.append('Invalid/missing model answer: ' + str(exc))
     result = {'case': case['id'], 'cli': cli, 'started_at': started, 'exit_code': code, 'errors': errors, 'passed': not errors,
               'report': report, 'metadata': metadata, 'prompt_sha256': hashlib.sha256(prompt.encode()).hexdigest(),
               'limitations': ['Prompt-only evaluation of the skill texts; no host routing, no tool use.']}

@@ -34,7 +34,7 @@
       "executable": false
     },
     "docs/standards/testing.md": {
-      "sha256": "dbdb139eddacb89f2f9c209379f65200a3e99aaae3b4aa3a3796c9f768ee1f97",
+      "sha256": "be35724ebfde76351cd7f966bb8448ca04585c3aadd194fff8b3ee1290122e46",
       "executable": false
     },
     "githooks/pre-commit": {
@@ -58,7 +58,7 @@
       "executable": false
     },
     "scripts/verify/conventions.py": {
-      "sha256": "bf10f2bb103451ecc0212c5a792c2af7da217e8b7b595481d68503ebba33b27a",
+      "sha256": "933437b35265b0ed652a350fc03398fe682c922e8e0ddad8ecebd8dd76b315e7",
       "executable": false
     },
     "scripts/verify/docs.py": {
@@ -86,7 +86,7 @@
       "executable": false
     },
     "skills/_shared/references/operator-language.md": {
-      "sha256": "608c81480295570eb14e8eb59cfd53dca25fdf438ae33a846255dec915107933",
+      "sha256": "99a57e0d4a91d65400ffe43e074de316bd557aa5bd5c40a0e619434e3af895fd",
       "executable": false
     },
     "skills/_shared/scripts/messages_base.py": {
@@ -101,8 +101,12 @@
       "sha256": "c468a7f5afec48c01b190e46b74706f0e4a747444d57d132d7b7c0f3f1d64b2c",
       "executable": false
     },
+    "tests/behavior/model_call.py": {
+      "sha256": "5a8915db9d4698d1dc770816894f9d585ef6d64b33dce2812cc70c2266aafee4",
+      "executable": false
+    },
     "tests/behavior/run_cases.py": {
-      "sha256": "fdab0bfa72f51c6fe367598b14457f9edc5235d5f0a1c31ba37c1fa42049e73f",
+      "sha256": "fcd6278efedf20d2d3076a1d0ef2aed0fecd037c4e5aa5083f5dc02a7ee45e89",
       "executable": false
     },
     "tests/contracts/test_operator_language.py": {

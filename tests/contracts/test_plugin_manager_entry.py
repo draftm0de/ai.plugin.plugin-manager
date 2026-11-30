@@ -196,7 +196,7 @@ class EntryTextTests(unittest.TestCase):
         self.assertLess(text.index('needs_attention'), text.index('Only after a passed run write the evidence'))
 
     def test_precedence_over_language_reference_and_management_file_exceptions(self):
-        for needle in ('Precedence: this entry', 'do not apply here', '.gitignore', '.project/operator.json',
+        for needle in ('Precedence: this entry', 'does not apply here', '.gitignore', '.project/operator.json',
                        '.project/plugins/plugin-manager/skeleton.json'):
             self.assertIn(needle, self.text)
 

@@ -10,6 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'skills/setup/scripts'))
+sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
 from state import questions  # noqa: E402
 
 PAGES = {'setup': ('kind', 'name', 'display_name', 'publisher', 'description', 'documentation_languages', 'license', 'copyright_year',

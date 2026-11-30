@@ -58,7 +58,7 @@ class ShippedCommandLineTests(unittest.TestCase):
     def test_status_and_gate_run_in_isolated_mode_from_the_real_entry_file(self):
         with tempfile.TemporaryDirectory() as folder:
             status = self.run_entry('status', '--target', folder, '--plugin', 'plugin-manager')
-            gate = self.run_entry('gate', '--target', folder, '--plugin', 'plugin-manager')
+            gate = self.run_entry('gate', '--action', 'docs', '--target', folder, '--plugin', 'plugin-manager')
         self.assertEqual((0, 'language'), (status.returncode, json.loads(status.stdout)['next']), status.stderr)
         self.assertEqual((1, False), (gate.returncode, json.loads(gate.stdout)['ready']), gate.stderr)
 

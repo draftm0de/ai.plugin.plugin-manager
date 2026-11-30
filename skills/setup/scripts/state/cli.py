@@ -30,13 +30,13 @@ def main(argv=None, source_root=None, manager_root=None):
     mark.add_argument('--kind', required=True, help='Configured kind (a directory with a manifest under templates/, for the Manager plugin or marketplace)')
     mark.add_argument('--artifact', required=True, help='Name of the created plugin or marketplace')
     closed = commands.add_parser('gate', help='Write-free: is the workpackage ready for a writing skill other than setup (exit 1 if not)')
-    closed.add_argument('--action', choices=('docs', 'modify'), help='The gated skill; names it in the stop message')
+    closed.add_argument('--action', required=True, choices=('docs', 'modify'), help='The gated skill; names it in the stop message')
     closed.add_argument('--message-language', choices=messages.LANGUAGES, help='Language of the message: the language of the person\'s text; default the saved operator language, else English')
     catalogue = commands.add_parser('questions', help='Write-free: every question of the skills with its choices, in one language')
     catalogue.add_argument('--target', required=True, help='Folder whose saved operator language counts')
     catalogue.add_argument('--message-language', choices=messages.LANGUAGES, help='Only when no operator language is saved yet')
     unknown = commands.add_parser('explain', help='Write-free: the finished message for an error no command reported (cause not known)')
-    unknown.add_argument('--action', required=True, choices=tuple(messages.ACTIONS), help='What the person asked for')
+    unknown.add_argument('--action', required=True, choices=messages.ACTIONS, help='What the person asked for')
     unknown.add_argument('--message-language', choices=messages.LANGUAGES)
     unknown.add_argument('--error', default='', help='The raw error text; it is kept as detail and never put into the message')
     decide = commands.add_parser('sync', help='Apply one explicit keep/adopt decision for a deviating managed file')
@@ -68,7 +68,8 @@ def main(argv=None, source_root=None, manager_root=None):
         conflict = Conflict('.', 'Filesystem error: ' + (exc.strerror or str(exc)))
         result = reporting.conflict_result(args.operation, args.target, conflict)
     if not result['ok'] and result.get('operation') != 'gate':
-        said = messages.explain(args.operation if args.operation in messages.ACTIONS else 'setup', conflict_of(result), messages.language_for(args.target, getattr(args, 'language', None)), folder=args.target)
+        wrote = result.get('errors') or any((result.get('created') or {}).values()) or (result.get('gitignore') or {}).get('changed')
+        said = messages.explain(args.operation if args.operation in messages.ACTIONS else 'setup', conflict_of(result), messages.language_for(args.target, getattr(args, 'language', None)), changed=None if wrote else 'none', folder=args.target)
         result['message'] = said['message']
     print(json.dumps(result, indent=2))
     return 0 if result['ok'] else 1

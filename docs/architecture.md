@@ -8,7 +8,7 @@
 - `skills/_shared/`: optional shared runtime/rules, no extra SKILL.md.
 - `scripts/`: development, validation and distribution helpers only.
 - `tests/unit/`, `tests/integration/`, `tests/contracts/`: deterministic tests.
-- `tests/behavior/`, `tests/native/`: explicit model/isolated-host tests only.
+- `tests/behavior/`: explicit model tests, host runs included; `tests/native/`: explicit tests with real external tools, without a model.
 - `tests/fixtures/`, `tests/support/`: fictional data and shared helpers.
 - `docs/standards/`: coding, message, test and skill standards, managed by the Manager and identical in every plugin (plugin repositories only; edited only in `skills/_shared/templates/plugin/sync/docs/standards/`).
 - `docs/`: maintained documentation. Do not duplicate authoritative product facts.

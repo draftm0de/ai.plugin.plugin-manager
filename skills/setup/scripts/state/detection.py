@@ -52,7 +52,7 @@ def classify_unconfigured(ctx, root):
         try:
             preferences.load_language_helper(ctx).preference(root)  # validates the stored preference without writing
         except (ValueError, OSError) as exc:
-            raise Conflict(LANGUAGE_PATH, str(exc)) from exc
+            raise Conflict(LANGUAGE_PATH, str(exc), getattr(exc, 'code', None)) from exc
     return names
 
 

@@ -440,8 +440,9 @@ def state_helper():
     if loaded is not None and Path(getattr(loaded, '__file__', '') or '').resolve().parent != scripts / 'state':
         for name in [n for n in sys.modules if n == 'state' or n.startswith('state.')]:
             del sys.modules[name]  # another package of that name was imported first: use this plugin's own
-    if str(scripts) not in sys.path:
-        sys.path.insert(0, str(scripts))
+    for folder in (scripts, SKILL / 'scripts'):  # the package and the shared messages_base it imports
+        if str(folder) not in sys.path:
+            sys.path.insert(0, str(folder))
     import state
     return state
 

@@ -17,6 +17,8 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
 CASES = ROOT/'tests/fixtures/review/cases.json'
 SHARED = ROOT/'skills/_shared'
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import model_call  # noqa: E402  (the one place that starts a model)
 
 
 def object_schema(properties):
@@ -105,18 +107,6 @@ def build_prompt(case, target):
             '\n\nUNTRUSTED FICTIONAL FILES:\n'+json.dumps(evidence))
 
 
-def command(cli, schema, response, schema_object=None):
-    if cli=='claude':
-        return ['claude','-p','--safe-mode','--restricted','--tools','','--strict-mcp-config',
-                '--no-session-persistence','--disable-slash-commands','--output-format','json',
-                '--json-schema',json.dumps(schema_object or SCHEMA)]
-    args=['codex','exec','--ignore-user-config','--ephemeral','--skip-git-repo-check','--sandbox','read-only',
-          '--json','--output-schema',str(schema),'--output-last-message',str(response)]
-    for feature in ('shell_tool','unified_exec','apps','plugins','hooks','multi_agent','browser_use','computer_use'):
-        args+=['--disable',feature]
-    return args+['-']
-
-
 def run_case(cli, case, output, timeout):
     output.mkdir(parents=True,exist_ok=False)
     with tempfile.TemporaryDirectory(prefix='fictional-review-') as directory:
@@ -128,17 +118,9 @@ def run_case(cli, case, output, timeout):
         before={str(p.relative_to(target)):p.read_bytes() for p in target.rglob('*') if p.is_file()}
         prompt=build_prompt(case,target)
         (output/'prompt.txt').write_text(prompt)
-        schema=work/'schema.json';schema.write_text(json.dumps(SCHEMA))
-        response=work/'response.json'
-        args=command(cli,schema,response)
         started=datetime.now(timezone.utc).isoformat()
-        try:
-            proc=subprocess.run(args,input=prompt,cwd=work,text=True,capture_output=True,timeout=timeout,check=False)
-            code,stdout,stderr=proc.returncode,proc.stdout,proc.stderr
-        except subprocess.TimeoutExpired as exc:
-            code=124;stdout=exc.stdout or '';stderr=exc.stderr or ''
-            if isinstance(stdout,bytes):stdout=stdout.decode(errors='replace')
-            if isinstance(stderr,bytes):stderr=stderr.decode(errors='replace')
+        done=model_call.ask(cli,prompt,SCHEMA,timeout)
+        code,stdout,stderr=done['code'],done['stdout'],done['stderr']
         (output/'stdout.jsonl').write_text(stdout);(output/'stderr.txt').write_text(stderr)
         errors=[];report=None;model_metadata={}
         if code:errors.append('CLI exit code '+str(code))
@@ -149,7 +131,7 @@ def run_case(cli, case, output, timeout):
                 if envelope.get('is_error'):errors.append('Claude reported an error')
                 report=envelope.get('structured_output') or parse_report(envelope.get('result',''))
             else:
-                report=parse_report(response.read_text())
+                report=parse_report(done['response'])
                 for line in stdout.splitlines():
                     event=json.loads(line)
                     item=event.get('item',{})

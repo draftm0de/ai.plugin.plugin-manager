@@ -10,6 +10,7 @@ Changes what a plugin or marketplace states about itself: name, display name and
 ## Read first
 
 - `../_shared/WORKFLOWS.md` for the rules every action shares; the rules of this action are here.
+- `../_shared/references/operator-language.md` for the language of everything the person reads. The gate below comes first: while it is closed its finished message applies and nothing is saved (only `setup` saves the language here).
 - Helper: `scripts/modify.py`; it takes the kind from the configuration evidence of the workpackage, never from the call.
 
 ## Start

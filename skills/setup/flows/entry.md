@@ -2,7 +2,7 @@
 
 `<plugin>` is the name of the running plugin (`plugin-manager`) and is passed to every helper call as `--plugin`. This file, `language.md`, `skeleton.md`, `sync.md` and the helper `../scripts/setup_state.py` belong to the skill `setup` (`../../setup/SKILL.md`, `../../setup/flows/configure.md`).
 
-Specialised actions stay in their own skills. Helper: `../scripts/setup_state.py`; language rules: `../../_shared/references/operator-language.md`, which applies only where it does not conflict with this entry. Precedence: this entry's read-only rule and flow order win. In particular its direct `--set` before continuing and its rule to ask/save a missing language even for read-only actions do not apply here. The reference still governs the tag format, never guessing a language, reuse of the saved language and independence of content languages. Resolve paths from this loaded file; never search host caches.
+Specialised actions stay in their own skills. Helper: `../scripts/setup_state.py`; language rules: `../../_shared/references/operator-language.md`, which applies only where it does not conflict with this entry. Precedence: this entry's read-only rule and flow order win. In particular its direct `--set` before continuing does not apply here. The reference still governs the tag format, never guessing a language, reuse of the saved language and independence of content languages. Resolve paths from this loaded file; never search host caches.
 
 ## Loop
 

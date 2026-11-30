@@ -8,6 +8,7 @@ from pathlib import Path
 scripts, source_root, manager_root, *argv = sys.argv[1:]
 sys.dont_write_bytecode = True
 sys.path.insert(0, scripts)
+sys.path.insert(0, str(Path(scripts).resolve().parents[1] / '_shared/scripts'))  # messages_base, as setup_state.py does
 
 from state import main  # noqa: E402
 

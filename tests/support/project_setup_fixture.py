@@ -203,7 +203,7 @@ class Loaded:
         return self.package.status(self.ctx, target)
 
     def gate(self, target):
-        return self.package.gate(self.ctx, target)
+        return self.package.gate(self.ctx, target, 'docs')
 
     def setup(self, target, requested_language=None):
         return self.package.setup(self.ctx, target, requested_language)
@@ -224,5 +224,6 @@ def load_state(source_root=None, manager_root=None, plugin=PLUGIN):
     for name in [n for n in sys.modules if n == 'state' or n.startswith('state.')]:
         del sys.modules[name]
     sys.path.insert(0, str(SETUP_SCRIPTS))
+    sys.path.insert(0, str(SHARED / 'scripts'))
     import state
     return Loaded(state, state.Context(plugin, source_root, manager_root))

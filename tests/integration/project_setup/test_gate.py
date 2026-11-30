@@ -10,21 +10,21 @@ class GateTests(SyncBase):
     def test_gate_is_closed_before_the_workpackage_is_ready_and_writes_nothing(self):
         self.box.unconfigure()
         before = tree(self.box.project)
-        code, data, result = self.box.call('gate')
+        code, data, result = self.box.call('gate', '--action', 'docs')
         self.assertEqual(1, code, result.stderr + result.stdout)
         self.assertEqual((False, 'language'), (data['ready'], data['next']))
         self.assertTrue(data['reason'])
-        self.assertEqual('The requested action was stopped, because this folder is not set up yet, or only partly (the language is not set yet).\n\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first.', data['message'])
+        self.assertEqual('The docs action was stopped, because this folder is not set up yet, or only partly (the language is not set yet). Nothing was changed.\n\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first. Then call /plugin-manager:docs (in Codex: $plugin-manager:docs) again.', data['message'])
         self.assertEqual(before, tree(self.box.project))
 
     def test_gate_names_the_open_flow_for_every_state_before_ready(self):
         self.assertEqual(0, self.box.call('language', '--language', 'de')[0])
-        code, data, _ = self.box.call('gate')
+        code, data, _ = self.box.call('gate', '--action', 'docs')
         self.assertEqual((1, False, 'skeleton'), (code, data['ready'], data['next']))
 
     def test_gate_is_open_when_configured_and_in_sync(self):
         self.setup_all()
-        code, data, result = self.box.call('gate')
+        code, data, result = self.box.call('gate', '--action', 'docs')
         self.assertEqual((0, True, 'ready'), (code, data['ready'], data['next']), result.stderr + result.stdout)
         self.assertIsNone(data['message'])  # nothing to report when the gate is open
 
@@ -33,7 +33,7 @@ class GateTests(SyncBase):
         (self.p / 'alpha.md').write_bytes(b'# local change\n')
         self.box.set_template('alpha.md', b'# alpha v2\n')
         before = tree(self.p)
-        code, data, _ = self.box.call('gate')
+        code, data, _ = self.box.call('gate', '--action', 'docs')
         self.assertEqual((1, False, 'sync'), (code, data['ready'], data['next']))
         self.assertEqual(before, tree(self.p))
 
@@ -47,10 +47,11 @@ class GateTests(SyncBase):
         self.assertEqual(1, len(shapes))
         self.assertIn('\n\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first.', data['message'])
         self.assertEqual(2, self.box.call('gate', '--action', 'verify')[0])  # only gated skills are known
+        self.assertEqual(2, self.box.call('gate')[0])  # a message always names the action
 
     def test_the_message_comes_in_the_requested_language_else_the_saved_one_else_english(self):  # R26
         code, data, _ = self.box.call('gate', '--action', 'docs', '--message-language', 'de')
-        self.assertEqual('Die Aktion docs wurde abgebrochen, weil dieser Ordner noch nicht oder nur teilweise eingerichtet ist (die Sprache ist noch nicht gesetzt).\n\nFühre zuerst /plugin-manager:setup (in Codex: $plugin-manager:setup) aus.', data['message'])
+        self.assertEqual('Die Aktion docs wurde abgebrochen, weil dieser Ordner noch nicht oder nur teilweise eingerichtet ist (die Sprache ist noch nicht gesetzt). Es wurde nichts geändert.\n\nBitte führe zuerst /plugin-manager:setup (in Codex: $plugin-manager:setup) aus. Rufe danach /plugin-manager:docs (in Codex: $plugin-manager:docs) erneut auf.', data['message'])
         self.assertTrue(self.box.call('gate', '--action', 'docs')[1]['message'].startswith('The docs action was stopped'))  # nothing saved: English
         self.setup_all()
         self.assertEqual(0, self.box.call('gate', '--action', 'docs')[0])
@@ -58,7 +59,7 @@ class GateTests(SyncBase):
     def test_gate_reports_conflicts_as_closed(self):
         self.setup_all()
         (self.p / '.project/plugins/plugin-manager/config.json').write_text('{bad')
-        code, data, _ = self.box.call('gate', '--message-language', 'en')
+        code, data, _ = self.box.call('gate', '--action', 'docs', '--message-language', 'en')
         self.assertEqual((1, False, 'stop'), (code, data['ready'], data['next']))
         self.assertIn('because this folder is not set up yet, or only partly (something in this folder blocks the setup)', data['message'])
         self.assertIn('configuration evidence', data['detail'])  # the technical detail is kept, but stays out of the message

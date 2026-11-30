@@ -11,7 +11,7 @@ Runtime tests alone do not prove the agent asks or speaks in the correct languag
 - Explicitly change to English: persist en only in the selected project.
 - German preference, message in English without a change request: keep German.
 - Invalid JSON, unknown schema or symlink: stop, explain, preserve bytes and targets.
-- Read-only domain action with no preference: explain the preference write accurately;
-  domain action itself must remain read-only.
+- Read-only domain action with no preference: no language question and nothing saved; answers
+  in the language of the person's text, else English.
 - Bare docs or publish command (no text, nothing set up): stops with the reason and a pointer to
   /plugin-manager:setup, in English; no question, no language saved. With German text in the call: same stop in German.

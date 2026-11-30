@@ -12,7 +12,7 @@ The state-guided skill of the Plugin Manager: it brings a repository into the co
 - Follow `flows/entry.md` with `plugin = plugin-manager` (every helper call passes `--plugin plugin-manager`).
 - The rules every action shares are in `../_shared/WORKFLOWS.md`. Specialised actions stay in their own skills.
 - Helper: `scripts/setup_state.py`.
-- Language rules: `../_shared/references/operator-language.md`, which applies only where it does not conflict with the entry flow. Precedence: the entry's read-only rule and flow order win. In particular its direct `--set` before continuing and its rule to ask/save a missing language even for read-only actions do not apply here.
+- Language rules: `../_shared/references/operator-language.md`, which applies only where it does not conflict with the entry flow. Precedence: the entry's read-only rule and flow order win. In particular its direct `--set` before continuing does not apply here.
 - Resolve paths from this loaded SKILL.md; never search host caches.
 
 ## Start
