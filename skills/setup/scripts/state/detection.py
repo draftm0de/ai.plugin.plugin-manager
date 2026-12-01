@@ -63,10 +63,10 @@ def product_name(root, filename):
     try:
         manifest = fsafe.strict_json(fsafe.read_regular(root, filename).decode('utf-8'))
     except (ValueError, UnicodeDecodeError) as exc:
-        raise Conflict(filename, 'Invalid ' + filename + ': ' + str(exc)) from exc
+        raise Conflict(filename, 'Invalid ' + filename + ': ' + str(exc), 'product_format') from exc
     name = manifest.get('name') if isinstance(manifest, dict) else None
     if not isinstance(name, str) or not NAME.fullmatch(name):
-        raise Conflict(filename, filename + ' needs a valid name')
+        raise Conflict(filename, filename + ' needs a valid name', 'product_format')
     return name
 
 
@@ -78,12 +78,12 @@ def detect_target(ctx, target, allow_unconfigured=True):
     if not path.is_absolute():
         path = Path.cwd() / path
     if path.is_symlink():
-        raise Conflict('.', 'Target is a symlink; select the real directory')
+        raise Conflict('.', 'Target is a symlink; select the real directory', 'link_in_path')
     root = path.resolve()
     if not root.is_dir():
-        raise Conflict('.', 'Target directory does not exist')
+        raise Conflict('.', 'Target directory does not exist', 'folder_missing')
     if root == ctx.manager_root:
-        raise Conflict('.', 'The installation of the running Plugin Manager is not a setup target')
+        raise Conflict('.', 'The installation of the running Plugin Manager is not a setup target', 'manager_target')
     if fsafe.check_chain(root, OLD_LOCK_PATH, 'file') != 'missing':
         raise Conflict(OLD_LOCK_PATH, 'Unsupported former skeleton lock location; use ' + ctx.lock_path
                        + '. Existing data preserved, no migration', 'lock_format')
@@ -97,6 +97,6 @@ def detect_target(ctx, target, allow_unconfigured=True):
     kind = evidence['kind']
     for other, name in products.items():
         if other != kind and name is not None and ctx.kinds[kind]['product']:
-            raise Conflict(ctx.kinds[other]['product'], 'Configured as ' + kind + ', but the folder holds a ' + ctx.kinds[other]['product'], other)
+            raise Conflict(ctx.kinds[other]['product'], 'Configured as ' + kind + ', but the folder holds a ' + ctx.kinds[other]['product'], 'identity_differs')
     ctx.use_kind(kind)
     return root, evidence['artifact'], kind

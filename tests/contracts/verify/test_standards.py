@@ -142,6 +142,23 @@ class StandardsTests(unittest.TestCase):
         (script.parent / 'messages.py').write_text("MESSAGE = 'The count action was stopped, because x'\n")  # no file name is exempt
         self.assertIn('builds a failure message itself', self.errors())
 
+    def test_a_failure_raised_as_free_text_is_a_finding_unless_the_same_script_catches_it(self):  # R32
+        script = self.plugin / 'skills/fictional-example/scripts/run.py'
+        script.parent.mkdir(parents=True, exist_ok=True)
+        script.write_text("raise ValueError('The file is broken')\n")
+        self.assertIn('raised as free text instead of with a code', self.errors())
+        self.assertIn('skills/fictional-example/scripts/run.py:1', self.errors())
+        script.write_text("raise OSError('Cannot read: ' + name)\n")
+        self.assertIn('raised as free text', self.errors())
+        script.write_text("raise ValueError('duplicate key')  # caught here\n")
+        self.assertNotIn('raised as free text', self.errors())
+        script.write_text("raise ValueError(message)\n")  # only a literal text is recognised
+        self.assertNotIn('raised as free text', self.errors())
+        checks = self.plugin / 'skills/_shared/scripts/verify/check.py'  # findings for developers, not failures for a person
+        checks.parent.mkdir(parents=True, exist_ok=True)
+        checks.write_text("raise ValueError('A finding')\n")
+        self.assertNotIn('raised as free text', self.errors())
+
     def test_every_failure_code_used_in_the_scripts_needs_a_wording_in_every_language(self):  # R32
         scripts = self.plugin / 'skills/_shared/scripts'
         (scripts / 'work.py').write_text("from messages_base import Failure\nraise Failure('NO_ENTRY_FOR_THIS')\n")
@@ -197,6 +214,16 @@ class StandardsTests(unittest.TestCase):
         result = self.run_copy(*command)
         self.assertEqual(1, result.returncode)
         self.assertIn('docs/standards/testing.md differs from the managed standard', result.stdout)
+
+    def test_the_manager_check_finds_a_changed_standard_in_a_repository_without_a_lock(self):  # R33
+        standard = self.plugin / 'docs/standards/testing.md'
+        standard.write_text(standard.read_text() + 'my own rule\n')
+        copy = self.run_copy(sys.executable, '-B', 'scripts/verify/standards.py', '--source', '.', '--kind', 'plugin')
+        self.assertEqual(0, copy.returncode, copy.stdout)  # no lock: the copy has no hash to compare with
+        manager = subprocess.run([sys.executable, '-B', str(R / 'skills/_shared/scripts/standards_check.py'), '--source', str(self.plugin),
+                                  '--kind', 'plugin'], capture_output=True, text=True)
+        self.assertEqual(1, manager.returncode)
+        self.assertIn('docs/standards/testing.md differs from the managed standard', manager.stdout)
 
     def test_the_ci_of_a_new_plugin_runs_the_verifier(self):  # R33
         workflow = (self.plugin / '.github/workflows/dm-verify.yml').read_text()  # R44

@@ -6,6 +6,9 @@ options.
 
     ask(cli, prompt, schema)    no tools: an empty temporary folder and no stored session
     with HostRun(cli, plugin)   with tools: plugin copy and fresh project and data folders; turn(text) continues the session
+
+Commands of a run with tools cannot write to the temporary folders of the system; a Codex run gets one of its own.
+Claude Code also cannot read them, the home folder or other volumes.
 """
 import json
 import os
@@ -69,8 +72,9 @@ def ask(cli, prompt, schema=None, timeout=240):
 
 
 def claude_settings(root):
+    closed = ['~/', str(root.parent), '/private/tmp', '/Volumes']  # root.parent: the temporary folder of the system
     return {'sandbox': {'enabled': True, 'failIfUnavailable': True, 'allowUnsandboxedCommands': False,
-                        'filesystem': {'denyRead': ['~/'], 'allowRead': [str(root)]}},
+                        'filesystem': {'denyRead': closed, 'allowRead': [str(root)]}},
             'permissions': {'blockReadsOutsideWorkingDirectories': True, 'blockWritesOutsideWorkingDirectories': True}}
 
 
@@ -84,7 +88,8 @@ def host_command(cli, root, session, started):
                 '--disallowedTools', 'WebFetch', 'WebSearch', '--output-format', 'stream-json', '--verbose',
                 '--resume' if started else '--session-id', session]
     options = ['--json', '--skip-git-repo-check', '--ignore-user-config', '--ignore-rules', '-c', 'web_search="disabled"',
-               '-c', 'sandbox_mode="workspace-write"']
+               '-c', 'sandbox_mode="workspace-write"', '-c', 'sandbox_workspace_write.exclude_slash_tmp=true',
+               '-c', 'sandbox_workspace_write.writable_roots=' + json.dumps([str(root / 'data')])]
     for feature in CODEX_OFF:
         options += ['--disable', feature]
     if started:
@@ -134,6 +139,7 @@ class HostRun:
         self.data.mkdir()
         self.notices = ['The host keeps the session history of this run.']
         if self.cli == 'codex':
+            (root / 'tmp').mkdir()
             shutil.copytree(self.plugin / 'skills', self.project / '.agents/skills')
             self.notices += ['Reading is not restricted in a Codex run.', 'Personal Codex instructions and skills may be loaded.']
         elif (self.plugin / 'hooks').exists():
@@ -150,6 +156,8 @@ class HostRun:
         """One turn. Returns code (124 on timeout), stdout (the events of the host), stderr, session and notices."""
         env = {key: os.environ[key] for key in KEPT_ENVIRONMENT if key in os.environ}
         env['XDG_CONFIG_HOME'] = str(self.data)
+        if self.cli == 'codex':  # the sandbox closes /tmp; Claude Code brings its own temporary folder
+            env.update(TMPDIR=str(self.root / 'tmp'), TMPPREFIX=str(self.root / 'tmp/zsh'))
         result = _run(host_command(self.cli, self.root, self.session, self.started), text, self.project, self.timeout, env)
         if self.cli == 'codex' and not self.started:
             for line in result['stdout'].splitlines():

@@ -8,8 +8,8 @@ Write your marketplace's own instructions in CUSTOM.AGENTS.md.
 Read SCOPE.md and docs/architecture.md before changing anything. Clarify missing or contradictory
 requirements; never infer them from existing files. Preserve unrelated edits.
 
-Use verify for read-only checks and its explicit --review mode for scope/source review. Do not execute target
-code as part of review. Run tests only as a separately authorized development step and report actual results.
+Use verify for read-only checks and review to compare scope, source, texts and documentation and to resolve
+contradictions. Do not execute target code as part of review. Run tests only as a separately authorized development step and report actual results.
 Do not change scope to hide implementation gaps. Never read private workspaces, credentials or ignored personal
 data. Do not install tools, commit, push or publish without the corresponding authorization.
 

@@ -50,5 +50,5 @@ Read `references/release-distribution.md`.
 - Local snapshots use the current checkout, including uncommitted edits, on any branch.
 - After edits or branch switches run install-local and open a new host session.
 - No commit/push/PR or per-branch marketplace for local tests.
-- configure is the normal setup path; local-marketplace.example.json is an optional manual template, never a runtime fallback.
+- `setup` is the normal setup path; local-marketplace.example.json is an optional manual template, never a runtime fallback.
 - Only ignored .local/marketplace.json stores local runtime mappings.

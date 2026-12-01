@@ -8,6 +8,7 @@ from . import messages
 from . import skeleton
 from . import skeleton_lock
 from .constants import Conflict, SHA256
+from .constants import WriteFailure, cause_of
 
 
 def sync(ctx, target, decision, relative, expected_source, expected_local):
@@ -37,7 +38,7 @@ def sync(ctx, target, decision, relative, expected_source, expected_local):
     destination = root / relative
     errors, conflicts, created_dirs, removed_files, removed_dirs = [], [], [], [], []
     file_changed = lock_changed = False
-    evidence = None
+    evidence = cause = None
     project_existed = os.path.lexists(root / '.project')
     try:
         if decision == 'adopt':
@@ -45,10 +46,10 @@ def sync(ctx, target, decision, relative, expected_source, expected_local):
             local = destination.read_bytes()
             mode = stat.S_IMODE(os.lstat(destination).st_mode)  # modes of existing files are not changed
             if not fsafe.replace_if_unchanged(destination, template, mode, local):
-                raise OSError(relative + ' changed while adopting; nothing was replaced')
+                raise WriteFailure(relative + ' changed while adopting; nothing was replaced', relative)
             file_changed = True
             if destination.read_bytes() != template:
-                raise OSError('Replaced content does not match template: ' + relative)
+                raise WriteFailure('Replaced content does not match template: ' + relative, relative, 'content_differs')
             evidence = skeleton_lock.pair(item['source_hash'], item['source_hash'])
         elif decision == 'delete':
             skeleton.remove_managed_file(root, relative, item['local_hash'], plan['needed_dirs'], removed_files, removed_dirs)
@@ -61,12 +62,13 @@ def sync(ctx, target, decision, relative, expected_source, expected_local):
     except Conflict as conflict:
         conflicts.append({'path': conflict.path, 'reason': conflict.reason})
     except (OSError, ValueError) as exc:
+        cause = cause_of(exc)
         errors.append('Write failed: ' + str(exc) + ' (partial changes: see changed and removed)')
     file_changed = file_changed or bool(removed_files)  # derived from what was actually deleted, also after errors
     if not project_existed and os.path.isdir(root / '.project') and root / '.project' not in created_dirs:
         created_dirs.append(root / '.project')  # same type as ensure_directory() appends: reported once
     failed = bool(errors or conflicts)
-    return {'operation': 'sync', 'ok': not failed, 'state': state, 'target': str(root), 'plugin': name,
+    return {'cause': cause, 'operation': 'sync', 'ok': not failed, 'state': state, 'target': str(root), 'plugin': name,
             'decision': decision, 'path': relative, 'conflicts': conflicts, 'errors': errors,
             'changed': {'file': file_changed, 'lock': lock_changed},
             'recorded': evidence if lock_changed else None,

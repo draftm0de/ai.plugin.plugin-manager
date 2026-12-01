@@ -8,7 +8,7 @@ import unittest
 from tests.support.plugin_fixture import materialize
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
-NAMES = {'setup', 'docs', 'modify', 'verify'}
+NAMES = {'setup', 'docs', 'modify', 'verify', 'review'}
 
 
 class SkillEntrypointTests(unittest.TestCase):
@@ -28,7 +28,7 @@ class SkillEntrypointTests(unittest.TestCase):
                          'scripts/documentation.py', 'templates/plugin/sync/Makefile', 'templates/marketplace/sync/Makefile'):
             self.assertTrue((root/'skills/_shared'/relative).is_file(), relative)
 
-    def test_source_has_exactly_four_public_skills(self):
+    def test_source_has_exactly_five_public_skills(self):
         self.check_inventory(ROOT)
         manifest = json.loads((ROOT/'plugin.json').read_text())
         self.assertEqual('./skills/verify/SKILL.md', manifest['extensions']['com.openai']['onboardingSkill'])

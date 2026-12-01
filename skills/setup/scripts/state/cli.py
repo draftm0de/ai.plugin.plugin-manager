@@ -41,7 +41,7 @@ def _run(argv, source_root, manager_root):
     mark.add_argument('--kind', required=True, help='Configured kind (a directory with a manifest under templates/, for the Manager plugin or marketplace)')
     mark.add_argument('--artifact', required=True, help='Name of the created plugin or marketplace')
     closed = commands.add_parser('gate', help='Write-free: is the workpackage ready for a writing skill other than setup (exit 1 if not)')
-    closed.add_argument('--action', required=True, choices=('docs', 'modify'), help='The gated skill; names it in the stop message')
+    closed.add_argument('--action', required=True, choices=('docs', 'modify', 'review'), help='The gated skill; names it in the stop message')
     closed.add_argument('--message-language', choices=messages.LANGUAGES, help='Language of the message: the language of the person\'s text; default the saved operator language, else English')
     catalogue = commands.add_parser('questions', help='Write-free: every question of the skills with its choices, in one language')
     catalogue.add_argument('--target', required=True, help='Folder whose saved operator language counts')
@@ -76,11 +76,18 @@ def _run(argv, source_root, manager_root):
     except Conflict as conflict:
         result = reporting.conflict_result(args.operation, args.target, conflict)
     except OSError as exc:  # expected filesystem failures outside the write phase
-        conflict = Conflict('.', 'Filesystem error: ' + (exc.strerror or str(exc)))
+        conflict = Conflict(getattr(exc, 'path', '.'), 'Filesystem error: ' + (exc.strerror or str(exc)), getattr(exc, 'code', None))
         result = reporting.conflict_result(args.operation, args.target, conflict)
+    cause = result.pop('cause', None)
     if not result['ok'] and result.get('operation') != 'gate':
         wrote = result.get('errors') or any((result.get('created') or {}).values()) or (result.get('gitignore') or {}).get('changed')
         said = messages.explain(args.operation if args.operation in messages.ACTIONS else 'setup', conflict_of(result), messages.language_for(args.target, getattr(args, 'language', None)), changed=None if wrote else 'none', folder=args.target)
+        written = ((result.get('created') or {}).get('files') or result.get('updated') or (result.get('removed') or {}).get('files')
+                   or (result.get('gitignore') or {}).get('changed') or any((result.get('changed') or {}).values()
+                   if isinstance(result.get('changed'), dict) else ()))
+        if cause:  # a known cause is worded; "nothing was changed" only when this call has written no file, else it is not known what was
+            said = messages.explain(args.operation if args.operation in messages.ACTIONS else 'setup', Conflict(cause['path'], '', cause['code']),
+                                    messages.language_for(args.target, getattr(args, 'language', None)), changed='unsure' if written else 'none', folder=args.target)
         result['message'] = said['message']
     print(json.dumps(result, indent=2))
     return 0 if result['ok'] else 1

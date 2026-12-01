@@ -54,7 +54,11 @@ All commands run in the root of the repository. `make help` lists them too.
 | `make sync` | Generate the host catalogs from `marketplace.json` | |
 | `make check` | Check that the host catalogs match | |
 | `make test` | Deterministic tests | `TEST_GROUP=<name>`: one component only |
-| `make verify` | Read-only structure check | `SOURCE=<folder>`; `REVIEW=1`: also compare with `SCOPE.md` |
+| `make verify` | Read-only structure check | `SOURCE=<folder>`; `REVIEW=1`: also collect the evidence `SCOPE.md` names (no comparison) |
+| `make lint` | Ruff rules (`ruff check`) | `RUFF=<command>`: another ruff |
+| `make ruff` | Ruff formatting check (`ruff format --check`) | `RUFF=<command>` |
+| `make quality` | `make lint` and `make ruff` | |
+| `make quality-fix` | Apply `ruff check --fix` and `ruff format` | |
 | `make install-local` | Install the local plugin checkouts | `TARGET=claude` or `codex`; `DRY_RUN=1`: build the packages only |
 | `make help` | Show the commands | |
 

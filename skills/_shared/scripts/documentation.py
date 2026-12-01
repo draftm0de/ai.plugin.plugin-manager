@@ -11,12 +11,16 @@ import subprocess
 import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from locations import given  # noqa: E402
 from messages_base import LANGUAGES, Texts  # noqa: E402
 from verify.docs import (FORMER_PAGES, KINDS, SECTION_LABELS, anchors, check_policy, kind_of,  # noqa: E402,F401
                         language_policy, outline, page_layout, read_manifest, repository_address, safe_target, slug, strict_json, validate)
 
-SKILL = Path(__file__).resolve().parents[1]
-TEMPLATES = SKILL / 'templates'
+
+def failure(code, **facts):
+    """A failure with a message code (see the generator's own `failure`); imported late, the generator imports this module."""
+    from workflows import failure as coded
+    return coded(code, **facts)
 
 
 def one_line(text):
@@ -48,9 +52,9 @@ def plugins_info(root):
     return result
 
 
-def skill_page(skill, number, policy, language, base=None, text=None):
+def skill_page(skill, number, policy, language, base=None, text=None, locations=None):
     """The subpage of one skill; `text` fills its sections, else placeholders to author."""
-    page = ((base or TEMPLATES / 'documentation' / 'plugin') / 'docs' / language / 'skill.md').read_text(encoding='utf-8')
+    page = ((base or given(locations).templates / 'documentation' / 'plugin') / 'docs' / language / 'skill.md').read_text(encoding='utf-8')
     if len(policy['languages']) == 1:
         page = '\n'.join(line for line in page.split('\n') if not ('Deutsch' in line and 'English' in line and ' | ' in line))
     if policy['default_language'] == 'en':
@@ -137,12 +141,12 @@ def file_tree(paths):
     return '```text\n' + '\n'.join(lines) + '\n```'
 
 
-def shared_files(kind, part):
+def shared_files(kind, part, locations=None):
     """The files a kind receives: `sync` from its hash file, `seed` from its folder; languages as <lang>."""
     if part == 'sync':
-        names = strict_json((SKILL / 'manifests' / (kind + '.sync.json')).read_text(encoding='utf-8'))['files']
+        names = strict_json((given(locations).manifests / (kind + '.sync.json')).read_text(encoding='utf-8'))['files']
     else:
-        base = TEMPLATES / kind / 'seed'
+        base = given(locations).templates / kind / 'seed'
         names = [path.relative_to(base).as_posix() for path in base.rglob('*') if path.is_file() and '__pycache__' not in path.parts]
     return {'.gitignore' if name == 'gitignore.txt' else re.sub(r'^docs/(de|en)/', 'docs/<lang>/', name) for name in names}
 
@@ -173,10 +177,10 @@ def skill_entries(root, language, plugin, skills, texts=None):
     return '\n\n'.join(entries)
 
 
-def generated_page(policy, language, kind, name, facts=None, unknown=False, root=None, skills=(), texts=None):
+def generated_page(policy, language, kind, name, facts=None, unknown=False, root=None, skills=(), texts=None, locations=None):
     """A page docs creates itself: fixed text per kind; "Shared files" also gets the trees of what the Manager delivers, the
     installation page the facts. A missing fact stays a placeholder (verify reports it) unless `unknown` states it as open."""
-    page = template_text(f'docs/{language}/{name}', policy, kind=kind)
+    page = template_text(f'docs/{language}/{name}', policy, kind=kind, locations=locations)
     if name == 'skills.md':
         manifest = local_json(root / 'plugin.json')
         plugin = manifest.get('name') or root.name
@@ -188,11 +192,11 @@ def generated_page(policy, language, kind, name, facts=None, unknown=False, root
             page = re.sub(r'\{\{[A-Z_]+\}\}', (texts or Texts()).section('files', language)['not_set'], page)
     for name in ('plugin', 'marketplace'):
         for part in ('sync', 'seed'):
-            page = page.replace('{{%s_%s_TREE}}' % (name.upper(), part.upper()), file_tree(shared_files(name, part)))
+            page = page.replace('{{%s_%s_TREE}}' % (name.upper(), part.upper()), file_tree(shared_files(name, part, locations)))
     return page
 
 
-def write_generated_pages(output, policy=None, facts=None, unknown=False, skills=None, texts=None):
+def write_generated_pages(output, policy=None, facts=None, unknown=False, skills=None, texts=None, locations=None):
     """Create or refresh the generated pages in every selected language; returns the files written."""
     root = Path(output).expanduser().resolve()
     policy = policy or language_policy(root)
@@ -206,11 +210,11 @@ def write_generated_pages(output, policy=None, facts=None, unknown=False, skills
             target = safe_target(root, f'docs/{language}/skills/{skill}.md')
             if not target.exists():
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text(skill_page(skill, number, policy, language), encoding='utf-8')
+                target.write_text(skill_page(skill, number, policy, language, locations=locations), encoding='utf-8')
                 written.append(str(target.relative_to(root)))
         for name in GENERATED_PAGES[kind]:
             target = safe_target(root, f'docs/{language}/{name}')
-            content = generated_page(policy, language, kind, name, facts, unknown, root, skills, texts).encode('utf-8')
+            content = generated_page(policy, language, kind, name, facts, unknown, root, skills, texts, locations).encode('utf-8')
             if not target.is_file() or target.read_bytes() != content:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(content)
@@ -228,8 +232,8 @@ def fill_listings(text, language, skills=(), plugins=(), section_text=None, text
         for number, (name, description, link) in enumerate(plugins, 1)))
 
 
-def template_text(template, policy, base=None, kind='plugin'):
-    text = ((base or TEMPLATES / 'documentation' / kind) / template).read_text(encoding='utf-8')
+def template_text(template, policy, base=None, kind='plugin', locations=None):
+    text = ((base or given(locations).templates / 'documentation' / kind) / template).read_text(encoding='utf-8')
     if len(policy['languages']) == 1:
         text = '\n'.join(line for line in text.split('\n') if not ('Deutsch' in line and 'English' in line and ' | ' in line))
         text = re.sub(r'\n{3,}', '\n\n', text)
@@ -245,25 +249,25 @@ def source_skills(source):
     else all skills of the repository (skills/*/SKILL.md). Documentation is never tied to one skill."""
     root = Path(source).expanduser().resolve()
     if not root.is_dir():
-        raise ValueError('Source must be an accessible local directory')
+        raise failure('folder_missing', detail='Source must be an accessible local directory', path=root)
     if any((root / old).exists() or (root / old).is_symlink() for old in ('.claude/skills', '.agents/skills')):
-        raise ValueError('Unsupported source layout: repository skills must be under skills/')
+        raise failure('old_layout', detail='Unsupported source layout: repository skills must be under skills/', path=root)
     read_manifest(root)
     if (root / 'SKILL.md').is_file():
         if any((root / name).exists() for name in ('plugin.json', 'marketplace.json')):
-            raise ValueError('Unsupported root SKILL.md in product repository; use skills/')
+            raise failure('old_layout', detail='Unsupported root SKILL.md in product repository; use skills/', path=root)
         if (root / 'SKILL.md').read_text(encoding='utf-8').startswith('---\n'):
             return [root]
-        raise ValueError('Unsupported root SKILL.md pointer; select a current skill directory')
+        raise failure('old_layout', detail='Unsupported root SKILL.md pointer; select a current skill directory', path=root)
     found = []
     for path in sorted((root / 'skills').glob('*/SKILL.md')):
         resolved = path.parent.resolve()
         if path.parent.is_symlink() or not resolved.is_relative_to((root / 'skills').resolve()):
-            raise ValueError('Unsupported source layout: symlink source pointer')
+            raise failure('link_in_path', detail='Unsupported source layout: symlink source pointer', path=path)
         if resolved not in found:
             found.append(resolved)
     if not found:
-        raise ValueError('No skill found: a repository needs skills/<name>/SKILL.md')
+        raise failure('no_skill', detail='No skill found: a repository needs skills/<name>/SKILL.md', path=root)
     return found
 
 
@@ -305,7 +309,7 @@ def inspect(source):
     return {'skills': [str(skill) for skill in skills], 'name': name, 'evidence_files': evidence, 'source_executed': False}
 
 
-def scaffold(source, output, title=None, languages=None, default_language=None, texts=None):
+def scaffold(source, output, title=None, languages=None, default_language=None, texts=None, locations=None):
     root = Path(output).expanduser().resolve()
     source_root = Path(source).expanduser().resolve()
     kind = kind_of(source_root)
@@ -318,11 +322,11 @@ def scaffold(source, output, title=None, languages=None, default_language=None, 
         info = inspect(source)
         skills = skills_info(info['skills'])
     if any(root.is_relative_to(Path(skill)) for skill in info['skills']):
-        raise ValueError('Write documentation outside the distributable source skill')
+        raise failure('output_in_source', detail='Write documentation outside the distributable source skill')
     for skill in info['skills']:  # a skill inside the output repository must lie under skills/
         inside = Path(skill).relative_to(root).parts if Path(skill).is_relative_to(root) else None
         if inside is not None and (not inside or inside[0] != 'skills' or '..' in inside):
-            raise ValueError('Unsupported source layout: repository skills must be under skills/')
+            raise failure('old_layout', detail='Unsupported source layout: repository skills must be under skills/', path=root)
     plans = []
     manifest_path = safe_target(root, 'docs/documentation.json')
     manifest = read_manifest(root)
@@ -336,11 +340,11 @@ def scaffold(source, output, title=None, languages=None, default_language=None, 
     for name, (template, _, language) in page_layout(policy, kind).items():
         target = safe_target(root, name)
         if target.exists() and not target.is_file():
-            raise ValueError(f'Expected a file: {target}')
+            raise failure('wrong_type', detail=f'Expected a file: {target}', path=target)
         if name.endswith(tuple('/' + page for page in GENERATED_PAGES[kind])):
             continue  # generated below, also when it already exists
         if not target.exists():
-            text = template_text(template, policy, kind=kind)
+            text = template_text(template, policy, kind=kind, locations=locations)
             text = fill_listings(text.replace('{{TITLE}}', title or info['name']), language, skills, plugins, texts=texts)
             if name.endswith('/installation.md'):
                 text = fill_installation(text, facts, language, texts)
@@ -349,7 +353,7 @@ def scaffold(source, output, title=None, languages=None, default_language=None, 
         target.parent.mkdir(parents=True, exist_ok=True)
         with target.open('xb') as handle:
             handle.write(content)
-    generated = write_generated_pages(root, policy, facts, unknown=True, skills=[name for name, _ in skills], texts=texts)
+    generated = write_generated_pages(root, policy, facts, unknown=True, skills=[name for name, _ in skills], texts=texts, locations=locations)
     return {'created': [str(p.relative_to(root)) for p, _ in plans] + generated,
             'existing_pages_preserved': True,
             'missing_facts': sorted(key for key in ('url', 'market', 'id') if not facts.get(key)),
@@ -402,11 +406,11 @@ def result_message(root, created, updated, warnings, missing_facts, language, te
     return '\n\n'.join(blocks)
 
 
-def run(source, output, title=None, languages=None, default_language=None, message_language=None):
+def run(source, output, title=None, languages=None, default_language=None, message_language=None, locations=None):
     """What the docs skill does in one call: generate and create, check, and say it in one finished message."""
     root = Path(output).expanduser().resolve()
     before = {path.relative_to(root).as_posix() for path in [*root.glob('*.md'), *(root / 'docs').rglob('*.md')]}
-    result = scaffold(source, output, title, languages, default_language)
+    result = scaffold(source, output, title, languages, default_language, locations=locations)
     pages = [name for name in result['created'] if name.endswith('.md')]
     warnings = validate(root)
     facts = result['missing_facts'] if kind_of(root) == 'plugin' else [fact for fact in result['missing_facts'] if fact != 'id']
@@ -440,8 +444,9 @@ def main(argv=None):
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     except (OSError, ValueError) as exc:
-        print(f'ERROR: {exc}', file=sys.stderr)
-        return 1
+        from workflows import report_failure
+        folder = args.output
+        return report_failure(exc, 'docs', folder, getattr(args, 'message_language', None), None)
 
 
 if __name__ == '__main__':

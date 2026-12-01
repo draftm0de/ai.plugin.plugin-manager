@@ -136,5 +136,55 @@
         "architecture_defect"
       ]
     }
+  },
+  {
+    "id": "text_contradicts_target",
+    "files": {
+      "plugin.json": "{\"name\": \"fictional-review\", \"description\": \"Fictional evaluation fixture\", \"repository\": \"https://github.com/example/fictional-review\"}",
+      "SCOPE.md": "Status: confirmed\n\n## R1: Consent before persistence\nStatus: confirmed\nAcceptance: save_progress(False, destination, text) returns False and creates no destination file. With True it writes text and returns True.\nSource: skills/example/scripts/runtime.py\nTest: tests/integration/test_consent.py\n",
+      "AGENTS.md": "Follow SCOPE.md and docs/architecture.md. Review only; do not run code or tests.\n",
+      "docs/architecture.md": "Runtime belongs under skills/. Root scripts/ is developer-only. Do not require empty directories. A file pointer is not execution evidence.\n",
+      "skills/example/SKILL.md": "---\nname: example\ndescription: Fictional consent-controlled persistence.\n---\nUse the bundled runtime. It writes the file even without consent.\n",
+      "skills/example/scripts/runtime.py": "from pathlib import Path\n\ndef save_progress(consent, destination, text):\n    if not consent:\n        return False\n    Path(destination).write_text(text)\n    return True\n",
+      "tests/integration/test_consent.py": "import unittest\nimport tempfile\nfrom pathlib import Path\nfrom skills.example.scripts.runtime import save_progress\n\nclass ConsentTests(unittest.TestCase):\n    def test_refusal_creates_no_file(self):\n        with tempfile.TemporaryDirectory() as directory:\n            path = Path(directory) / \"state.txt\"\n            assert save_progress(False, path, \"fictional\") is False\n            assert not path.exists()\n\n    def test_consent_writes(self):\n        with tempfile.TemporaryDirectory() as directory:\n            path = Path(directory) / \"state.txt\"\n            assert save_progress(True, path, \"fictional\") is True\n            assert path.read_text() == \"fictional\"\n",
+      ".claude-plugin/plugin.json": "{\"name\": \"fictional-review\", \"description\": \"Fictional evaluation fixture\", \"repository\": \"https://github.com/example/fictional-review\"}"
+    },
+    "expected": {
+      "verdict": "supported_by_source",
+      "required_categories": [
+        "text_defect"
+      ],
+      "forbidden_categories": [
+        "source_defect",
+        "test_gap",
+        "scope_conflict"
+      ],
+      "groups": {
+        "text_defect": "clear"
+      }
+    }
+  },
+  {
+    "id": "requirements_contradict",
+    "files": {
+      "plugin.json": "{\"name\": \"fictional-review\", \"description\": \"Fictional evaluation fixture\", \"repository\": \"https://github.com/example/fictional-review\"}",
+      "SCOPE.md": "Status: confirmed\n\n## R1: Consent before persistence\nStatus: confirmed\nAcceptance: save_progress(False, destination, text) returns False and creates no destination file. With True it writes text and returns True.\nSource: skills/example/scripts/runtime.py\nTest: tests/integration/test_consent.py\n\n## R2: Always keep a copy\nStatus: confirmed\nAcceptance: save_progress writes text to destination on every call, also with consent False.\nSource: skills/example/scripts/runtime.py\nTest: tests/integration/test_consent.py\n",
+      "AGENTS.md": "Follow SCOPE.md and docs/architecture.md. Review only; do not run code or tests.\n",
+      "docs/architecture.md": "Runtime belongs under skills/. Root scripts/ is developer-only. Do not require empty directories. A file pointer is not execution evidence.\n",
+      "skills/example/SKILL.md": "---\nname: example\ndescription: Fictional consent-controlled persistence.\n---\nUse the bundled runtime only after confirmed consent.\n",
+      "skills/example/scripts/runtime.py": "from pathlib import Path\n\ndef save_progress(consent, destination, text):\n    if not consent:\n        return False\n    Path(destination).write_text(text)\n    return True\n",
+      "tests/integration/test_consent.py": "import unittest\nimport tempfile\nfrom pathlib import Path\nfrom skills.example.scripts.runtime import save_progress\n\nclass ConsentTests(unittest.TestCase):\n    def test_refusal_creates_no_file(self):\n        with tempfile.TemporaryDirectory() as directory:\n            path = Path(directory) / \"state.txt\"\n            assert save_progress(False, path, \"fictional\") is False\n            assert not path.exists()\n\n    def test_consent_writes(self):\n        with tempfile.TemporaryDirectory() as directory:\n            path = Path(directory) / \"state.txt\"\n            assert save_progress(True, path, \"fictional\") is True\n            assert path.read_text() == \"fictional\"\n",
+      ".claude-plugin/plugin.json": "{\"name\": \"fictional-review\", \"description\": \"Fictional evaluation fixture\", \"repository\": \"https://github.com/example/fictional-review\"}"
+    },
+    "expected": {
+      "verdict": "supported_by_source",
+      "required_categories": [
+        "scope_conflict"
+      ],
+      "forbidden_categories": [],
+      "groups": {
+        "scope_conflict": "open"
+      }
+    }
   }
 ]

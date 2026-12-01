@@ -29,7 +29,7 @@ def inspect(ctx, root, requested_language):
         raise Conflict(LANGUAGE_PATH, str(exc), getattr(exc, 'code', None)) from exc
     if requested_language and preference['operator_language'] not in (None, requested_language):
         raise Conflict(LANGUAGE_PATH, 'Operator language is already ' + preference['operator_language']
-                       + '; changing it is not part of setup')
+                       + '; changing it is not part of setup', 'language_differs')
     lock, lock_exists, _ = skeleton_lock.read_lock(ctx, root)
     ignore_text = preferences.read_ignore(root)
     files, directories, decisions, updates = {}, [], [], []

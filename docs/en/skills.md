@@ -30,6 +30,14 @@ With `modify` you change what your repository says about itself: the technical n
 
 📖 [/plugin-manager:modify – More](skills/modify.md)
 
+### review
+
+`/plugin-manager:review` · Codex: `$plugin-manager:review`
+
+`review` looks for contradictions between `SCOPE.md`, source code, skill texts and documentation and leads you through resolving them. First you get the report, and nothing changes. Then it fixes the clear findings after your yes and asks you one by one where it is unsure. It runs no code of your repository and commits nothing.
+
+📖 [/plugin-manager:review – More](skills/review.md)
+
 ### setup
 
 `/plugin-manager:setup` · Codex: `$plugin-manager:setup`
@@ -42,7 +50,7 @@ You start here. `setup` configures your cloned repository as a plugin or a marke
 
 `/plugin-manager:verify` · Codex: `$plugin-manager:verify`
 
-`verify` tells you whether your repository follows the rules. It detects by itself whether it is a plugin or a marketplace and checks structure, shared standards and documentation. On request it also compares `SCOPE.md` with the source code. It only reads: it changes nothing and runs no code of your repository.
+`verify` tells you whether your repository follows the rules. It detects by itself whether it is a plugin or a marketplace and checks structure, shared standards and documentation. Contradictions in content are the task of `review`. It only reads: it changes nothing and runs no code of your repository.
 
 📖 [/plugin-manager:verify – More](skills/verify.md)
 

@@ -5,7 +5,7 @@ import stat
 from . import detection
 from . import fsafe
 from . import inspection
-from .constants import Conflict, IGNORE_RULE
+from .constants import Conflict, IGNORE_RULE, WriteFailure, cause_of
 
 
 def load_language_helper(ctx):
@@ -22,7 +22,7 @@ def read_ignore(root):
     try:
         return fsafe.read_regular(root, '.gitignore').decode('utf-8')
     except UnicodeDecodeError as exc:
-        raise Conflict('.gitignore', '.gitignore is not valid UTF-8') from exc
+        raise Conflict('.gitignore', '.gitignore is not valid UTF-8', 'product_format') from exc
 
 
 def has_rule(text):
@@ -44,7 +44,7 @@ def add_ignore_rule(root):
             body, mode = (text + addition).encode('utf-8'), stat.S_IMODE(os.stat(path).st_mode)
         if fsafe.replace_if_unchanged(path, body, mode, None if text is None else text.encode('utf-8')):
             return {'rule_present': True, 'changed': True, 'created': text is None}
-    raise OSError('.gitignore kept changing during setup; nothing was overwritten')
+    raise WriteFailure('.gitignore kept changing during setup; nothing was overwritten', '.gitignore')
 
 
 def language_only(ctx, target, requested_language):
@@ -54,6 +54,7 @@ def language_only(ctx, target, requested_language):
     language, preference, ignore_text = plan['language'], plan['preference'], plan['ignore_text']
     created_dirs, errors, conflicts, saved = [], [], [], False
     ignore = {'rule_present': has_rule(ignore_text), 'changed': False}
+    cause = None
     project_existed = os.path.lexists(root / '.project')
     try:
         if not has_rule(ignore_text):
@@ -64,12 +65,13 @@ def language_only(ctx, target, requested_language):
     except Conflict as conflict:
         conflicts.append({'path': conflict.path, 'reason': conflict.reason})
     except (OSError, ValueError) as exc:
+        cause = cause_of(exc)
         errors.append('Write failed: ' + str(exc))
     if not project_existed and os.path.isdir(root / '.project'):
         created_dirs.append('.project')
     failed = bool(errors or conflicts)
     stored = preference['operator_language'] or (requested_language if saved else None)
-    return {'operation': 'language', 'ok': not failed, 'state': state, 'target': str(root), 'plugin': name,
+    return {'cause': cause, 'operation': 'language', 'ok': not failed, 'state': state, 'target': str(root), 'plugin': name,
             'conflicts': conflicts, 'errors': errors,
             'language': {'operator_language': stored, 'needs_choice': stored is None, 'saved': saved},
             'gitignore': ignore, 'created': {'files': [], 'directories': created_dirs},

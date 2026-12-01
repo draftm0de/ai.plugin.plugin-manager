@@ -8,9 +8,16 @@ import re
 import sys
 sys.dont_write_bytecode = True
 
-from documentation import SKILL, inspect, scaffold, validate
+from documentation import inspect, scaffold, validate
+from locations import given
 from messages_base import Texts
 from repository_policy import hygiene, python_payload
+
+def failure(code, **facts):
+    """A failure with a message code (see the generator's own `failure`); imported late, the generator imports this module."""
+    from workflows import failure as coded
+    return coded(code, **facts)
+
 
 UNSAFE = {'.local', '.env', '.git', '.tmp', '.DS_Store', '__pycache__', 'node_modules', 'dist'}
 
@@ -23,10 +30,10 @@ def candidates(root):
     return result
 
 
-def audit(root):
+def audit(root, locations=None):
     root = Path(root).expanduser().resolve()
     if not root.is_dir():
-        raise ValueError('Plugin repository directory not found')
+        raise failure('folder_missing', detail='Plugin repository directory not found', path=root)
     checks = []
     def add(code, status, message):
         checks.append({'id': code, 'status': status, 'message': message})
@@ -37,9 +44,9 @@ def audit(root):
             try:
                 data = json.loads(path.read_text(encoding='utf-8'))
                 if not isinstance(data, dict) or not isinstance(data.get('name'), str) or not data['name'] or not isinstance(data.get('description'), str) or not data['description']:
-                    raise ValueError('name and description required')
+                    raise ValueError('name and description required')  # caught here
                 if 'version' in data and not isinstance(data['version'], str):
-                    raise ValueError('version must be a string')
+                    raise ValueError('version must be a string')  # caught here
                 manifests.append(data)
                 add(relative, 'pass', 'Manifest is parseable and declares name/description')
             except (ValueError, OSError) as exc:
@@ -89,7 +96,8 @@ def audit(root):
                     suspicious.append(str(item.relative_to(path)))
             add('payload:' + name, 'fail' if suspicious else 'pass', 'Review unsafe/unexpected distributable paths: ' + ', '.join(suspicious) if suspicious else 'No obvious secret or unexpected paths or symlinks; ordinary Python caches are excluded by snapshot generation, not a secret-content scan')
     # Load our trusted template, never the target repository's executable code.
-    template = SKILL / 'templates/plugin/sync'
+    templates = given(locations).templates
+    template = templates / 'plugin/sync'
     for relative in ('scripts/plugin.py',):
         target = root / relative
         matches = target.is_file() and not target.is_symlink() and target.read_bytes() == (template / relative).read_bytes()
@@ -111,8 +119,8 @@ def audit(root):
                      if len(line.strip()) >= 60 for name, text in own.items() if line.strip() in text})
     add('standards:scope', 'fail' if copied else 'pass',
         'SCOPE.md or CUSTOM.AGENTS.md copies standard text (keep only the plugin goal there): ' + copied[0][:80] + '...' if copied else
-        'SCOPE.md and CUSTOM.AGENTS.md hold no copy of a standard; contradictions with the standards need `verify --review`')
-    makefile, managed = root / 'Makefile', SKILL / 'templates/plugin/sync/Makefile'
+        'SCOPE.md and CUSTOM.AGENTS.md hold no copy of a standard; contradictions with the standards need `/plugin-manager:review` (in Codex: $plugin-manager:review)')
+    makefile, managed = root / 'Makefile', template / 'Makefile'
     same_make = makefile.is_file() and not makefile.is_symlink() and makefile.read_bytes() == managed.read_bytes()
     add('installer:make', 'pass' if same_make else 'fail',
         'Matches the managed Makefile' if same_make else 'Missing or changed; own targets belong into CUSTOM.mk, run /plugin-manager:setup (in Codex: $plugin-manager:setup) to bring the managed file back')
@@ -122,7 +130,7 @@ def audit(root):
         spec.loader.exec_module(engine)
         engine.ROOT = root
         engine.repository_metadata(check=True)
-        spec = importlib.util.spec_from_file_location('trusted_payload_template', SKILL / 'templates/marketplace/sync/scripts/plugin_payload.py')
+        spec = importlib.util.spec_from_file_location('trusted_payload_template', templates / 'marketplace/sync/scripts/plugin_payload.py')
         packaging = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(packaging)
         packaging.ROOT = root
@@ -165,55 +173,56 @@ def audit(root):
             'target_code_executed': False}
 
 
-def scaffold_plugin(source, output, languages=None, default_language=None, repository=None, author=None, plugin_name=None):
+def scaffold_plugin(source, output, languages=None, default_language=None, repository=None, author=None, plugin_name=None, locations=None):
     """Internal current `create --kind plugin` builder; not a compatibility entry point."""
     from documentation import language_policy
+    templates = given(locations).templates
     selected = language_policy(Path(output).expanduser().resolve(), languages, default_language)['languages']
     info = inspect(source)
     if len(info['skills']) != 1:
-        raise ValueError('A new plugin is created from exactly one skill source')
+        raise failure('one_skill_source', detail='A new plugin is created from exactly one skill source', path=source)
     source = Path(info['skills'][0])
     output = Path(output).expanduser().absolute()
     if any(part.is_symlink() for part in (output, *output.parents)):
-        raise ValueError('Output path must not contain symlinks')
+        raise failure('link_in_path', detail='Output path must not contain symlinks', path=output)
     output = output.resolve()
     if output.is_relative_to(source) or source.is_relative_to(output):
-        raise ValueError('Use a separate output repository; existing sources are never moved')
+        raise failure('output_inside_source', detail='Use a separate output repository; existing sources are never moved', path=output)
     if output.exists() and any(p.name not in ('.git', '.idea', '.DS_Store') for p in output.iterdir()):
-        raise ValueError('Output repository is not empty; creation never overwrites')
+        raise failure('other_content', detail='Output repository is not empty; creation never overwrites', path=output)
     name = info['name']
     if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', name):
-        raise ValueError('Source skill name must use lowercase kebab-case')
+        raise failure('invalid_name', detail='Source skill name must use lowercase kebab-case')
     plugin_name = plugin_name or name
     if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', plugin_name):
-        raise ValueError('Plugin name must use lowercase kebab-case')
+        raise failure('invalid_name', detail='Plugin name must use lowercase kebab-case')
     files = {}
     for path in source.rglob('*'):
         relative = path.relative_to(source)
         if path.is_symlink():
-            raise ValueError(f'Review source symlink before packaging: {relative}')
+            raise failure('link_in_path', detail=f'Review source symlink before packaging: {relative}', path=path)
         if any(part in UNSAFE or part.startswith('.env.') for part in relative.parts):
-            raise ValueError(f'Remove private/cache/build paths from input skill: {relative}')
+            raise failure('private_in_source', detail=f'Remove private/cache/build paths from input skill: {relative}', path=path)
         if path.is_file():
             if path.suffix in ('.pem','.key'):
-                raise ValueError(f'Private key-like file in source: {relative}')
+                raise failure('private_in_source', detail=f'Private key-like file in source: {relative}', path=path)
             files[str(Path('skills') / name / relative)] = path.read_bytes()
     manifest = {'$schema': 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', 'name': plugin_name, 'description': Texts().neutral('skeleton_description'),
                 'extensions': {'io.draftmode.distribution': {'skillRoot': 'skills', 'catalogs': False}}}
     if repository:
         if not re.fullmatch(r'https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repository):
-            raise ValueError('Repository must be a GitHub repository URL')
+            raise failure('address_not_plain', detail='Repository must be a GitHub repository URL', address=repository)
         manifest['repository'] = repository
     if author:
         manifest['author'] = {'name': author}
-    spec = importlib.util.spec_from_file_location('create_plugin_template', SKILL / 'templates/plugin/sync/scripts/plugin.py')
+    spec = importlib.util.spec_from_file_location('create_plugin_template', templates / 'plugin/sync/scripts/plugin.py')
     engine = importlib.util.module_from_spec(spec); spec.loader.exec_module(engine)
     for relative, data in engine.repository_files(manifest).items():
         files[relative] = (json.dumps(data, indent=2) + '\n').encode()
     files['plugin.json'] = (json.dumps(manifest, indent=2) + '\n').encode()
     executables = set()
     for part in ('sync', 'seed'):
-        folder = SKILL / 'templates/plugin' / part
+        folder = templates / 'plugin' / part
         for path in folder.rglob('*'):
             if path.is_file():
                 relative = str(path.relative_to(folder))
@@ -224,7 +233,7 @@ def scaffold_plugin(source, output, languages=None, default_language=None, repos
     for relative in files:
         target = output / relative
         if target.exists() or target.is_symlink():
-            raise ValueError(f'Existing file: {target}')
+            raise failure('other_content', detail=f'Existing file: {target}', path=output)
     for relative, content in files.items():
         target = output / relative
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -232,7 +241,7 @@ def scaffold_plugin(source, output, languages=None, default_language=None, repos
             handle.write(content)
         if relative in executables:  # keep the executable bit of a managed file (for example the pre-commit hook)
             target.chmod(target.stat().st_mode | 0o111)
-    scaffold(output / 'skills' / name, output, name, languages, default_language)
+    scaffold(output / 'skills' / name, output, name, languages, default_language, locations=locations)
     return {'initialized': str(output), 'source_preserved': str(source), 'production_ready': None,
             'next': 'Verify structure, author confirmed behavior, test and separately validate host acceptance.'}
 

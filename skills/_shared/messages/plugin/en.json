@@ -1,5 +1,161 @@
 {
   "failures": {
+    "link_in_path": {
+      "cause": "{path} is a link or leads through one",
+      "fix": "Please select the real folder or replace the link with the real file"
+    },
+    "wrong_type": {
+      "cause": "{path} is not the expected kind of entry (a file instead of a folder or the reverse)",
+      "fix": "Please move or rename the entry"
+    },
+    "unreadable": {
+      "cause": "{path} cannot be read",
+      "fix": "Please check the access rights"
+    },
+    "folder_missing": {
+      "cause": "the folder {path} does not exist",
+      "fix": "Please select an existing folder or clone the repository first"
+    },
+    "manager_target": {
+      "cause": "{path} is the installation of the running Plugin Manager",
+      "fix": "Please select the folder of your own repository"
+    },
+    "plugin_not_marketplace": {
+      "cause": "{path} is a plugin and cannot become a marketplace",
+      "fix": "Please select a separate folder for the marketplace"
+    },
+    "same_repository": {
+      "cause": "plugin and marketplace are the same folder",
+      "fix": "Please select two separate repositories"
+    },
+    "not_a_plugin": {
+      "cause": "only a plugin belongs to a marketplace and {path} is not one",
+      "fix": "Please select the folder of a plugin"
+    },
+    "facts_missing": {
+      "cause": "facts such as description or publisher are missing",
+      "fix": "Please give the missing facts"
+    },
+    "identity_differs": {
+      "cause": "the name or address in {path} does not match what is recorded for this folder",
+      "fix": "Please restore the previous state of the file"
+    },
+    "product_exists": {
+      "cause": "there already is a plugin in {path} and it is not created again",
+      "fix": "Please call /{plugin}:setup (in Codex: ${plugin}:setup) for what is there"
+    },
+    "old_layout": {
+      "cause": "the folder {path} has a layout this version does not read",
+      "fix": "Please put the skills under `skills/<name>/`"
+    },
+    "no_skill": {
+      "cause": "there is no skill in {path}",
+      "fix": "Please create `skills/<name>/SKILL.md`"
+    },
+    "output_in_source": {
+      "cause": "the documentation would be written into a delivered skill",
+      "fix": "Please select a folder outside the skill"
+    },
+    "new_docs_incomplete": {
+      "cause": "the newly created documentation does not pass the check",
+      "fix": "Please check the pages that already exist in {path}"
+    },
+    "marketplace_unnamed": {
+      "cause": "the marketplace in {path} has no name",
+      "fix": "Please set it up with /{plugin}:setup (in Codex: ${plugin}:setup) first"
+    },
+    "already_associated": {
+      "cause": "the plugin already belongs to the marketplace {name}",
+      "fix": "Please ask /{plugin}:setup (in Codex: ${plugin}:setup) to change the marketplace"
+    },
+    "not_associated": {
+      "cause": "no marketplace is assigned to the plugin yet",
+      "fix": "Please assign a marketplace with /{plugin}:setup (in Codex: ${plugin}:setup) first"
+    },
+    "old_marketplace_missing": {
+      "cause": "the previous marketplace {name} is missing on this computer and its entry cannot be removed",
+      "fix": "Please clone it again or confirm that its entry stays there"
+    },
+    "not_listed": {
+      "cause": "the marketplace in {path} does not list this plugin",
+      "fix": "Please assign it with /{plugin}:setup (in Codex: ${plugin}:setup)"
+    },
+    "name_taken": {
+      "cause": "the name {name} is already listed in the marketplace for another repository",
+      "fix": "Please choose another name"
+    },
+    "repository_listed": {
+      "cause": "this repository is already listed in the marketplace under another name",
+      "fix": "Please use that name or remove the old entry"
+    },
+    "checkout_differs": {
+      "cause": "the marketplace already records another folder for this plugin",
+      "fix": "Please check the entry in {path}"
+    },
+    "private_file_tracked": {
+      "cause": "Git tracks the file {path}, which is meant to stay on your computer",
+      "fix": "Please remove it from Git"
+    },
+    "ignore_ineffective": {
+      "cause": "the ignore rules in {path} do not exclude private files",
+      "fix": "Please check `.gitignore` and `.local/.gitignore`"
+    },
+    "git_check_failed": {
+      "cause": "Git could not run the check in {path}",
+      "fix": "Please check that Git works there"
+    },
+    "description_marketplace": {
+      "cause": "a marketplace has no description",
+      "fix": "Please change the name or the display name"
+    },
+    "already_configured": {
+      "cause": "this folder is already set up differently",
+      "fix": "Please check the file {path}"
+    },
+    "language_differs": {
+      "cause": "another operator language is already saved",
+      "fix": "Please say explicitly that you want to change the language"
+    },
+    "changed_meanwhile": {
+      "cause": "{path} changed while it was being written",
+      "fix": "Please close other programs that write there"
+    },
+    "content_differs": {
+      "cause": "{path} does not have the expected content after it was written",
+      "fix": "Please close other programs that change the file and check it"
+    },
+    "one_skill_source": {
+      "cause": "{path} does not hold exactly one skill to make a new plugin from",
+      "fix": "Please put exactly one skill into the folder"
+    },
+    "output_inside_source": {
+      "cause": "the output folder {path} and the source folder overlap",
+      "fix": "Please select a separate folder for the new plugin"
+    },
+    "private_in_source": {
+      "cause": "the source holds the private or temporary entry {path}",
+      "fix": "Please remove it from the skill folder before it is packaged"
+    },
+    "license_missing": {
+      "cause": "no license is chosen yet",
+      "fix": "Please name a license or defer the decision explicitly"
+    },
+    "license_conflict": {
+      "cause": "the license in {path} does not match your choice",
+      "fix": "Please decide which license applies and keep only that one"
+    },
+    "license_file_unusable": {
+      "cause": "the given license file cannot be used",
+      "fix": "Please name a regular file with the complete license text without placeholders"
+    },
+    "copyright_missing": {
+      "cause": "year or rights holder for the MIT license are missing or not valid",
+      "fix": "Please give the year and the rights holder"
+    },
+    "license_no_template": {
+      "cause": "there is no template for this license",
+      "fix": "Please name a file with the complete license text"
+    },
     "git_missing": {
       "cause": "Git is not installed or cannot be found",
       "fix": "Please install Git"
@@ -183,6 +339,18 @@
         "Keep file",
         "Delete file"
       ]
+    },
+    "review_start": {
+      "question": "Shall I start resolving the findings?",
+      "choices": ["Yes, start", "No, the report is enough"]
+    },
+    "review_apply": {
+      "question": "Shall I make these clear changes?",
+      "choices": ["Yes, make them", "No, change nothing"]
+    },
+    "review_tests": {
+      "question": "Shall the tests run?",
+      "choices": ["Yes, run the tests", "No, not yet"]
     },
     "run_setup": {
       "question": "Run /plugin-manager:setup (in Codex: $plugin-manager:setup) now?",

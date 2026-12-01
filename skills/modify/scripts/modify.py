@@ -32,10 +32,10 @@ def check_values(name, display_name, description):
         raise flow.failure('empty_description')
 
 
-def modify(root, *, name=None, display_name=None, description=None, plugin=flow.OWNER, dry_run=False, message_language=None):
+def modify(root, *, name=None, display_name=None, description=None, plugin=flow.OWNER, dry_run=False, message_language=None, locations=None):
     """Change name, display name and/or description. A dry run answers with the question that names every file
     (write_request, as the generators do); the writing run lists what it wrote (result_message)."""
-    values = dict(name=name, display_name=display_name, description=description, plugin=plugin)
+    values = dict(name=name, display_name=display_name, description=description, plugin=plugin, locations=locations)
     planned = change(root, dry_run=True, **values)
     messages = flow.state_helper().messages
     language = messages.language_for(root, message_language)
@@ -48,21 +48,21 @@ def modify(root, *, name=None, display_name=None, description=None, plugin=flow.
     return dict(done, result_message=flow.written(flow.safe_path(root), done['changed'], existing, language))
 
 
-def change(root, *, name=None, display_name=None, description=None, plugin=flow.OWNER, dry_run=False):
+def change(root, *, name=None, display_name=None, description=None, plugin=flow.OWNER, dry_run=False, locations=None):
     """Change name, display name and/or description of the plugin or marketplace at `root`.
     dry_run writes nothing and lists the files that would change (`would_change`), to show the consequences first."""
     check_values(name, display_name, description)
     if name is None and display_name is None and description is None:
         raise flow.failure('nothing_to_change')
     root = flow.safe_path(root)
-    evidence, _ = flow.load_evidence(root, plugin)
+    evidence, _ = flow.load_evidence(root, plugin, locations)
     if evidence is None:
         raise flow.failure('not_configured')
     if evidence['kind'] == 'plugin':
-        return modify_plugin(root, evidence, name, display_name, description, plugin, dry_run)
+        return modify_plugin(root, evidence, name, display_name, description, plugin, dry_run, locations)
     if evidence['kind'] == 'marketplace':
-        return modify_marketplace(root, evidence, name, display_name, description, plugin, dry_run)
-    raise ValueError('Unsupported kind in the configuration evidence: ' + str(evidence['kind']))
+        return modify_marketplace(root, evidence, name, display_name, description, plugin, dry_run, locations)
+    raise flow.failure('unsupported_format', detail='Unsupported kind in the configuration evidence: ' + str(evidence['kind']), path=root / '.project/plugins' / plugin / 'config.json')
 
 
 def write(files, dry_run):
@@ -86,13 +86,13 @@ def available_marketplace(root, evidence):
     return candidate if flow.market_identity(candidate)['name'] == evidence['marketplace']['name'] else None
 
 
-def modify_plugin(root, evidence, name, display_name, description, plugin, dry_run=False):
-    verifier = flow.module(flow.SKILL / 'scripts/verify/__init__.py', 'trusted_verify')
+def modify_plugin(root, evidence, name, display_name, description, plugin, dry_run=False, locations=None):
+    verifier = flow.module(flow.given(locations).scripts / 'verify/__init__.py', 'trusted_verify')
     flow.check_distribution(root)
-    verifier.plugin(root)
+    verifier.plugin(root, locations)
     manifest = flow.read(root / 'plugin.json')
     if manifest['name'] != evidence['artifact']:
-        raise ValueError('plugin.json carries another name than the configuration evidence (' + evidence['artifact'] + ')')
+        raise flow.failure('identity_differs', detail='plugin.json carries another name than the configuration evidence (' + evidence['artifact'] + ')', path=root / 'plugin.json')
     new = json.loads(json.dumps(manifest))
     if name is not None:
         new['name'] = name
@@ -101,7 +101,7 @@ def modify_plugin(root, evidence, name, display_name, description, plugin, dry_r
     if description is not None:
         new['description'] = description
     values_changed = new != manifest
-    engine = flow.module(flow.SKILL / 'templates/plugin/sync/scripts/plugin.py', 'trusted_payload')
+    engine = flow.module(flow.given(locations).templates / 'plugin/sync/scripts/plugin.py', 'trusted_payload')
     files = {root / 'plugin.json': flow.encode(new)}
     for path, data in engine.repository_files(new).items():
         files[root / path] = flow.encode(data)
@@ -111,7 +111,7 @@ def modify_plugin(root, evidence, name, display_name, description, plugin, dry_r
         files[root / flow.EVIDENCE_FILE.format(plugin=plugin)] = flow.encode(updated)
     market = available_marketplace(root, evidence)
     if market is not None:
-        files.update(catalog_update(root, market, manifest, new))
+        files.update(catalog_update(root, market, manifest, new, locations))
     changed, pending = write(files, dry_run)
     notes = [DOCS_NOTE, PUBLISH_NOTE] if pending else []
     remains = market is None and values_changed
@@ -124,12 +124,12 @@ def modify_plugin(root, evidence, name, display_name, description, plugin, dry_r
             'catalog_entry_remains': remains, 'affected_plugins': [], 'follow_up': notes}
 
 
-def catalog_update(root, market, old, new):
+def catalog_update(root, market, old, new, locations=None):
     """Files that carry the changed identity into the catalog entry of the plugin and the local checkout mapping."""
-    verifier = flow.module(flow.SKILL / 'scripts/verify/__init__.py', 'trusted_verify')
+    verifier = flow.module(flow.given(locations).scripts / 'verify/__init__.py', 'trusted_verify')
     verifier.marketplace(market)
     if flow.git_tracked(market, '.local'):
-        raise ValueError('Local configuration is tracked; review before writing private checkout mappings')
+        raise flow.failure('private_file_tracked', detail='Local configuration is tracked; review before writing private checkout mappings', path=market / '.local')
     url = flow.repository_url(new['repository'])
     config = flow.read(market / 'marketplace.json')
     entries, found = [], False
@@ -139,41 +139,41 @@ def catalog_update(root, market, old, new):
             found = True
             continue
         if new['name'] != old['name'] and entry.get('name') == new['name']:
-            raise ValueError('The name ' + new['name'] + ' is already registered in the marketplace for another plugin')
+            raise flow.failure('name_taken', detail='The name ' + new['name'] + ' is already registered in the marketplace for another plugin', name=new['name'])
         entries.append(entry)
     if not found:
-        raise ValueError('The marketplace does not list this plugin (name and repository); associate it first (/plugin-manager:setup, in Codex: $plugin-manager:setup)')
+        raise flow.failure('not_listed', detail='The marketplace does not list this plugin (name and repository); associate it first (/plugin-manager:setup, in Codex: $plugin-manager:setup)', path=market)
     config['plugins'] = entries
     local = flow.read(market / '.local/marketplace.json', {})
     sources = local.get('sources', {})
     if old['name'] in sources and flow.checkout_path(market, sources[old['name']]).resolve() != root.resolve():
-        raise ValueError('Existing local checkout differs; review this mapping before replacement')
+        raise flow.failure('checkout_differs', detail='Existing local checkout differs; review this mapping before replacement', path=market / '.local/marketplace.json')
     if new['name'] != old['name']:
         sources.pop(old['name'], None)
         sources[new['name']] = os.path.relpath(root, market)
         local['sources'] = sources
     files = {market / 'marketplace.json': flow.encode(config)}
-    files.update(flow.catalog_files(market, config))
+    files.update(flow.catalog_files(market, config, locations))
     if new['name'] != old['name']:
         files[market / '.local/marketplace.json'] = flow.encode(local)
     return files
 
 
-def modify_marketplace(root, evidence, name, display_name, description, plugin, dry_run=False):
+def modify_marketplace(root, evidence, name, display_name, description, plugin, dry_run=False, locations=None):
     if description is not None:
-        raise ValueError('A marketplace has no description; change its name or display name')
-    verifier = flow.module(flow.SKILL / 'scripts/verify/__init__.py', 'trusted_verify')
+        raise flow.failure('description_marketplace', detail='A marketplace has no description; change its name or display name')
+    verifier = flow.module(flow.given(locations).scripts / 'verify/__init__.py', 'trusted_verify')
     verifier.marketplace(root)
     config = flow.read(root / 'marketplace.json')
     if config['name'] != evidence['artifact']:
-        raise ValueError('marketplace.json carries another name than the configuration evidence (' + evidence['artifact'] + ')')
+        raise flow.failure('identity_differs', detail='marketplace.json carries another name than the configuration evidence (' + evidence['artifact'] + ')', path=root / 'marketplace.json')
     new = dict(config)
     if name is not None:
         new['name'] = name
     if display_name is not None:
         new['displayName'] = display_name
     files = {root / 'marketplace.json': flow.encode(new)}
-    files.update(flow.catalog_files(root, new))
+    files.update(flow.catalog_files(root, new, locations))
     if new['name'] != config['name']:
         updated = dict(evidence)
         updated['artifact'] = new['name']

@@ -54,7 +54,11 @@ Alle Befehle laufen im Stamm des Repositorys. `make help` listet sie auch.
 | `make sync` | Host-Kataloge aus `marketplace.json` erzeugen | |
 | `make check` | Prüfen, ob die Host-Kataloge dazu passen | |
 | `make test` | Deterministische Tests | `TEST_GROUP=<name>`: nur eine Komponente |
-| `make verify` | Struktur nur lesend prüfen | `SOURCE=<ordner>`; `REVIEW=1`: zusätzlich Abgleich mit `SCOPE.md` |
+| `make verify` | Struktur nur lesend prüfen | `SOURCE=<ordner>`; `REVIEW=1`: zusätzlich die Nachweise sammeln, die `SCOPE.md` nennt (kein Abgleich) |
+| `make lint` | Ruff-Regeln prüfen (`ruff check`) | `RUFF=<befehl>`: ein anderes ruff |
+| `make ruff` | Ruff-Formatierung prüfen (`ruff format --check`) | `RUFF=<befehl>` |
+| `make quality` | `make lint` und `make ruff` | |
+| `make quality-fix` | `ruff check --fix` und `ruff format` anwenden | |
 | `make install-local` | Lokale Plugin-Stände installieren | `TARGET=claude` oder `codex`; `DRY_RUN=1`: nur Pakete bauen |
 | `make help` | Befehle anzeigen | |
 

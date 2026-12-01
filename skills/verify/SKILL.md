@@ -19,7 +19,7 @@ No gate: when `setup_state.py status` shows a pending setup or sync, report it a
 Ask for paths only if they cannot be determined.
 
 - TARGET comes from the user or current project root, never from this plugin installation. Reject ambiguous roots.
-- The kind is detected (`--kind auto`) and never a call argument of the command; an explicit `--kind plugin` or `--kind marketplace` stays possible (`structure.py`, `standards.py`). Wrong or ambiguous roots fail with guidance.
+- The kind is detected (`--kind auto`) and never a call argument of the command; an explicit `--kind plugin` or `--kind marketplace` stays possible (`structure.py`, `standards_check.py`). Wrong or ambiguous roots fail with guidance.
 
 ## Steps
 
@@ -30,7 +30,7 @@ Run each check with `--source TARGET` and report every result, also after a fail
 | Check | For |
 | --- | --- |
 | `../_shared/scripts/verify/structure.py` (it detects the kind) | plugin and marketplace |
-| `../_shared/scripts/verify/standards.py` | plugin and marketplace |
+| `../_shared/scripts/standards_check.py` | plugin and marketplace |
 | `../_shared/scripts/verify/docs.py` | plugin and marketplace |
 | `../_shared/scripts/verify/conventions.py` | plugin |
 | `../_shared/scripts/verify/hashes.py` | plugin |
@@ -43,22 +43,11 @@ A repository runs the same checks with `make verify`, in its CI and (plugin) bef
 - Report structural checks separately from host acceptance and unverified remote content.
 - `plugin_audit.py` is an internal scaffold/template audit, not the verification entry point.
 
-### Explicit scope/source review
-
-When asked to compare target requirements with implementation:
-
-1. Read `../_shared/references/scope-review.md` in full.
-2. Run `../_shared/scripts/verify/scope.py --source TARGET`.
-3. Perform the actual requirement-by-requirement source/test comparison as instructed.
-
-- `SCOPE.md` is authoritative only for confirmed requirements; never infer the target from code or silently promote draft requirements.
-- Cite concrete source lines, explain why a change is needed, distinguish contradictions from missing evidence, and report unexecuted tests.
-- The helper's `ready_for_source_review` is not semantic acceptance.
-- No repairs, code execution or tests during verify. Keep exactly the same read-only boundary.
-
 ## Boundaries
 
 - This action is read-only; configuration and repair belong to a separate action. No target code is executed, no repairs or installation occur.
+- No repairs, code execution or tests during verify.
+- Comparing `SCOPE.md`, source, texts and documentation and resolving contradictions is `/plugin-manager:review` (in Codex: `$plugin-manager:review`); name it, never start it.
 - A skeleton is not functional acceptance.
 
 ## Messages

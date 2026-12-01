@@ -556,7 +556,7 @@
     ],
     "observed": [
       {
-        "command": "python3 -B \"workflows.py\" prerequisites --kind plugin --root /Users/demo/tests/demo.plugin.a --message-language de --changed language",
+        "command": "python3 -B \"prerequisites.py\" --root /Users/demo/tests/demo.plugin.a --message-language de --changed language",
         "output": "exit status 1\nDie Aktion setup konnte nicht abgeschlossen werden, weil der Ordner /Users/demo/tests/demo.plugin.a nicht als Git-Repository erkannt wird und noch keine GitHub-Adresse hat. Die Sprache, die du gewählt hast, wurde gespeichert.\n\nBitte führe in diesem Ordner, in einer IDE (zum Beispiel VS Code) oder in einem Terminal, `git init` aus und danach `git remote add origin https://github.com/<owner>/<name>.git` (das Repository muss auf GitHub noch nicht existieren). Rufe danach /plugin-manager:setup erneut auf.\n\n[Technical details, only when the person asks: no git repository]"
       }
     ],

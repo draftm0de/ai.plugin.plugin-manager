@@ -1,5 +1,161 @@
 {
   "failures": {
+    "link_in_path": {
+      "cause": "{path} eine Verknüpfung ist oder über eine führt",
+      "fix": "Bitte wähle den echten Ordner oder ersetze die Verknüpfung durch die echte Datei"
+    },
+    "wrong_type": {
+      "cause": "{path} nicht die erwartete Art von Eintrag ist (Datei statt Ordner oder umgekehrt)",
+      "fix": "Bitte verschiebe den Eintrag oder benenne ihn um"
+    },
+    "unreadable": {
+      "cause": "{path} nicht gelesen werden kann",
+      "fix": "Bitte prüfe die Zugriffsrechte"
+    },
+    "folder_missing": {
+      "cause": "es den Ordner {path} nicht gibt",
+      "fix": "Bitte wähle einen vorhandenen Ordner oder klone das Repository zuerst"
+    },
+    "manager_target": {
+      "cause": "{path} die Installation des laufenden Plugin Managers ist",
+      "fix": "Bitte wähle den Ordner deines eigenen Repositorys"
+    },
+    "plugin_not_marketplace": {
+      "cause": "{path} ein Plugin ist und kein Marketplace werden kann",
+      "fix": "Bitte wähle einen eigenen Ordner für den Marketplace"
+    },
+    "same_repository": {
+      "cause": "Plugin und Marketplace derselbe Ordner sind",
+      "fix": "Bitte wähle zwei getrennte Repositorys"
+    },
+    "not_a_plugin": {
+      "cause": "nur ein Plugin zu einem Marketplace gehört und {path} keines ist",
+      "fix": "Bitte wähle den Ordner eines Plugins"
+    },
+    "facts_missing": {
+      "cause": "Angaben wie Beschreibung oder Herausgeber fehlen",
+      "fix": "Bitte nenne die fehlenden Angaben"
+    },
+    "identity_differs": {
+      "cause": "Name oder Adresse in {path} nicht zu dem passen, was für diesen Ordner festgehalten ist",
+      "fix": "Bitte stelle den bisherigen Stand der Datei wieder her"
+    },
+    "product_exists": {
+      "cause": "es in {path} schon ein Plugin gibt, das nicht neu angelegt wird",
+      "fix": "Bitte rufe /{plugin}:setup (in Codex: ${plugin}:setup) für den vorhandenen Stand auf"
+    },
+    "old_layout": {
+      "cause": "der Ordner {path} einen Aufbau hat, den diese Version nicht liest",
+      "fix": "Bitte lege die Skills unter `skills/<name>/` ab"
+    },
+    "no_skill": {
+      "cause": "es in {path} keinen Skill gibt",
+      "fix": "Bitte lege `skills/<name>/SKILL.md` an"
+    },
+    "output_in_source": {
+      "cause": "die Dokumentation in einen ausgelieferten Skill geschrieben würde",
+      "fix": "Bitte wähle einen Ordner außerhalb des Skills"
+    },
+    "new_docs_incomplete": {
+      "cause": "die neu erzeugte Dokumentation die Prüfung nicht besteht",
+      "fix": "Bitte prüfe die schon vorhandenen Seiten in {path}"
+    },
+    "marketplace_unnamed": {
+      "cause": "der Marketplace in {path} keinen Namen hat",
+      "fix": "Bitte richte ihn zuerst mit /{plugin}:setup (in Codex: ${plugin}:setup) ein"
+    },
+    "already_associated": {
+      "cause": "das Plugin schon zum Marketplace {name} gehört",
+      "fix": "Bitte lass den Marketplace über /{plugin}:setup (in Codex: ${plugin}:setup) wechseln"
+    },
+    "not_associated": {
+      "cause": "dem Plugin noch kein Marketplace zugeordnet ist",
+      "fix": "Bitte ordne mit /{plugin}:setup (in Codex: ${plugin}:setup) zuerst einen Marketplace zu"
+    },
+    "old_marketplace_missing": {
+      "cause": "der bisherige Marketplace {name} auf diesem Rechner fehlt und sein Eintrag nicht entfernt werden kann",
+      "fix": "Bitte klone ihn wieder oder bestätige, dass sein Eintrag dort stehen bleibt"
+    },
+    "not_listed": {
+      "cause": "der Marketplace in {path} dieses Plugin nicht führt",
+      "fix": "Bitte ordne es mit /{plugin}:setup (in Codex: ${plugin}:setup) zu"
+    },
+    "name_taken": {
+      "cause": "der Name {name} im Marketplace schon für ein anderes Repository eingetragen ist",
+      "fix": "Bitte wähle einen anderen Namen"
+    },
+    "repository_listed": {
+      "cause": "dieses Repository im Marketplace schon unter einem anderen Namen steht",
+      "fix": "Bitte verwende diesen Namen oder entferne den alten Eintrag"
+    },
+    "checkout_differs": {
+      "cause": "der Marketplace für dieses Plugin schon einen anderen Ordner führt",
+      "fix": "Bitte prüfe den Eintrag in {path}"
+    },
+    "private_file_tracked": {
+      "cause": "Git die Datei {path} verfolgt, die nur auf deinem Rechner bleiben soll",
+      "fix": "Bitte nimm sie aus Git heraus"
+    },
+    "ignore_ineffective": {
+      "cause": "die Ignore-Regeln in {path} private Dateien nicht ausschließen",
+      "fix": "Bitte prüfe `.gitignore` und `.local/.gitignore`"
+    },
+    "git_check_failed": {
+      "cause": "Git die Prüfung in {path} nicht ausführen konnte",
+      "fix": "Bitte prüfe, ob Git dort funktioniert"
+    },
+    "description_marketplace": {
+      "cause": "ein Marketplace keine Beschreibung hat",
+      "fix": "Bitte ändere den Namen oder den Anzeigenamen"
+    },
+    "already_configured": {
+      "cause": "dieser Ordner schon anders eingerichtet ist",
+      "fix": "Bitte prüfe die Datei {path}"
+    },
+    "language_differs": {
+      "cause": "schon eine andere Bediensprache gespeichert ist",
+      "fix": "Bitte nenne ausdrücklich, dass du die Sprache wechseln willst"
+    },
+    "changed_meanwhile": {
+      "cause": "sich {path} während des Schreibens geändert hat",
+      "fix": "Bitte schließe andere Programme, die dort schreiben"
+    },
+    "content_differs": {
+      "cause": "{path} nach dem Schreiben nicht den erwarteten Inhalt hat",
+      "fix": "Bitte schließe andere Programme, die die Datei ändern, und prüfe sie"
+    },
+    "one_skill_source": {
+      "cause": "{path} nicht genau einen Skill enthält, aus dem ein neues Plugin entsteht",
+      "fix": "Bitte lege genau einen Skill in den Ordner"
+    },
+    "output_inside_source": {
+      "cause": "sich der Zielordner {path} und der Quellordner überschneiden",
+      "fix": "Bitte wähle einen eigenen Ordner für das neue Plugin"
+    },
+    "private_in_source": {
+      "cause": "die Quelle den privaten oder temporären Eintrag {path} enthält",
+      "fix": "Bitte entferne ihn aus dem Skill-Ordner, bevor er verpackt wird"
+    },
+    "license_missing": {
+      "cause": "noch keine Lizenz gewählt ist",
+      "fix": "Bitte nenne eine Lizenz oder verschiebe die Entscheidung ausdrücklich"
+    },
+    "license_conflict": {
+      "cause": "die Lizenz in {path} nicht zu deiner Wahl passt",
+      "fix": "Bitte entscheide, welche Lizenz gilt, und behalte nur diese"
+    },
+    "license_file_unusable": {
+      "cause": "die angegebene Lizenzdatei nicht verwendet werden kann",
+      "fix": "Bitte nenne eine gewöhnliche Datei mit dem vollständigen Lizenztext ohne Platzhalter"
+    },
+    "copyright_missing": {
+      "cause": "für die MIT-Lizenz Jahr oder Rechteinhaber fehlen oder nicht gültig sind",
+      "fix": "Bitte nenne das Jahr und den Rechteinhaber"
+    },
+    "license_no_template": {
+      "cause": "für diese Lizenz keine Vorlage vorliegt",
+      "fix": "Bitte nenne eine Datei mit dem vollständigen Lizenztext"
+    },
     "git_missing": {
       "cause": "Git nicht installiert ist oder nicht gefunden wird",
       "fix": "Bitte installiere Git"
@@ -183,6 +339,18 @@
         "Datei behalten",
         "Datei löschen"
       ]
+    },
+    "review_start": {
+      "question": "Soll ich mit der Auflösung beginnen?",
+      "choices": ["Ja, beginnen", "Nein, der Bericht genügt"]
+    },
+    "review_apply": {
+      "question": "Soll ich diese eindeutigen Änderungen vornehmen?",
+      "choices": ["Ja, vornehmen", "Nein, nichts ändern"]
+    },
+    "review_tests": {
+      "question": "Sollen die Tests laufen?",
+      "choices": ["Ja, Tests laufen lassen", "Nein, noch nicht"]
     },
     "run_setup": {
       "question": "Soll ich /plugin-manager:setup (in Codex: $plugin-manager:setup) jetzt ausführen?",

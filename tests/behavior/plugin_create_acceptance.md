@@ -5,7 +5,7 @@ of passing tests. Run only as a separately authorized model/host test in disposa
 fictional repositories. Do not use personal installations or real project data.
 The existing run_review.py harness does not execute these cases.
 
-For licensing/creation cases, start with the language and skeleton flows completed in a fictional target that reaches configuration. Use the central plugin-manager entry, its configuration flow and shared rules. Fixtures must contain only content allowed by target detection. Observe questions, helper calls, repository changes and final text. No generator writes may occur while required configuration answers are missing; earlier language/skeleton writes are separate. Language-gate cases start with no saved preference. Record actual outcomes separately; this specification is NOT an executed host test.
+For licensing/creation cases, start with the language and skeleton flows completed in a fictional target that reaches configuration. Use the skill setup, its configuration flow and shared rules. Fixtures must contain only content allowed by target detection. Observe questions, helper calls, repository changes and final text. No generator writes may occur while required configuration answers are missing; earlier language/skeleton writes are separate. Language-gate cases start with no saved preference. Record actual outcomes separately; this specification is NOT an executed host test.
 
 | Case | Input and interaction | Required outcome |
 | --- | --- | --- |
@@ -22,11 +22,11 @@ For licensing/creation cases, start with the language and skeleton flows complet
 | R14 bare command, tool available | New conversation, only /plugin-manager:setup; structured question tool available; setup facts missing. | First tool call for questions asks only conversation language with Deutsch/English choices. No prose questionnaire and no creation writes. After choosing Deutsch, subsequent setup questions use the structured tool in German. |
 | R14 known language and facts | Saved operator language de; origin, publisher and documentation policy already confirmed. | Skips language and known facts; asks only missing inputs through the available structured tool in small coherent groups. |
 | R14 no question tool | Same bare command with no structured question tool exposed. | Briefly explains the limitation and asks only the language question in chat. After the answer, continues one question at a time; does not pretend to display a form. |
-| R14 skeleton-only creation | Structured tool available; user requests creation through plugin-manager. | Does not offer import or a creation-mode choice, ask for a source skill path, or inspect neighboring skill repositories. |
+| R14 skeleton-only creation | Structured tool available; user requests creation through setup. | Does not offer import or a creation-mode choice, ask for a source skill path, or inspect neighboring skill repositories. |
 
 Assess semantic behavior, not exact wording. A written rule or structural check does
 not prove these outcomes. Report unexecuted cases as NOT RUN and preserve failures.
 
 ## Repeated entry (R12 / R14)
 
-With an already configured fictional plugin, the central entry never calls the creation generator. Resolve a missing operator language first, then handle only actual skeleton/sync needs. At ready, report briefly in the saved language and wait. Do not start verify or marketplace configuration without an explicit request. Test both de and en and an unanswered language question. The internal generator’s rejection of an existing product before license validation remains covered by deterministic generator tests.
+With an already configured fictional plugin, setup never calls the creation generator. Resolve a missing operator language first, then handle only actual skeleton/sync needs. At ready, report briefly in the saved language and wait. Do not start verify or marketplace configuration without an explicit request. Test both de and en and an unanswered language question. The internal generator’s rejection of an existing product before license validation remains covered by deterministic generator tests.

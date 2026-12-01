@@ -30,17 +30,14 @@ def recorded_hashes(root):
     return found
 
 
-def standards(root, kind='plugin'):
+def standards(root, kind='plugin', managed=None):
     """R27/R28/R41: the managed standards of the kind and the managed AGENTS.md are in the repository, unchanged, and not
-    copied into SCOPE.md or CUSTOM.AGENTS.md. Next to the Manager's own runtime the hashes of the managed files are known;
-    a copy of this script inside a repository checks presence, the reference and the copy rule only."""
+    copied into SCOPE.md or CUSTOM.AGENTS.md. `managed` is the context: the files of the kind with their hashes
+    ({path: {'sha256': ...}}), which the Manager's own runtime reads from its manifests and passes in. Without it (a copy of
+    this script inside a repository, for example in CI) the files are compared with what setup recorded in the committed lock."""
     files, named, writable = STANDARDS[kind]
     problems = []
-    manifest = Path(__file__).resolve().parents[2] / 'manifests' / (kind + '.sync.json')
-    if manifest.is_file():
-        known = strict_json(manifest.read_text(encoding='utf-8')).get('files', {})
-    else:  # a copy of this script inside a repository (for example in CI): compare with what setup recorded in the committed lock
-        known = recorded_hashes(root)
+    known = managed if managed is not None else recorded_hashes(root)
     texts = []
     for name in files:
         path = root / name

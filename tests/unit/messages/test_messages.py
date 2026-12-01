@@ -9,7 +9,7 @@ from tests.support import project_setup_fixture as fx
 ROOT = Path(__file__).resolve().parents[3]
 FORBIDDEN = re.compile(r'\b(exit|json|stderr|traceback|schema|evidence|hash|lock|manifest|migration|generator)\b|'
                        r'\b(Öffnen|Führen|Rufen|Prüfen|Starten|Wählen|Verwenden|Geben|Nutzen|Legen|Setzen) Sie\b|\b(Ihr|Ihre|Ihrem|Ihren|Ihrer|Ihnen)\b', re.I)
-FACTS = {'path': '/Users/demo/plugin.a', 'root': '/Users/demo', 'address': 'https://x.test/a.git', 'origin': 'https://github.com/o/n.git', 'repo': 'plugin.a', 'key': 'io.example.distribution', 'reason': 'a shared file needs your decision'}
+FACTS = {'path': '/Users/demo/plugin.a', 'root': '/Users/demo', 'address': 'https://x.test/a.git', 'origin': 'https://github.com/o/n.git', 'repo': 'plugin.a', 'key': 'io.example.distribution', 'reason': 'a shared file needs your decision', 'name': 'demo-market'}
 
 
 class MessagesTests(unittest.TestCase):
@@ -55,6 +55,17 @@ class MessagesTests(unittest.TestCase):
         said = self.messages.explain('setup', conflict, 'de', folder='/Users/demo/p')
         self.assertTrue(said['known'])
         self.assertIn('Der Ordner /Users/demo/p bereits andere Dateien enthält'.replace('Der', 'der'), said['message'])
+
+    def test_every_conflict_code_has_its_wording_and_names_the_entry_in_full(self):  # R26
+        state = fx.load_state()
+        for code, wording in self.messages.CONFLICT_CODES.items():
+            self.assertIn(wording, self.texts.failures('de'), code)
+        said = self.messages.explain('setup', state.Conflict('docs/a.md', 'x', 'unreadable'), 'en', changed='none', folder='/Users/demo/p')
+        self.assertIn('because /Users/demo/p/docs/a.md cannot be read. Nothing was changed.', said['message'])
+        after = self.messages.explain('setup', state.Conflict('docs/a.md', 'x', 'content_differs'), 'en', changed='unsure', folder='/Users/demo/p')
+        self.assertIn('because /Users/demo/p/docs/a.md does not have the expected content after it was written. Whether anything was changed is not known.', after['message'])
+        folder = self.messages.explain('setup', state.Conflict('.', 'x', 'link_in_path'), 'en', folder='/Users/demo/p')
+        self.assertIn('because /Users/demo/p is a link or leads through one', folder['message'])
 
     def test_the_own_texts_extend_the_base_ones_and_a_broken_language_file_is_a_known_cause(self):
         base = json.loads((ROOT / 'skills/_shared/messages/base/en.json').read_text())['failures']

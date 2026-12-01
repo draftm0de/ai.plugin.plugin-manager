@@ -15,14 +15,25 @@ LANGUAGES = messages_base.LANGUAGES
 pick = messages_base.pick_language
 
 # the actions of the person a message can name
-ACTIONS = ('setup', 'docs', 'modify', 'verify')
+ACTIONS = ('setup', 'docs', 'modify', 'verify', 'review')
 
 # what a message can say was already changed; 'none' is the sentence of the layout
 CHANGED = ('none', 'language')
 
 # state-helper conflicts (Conflict.code) that are known causes; every other conflict is not known
 FILE_CODES = ('no_decision', 'stale_decision')  # their {path} is the file, not the folder
-CONFLICT_CODES = {'no_decision': 'no_decision', 'stale_decision': 'stale_decision', 'template_base': 'template_base', 'not_fresh': 'other_content', 'config_format': 'unsupported_format', 'not_configured': 'not_configured'}
+# their {path} is the file or folder inside the selected folder that the conflict names, written in full
+ENTRY_CODES = ('link_in_path', 'wrong_type', 'unreadable', 'identity_differs', 'already_configured', 'changed_meanwhile', 'content_differs',
+               'product_format', 'lock_format')
+# reached only by a wrong call
+CALL_CODES = ('plugin_name', 'invalid_record', 'invalid_hash', 'unknown_path', 'invalid_decision')
+CONFLICT_CODES = {'no_decision': 'no_decision', 'stale_decision': 'stale_decision', 'template_base': 'template_base', 'not_fresh': 'other_content', 'config_format': 'unsupported_format', 'not_configured': 'not_configured',
+                  'lock_format': 'unsupported_format', 'product_format': 'unsupported_format', 'link_in_path': 'link_in_path',
+                  'wrong_type': 'wrong_type', 'unreadable': 'unreadable', 'folder_missing': 'folder_missing',
+                  'manager_target': 'manager_target', 'identity_differs': 'identity_differs', 'product_missing': 'identity_differs',
+                  'already_configured': 'already_configured', 'association_missing': 'not_associated',
+                  'language_differs': 'language_differs', 'changed_meanwhile': 'changed_meanwhile', 'content_differs': 'content_differs',
+                  **dict.fromkeys(CALL_CODES, 'ARGS_INVALID')}
 
 
 class MessageContext:
@@ -108,7 +119,7 @@ class _Facts(dict):
 
 
 def render(action, code, facts=None, language=None, changed=None, stopped=False, context=None):
-    """The finished message in the managed layout. `changed` is one of CHANGED; without it a known cause stopped before
+    """The finished message in the managed layout. `changed` is one of CHANGED, or `unsure` for a known cause after a write; without it a known cause stopped before
     any write, and for a cause that is not known it is not known whether something changed."""
     context, lang, sentence = context or MessageContext(), pick(language), None
     if changed == 'language':
@@ -117,7 +128,7 @@ def render(action, code, facts=None, language=None, changed=None, stopped=False,
         except (messages_base.TextsError, KeyError):
             pass  # render_failure reports unreadable texts
     return messages_base.render_failure(context.texts, code, lang, context.plugin, action, changed=sentence, stopped=stopped,
-                                        unsure=changed not in CHANGED and code == 'UNKNOWN', **(facts or {}))
+                                        unsure=changed == 'unsure' or (changed not in CHANGED and code == 'UNKNOWN'), **(facts or {}))
 
 
 def gate_message(action, next_state, language=None, context=None):
@@ -137,6 +148,9 @@ def classify(error, folder=None):
         return error.code, dict({'path': str(folder)} if folder else {}, **error.facts)
     if isinstance(code, str) and code.startswith('LANGUAGE_'):  # {path} is the file
         return code, {'path': str(Path(folder or '.') / getattr(error, 'path', '.'))}
+    if code in ENTRY_CODES:
+        entry = Path(folder or '.') / getattr(error, 'path', '.')
+        return CONFLICT_CODES[code], {'path': str(entry)}
     if code in CONFLICT_CODES:
         own = folder if folder and code not in FILE_CODES else getattr(error, 'path', '.')
         return CONFLICT_CODES[code], {'path': str(own)}

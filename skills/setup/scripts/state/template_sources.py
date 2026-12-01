@@ -36,11 +36,11 @@ def load_templates(ctx):
         except Conflict as conflict:
             if conflict.code == 'template_base':
                 raise
-            raise Conflict(relative, 'Template source invalid: ' + conflict.reason) from conflict
+            raise Conflict(relative, 'Template source invalid: ' + conflict.reason, 'template_base') from conflict
         except OSError as exc:
-            raise Conflict(relative, 'Template source unreadable: ' + (exc.strerror or str(exc))) from exc
+            raise Conflict(relative, 'Template source unreadable: ' + (exc.strerror or str(exc)), 'template_base') from exc
         if not data:
-            raise Conflict(relative, 'Template source is empty')
+            raise Conflict(relative, 'Template source is empty', 'template_base')
         if fsafe.sha256(data) != ctx.sync_file[relative]['sha256']:
             raise Conflict(relative, 'Template source differs from its recorded hash' + HASH_HINT, 'template_base')
         result[relative] = (data, ctx.sync_file[relative]['executable'])

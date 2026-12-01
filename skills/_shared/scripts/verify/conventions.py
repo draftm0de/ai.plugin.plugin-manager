@@ -28,6 +28,26 @@ PLACEHOLDER = re.compile(r'\{[a-z_]+\}')
 CODE_USE = re.compile(r"(?:Failure|failure|OperatorLanguageError)\(\s*'([A-Za-z_]+)'")
 
 
+FREE_TEXT_RAISE = re.compile(r"""raise\s+(?:ValueError|RuntimeError|OSError|Exception)\(\s*[fF]?['"]""")
+
+
+CAUGHT_HERE = '# caught here'
+
+
+def free_text_raises(root, texts):
+    """The raises of a free text in runtime code: a person reaches a failure only with a code (coding.md, Failures). A
+    raise that the same script catches and turns into a coded failure says so with `# caught here` on its line. The
+    checks under verify/ report findings to developers and templates are files of other repositories; neither is looked at."""
+    found = []
+    for path, text in texts.items():
+        if {'verify', 'templates'} & set(path.relative_to(root).parts):
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            if FREE_TEXT_RAISE.search(line) and CAUGHT_HERE not in line:
+                found.append(str(path.relative_to(root)) + ':' + str(number))
+    return found
+
+
 def wording(root, problems):
     """The failure codes with a wording in every language, read from base/ (managed) and plugin/ (own)."""
     found = {language: {} for language in LANGUAGES}
@@ -63,7 +83,7 @@ def wording(root, problems):
 
 def conventions(root):
     """R32: what the standards fix mechanically, read from the files without running anything: a command file for
-    every skill, the failure layout in one place, a wording per failure code in every language and the test folders by type."""
+    every skill, the failure layout in one place, a wording per failure code in every language, no failure as free text and the test folders by type."""
     problems = []
     skills = sorted(path.parent.name for path in (root / 'skills').glob('*/SKILL.md'))
     for name in skills if len(skills) > 1 else ():  # a plugin with exactly one skill needs no command file
@@ -74,6 +94,9 @@ def conventions(root):
     for path, text in texts.items():
         if path.name != 'messages_base.py' and any(phrase in text for phrase in LAYOUT_PHRASES):
             problems.append(str(path.relative_to(root)) + ' builds a failure message itself (the layout lives in messages_base.py)')
+    free = free_text_raises(root, texts)
+    if free:
+        problems.append('a failure is raised as free text instead of with a code (add a code, or mark a raise the same script catches with "' + CAUGHT_HERE + '"): ' + ', '.join(free))
     codes = sorted({code for text in texts.values() for code in CODE_USE.findall(text)})
     worded = wording(root, problems)
     missing = [code for code in codes if code not in worded]

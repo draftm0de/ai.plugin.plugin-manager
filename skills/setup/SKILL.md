@@ -67,7 +67,7 @@ On `ready` output only (after any `result_message`) the ready line `<Kind> <name
 | `.project/plugins/plugin-manager/local.json` | Git-ignored path of the one marketplace checkout; written only by the plugin generator and `associate` |
 | `.project/plugins/plugin-manager/skeleton.json` | skeleton evidence, schema_version 2 |
 
-The plugin skeleton is the `common` list of `../_shared/manifests/plugin.json`, the marketplace skeleton that of `../_shared/manifests/marketplace.json`.
+The plugin skeleton is the sync list `../_shared/manifests/plugin.sync.json`, the marketplace skeleton `../_shared/manifests/marketplace.sync.json`.
 
 ## Messages
 

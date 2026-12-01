@@ -15,7 +15,8 @@ from state import questions  # noqa: E402
 
 PAGES = {'setup': ('kind', 'name', 'display_name', 'publisher', 'description', 'documentation_languages', 'license', 'copyright_year',
                    'rights_holder', 'marketplace', 'differs', 'template_gone'),
-         'modify': ('run_setup', 'change', 'new_value'), 'docs': ('run_setup', 'documentation_languages')}
+         'modify': ('run_setup', 'change', 'new_value'), 'docs': ('run_setup', 'documentation_languages'),
+         'review': ('run_setup', 'review_start', 'review_apply', 'review_tests')}
 
 
 def read(relative):

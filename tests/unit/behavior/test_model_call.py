@@ -88,12 +88,14 @@ class WithTools(unittest.TestCase):
         self.assertEqual(['WebFetch', 'WebSearch'], first[first.index('--disallowedTools') + 1:first.index('--disallowedTools') + 3])
         settings = json.loads(option(first, '--settings'))
         self.assertEqual({'enabled': True, 'failIfUnavailable': True, 'allowUnsandboxedCommands': False,
-                          'filesystem': {'denyRead': ['~/'], 'allowRead': [str(seen['root'])]}}, settings['sandbox'])
+                          'filesystem': {'denyRead': ['~/', str(seen['root'].parent), '/private/tmp', '/Volumes'],
+                                         'allowRead': [str(seen['root'])]}}, settings['sandbox'])
         self.assertEqual({'blockReadsOutsideWorkingDirectories': True, 'blockWritesOutsideWorkingDirectories': True}, settings['permissions'])
         self.assertEqual(option(first, '--session-id'), option(second, '--resume'))
         env = host.calls[0]['env']
         self.assertEqual(str(seen['root'] / 'data'), env['XDG_CONFIG_HOME'])
         self.assertNotIn('INVENTED_TOKEN', env)
+        self.assertNotIn('TMPPREFIX', env)
         self.assertEqual(['The host keeps the session history of this run.'], results[0]['notices'])
         self.assertIn('NOTICE: The host keeps', errors)
 
@@ -107,7 +109,10 @@ class WithTools(unittest.TestCase):
         for args in (first, second):
             for flag in ('--ignore-user-config', 'sandbox_mode="workspace-write"', 'web_search="disabled"', 'plugins'):
                 self.assertIn(flag, args)
+            self.assertIn('sandbox_workspace_write.exclude_slash_tmp=true', args)
+            self.assertIn('sandbox_workspace_write.writable_roots=' + json.dumps([str(seen['root'] / 'data')]), args)
         self.assertEqual(['resume', 'invented-thread'], [second[2], second[-2]])
+        self.assertEqual(str(seen['root'] / 'tmp'), host.calls[0]['env']['TMPDIR'])
 
     def test_a_plugin_with_hooks_is_named(self):
         (self.plugin / 'hooks').mkdir()

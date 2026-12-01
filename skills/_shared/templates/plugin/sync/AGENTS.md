@@ -15,8 +15,8 @@ Marketplace repositories own catalogs; plugin repositories never own catalogs.
 Follow the layered tests described in tests/README.md. Add acceptance tests for
 confirmed requirements. Generated structural tests do not establish product behavior.
 
-Use verify for read-only checks and its explicit --review mode for scope/source
-review. Do not execute target code as part of review. Run tests only as a separately
+Use verify for read-only checks and review to compare scope, source, texts and
+documentation and to resolve contradictions. Do not execute target code as part of review. Run tests only as a separately
 authorized development step and report actual results. Do not change scope to hide
 implementation gaps. Never read private workspaces, credentials or ignored personal data.
 Do not install tools, commit, push or publish without the corresponding authorization.

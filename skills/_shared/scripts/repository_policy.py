@@ -50,7 +50,7 @@ def hygiene(root):
             temp = Path(td)
             result = git(temp, 'init', '--quiet', '--template=')
             if result.returncode:
-                raise OSError('Cannot initialize isolated Git ignore check')
+                raise OSError('Cannot initialize isolated Git ignore check')  # caught here
             probes = set(PROBES)
             for path in rules:
                 relative = path.relative_to(root)
@@ -61,7 +61,7 @@ def hygiene(root):
             probes.update('skills/example/'+p for p in PROBES)
             result = git(temp, 'check-ignore', '--no-index', '--stdin', input='\n'.join(sorted(probes))+'\n')
             if result.returncode not in (0, 1):
-                raise OSError('Git ignore evaluation failed')
+                raise OSError('Git ignore evaluation failed')  # caught here
             missing = probes - set(result.stdout.splitlines())
             if missing:
                 errors.append('Required ignore rules ineffective: '+', '.join(sorted(missing)))
@@ -69,7 +69,7 @@ def hygiene(root):
         if inside.returncode == 0 and inside.stdout.strip() == 'true':
             result = git(root, 'ls-files', '-z', '--cached', '--', '.')
             if result.returncode:
-                raise OSError('Cannot inspect tracked paths')
+                raise OSError('Cannot inspect tracked paths')  # caught here
             bad = [p for p in result.stdout.split('\0') if p and generated_path(p)]
             if bad:
                 errors.append('Generated/local files are already tracked: '+', '.join(bad))

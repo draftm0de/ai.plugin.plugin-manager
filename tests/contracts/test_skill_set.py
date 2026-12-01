@@ -1,13 +1,13 @@
-"""R23: the Manager has exactly the public skills setup, docs, modify and verify; the call selects the instructions."""
+"""R23: the Manager has exactly the public skills setup, docs, modify, verify and review; the call selects the instructions."""
 from pathlib import Path
 import re
 import unittest
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
-SKILLS = {'setup', 'docs', 'modify', 'verify'}
+SKILLS = {'setup', 'docs', 'modify', 'verify', 'review'}
 REMOVED_SKILLS = ('plugin-manager', 'update', 'publish')
 REMOVED_COMMANDS = ('plugin-manager', 'update', 'publish', 'plugin-verify', 'marketplace-verify')
-GATED = ('docs', 'modify')  # stop with a pointer to setup when `next` is not ready
+GATED = ('docs', 'modify', 'review')  # stop with a pointer to setup when `next` is not ready
 
 
 def text(relative):
@@ -15,7 +15,7 @@ def text(relative):
 
 
 class SkillSetTests(unittest.TestCase):
-    def test_exactly_four_public_skills_each_named_like_its_folder(self):
+    def test_exactly_five_public_skills_each_named_like_its_folder(self):
         entries = sorted((ROOT / 'skills').glob('*/SKILL.md'))
         self.assertEqual(SKILLS, {p.parent.name for p in entries})
         for path in entries:
@@ -35,7 +35,7 @@ class SkillSetTests(unittest.TestCase):
             self.assertIn('never the installed plugin directory', text('commands/%s.md' % name))
 
     def test_the_kind_is_never_a_call_argument(self):
-        for name in ('setup', 'docs', 'modify'):
+        for name in ('setup', 'docs', 'modify', 'review'):
             head = text('commands/%s.md' % name).split('---')[1]
             self.assertNotIn('kind', head.lower(), name)
         verify = text('skills/verify/SKILL.md')
@@ -66,8 +66,18 @@ class SkillSetTests(unittest.TestCase):
         for writer in ('workflows.py', 'setup_state.py" setup', ' record ', ' sync --'):
             self.assertNotIn(writer, verify)
 
+    def test_review_compares_first_and_writes_only_after_a_yes_or_an_answer(self):  # R60
+        skill, rules = text('skills/review/SKILL.md'), text('skills/_shared/references/scope-review.md')
+        self.assertLess(skill.index('## Comparison (writes nothing)'), skill.index('## Resolution (writes after a yes or an answer)'))
+        for needle in ('--action review', 'uncommitted changes', 'Never commit, push', 'No code or test of the target is run'):
+            self.assertIn(needle, skill)
+        for needle in ('`SCOPE.md` against itself', 'try to refute every finding', 'ask once', 'one question at a time',
+                       'When in doubt, a finding is open', 'only on an answer', 'Never edit a managed file'):
+            self.assertIn(needle, rules)
+        self.assertNotIn('--review', text('skills/verify/SKILL.md'))
+
     def test_only_setup_writes_configuration_skeleton_and_sync(self):
-        for name in ('docs', 'modify', 'verify'):
+        for name in ('docs', 'modify', 'verify', 'review'):
             skill = text('skills/%s/SKILL.md' % name)
             for writer in ('setup_state.py" setup', 'setup_state.py" record', 'setup_state.py" sync'):
                 self.assertNotIn(writer, skill, name)
@@ -77,7 +87,7 @@ class SkillSetTests(unittest.TestCase):
 
     def test_every_skill_and_failure_flow_follows_the_plain_message_rules(self):  # R25
         rules = text('skills/_shared/references/messages.md')
-        for needle in ('Mandatory structure', 'because', 'Please', 'Führe', 'No labels', 'raw error text', 'git init', '../messages/', 'The wording is not yours', 'no_repository', 'Unknown causes', 'Never invent a cause', 'Technische Details anzeigen', '## Address', 'German uses "du"'):
+        for needle in ('Mandatory structure', 'because', 'Please', 'Führe', 'No labels', 'raw error text', 'git init', '../messages/', 'The wording is not yours', 'Unknown causes', 'Never invent a cause', 'Technische Details anzeigen', '## Address', 'German uses "du"'):
             self.assertIn(needle, rules)
         for name in SKILLS:
             self.assertIn('../_shared/references/messages.md', text('skills/%s/SKILL.md' % name), name)

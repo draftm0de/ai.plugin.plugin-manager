@@ -6,6 +6,7 @@ from . import detection
 from . import fsafe
 from . import skeleton
 from .constants import Conflict, EVIDENCE_PATH, EVIDENCE_VERSION, LOCAL_PATH, NAME
+from .constants import WriteFailure, cause_of
 
 
 def record(ctx, target, kind, artifact):
@@ -26,6 +27,7 @@ def record(ctx, target, kind, artifact):
                            + association + '); nothing was written', 'association_missing')
         identity = found
     created_dirs, created_files, errors = [], [], []
+    cause = None
     path = EVIDENCE_PATH.format(plugin=ctx.plugin)
     if state == 'unconfigured':
         body = (json.dumps({'schema_version': EVIDENCE_VERSION, 'plugin': ctx.plugin, 'kind': kind, 'artifact': artifact,
@@ -34,11 +36,12 @@ def record(ctx, target, kind, artifact):
         try:
             skeleton.ensure_plugin_dir(ctx, root, created_dirs)
             if not fsafe.replace_if_unchanged(root / path, body, 0o666 & ~fsafe.current_umask(), None):
-                raise OSError('Evidence appeared meanwhile; nothing was overwritten')
+                raise WriteFailure('Evidence appeared meanwhile; nothing was overwritten', path)
             created_files.append(path)
         except (OSError, ValueError) as exc:
+            cause = cause_of(exc)
             errors.append('Write failed: ' + str(exc))
-    return {'operation': 'record', 'ok': not errors, 'state': kind if not errors else state, 'target': str(root),
+    return {'cause': cause, 'operation': 'record', 'ok': not errors, 'state': kind if not errors else state, 'target': str(root),
             'plugin': artifact, 'conflicts': [], 'errors': errors,
             'created': {'files': created_files, 'directories': [str(d.relative_to(root)) for d in created_dirs]},
             'next': 'stop' if errors else 'status', 'target_code_executed': False}

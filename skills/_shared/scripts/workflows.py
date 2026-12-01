@@ -11,8 +11,8 @@ import subprocess
 import sys
 import tempfile
 sys.dont_write_bytecode = True
-SKILL = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(SKILL / 'scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # the entry file locates its own scripts folder
+from locations import Locations, given  # noqa: E402
 from messages_base import Texts  # noqa: E402
 
 
@@ -27,19 +27,19 @@ def strict_json(text):
         result = {}
         for key, value in pairs:
             if key in result:
-                raise ValueError('Duplicate JSON field: ' + key)
+                raise ValueError('Duplicate JSON field: ' + key)  # caught here
             result[key] = value
         return result
     def invalid_constant(value):
-        raise ValueError('Invalid JSON numeric constant: ' + value)
+        raise ValueError('Invalid JSON numeric constant: ' + value)  # caught here
     def finite_number(value):
         import math
         from decimal import Decimal
         number = float(value)
         if not math.isfinite(number):
-            raise ValueError('Invalid JSON numeric constant: ' + value)
+            raise ValueError('Invalid JSON numeric constant: ' + value)  # caught here
         if Decimal(value) != Decimal(str(number)):
-            raise ValueError('Unsupported JSON numeric precision: ' + value)
+            raise ValueError('Unsupported JSON numeric precision: ' + value)  # caught here
         return number
     return json.loads(text, object_pairs_hook=unique, parse_constant=invalid_constant, parse_float=finite_number)
 
@@ -58,7 +58,7 @@ def encode(data):
 def safe_path(path):
     path = Path(os.path.abspath(Path(path).expanduser()))
     if any(p.is_symlink() for p in (path, *path.parents)):
-        raise ValueError('Symlink target requires explicit review: ' + str(path))
+        raise failure('link_in_path', detail='Symlink target requires explicit review: ' + str(path), path=path)
     return path
 
 
@@ -66,15 +66,18 @@ def read(path, default=None):
     path = safe_path(path)
     if not path.exists() and default is not None:
         return default
-    value = strict_json(path.read_text())
+    try:
+        value = strict_json(path.read_text())
+    except ValueError as exc:
+        raise failure('unsupported_format', path=path, detail=str(exc)) from exc
     if not isinstance(value, dict):
-        raise ValueError('Expected JSON object: ' + str(path))
+        raise failure('unsupported_format', path=path, detail='Expected JSON object: ' + str(path))
     return value
 
 
 def repository_url(value):
     if not isinstance(value, str) or not value.strip():
-        raise ValueError('A GitHub address is needed, for example https://github.com/<owner>/<name>.git')
+        raise failure('address_not_plain', detail='A GitHub address is needed, for example https://github.com/<owner>/<name>.git', address=value)
     value = value.strip().removesuffix('.git')
     match = re.fullmatch(r'(?:https://github\.com/|git@github\.com:)([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)', value)
     if not match:
@@ -128,9 +131,9 @@ def git_repository(root, supplied=None):
 
 def identity(name, display):
     if not isinstance(name, str) or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', name):
-        raise ValueError('Technical name is required in lowercase kebab-case')
+        raise failure('invalid_name', detail='Technical name is required in lowercase kebab-case')
     if not isinstance(display, str) or not display.strip():
-        raise ValueError('Display name is required separately from technical name')
+        raise failure('empty_display_name', detail='Display name is required separately from technical name')
 
 
 def file_mode(path, existed):
@@ -164,7 +167,7 @@ def apply(files, replace=(), plan=False):
     for path, content in files.items():
         path = safe_path(path)
         if path.exists() and not path.is_file():
-            raise ValueError('Not a regular file: ' + str(path))
+            raise failure('wrong_type', detail='Not a regular file: ' + str(path), path=path)
         before = path.read_bytes() if path.exists() else None
         if before == content:
             continue
@@ -206,10 +209,10 @@ EVIDENCE_FILE = '.project/plugins/{plugin}/config.json'
 LOCAL_FILE = '.project/plugins/' + OWNER + '/local.json'
 
 
-def ignore_file(root, new_plugin=False, plugin_repo=False):
+def ignore_file(root, new_plugin=False, plugin_repo=False, locations=None):
     path = safe_path(root/'.gitignore')
     text = path.read_text() if path.exists() else ''
-    for pattern in (SKILL/'templates/plugin/seed/gitignore.txt').read_text().splitlines():
+    for pattern in (given(locations).templates/'plugin/seed/gitignore.txt').read_text().splitlines():
         if not pattern or pattern.startswith('#'):
             continue
         if pattern in PLUGIN_ONLY_IGNORES and not new_plugin:
@@ -224,7 +227,7 @@ def ignore_file(root, new_plugin=False, plugin_repo=False):
     with tempfile.TemporaryDirectory(prefix='plugin-ignore-') as directory:
         shadow = Path(directory)
         if isolated_git(shadow, 'init', '--quiet', '--template=').returncode:
-            raise ValueError('Cannot evaluate proposed Git ignore rules')
+            raise failure('git_check_failed', detail='Cannot evaluate proposed Git ignore rules', path=root)
         (shadow/'.gitignore').write_text(text)
         nested = safe_path(root/'.local/.gitignore')
         if nested.exists():
@@ -233,39 +236,39 @@ def ignore_file(root, new_plugin=False, plugin_repo=False):
         probe = LOCAL_FILE if plugin_repo else '.local/marketplace.json'
         result = isolated_git(shadow, 'check-ignore', '--no-index', '--', probe)
         if result.returncode not in (0, 1):
-            raise ValueError('Cannot evaluate proposed Git ignore rules')
+            raise failure('git_check_failed', detail='Cannot evaluate proposed Git ignore rules', path=root)
         if probe not in result.stdout.splitlines():
-            raise ValueError('Ineffective Git ignore rules for ' + probe + ' in ' + str(root) +
-                             '; review .gitignore and .local/.gitignore before writing associations')
+            raise failure('ignore_ineffective', detail='Ineffective Git ignore rules for ' + probe + ' in ' + str(root) +
+                             '; review .gitignore and .local/.gitignore before writing associations', path=root)
     return path, text.encode()
 
 
-def catalog_files(root, config):
-    engine = module(SKILL/'templates/marketplace/sync/scripts/marketplace.py', 'catalog_template')
+def catalog_files(root, config, locations=None):
+    engine = module(given(locations).templates/'marketplace/sync/scripts/marketplace.py', 'catalog_template')
     return {root/path: encode(data) for path, data in engine.expected(root, config).items()}
 
 
-def template_source(kind, relative):
+def template_source(kind, relative, locations=None):
     """Template file of a kind: synced files live in sync/, files created once in seed/."""
     for part in ('sync', 'seed'):
-        path = SKILL/'templates'/kind/part/relative
+        path = given(locations).templates/kind/part/relative
         if path.is_file():
             return path
-    raise FileNotFoundError(f'No template {relative} for kind {kind}')
+    raise failure('template_base', detail=f'No template {relative} for kind {kind}')
 
 
-def template_files(kind, root):
+def template_files(kind, root, locations=None):
     files = {}
     for part in ('sync', 'seed'):
-        folder = SKILL/'templates'/kind/part
+        folder = given(locations).templates/kind/part
         files.update({root/p.relative_to(folder): p.read_bytes() for p in folder.rglob('*') if p.is_file() and '__pycache__' not in p.parts})
     return files
 
 
-def marketplace_start_page(language, filename, title, plugins, texts=None):
+def marketplace_start_page(language, filename, title, plugins, texts=None, locations=None):
     """The start page a new marketplace receives, in the expected structure; its texts then belong to the person."""
     from documentation import fill_listings
-    text = (SKILL/'templates/documentation/marketplace'/filename).read_text(encoding='utf-8')
+    text = (given(locations).templates/'documentation/marketplace'/filename).read_text(encoding='utf-8')
     texts = texts or Texts()
     summary = texts.section('files', language)['marketplace_summary']
     listed = [(entry.get('displayName') or entry['name'], entry.get('description', ''), entry.get('repository', '')) for entry in plugins]
@@ -273,7 +276,7 @@ def marketplace_start_page(language, filename, title, plugins, texts=None):
     return fill_listings(text, language, plugins=listed, texts=texts).rstrip('\n') + '\n'
 
 
-def marketplace_pages(root, config, url):
+def marketplace_pages(root, config, url, locations=None):
     """The documentation settings and generated pages a new marketplace lacks, so its start page has no dead links
     (R54). German and English, like the start pages; existing settings and pages are kept."""
     from documentation import installation_facts, language_policy, write_generated_pages
@@ -287,43 +290,43 @@ def marketplace_pages(root, config, url):
     with tempfile.TemporaryDirectory() as directory:  # built aside: nothing is written before the whole change is known
         stage = Path(directory).resolve()
         (stage/'marketplace.json').write_bytes(encode(config))
-        for page in write_generated_pages(stage, policy, installation_facts(stage, recorded=url), unknown=True):
+        for page in write_generated_pages(stage, policy, installation_facts(stage, recorded=url), unknown=True, locations=locations):
             if not (root/page).exists():
                 files[root/page] = (stage/page).read_bytes()
     return files
 
 
-def create_marketplace(root, name=None, display_name=None, owner=None, plan=False, message_language=None):
+def create_marketplace(root, name=None, display_name=None, owner=None, plan=False, message_language=None, locations=None):
     root = safe_path(root)
     url = git_repository(root)
     if (root/'plugin.json').exists():
-        raise ValueError('A plugin repository cannot become a marketplace')
+        raise failure('plugin_not_marketplace', detail='A plugin repository cannot become a marketplace', path=root)
     existing = read(root/'marketplace.json', {})
     name = name or existing.get('name')
     display_name = display_name or existing.get('displayName')
     identity(name, display_name)
     publisher = {'name': owner} if owner else existing.get('owner')
     if not publisher or not publisher.get('name'):
-        raise ValueError('Confirmed marketplace owner is required; Git author is not a publisher decision')
+        raise failure('facts_missing', detail='Confirmed marketplace owner is required; Git author is not a publisher decision')
     if existing and (existing['name'] != name or existing['displayName'] != display_name or existing['owner'] != publisher):
-        raise ValueError('Existing marketplace identity conflicts; creation does not migrate it')
+        raise failure('identity_differs', detail='Existing marketplace identity conflicts; creation does not migrate it', path=root/'marketplace.json')
     config = existing or {'name': name, 'displayName': display_name, 'owner': publisher, 'plugins': []}
-    files = template_files('marketplace', root)
+    files = template_files('marketplace', root, locations)
     # Synced skeleton files (manifests/marketplace.sync.json) belong to the skeleton and sync flows: an existing regular
     # file is neither judged nor replaced here, a missing one is created.
-    synced = read(SKILL/'manifests/marketplace.sync.json')['files']
+    synced = read(given(locations).manifests/'marketplace.sync.json')['files']
     for relative in synced:
         existing_file = root/relative
         if existing_file.is_file() and not existing_file.is_symlink():
             files.pop(existing_file, None)
     files[root/'marketplace.json'] = encode(config)
-    files.update(catalog_files(root, config))
+    files.update(catalog_files(root, config, locations))
     # Keep existing project prose and licensing untouched.
     for lang, filename in (('de', 'README.md'), ('en', 'README.en.md')):  # the start page of a marketplace (R54), once
         if not (root/filename).exists():
-            files[root/filename] = marketplace_start_page(lang, filename, display_name, config['plugins']).encode()
-    files.update(marketplace_pages(root, config, url))
-    ignore, content = ignore_file(root); files[ignore] = content
+            files[root/filename] = marketplace_start_page(lang, filename, display_name, config['plugins'], locations=locations).encode()
+    files.update(marketplace_pages(root, config, url, locations))
+    ignore, content = ignore_file(root, locations=locations); files[ignore] = content
     if plan:
         return requested('create-marketplace', root, files, [ignore], message_language)
     existing_paths = {str(path) for path in files if path.exists()}
@@ -356,7 +359,7 @@ def plugin_local_association(plugin_root):
 def market_identity(path):
     config = read(path/'marketplace.json')
     if not isinstance(config.get('name'), str) or not config['name'].strip():
-        raise ValueError('The marketplace needs a name in marketplace.json to be associated: ' + str(path/'marketplace.json'))
+        raise failure('marketplace_unnamed', detail='The marketplace needs a name in marketplace.json to be associated: ' + str(path/'marketplace.json'), path=path)
     return {'name': config['name']}
 
 
@@ -366,10 +369,10 @@ def plugin_entry(manifest, url):
             'description': manifest['description'], 'repository': url + '.git'}
 
 
-def association_files(plugin_root, market, manifest, new_plugin=False, allow_change=False):
+def association_files(plugin_root, market, manifest, new_plugin=False, allow_change=False, locations=None):
     market = safe_path(market)
     git_root(market)
-    verifier = module(SKILL/'scripts/verify/__init__.py', 'trusted_verify')
+    verifier = module(given(locations).scripts/'verify/__init__.py', 'trusted_verify')
     verifier.marketplace(market)
     market_identity(market)  # the name at the root, checked before any file of this change is written
     config = read(market/'marketplace.json')
@@ -380,48 +383,48 @@ def association_files(plugin_root, market, manifest, new_plugin=False, allow_cha
     for index, old in enumerate(config['plugins']):
         if old.get('name') == name:
             if repository_url(old['repository']) != url:
-                raise ValueError('Plugin identity already refers to a different repository')
+                raise failure('name_taken', detail='Plugin identity already refers to a different repository', name=name)
             config['plugins'][index] = entry; found = True
         elif old.get('repository') and repository_url(old['repository']) == url:
-            raise ValueError('Repository is already registered with another plugin identity')
+            raise failure('repository_listed', detail='Repository is already registered with another plugin identity')
     if not found:
         config['plugins'].append(entry)
     for checkout, tracked in ((market, '.local'), (plugin_root, LOCAL_FILE)):
         if git_tracked(checkout, tracked):
-            raise ValueError('Local configuration is tracked; review before writing private checkout mappings')
+            raise failure('private_file_tracked', detail='Local configuration is tracked; review before writing private checkout mappings', path=checkout/tracked)
     previous = plugin_local_association(plugin_root)
     if previous and not allow_change and checkout_path(plugin_root, previous).resolve() != market.resolve():
-        raise ValueError('Plugin is already associated with another marketplace (' + previous + '); a plugin belongs to exactly one marketplace, use associate to change it')
+        raise failure('already_associated', detail='Plugin is already associated with another marketplace (' + previous + '); a plugin belongs to exactly one marketplace, use associate to change it', name=previous)
     local = read(market/'.local/marketplace.json', {})
     sources = local.setdefault('sources', {})
     if name in sources:
         known = checkout_path(market, sources[name])
         if known.resolve() != plugin_root.resolve():
-            raise ValueError('Existing local checkout differs; review this mapping before replacement')
+            raise failure('checkout_differs', detail='Existing local checkout differs; review this mapping before replacement', path=market/'.local/marketplace.json')
     sources[name] = os.path.relpath(plugin_root, market)
     relative = os.path.relpath(market, plugin_root)
     files = {market/'marketplace.json': encode(config), market/'.local/marketplace.json': encode(local),
              plugin_root/LOCAL_FILE: encode({'schema_version': 1, 'marketplace_path': relative})}
-    files.update(catalog_files(market, config))
+    files.update(catalog_files(market, config, locations))
     for root, is_plugin in ((market, False), (plugin_root, True)):
-        path, content = ignore_file(root, new_plugin=new_plugin and is_plugin, plugin_repo=is_plugin); files[path] = content
+        path, content = ignore_file(root, new_plugin=new_plugin and is_plugin, plugin_repo=is_plugin, locations=locations); files[path] = content
     return files
 
 
-def release_old_marketplace(old, plugin_root, manifest):
+def release_old_marketplace(old, plugin_root, manifest, locations=None):
     """Files that remove exactly this plugin from its previous marketplace checkout (name and repository must match)."""
     git_root(old)
-    verifier = module(SKILL/'scripts/verify/__init__.py', 'trusted_verify')
+    verifier = module(given(locations).scripts/'verify/__init__.py', 'trusted_verify')
     verifier.marketplace(old)
     if git_tracked(old, '.local'):
-        raise ValueError('Local configuration is tracked; review before writing private checkout mappings')
+        raise failure('private_file_tracked', detail='Local configuration is tracked; review before writing private checkout mappings', path=old/'.local')
     config = read(old/'marketplace.json')
     name, url = manifest['name'], repository_url(manifest['repository'])
     kept = []
     for entry in config['plugins']:
         if entry.get('name') == name:
             if repository_url(entry['repository']) != url:
-                raise ValueError('Previous marketplace lists this plugin name for a different repository; review it there first')
+                raise failure('name_taken', detail='Previous marketplace lists this plugin name for a different repository; review it there first', name=name)
             continue
         kept.append(entry)
     config['plugins'] = kept
@@ -431,18 +434,19 @@ def release_old_marketplace(old, plugin_root, manifest):
     if name in sources and checkout_path(old, sources[name]).resolve() == plugin_root.resolve():
         del sources[name]
         files[old/'.local/marketplace.json'] = encode(local)
-    files.update(catalog_files(old, config))
+    files.update(catalog_files(old, config, locations))
     return files
 
 
 def state_helper():
     """The setup state package (skills/setup/scripts/state), imported from its own folder like its command line does."""
-    scripts = SKILL.parent / 'setup' / 'scripts'
+    here = Locations()  # code folders of this plugin, never the data a caller gives
+    scripts = here.setup_scripts
     loaded = sys.modules.get('state')
-    if loaded is not None and Path(getattr(loaded, '__file__', '') or '').resolve().parent != scripts / 'state':
+    if loaded is not None and [Path(folder).resolve() for folder in getattr(loaded, '__path__', [])] != [scripts / 'state']:
         for name in [n for n in sys.modules if n == 'state' or n.startswith('state.')]:
             del sys.modules[name]  # another package of that name was imported first: use this plugin's own
-    for folder in (scripts, SKILL / 'scripts'):  # the package and the shared messages_base it imports
+    for folder in (scripts, here.scripts):  # the package and the shared messages_base it imports
         if str(folder) not in sys.path:
             sys.path.insert(0, str(folder))
     import state
@@ -458,19 +462,21 @@ def check_distribution(root):
         raise failure('unsupported_distribution', path=path, key=', '.join(other))
 
 
-def load_evidence(root, plugin):
+def load_evidence(root, plugin, locations=None):
     """Valid configuration evidence (schema 2) of the running plugin through the central helper, as ValueError."""
     helper = state_helper()
     from state import evidence_files
     try:
-        ctx = helper.Context(plugin)
+        ctx = helper.Context(plugin, source_root=given(locations).data)
         evidence = evidence_files.read_evidence(ctx, root)
     except helper.Conflict as conflict:
-        raise ValueError(conflict.reason + ' (' + str(conflict.path) + ')') from conflict
+        code, facts = helper.messages.classify(conflict, root)
+        facts['detail'] = conflict.reason + ' (' + str(conflict.path) + ')'
+        raise helper.messages.Failure(code, **facts) from conflict
     return evidence, ctx.kinds
 
 
-def associate(root, marketplace, repository=None, drop_missing_old=False, plugin=OWNER, plan=False, message_language=None):
+def associate(root, marketplace, repository=None, drop_missing_old=False, plugin=OWNER, plan=False, message_language=None, locations=None):
     """Set or change the one marketplace a plugin belongs to, in one rollback-capable transaction.
 
     The identity (name, repository) goes into the committed config.json, the path of the checkout into the ignored
@@ -478,20 +484,20 @@ def associate(root, marketplace, repository=None, drop_missing_old=False, plugin
     root = safe_path(root); market = safe_path(marketplace)
     origin = git_repository(root, repository)
     if root == market or root.is_relative_to(market) or market.is_relative_to(root):
-        raise ValueError('Use separate plugin and marketplace repositories')
-    evidence, kinds = load_evidence(root, plugin)
+        raise failure('same_repository', detail='Use separate plugin and marketplace repositories')
+    evidence, kinds = load_evidence(root, plugin, locations)
     if evidence is None:
         raise failure('not_configured')
     if not kinds[evidence['kind']]['requires_marketplace']:
-        raise ValueError('Only a plugin belongs to a marketplace; this workpackage is configured as ' + evidence['kind'])
-    verifier = module(SKILL/'scripts/verify/__init__.py', 'trusted_verify')
+        raise failure('not_a_plugin', detail='Only a plugin belongs to a marketplace; this workpackage is configured as ' + evidence['kind'], path=root)
+    verifier = module(given(locations).scripts/'verify/__init__.py', 'trusted_verify')
     check_distribution(root)
-    verifier.plugin(root)
+    verifier.plugin(root, locations)
     manifest = read(root/'plugin.json')
     if repository_url(manifest['repository']) != origin:
-        raise ValueError('Plugin manifest conflicts with Git origin')
+        raise failure('identity_differs', detail='Plugin manifest conflicts with Git origin', path=root/'plugin.json')
     if manifest['name'] != evidence['artifact']:
-        raise ValueError('plugin.json carries another name than the configuration evidence (' + evidence['artifact'] + ')')
+        raise failure('identity_differs', detail='plugin.json carries another name than the configuration evidence (' + evidence['artifact'] + ')', path=root/'plugin.json')
     declared = evidence['marketplace']
     target = market_identity(market)
     same = target['name'] == declared['name']
@@ -504,7 +510,7 @@ def associate(root, marketplace, repository=None, drop_missing_old=False, plugin
         verifier.marketplace(market)
         if not any(e.get('name') == manifest['name'] and e.get('repository') and repository_url(e['repository']) == url
                    for e in read(market/'marketplace.json')['plugins']):
-            raise ValueError('The renamed marketplace does not list this plugin (name and repository); it has to be listed there first')
+            raise failure('not_listed', detail='The renamed marketplace does not list this plugin (name and repository); it has to be listed there first', path=market)
         files = {root/LOCAL_FILE: encode({'schema_version': 1, 'marketplace_path': os.path.relpath(market, root)})}
     else:
         if not same:  # the plugin leaves its marketplace: the old catalog entry has to go with it
@@ -513,13 +519,13 @@ def associate(root, marketplace, repository=None, drop_missing_old=False, plugin
                 if (candidate/'marketplace.json').is_file() and market_identity(candidate)['name'] == declared['name']:
                     old = candidate
             if old is None and not drop_missing_old:
-                raise ValueError('The previous marketplace ' + declared['name'] + ' is not available locally, so its catalog entry cannot be removed; '
-                                 'restore its checkout at ' + (previous or '(no local path recorded)') + ', or confirm --drop-missing-old to release only the local reference')
+                raise failure('old_marketplace_missing', detail='The previous marketplace ' + declared['name'] + ' is not available locally, so its catalog entry cannot be removed; '
+                                 'restore its checkout at ' + (previous or '(no local path recorded)') + ', or confirm --drop-missing-old to release only the local reference', name=declared['name'])
             if old is not None and (old.resolve() == root.resolve() or old.resolve().is_relative_to(root.resolve())):
-                raise ValueError('Use separate plugin and marketplace repositories')
-        files = association_files(root, market, manifest, allow_change=True)
+                raise failure('same_repository', detail='Use separate plugin and marketplace repositories')
+        files = association_files(root, market, manifest, allow_change=True, locations=locations)
         if old is not None:
-            files.update(release_old_marketplace(old, root, manifest))
+            files.update(release_old_marketplace(old, root, manifest, locations))
     updated = dict(evidence); updated['marketplace'] = target
     files[root/EVIDENCE_FILE.format(plugin=plugin)] = encode(updated)
     if plan:
@@ -535,7 +541,7 @@ def associate(root, marketplace, repository=None, drop_missing_old=False, plugin
                     'Review, commit and push them in their repositories yourself. Nothing was committed, pushed, installed or published.'}
 
 
-def complete_skeleton_documentation(stage, title, marketplace=None, texts=None):
+def complete_skeleton_documentation(stage, title, marketplace=None, texts=None, root=None, locations=None):
     """Replace the scaffold pages of a newly staged repository by the finished skeleton pages of
     templates/skeleton-docs (real Markdown, same layout as templates/); never touches existing user documentation."""
     from documentation import fill_listings, installation_facts, language_policy, page_layout, skill_page, skills_info, template_text, validate, write_generated_pages
@@ -551,7 +557,7 @@ def complete_skeleton_documentation(stage, title, marketplace=None, texts=None):
     for relative, (template, _, language) in page_layout(policy).items():
         if relative.endswith(('/installation.md', '/skills.md', '/concepts.md', '/development.md', '/files.md')):
             continue  # generated below
-        text = template_text(template, policy, base=SKILL/'templates/skeleton-docs')
+        text = template_text(template, policy, base=given(locations).templates/'skeleton-docs')
         pending = texts.section('files', language)['not_implemented']
         (stage/relative).parent.mkdir(parents=True, exist_ok=True)
         text = fill_listings(text.replace('{{TITLE}}', title), language, skills, section_text=pending, texts=texts)
@@ -561,21 +567,21 @@ def complete_skeleton_documentation(stage, title, marketplace=None, texts=None):
         for number, (name, _) in enumerate(skills, 1):
             target = stage/'docs'/language/'skills'/(name + '.md')
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(skill_page(name, number, policy, language, base=SKILL/'templates/skeleton-docs', text=pending), encoding='utf-8')
-    write_generated_pages(stage, policy, facts, unknown=True, texts=texts)  # a new repository states what is open
+            target.write_text(skill_page(name, number, policy, language, base=given(locations).templates/'skeleton-docs', text=pending), encoding='utf-8')
+    write_generated_pages(stage, policy, facts, unknown=True, texts=texts, locations=locations)  # a new repository states what is open
     errors = validate(stage)
     if errors:
-        raise ValueError('Skeleton documentation validation failed: ' + '; '.join(errors))
+        raise failure('new_docs_incomplete', detail='Skeleton documentation validation failed: ' + '; '.join(errors), path=root or stage)
 
 
-def creation_checks(root, market, license_decision=None):
+def creation_checks(root, market, license_decision=None, locations=None):
     """Read actual output using trusted helpers, without executing target code."""
     from documentation import validate
     from verify import verify
     checks = {}
     for label, target in (('plugin', root), ('marketplace', market)):
         try:
-            checks[label] = verify(target, kind=label)
+            checks[label] = verify(target, kind=label, locations=locations)
         except (ValueError, OSError, KeyError, TypeError) as exc:
             checks[label] = {'structure_valid': False, 'error': str(exc)}
     try:
@@ -588,7 +594,7 @@ def creation_checks(root, market, license_decision=None):
     checks['licensing'] = 'not_assessed; report the separately confirmed decision and actual license files'
     if license_decision is not None:
         from licensing import check
-        checks['licensing'] = check(root, license_decision)
+        checks['licensing'] = check(root, license_decision, locations)
         if not checks['licensing']['valid']:
             checks['status'] = 'needs_attention'
     checks['functional_acceptance'] = 'pending'
@@ -597,33 +603,33 @@ def creation_checks(root, market, license_decision=None):
     return checks
 
 
-def create_plugin(root, marketplace, *, name=None, display_name=None, description=None, repository=None, author=None, languages=None, default_language=None, skeleton=False, license=None, license_file=None, copyright_year=None, copyright_holder=None, plan=False, message_language=None):
+def create_plugin(root, marketplace, *, name=None, display_name=None, description=None, repository=None, author=None, languages=None, default_language=None, skeleton=False, license=None, license_file=None, copyright_year=None, copyright_holder=None, plan=False, message_language=None, locations=None):
     root = safe_path(root)
     if any((root/item).exists() or (root/item).is_symlink() for item in ('plugin.json', 'marketplace.json')):
-        raise ValueError('Product already exists; an existing plugin is not created again (associate changes its marketplace)')
+        raise failure('product_exists', detail='Product already exists; an existing plugin is not created again (associate changes its marketplace)', path=root)
     if not skeleton:
-        raise ValueError('create --kind plugin supports only --skeleton; skill import is unsupported')
+        raise failure('ARGS_INVALID', detail='create --kind plugin supports only --skeleton; skill import is unsupported')
     market = safe_path(marketplace)
     if root == market or root.is_relative_to(market) or market.is_relative_to(root):
-        raise ValueError('Use separate plugin and marketplace repositories')
+        raise failure('same_repository', detail='Use separate plugin and marketplace repositories')
     identity(name, display_name)
     description = description or Texts().neutral('skeleton_description')
     from licensing import plan as license_plan, document
-    license_decision = license_plan(root, license, license_file, copyright_year, copyright_holder)
+    license_decision = license_plan(root, license, license_file, copyright_year, copyright_holder, locations)
     if not root.exists():
         if plan:
-            raise ValueError('A write-free plan needs the checkout of the plugin; clone it first')
+            raise failure('folder_missing', detail='A write-free plan needs the checkout of the plugin; clone it first', path=root)
         url = repository_url(repository)
         root.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(['git', '-c', 'core.hooksPath=/dev/null', '-c', 'init.templateDir=', 'clone', '--', url + '.git', str(root)], check=True)
     origin = git_repository(root, repository)
     if (root/'plugin.json').exists() or (root/'marketplace.json').exists():
-        raise ValueError('Product already exists; an existing plugin is not created again (associate changes its marketplace)')
+        raise failure('product_exists', detail='Product already exists; an existing plugin is not created again (associate changes its marketplace)', path=root)
     for obsolete in ('.claude/skills', '.agents/skills', '.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json', '.codex-plugin/marketplace.json'):
         if (root/obsolete).exists() or (root/obsolete).is_symlink():
-            raise ValueError('Unsupported host-local skill layout: ' + obsolete)
+            raise failure('old_layout', detail='Unsupported host-local skill layout: ' + obsolete, path=root)
     if not description or not author:
-        raise ValueError('Confirmed description and publisher required; do not invent product facts')
+        raise failure('facts_missing', detail='Confirmed description and publisher required; do not invent product facts')
     from documentation import language_policy
     policy = language_policy(root, languages, default_language)
     languages = policy['languages']
@@ -634,9 +640,9 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
         stage = Path(directory).resolve()/'plugin'
         stub = Path(directory).resolve()/'source'/name
         stub.mkdir(parents=True)
-        (stub/"SKILL.md").write_text((SKILL/'templates/skeleton-skill/entry.md').read_text(encoding='utf-8')
+        (stub/"SKILL.md").write_text((given(locations).templates/'skeleton-skill/entry.md').read_text(encoding='utf-8')
                                      .replace('{{SKILL_NAME}}', name), encoding='utf-8')
-        scaffold_plugin(stub, stage, languages, default_language, origin, author, name)
+        scaffold_plugin(stub, stage, languages, default_language, origin, author, name, locations)
         manifest = read(stage/'plugin.json')
         manifest['description'] = description
         manifest['extensions']['com.openai'] = {'interface': {'displayName': display_name}}
@@ -644,15 +650,15 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
             manifest['license'] = license_decision['identifier']
             (stage/license_decision['file']).write_bytes(license_decision['content'])
         (stage/'plugin.json').write_bytes(encode(manifest))
-        engine = module(SKILL/'templates/plugin/sync/scripts/plugin.py', 'trusted_payload')
+        engine = module(given(locations).templates/'plugin/sync/scripts/plugin.py', 'trusted_payload')
         for path, data in engine.repository_files(manifest).items():
             (stage/path).write_bytes(encode(data))
-        complete_skeleton_documentation(stage, display_name, market)
-        document(stage, license_decision)
+        complete_skeleton_documentation(stage, display_name, market, root=root, locations=locations)
+        document(stage, license_decision, locations)
         files = {root/p.relative_to(stage): p.read_bytes() for p in stage.rglob('*') if p.is_file()}
         # Managed skeleton files (common list of the kind manifest) belong to the skeleton and sync flows: an existing
         # regular file is never judged or replaced here, a missing one is created.
-        common = json.loads((SKILL/'manifests/plugin.sync.json').read_text(encoding='utf-8'))['files']
+        common = json.loads((given(locations).manifests/'plugin.sync.json').read_text(encoding='utf-8'))['files']
         for relative in common:
             existing = root/relative
             if existing.is_file() and not existing.is_symlink():
@@ -662,7 +668,7 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
             if (path.exists() and path not in (root/'docs/architecture.md', root/'docs/prerequisites.md', root/'docs/license.md')
                     and (path.name.startswith('README') or path.is_relative_to(root/'docs'))):
                 del files[path]
-        association = association_files(root, market, manifest, new_plugin=True)
+        association = association_files(root, market, manifest, new_plugin=True, locations=locations)
         files.update(association)
         if plan:
             return requested('create-plugin', root, files, association.keys(), message_language)
@@ -671,26 +677,13 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
         for relative, meta in common.items():  # a managed file created here keeps its executable bit
             if meta['executable'] and str(root/relative) in changes:
                 os.chmod(root/relative, 0o755)
-    checks = creation_checks(root, market, license_decision)
-    next_step = 'Confirm SCOPE.md, implement agreed behavior under skills/, add tests, then run verify --review. No functional acceptance is claimed.'
+    checks = creation_checks(root, market, license_decision, locations)
+    next_step = 'Confirm SCOPE.md, implement agreed behavior under skills/, add tests, then run /plugin-manager:review (in Codex: $plugin-manager:review). No functional acceptance is claimed.'
     if checks['status'] != 'passed':
         next_step = 'Resolve the reported creation checks before claiming completion. ' + next_step
     return {'action': 'create-plugin', 'changed': changes, 'repository': origin, 'published': False,
             'result_message': written(root, changes, existing_paths, message_language),
             'implementation_status': 'skeleton', 'checks': checks, 'next': next_step}
-
-
-def prerequisites(root):
-    """Write-free check at the start of setup, the same for both kinds: the folder is itself a Git repository with a GitHub
-    address. A folder that is no repository gets the message with both steps."""
-    root = Path(root).resolve()
-    if git(root, 'rev-parse', '--show-toplevel') is None:
-        raise failure('no_repository', path=root, repo=suggested_repository(root))
-    git_repository(root)
-    return {'action': 'prerequisites', 'ok': True, 'changed': False}
-
-
-ACTION_NAMES = {'create_marketplace': 'setup', 'create_plugin': 'setup', 'associate': 'setup', 'prerequisites': 'setup'}
 
 
 def args_root(args):
@@ -735,10 +728,6 @@ def main():
         command.add_argument('--message-language', choices=('de', 'en'), help='Language of an error message: the language of the person\'s text; default the saved operator language, else English')
         command.add_argument('--changed', choices=('none', 'language'), help='What the failed call already saved before it started (named in the message)')
         command.add_argument('--plan', action='store_true', help='Write-free: answer with the question that names every file the call would write')
-    prerequisites = sub.add_parser('prerequisites', help='Write-free: is the folder itself a Git repository with a GitHub address?')
-    prerequisites.add_argument('--root', type=Path, default=Path.cwd())
-    prerequisites.add_argument('--message-language', choices=('de', 'en'))
-    prerequisites.add_argument('--changed', choices=('none', 'language'))
     parsed, unknown = parser.parse_known_args()
     args = vars(parsed); action = args.pop('action')
     message_language, changed = args.pop('message_language', None), args.pop('changed', None)
@@ -763,14 +752,11 @@ def main():
             del args['owner']
             action = 'create_plugin'
     try:
-        if action != 'prerequisites':
-            args['message_language'] = state_helper().messages.language_for(args_root(args), message_language)
+        args['message_language'] = state_helper().messages.language_for(args_root(args), message_language)
         result = globals()[action](**args)
         print(json.dumps(result, ensure_ascii=False, indent=2)); return 0
     except (ValueError, OSError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
-        if action == 'prerequisites':  # the saved operator language decides, whatever the call says
-            message_language = state_helper().messages.saved_language(args_root(args)) or message_language
-        return report_failure(exc, ACTION_NAMES.get(action, 'setup'), args_root(args), message_language, changed)
+        return report_failure(exc, 'setup', args_root(args), message_language, changed)
 
 if __name__ == '__main__':
     sys.exit(main())

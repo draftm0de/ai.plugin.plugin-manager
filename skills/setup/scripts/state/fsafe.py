@@ -5,13 +5,14 @@ import os
 import stat
 import tempfile
 from .constants import Conflict
+from .constants import WriteFailure
 
 
 def strict_json(text):
     def pairs(items):
         keys = [key for key, _ in items]
         if len(keys) != len(set(keys)):
-            raise ValueError('duplicate JSON key')
+            raise ValueError('duplicate JSON key')  # caught here
         return dict(items)
     return json.loads(text, object_pairs_hook=pairs)
 
@@ -34,24 +35,24 @@ def check_chain(root, relative, final):
     parts = relative.split('/')
     if (not relative or relative.startswith('/') or '\\' in relative
             or any(part in ('', '.', '..') for part in parts)):
-        raise Conflict(relative, 'Unsafe path')
+        raise Conflict(relative, 'Unsafe path', 'link_in_path')
     current = root
     for index, part in enumerate(parts):
         current = current / part
         try:
             info = lstat(current)
         except OSError as exc:
-            raise Conflict(relative, 'Cannot inspect ' + '/'.join(parts[:index + 1]) + ': ' + (exc.strerror or str(exc))) from exc
+            raise Conflict(relative, 'Cannot inspect ' + '/'.join(parts[:index + 1]) + ': ' + (exc.strerror or str(exc)), 'unreadable') from exc
         last = index == len(parts) - 1
         if info is None:
             return 'missing'
         if stat.S_ISLNK(info.st_mode):
-            raise Conflict(relative, 'Symlink in managed path: ' + '/'.join(parts[:index + 1]))
+            raise Conflict(relative, 'Symlink in managed path: ' + '/'.join(parts[:index + 1]), 'link_in_path')
         wanted_dir = not last or final == 'dir'
         if wanted_dir and not stat.S_ISDIR(info.st_mode):
-            raise Conflict(relative, 'Path conflict: ' + '/'.join(parts[:index + 1]) + ' exists but is not a directory')
+            raise Conflict(relative, 'Path conflict: ' + '/'.join(parts[:index + 1]) + ' exists but is not a directory', 'wrong_type')
         if not wanted_dir and not stat.S_ISREG(info.st_mode):
-            raise Conflict(relative, 'Path conflict: ' + relative + ' exists but is not a regular file')
+            raise Conflict(relative, 'Path conflict: ' + relative + ' exists but is not a regular file', 'wrong_type')
     return 'present'
 
 
@@ -59,7 +60,7 @@ def read_regular(root, relative):
     try:
         return (root / relative).read_bytes()
     except OSError as exc:
-        raise Conflict(relative, 'Cannot read: ' + exc.strerror) from exc
+        raise Conflict(relative, 'Cannot read: ' + exc.strerror, 'unreadable') from exc
 
 
 def atomic_write(path, data, mode=None):
@@ -116,7 +117,7 @@ def current_bytes(path):
     if info is None:
         return None
     if not stat.S_ISREG(info.st_mode):
-        raise OSError(str(path) + ' is no longer a regular file')
+        raise WriteFailure(str(path) + ' is no longer a regular file', str(path), 'wrong_type')
     return path.read_bytes()
 
 

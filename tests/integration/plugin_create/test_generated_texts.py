@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
 import documentation  # noqa: E402
 import licensing  # noqa: E402
+from locations import Locations  # noqa: E402
 import workflows  # noqa: E402
 from messages_base import Texts  # noqa: E402
 
@@ -66,12 +67,13 @@ class GeneratedTexts(unittest.TestCase):
         (self.folder / '.claude-plugin').mkdir()
         for name in ('plugin.json', '.claude-plugin/plugin.json'):
             (self.folder / name).write_text('{}')
-        templates = self.folder / 'templates'
-        templates.mkdir()
-        (templates / 'record-deferred.md').write_text('# Fictional\n\nFictional deferral.\n')
+        licenses = self.folder / 'data/templates/licenses'
+        licenses.mkdir(parents=True)
+        (licenses / 'record-deferred.md').write_text('# Fictional\n\nFictional deferral.\n')
+        given = Locations(self.folder / 'data')
         decision = {'status': 'deferred', 'identifier': None, 'file': None, 'content': None}
-        licensing.document(self.folder, decision, templates)
-        self.assertTrue(licensing.check(self.folder, decision, templates)['valid'])
+        licensing.document(self.folder, decision, given)
+        self.assertTrue(licensing.check(self.folder, decision, given)['valid'])
         self.assertEqual(['Persistent licensing decision differs'], licensing.check(self.folder, decision)['errors'])
 
     def test_the_skeleton_entry_and_default_description(self):

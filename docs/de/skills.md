@@ -30,6 +30,14 @@ Mit `modify` änderst du, was dein Repository über sich sagt: den technischen N
 
 📖 [/plugin-manager:modify – Mehr dazu](skills/modify.md)
 
+### review
+
+`/plugin-manager:review` · Codex: `$plugin-manager:review`
+
+`review` sucht Widersprüche zwischen `SCOPE.md`, Quellcode, Skill-Texten und Dokumentation und führt dich durch die Auflösung. Zuerst bekommst du den Bericht, dabei ändert sich nichts. Danach behebt es die eindeutigen Befunde nach deinem Ja und fragt dich einzeln, wo es unsicher ist. Es führt keinen Code deines Repositorys aus und committet nichts.
+
+📖 [/plugin-manager:review – Mehr dazu](skills/review.md)
+
 ### setup
 
 `/plugin-manager:setup` · Codex: `$plugin-manager:setup`
@@ -42,7 +50,7 @@ Hier beginnst du. `setup` konfiguriert dein geklontes Repository als Plugin oder
 
 `/plugin-manager:verify` · Codex: `$plugin-manager:verify`
 
-`verify` sagt dir, ob dein Repository den Regeln entspricht. Es erkennt selbst, ob es ein Plugin oder ein Marketplace ist, und prüft Aufbau, gemeinsame Standards und Dokumentation. Auf Wunsch vergleicht es auch `SCOPE.md` mit dem Quellcode. Es liest nur: Es ändert nichts und führt keinen Code deines Repositorys aus.
+`verify` sagt dir, ob dein Repository den Regeln entspricht. Es erkennt selbst, ob es ein Plugin oder ein Marketplace ist, und prüft Aufbau, gemeinsame Standards und Dokumentation. Inhaltliche Widersprüche sucht `review`. Es liest nur: Es ändert nichts und führt keinen Code deines Repositorys aus.
 
 📖 [/plugin-manager:verify – Mehr dazu](skills/verify.md)
 

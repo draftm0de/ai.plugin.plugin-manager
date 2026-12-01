@@ -62,4 +62,16 @@ class Conflict(Exception):
         self.path, self.reason, self.code, self.entries = path, reason, code, entries
 
 
+class WriteFailure(OSError):
+    """A write that stopped for a known cause; `code` words it as long as this call has written no file."""
+    def __init__(self, text, path, code='changed_meanwhile'):
+        super().__init__(text)
+        self.path, self.code = path, code
+
+
+def cause_of(error):
+    """Code and path of a known cause in a failed write, for the answer; None for anything else."""
+    return {'code': error.code, 'path': error.path} if isinstance(error, WriteFailure) else None
+
+
 LOCK_VERSION = 2

@@ -6,7 +6,7 @@
       "executable": false
     },
     "AGENTS.md": {
-      "sha256": "959056d4e31df3022dfde254c82bada637ada0c149a303b8785dbf2a463bfe2b",
+      "sha256": "a329a687c6ce9c30403b2694abadc61d36604340f2a412952b81ca2b6d4bf395",
       "executable": false
     },
     "CLAUDE.md": {
@@ -14,7 +14,7 @@
       "executable": false
     },
     "Makefile": {
-      "sha256": "2f493f22fc07e9746ab201135cf78e4432a7cce5ac1a0bc2ae3627dbb01df000",
+      "sha256": "a7a36ffaa170a64857c43077f148a5b6c229e652ecc474d4e08520305f266d34",
       "executable": false
     },
     "SCOPE.md": {
@@ -50,11 +50,11 @@
       "executable": false
     },
     "scripts/verify/scope.py": {
-      "sha256": "7df7a7392b84a466f966ef7e6ff5076c507aa3ccc2e0b446a62de65e14aa4333",
+      "sha256": "2234e8c25b0cf5ec46e5b65ab83fa8f577e991646a0e3fbbf983f05dbf60fc29",
       "executable": false
     },
     "scripts/verify/standards.py": {
-      "sha256": "faa7935a0f0c0e2ba235482612dbbde0bbd8c0ab77f845f255299e9ea6b3d7b1",
+      "sha256": "0fedc96b583a69463751453b507633be3fc24d26c0fc896712730d7163b90938",
       "executable": false
     },
     "scripts/verify/structure.py": {

@@ -22,7 +22,7 @@ A marketplace needs a Git repository with a GitHub origin but records no reposit
 
 ## `create --kind plugin` (internal generator operation)
 
-The public entry is `plugin-manager`; there is no separate plugin creation skill or slash command. Its saved operator-language gate and state routing govern this internal creation flow. The Python operation and its creation checks remain unchanged.
+The public entry is the skill `setup` (`/plugin-manager:setup`, in Codex: `$plugin-manager:setup`); there is no separate plugin creation skill or slash command. Its saved operator-language gate and state routing govern this internal creation flow. The Python operation and its creation checks remain unchanged.
 
 ### Conversation language and licensing decisions
 
@@ -56,7 +56,7 @@ python3 /path/to/installed/skills/_shared/scripts/workflows.py create --kind plu
   --languages de en --default-language de --license deferred
 ```
 
-Clone the existing remote when the target checkout is absent. Otherwise inspect the checkout and validate origin. The helper generates a nonfunctional skeleton skill and creates versionless plugin and host manifests, development tools, tests and documentation templates, registers the external repository in the marketplace and records local mappings. No marketplace catalogs belong in the plugin. Existing plugins use configure instead. A failed post-clone preflight leaves the cloned checkout available for inspection, without deleting it automatically.
+Clone the existing remote when the target checkout is absent. Otherwise inspect the checkout and validate origin. The helper generates a nonfunctional skeleton skill and creates versionless plugin and host manifests, development tools, tests and documentation templates, registers the external repository in the marketplace and records local mappings. No marketplace catalogs belong in the plugin. An existing plugin is not created again; `setup` handles it. A failed post-clone preflight leaves the cloned checkout available for inspection, without deleting it automatically.
 
 The agent must complete missing documentation from the actual source, preserving existing prose, and run documentation validation. Scaffolding reports this outstanding step explicitly; structural success alone does not certify docs, licensing or product behavior. Do not invent license terms. Retain existing language choices; ask only when not established.
 
@@ -109,8 +109,8 @@ The result reports implementation_status=skeleton; structural validity is indepe
 
 New skeleton documentation is filled with localized scaffold facts and validated in staging before target writes. Existing prose is preserved; post-write `checks` report actual plugin/marketplace structure and documentation errors, including errors in preserved pages. `checks.status=passed` covers these checks plus technical consistency of the explicit licensing decision, files and documentation. It does not establish legal suitability, domain acceptance, executed tests or host acceptance. `needs_attention` means the creation workflow is not complete: report the findings and resolve them within authorization before claiming completion. The final agent report must state structure, documentation, the separately confirmed licensing decision and actual license files, pending implementation/acceptance, and actual test/host evidence separately.
 
-Confirm SCOPE with the user, implement under skills/, add relevant tests, then request
-verify with --review. The helper collects evidence; the agent compares actual source
+Confirm SCOPE with the user, implement under skills/, add relevant tests, then call
+`/plugin-manager:review` (in Codex: `$plugin-manager:review`). The helper collects evidence; the agent compares actual source
 and test logic with confirmed criteria. No tests are run by verify.
 
 Creation rejects existing .claude/skills or .agents/skills before writing plugin files or associations. Skill import through `create --kind plugin` is unsupported; --source and --import are rejected before writes.
@@ -130,4 +130,4 @@ For all of them:
 - `create --kind plugin` accepts only explicit --skeleton; skill import is unsupported.
 - A skeleton has no domain implementation; confirm SCOPE.md before implementing.
 - Preserve existing SCOPE.md, AGENTS.md and CLAUDE.md; conflicting owned files require review.
-- Complete generated documentation from verified source evidence using the documentation workflow below.
+- Complete generated documentation from verified source evidence using the documentation workflow (`../../docs/references/workflow.md`).

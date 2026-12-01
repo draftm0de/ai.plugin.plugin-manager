@@ -6,14 +6,13 @@
 
 ## Description
 
-`verify` tells you whether your repository follows the rules. It detects by itself whether it is a plugin or a marketplace and checks structure, shared standards and documentation. On request it also compares `SCOPE.md` with the source code. It only reads: it changes nothing and runs no code of your repository.
+`verify` tells you whether your repository follows the rules. It detects by itself whether it is a plugin or a marketplace and checks structure, shared standards and documentation. Contradictions in content are the task of `review`. It only reads: it changes nothing and runs no code of your repository.
 
 ## Workflow
 
 1. Detects plugin or marketplace itself.
 2. Checks the structure, for plugins also the standards and shared instructions, and the documentation.
 3. Reports a setup that is still open, without running it.
-4. On request compares `SCOPE.md` with the source code.
 
 ### What the report says
 
@@ -24,7 +23,6 @@
 | Standards | `AGENTS.md`, the shared standards and, in a marketplace, `SCOPE.md` are unchanged. |
 | Documentation warnings | Missing pages, headings or links. They fail nothing. |
 | Setup open | A shared file is missing or outdated: run `/plugin-manager:setup`. |
-| Ready for source review | All evidence named in `SCOPE.md` can be read. It does not say that the requirements are met. |
 | Not checked | Whether Claude or Codex load the plugin and how the skill behaves there. |
 
 ## Example

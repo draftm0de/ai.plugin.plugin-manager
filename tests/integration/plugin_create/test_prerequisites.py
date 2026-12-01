@@ -6,11 +6,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-HELPER = ROOT / 'skills/_shared/scripts/workflows.py'
+HELPER = ROOT / 'skills/setup/scripts/prerequisites.py'
 
 
 def run(*args):
-    return subprocess.run([sys.executable, '-B', str(HELPER), 'prerequisites', *args], text=True, capture_output=True)
+    return subprocess.run([sys.executable, '-B', str(HELPER), *args], text=True, capture_output=True)
 
 
 class PrerequisitesTests(unittest.TestCase):

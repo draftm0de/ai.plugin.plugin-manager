@@ -17,7 +17,7 @@ a sentence. The only exception is the code block for shell commands described be
 ```
 The <action> action could not be completed, because <the cause in plain words>. <What was already changed, or nothing.>
 
-Please <the way to fix it>. Then call /plugin-manager:<skill> again.
+Please <the way to fix it>. Then call /plugin-manager:<skill> (in Codex: $plugin-manager:<skill>) again.
 ```
 
 Two ways in one sentence: "Please either <first way> or <second way>." Example (English):
@@ -38,7 +38,7 @@ The repository does not have to exist on GitHub yet. Then call /plugin-manager:s
 When the fix consists of shell commands, the request ends with a colon, the commands stand in one `bash` code block and
 the remaining sentences follow it. Otherwise the second part is one paragraph. Keep a code block exactly as printed.
 
-- The first paragraph names what the person asked for (setup, docs, modify), never a helper or flow, says
+- The first paragraph names what the person asked for (setup, docs, modify, verify, review), never a helper or flow, says
   "could not be completed" (a deliberate stop: "was stopped"), then `because` and the cause. The cause names the
   folder or file by its path and has no exit codes, JSON field names (`ok`, `checks`, `conflicts`, `changed`),
   script, helper or generator names, no words such as schema, evidence, hash, lock, transaction, manifest or
@@ -59,15 +59,13 @@ Manager's own, one file per language, R26); the layout comes from the managed `.
 raise a failure with a code; the command prints the finished message. You write that message unchanged, you never compose, translate, shorten or extend it.
 
 - A helper answer (setup state helper) carries the finished text in `message`.
-- A command line (`workflows.py`, `modify.py`) prints it on stderr. The line `[Technical details, only when the
+- A command line (`workflows.py`, `modify.py`, `prerequisites.py`, `documentation.py`) prints it on stderr. The line `[Technical details, only when the
   person asks: ...]` after it is not part of the message; show it only when the person asks.
 - Pass `--message-language <language of the person's text>` where the command accepts it; without the option the
   saved operator language counts, else English. Pass `--changed language` when the language was saved before the
   call.
-- Known causes today: `git_missing`, `not_a_repository`, `no_repository`, `no_origin`,
-  `inside_repository`, `address_not_plain`, `address_differs`, `other_content`, `existing_differs`,
-  `unsupported_format`, `not_configured`, `invalid_name`, `empty_display_name`, `empty_description`,
-  `nothing_to_change`, and the closed gate. A new cause is a new entry in the text files of every language, never a sentence in a flow.
+- The known causes are the entries under `failures` in `../messages/plugin/<language>.json` and
+  `../messages/base/<language>.json`, the closed gate included. A new cause is a new entry in the text files of every language, never a sentence in a flow.
 
 ## Unknown causes
 
@@ -81,4 +79,4 @@ A failure without a message code gets the "cause not known" message from the sam
   show the raw error text once in a code block under the heading "Technical details"; on no, end.
 - Never invent a cause, never run a repair command, never retry silently.
 
-The stop of `docs` and `modify` at a closed gate (`flows/gate.md`) is produced the same way (`gate_message`).
+The stop of `docs`, `modify` and `review` at a closed gate (`flows/gate.md`) is produced the same way (`gate_message`).

@@ -41,7 +41,7 @@ are retained separately. Failed runs are preserved; retries never replace them.
 No model calls are part of `make test`. Missing CLI/auth/network is a failed run, not a
 passed test. No tools are installed automatically and no plugin installation is changed.
 
-## Skill behavior (setup, docs, modify, publish)
+## Skill behavior (setup, docs, modify)
 
 `make test-behavior-skills CLI=claude` (or `codex`, optionally `CASE=<id>`, `python3 -B tests/behavior/run_skills.py --list`)
 gives the model the real skill texts, the output of the helper commands the skill starts with (fictional, already run) and the

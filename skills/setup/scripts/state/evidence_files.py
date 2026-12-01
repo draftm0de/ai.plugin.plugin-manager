@@ -11,7 +11,7 @@ def read_evidence(ctx, root):
     try:
         data = fsafe.strict_json(fsafe.read_regular(root, path).decode('utf-8'))
     except (ValueError, UnicodeDecodeError) as exc:
-        raise Conflict(path, 'Invalid configuration evidence: ' + str(exc)) from exc
+        raise Conflict(path, 'Invalid configuration evidence: ' + str(exc), 'config_format') from exc
     if not (isinstance(data, dict) and set(data) == EVIDENCE_KEYS and type(data['schema_version']) is int
             and data['schema_version'] == EVIDENCE_VERSION and data['plugin'] == ctx.plugin and isinstance(data['kind'], str)
             and isinstance(data['artifact'], str) and NAME.fullmatch(data['artifact'])

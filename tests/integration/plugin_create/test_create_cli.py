@@ -9,7 +9,7 @@ from tests.support.workflow_fixture import WorkflowFixture, flow
 
 class UniformOperationTests(WorkflowFixture, unittest.TestCase):
     def cli(self, *args):
-        return subprocess.run([sys.executable, '-B', str(flow.SKILL / 'scripts/workflows.py'), *args],
+        return subprocess.run([sys.executable, '-B', str(flow.Locations().scripts/'workflows.py'), *args],
                               capture_output=True, text=True, cwd=self.root)
 
     def snapshot(self):
@@ -73,7 +73,7 @@ class UniformOperationTests(WorkflowFixture, unittest.TestCase):
     def test_help_lists_exactly_the_known_commands(self):
         result = self.cli('--help')
         self.assertEqual(0, result.returncode)
-        self.assertIn('{create,associate,prerequisites}', result.stdout)
+        self.assertIn('{create,associate}', result.stdout)  # R22
 
 
 if __name__ == '__main__':

@@ -6,7 +6,7 @@
       "executable": false
     },
     "AGENTS.md": {
-      "sha256": "c0648468e0e3744b2c08e1e1c025b91614e373735663b840d104735a1c54b3c0",
+      "sha256": "2472c6ec9b52f96a424bcf8c7d6dd5b4aec0b93c2d9f5d080ddd4536024e00ae",
       "executable": false
     },
     "CLAUDE.md": {
@@ -14,7 +14,7 @@
       "executable": false
     },
     "Makefile": {
-      "sha256": "38da2c2572e5a00a8a7173752fda8a8bf926c5f4f1ba7efdd1f2be0c3707fb09",
+      "sha256": "dee3ce6eff4714ea44762ba74b3510309975693cb59f6c348cf35e88093806e1",
       "executable": false
     },
     "docs/prerequisites.md": {
@@ -58,7 +58,7 @@
       "executable": false
     },
     "scripts/verify/conventions.py": {
-      "sha256": "7c1c13121d8e4ec57af48201432aee3fced2d520b1e19e15486f05cea583b576",
+      "sha256": "45aacfedd27dd6ed159f38340a2b401583c7b0898ff56d01eddf753daebfc6be",
       "executable": false
     },
     "scripts/verify/docs.py": {
@@ -70,11 +70,11 @@
       "executable": false
     },
     "scripts/verify/scope.py": {
-      "sha256": "7df7a7392b84a466f966ef7e6ff5076c507aa3ccc2e0b446a62de65e14aa4333",
+      "sha256": "2234e8c25b0cf5ec46e5b65ab83fa8f577e991646a0e3fbbf983f05dbf60fc29",
       "executable": false
     },
     "scripts/verify/standards.py": {
-      "sha256": "faa7935a0f0c0e2ba235482612dbbde0bbd8c0ab77f845f255299e9ea6b3d7b1",
+      "sha256": "0fedc96b583a69463751453b507633be3fc24d26c0fc896712730d7163b90938",
       "executable": false
     },
     "scripts/verify/structure.py": {
@@ -110,7 +110,7 @@
       "executable": false
     },
     "tests/behavior/model_call.py": {
-      "sha256": "5a8915db9d4698d1dc770816894f9d585ef6d64b33dce2812cc70c2266aafee4",
+      "sha256": "742734beff63a14df0c7335f21abc3551be52ddb5e0bb400511bb88031ac2fc4",
       "executable": false
     },
     "tests/behavior/run_cases.py": {

@@ -1,0 +1,36 @@
+# 🛠 :review
+
+[Deutsch](../../de/skills/review.md) | **English**
+
+[Home](../../../README.en.md) · [Installation](../installation.md) · [Skills](../skills.md) · [Concepts](../concepts.md) · [Development](../development.md) · [Shared files](../files.md)
+
+## Description
+
+`review` looks for contradictions between `SCOPE.md`, source code, skill texts and documentation and leads you through resolving them. First you get the report, and nothing changes. Then it fixes the clear findings after your yes and asks you one by one where it is unsure. It runs no code of your repository and commits nothing.
+
+## Workflow
+
+1. Checks structure and evidence and reports a setup that is still open.
+2. Compares requirements, code, skill texts and documentation and tries to refute each finding.
+3. Reports each finding with its place, a proposal and its size.
+4. Fixes the clear findings after one yes for the whole list.
+5. Asks you about each open finding separately.
+6. Compares the changed places again and says what stays open.
+
+### Questions from the workflow
+
+| Question | What is it? | Mind |
+| --- | --- | --- |
+| Run /plugin-manager:setup (in Codex: $plugin-manager:setup) now? | The setup is missing or incomplete | You get the report; nothing changes before the setup is done. |
+| Shall I start resolving the findings? | The report is done | A yes changes nothing, it only starts the resolution. |
+| Shall I make these clear changes? | The list with the affected files | A yes covers only this list. |
+| What shall count? | An open finding with choices and a recommendation; worded per finding, not fixed | Without an answer it stays open. |
+| Shall the tests run? | After changes to code | Without a run, changed code counts as not tested. |
+
+## Example
+
+`/plugin-manager:review` (Codex: `$plugin-manager:review`) before you publish a new version.
+
+## Reads and writes
+
+Reads the public files of the repository. Writes only what you confirmed or answered, never managed files. Commits, pushes and publishes nothing.

@@ -2,61 +2,67 @@
 from pathlib import Path
 import re
 
-TEMPLATES = Path(__file__).resolve().parents[1] / 'templates/licenses'
+from locations import given
 
 
-def plan(root, license_id, license_file, copyright_year, copyright_holder):
+def failure(code, **facts):
+    """A failure with a message code (see the generator's own `failure`); imported late, the generator imports this module."""
+    from workflows import failure as coded
+    return coded(code, **facts)
+
+
+def plan(root, license_id, license_file, copyright_year, copyright_holder, locations=None):
     if not isinstance(license_id, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+-]*', license_id):
-        raise ValueError('Explicit --license identifier or --license deferred is required')
+        raise failure('license_missing', detail='Explicit --license identifier or --license deferred is required')
     existing = [root/name for name in ('LICENSE', 'LICENSE.md', 'LICENSE.txt')
                 if (root/name).exists() or (root/name).is_symlink()]
     if license_id == 'deferred':
         if existing or license_file or copyright_year or copyright_holder:
-            raise ValueError('Deferred license conflicts with existing license or supplied licensing inputs')
+            raise failure('license_conflict', detail='Deferred license conflicts with existing license or supplied licensing inputs', path=root)
         return {'status': 'deferred', 'identifier': None, 'file': None, 'content': None}
     if license_file:
         path = Path(license_file).absolute()
         if any(p.is_symlink() for p in (path, *path.parents)) or not path.is_file():
-            raise ValueError('License source must be an explicit regular file without symlinks')
+            raise failure('license_file_unusable', detail='License source must be an explicit regular file without symlinks')
         if any(p in {'.git', '.local', '.aws', '.ssh', 'node_modules', '.venv'} or p.startswith('.env') for p in path.parts) or path.suffix in {'.pem', '.key'}:
-            raise ValueError('Private or generated paths are not license sources')
+            raise failure('license_file_unusable', detail='Private or generated paths are not license sources')
         if copyright_year or copyright_holder:
-            raise ValueError('Complete license file and template copyright inputs are mutually exclusive')
+            raise failure('license_file_unusable', detail='Complete license file and template copyright inputs are mutually exclusive')
         content = path.read_bytes()
         text = content.decode('utf-8')
         if not text.strip() or re.search(r'\{\{.*?\}\}|<YEAR>|<COPYRIGHT HOLDER>|\[year\]|\[fullname\]', text, re.I):
-            raise ValueError('License source must contain complete confirmed text without placeholders')
+            raise failure('license_file_unusable', detail='License source must contain complete confirmed text without placeholders')
     elif license_id == 'MIT':
         if not isinstance(copyright_year, str) or not re.fullmatch(r'\d{4}(?:-\d{4})?', copyright_year):
-            raise ValueError('MIT requires confirmed --copyright-year (YYYY or YYYY-YYYY)')
+            raise failure('copyright_missing', detail='MIT requires confirmed --copyright-year (YYYY or YYYY-YYYY)')
         if (not isinstance(copyright_holder, str) or not copyright_holder.strip()
                 or any(ord(c) < 32 for c in copyright_holder) or any(c in copyright_holder for c in '{}<>')):
-            raise ValueError('MIT requires a confirmed single-line --copyright-holder')
-        content = (TEMPLATES/'MIT.txt').read_text().replace('{{YEAR}}', copyright_year).replace('{{HOLDER}}', copyright_holder).encode()
+            raise failure('copyright_missing', detail='MIT requires a confirmed single-line --copyright-holder')
+        content = (given(locations).templates/'licenses'/'MIT.txt').read_text().replace('{{YEAR}}', copyright_year).replace('{{HOLDER}}', copyright_holder).encode()
     else:
-        raise ValueError('Unsupported license template; supply a confirmed complete --license-file with --license')
+        raise failure('license_no_template', detail='Unsupported license template; supply a confirmed complete --license-file with --license')
     if len(existing) > 1:
-        raise ValueError('Multiple existing license files require explicit review before creation')
+        raise failure('license_conflict', detail='Multiple existing license files require explicit review before creation', path=root)
     for path in existing:
         if path.is_symlink() or not path.is_file() or path.read_bytes() != content:
-            raise ValueError('Existing license differs; preserve it and resolve the conflict before creation')
+            raise failure('license_conflict', detail='Existing license differs; preserve it and resolve the conflict before creation', path=root)
     return {'status': 'implemented', 'identifier': license_id,
             'file': existing[0].name if existing else 'LICENSE', 'content': content}
 
 
-def record(decision, templates=TEMPLATES):
+def record(decision, locations=None):
     """The text of docs/license.md for a decision, from its template."""
     name = 'record.md' if decision['identifier'] else 'record-deferred.md'
-    text = (templates/name).read_text(encoding='utf-8')
+    text = (given(locations).templates/'licenses'/name).read_text(encoding='utf-8')
     return text.replace('{{IDENTIFIER}}', decision['identifier'] or '').replace('{{FILE}}', decision['file'] or '')
 
 
-def document(stage, decision, templates=TEMPLATES):
+def document(stage, decision, locations=None):
     """Persist the decision once in docs/license.md; no start page gets a license line."""
-    (stage/'docs/license.md').write_text(record(decision, templates), encoding='utf-8')
+    (stage/'docs/license.md').write_text(record(decision, locations), encoding='utf-8')
 
 
-def check(root, decision, templates=TEMPLATES):
+def check(root, decision, locations=None):
     import json
     errors = []
     for name in ('plugin.json', '.claude-plugin/plugin.json'):
@@ -73,7 +79,7 @@ def check(root, decision, templates=TEMPLATES):
         errors.append('Persistent licensing decision missing')
     else:
         text = page.read_text(encoding='utf-8')
-        expected = record(decision, templates).split('\n\n')[1].strip()  # the paragraph that states the decision
+        expected = record(decision, locations).split('\n\n')[1].strip()  # the paragraph that states the decision
         if expected not in text:
             errors.append('Persistent licensing decision differs')
     return {'status': decision['status'], 'identifier': decision['identifier'],

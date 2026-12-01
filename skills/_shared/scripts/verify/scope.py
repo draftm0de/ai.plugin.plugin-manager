@@ -5,8 +5,49 @@ import argparse
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 from common import safe, skeleton_marker
+
+TEXT_SUFFIXES = ('.md',)
+CODE_SUFFIXES = ('.py', '.sh', '.js', '.ts')
+EXCLUDED_PARTS = ('fixtures', 'candidate', 'jobs', 'runs', 'node_modules', '__pycache__')
+EXCLUDED_NAMES = ('state.md', 'profile.md')
+
+
+def inventory(root):
+    """The public skill texts, documentation pages, sources and tests of the repository and, as `other`, every further public
+    file (message texts, templates, manifests, root configuration) except SCOPE.md, so that a review is not limited
+    to the pointers of SCOPE.md. Git decides what is ignored; without a Git answer there is no inventory (None)."""
+    try:
+        listed = subprocess.run(['git', '-c', 'core.fsmonitor=false', '-C', str(root), 'ls-files', '-z', '--cached',
+                                 '--others', '--exclude-standard'], capture_output=True, check=True, timeout=30).stdout
+        names = sorted(set(filter(None, listed.decode('utf-8').split('\0'))))
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        return None
+    found = {'texts': [], 'documentation': [], 'sources': [], 'tests': [], 'other': []}
+    for name in names:
+        parts = Path(name).parts
+        suffix = Path(name).suffix
+        if (any(p.startswith('.') or p in EXCLUDED_PARTS for p in parts) or parts[-1] in EXCLUDED_NAMES):
+            continue
+        try:
+            if not safe(root, name).is_file():
+                continue
+        except (OSError, ValueError):
+            continue
+        top = parts[0] if len(parts) > 1 else ''
+        if top in ('skills', 'commands') and suffix in TEXT_SUFFIXES:
+            found['texts'].append(name)
+        elif (top == 'docs' or not top and parts[0].startswith('README')) and suffix in TEXT_SUFFIXES:
+            found['documentation'].append(name)
+        elif top in ('skills', 'scripts') and suffix in CODE_SUFFIXES:
+            found['sources'].append(name)
+        elif top == 'tests' and suffix in CODE_SUFFIXES + TEXT_SUFFIXES:
+            found['tests'].append(name)
+        elif name != 'SCOPE.md':
+            found['other'].append(name)
+    return found
 
 
 def scope_review(root):
@@ -35,8 +76,8 @@ def scope_review(root):
         allowed = ('skills', 'scripts', 'tests') if field == 'Source' else ('tests',)
         name = Path(relative).name
         suffix = Path(relative).suffix
-        # Published templates and hash files of a skill are source too, with their own file types.
-        delivered = field == 'Source' and len(parts) > 3 and parts[0] == 'skills' and parts[2] in ('templates', 'manifests')
+        # Published templates, hash files and message texts of a skill are source too, with their own file types.
+        delivered = field == 'Source' and len(parts) > 3 and parts[0] == 'skills' and parts[2] in ('templates', 'manifests', 'messages')
         readable = suffix in ('.py', '.md', '.sh', '.js', '.ts') or delivered and (
             suffix in ('.json', '.yml') or name in ('Makefile', 'pre-commit'))
         hidden = [p for p in parts if p.startswith('.') and not (delivered and p == '.github' and suffix == '.yml')]
@@ -135,10 +176,10 @@ def scope_review(root):
                     'Add reviewed repository development rules; preserve existing instructions.')
     return {'status': 'needs_attention' if findings else 'ready_for_source_review',
             'semantic_status': 'unverified', 'target_code_executed': False, 'test_execution': 'not_run',
-            'requirements': requirements, 'findings': findings, 'evidence': evidence,
+            'requirements': requirements, 'findings': findings, 'evidence': evidence, 'inventory': inventory(root),
             'limitations': ['Evidence pointers and hashes do not prove requirement fulfillment or passing tests.',
-                           'The verify skill must separately compare confirmed criteria with source and test logic and cite actual lines.',
-                           'Only explicit public evidence files are inspected; private data, host acceptance and remote contents are excluded.']}
+                           'The review skill must separately compare confirmed criteria with source and test logic and cite actual lines.',
+                           'Only explicit public evidence files are inspected and hashed; the inventory only names further public files; private data, host acceptance and remote contents are excluded.']}
 
 
 def main(argv=None):

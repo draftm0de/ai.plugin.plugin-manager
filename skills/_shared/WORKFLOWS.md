@@ -19,12 +19,13 @@ All paths in this document are relative to `skills/_shared/` unless explicitly r
 | **docs** | `../docs/SKILL.md` and `../docs/references/workflow.md` |
 | **modify** | `../modify/SKILL.md` |
 | **verify** | `../verify/SKILL.md` |
+| **review** | `../review/SKILL.md` and `references/scope-review.md` |
 
 How the repositories are laid out, distributed and installed locally: `references/repository-layout.md`, read only when a task needs it.
 
 ## Calling an action
 
-- Claude commands use `/plugin-manager:ACTION` for setup, docs, modify and verify.
+- Claude commands use `/plugin-manager:ACTION` for setup, docs, modify, verify and review.
 - In Codex or ChatGPT request the action naturally or select its bundled skill; do not promise identical slash-command UI.
 - `make install-local` in the marketplace builds and refreshes local plugin snapshots; **docs** refreshes target documentation.
 
