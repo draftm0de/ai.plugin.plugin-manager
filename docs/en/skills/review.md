@@ -11,17 +11,19 @@
 ## Workflow
 
 1. Checks structure and evidence and reports a setup that is still open.
-2. Compares requirements, code, skill texts and documentation and tries to refute each finding.
-3. Reports each finding with its place, a proposal and its size.
-4. Fixes the clear findings after one yes for the whole list.
-5. Asks you about each open finding separately.
-6. Compares the changed places again and says what stays open.
+2. Compares requirements, code, skill texts and documentation in parts.
+3. Checks every finding again independently, from the cited places and the requirement alone. Refuted findings appear only as a count.
+4. Reports the confirmed and unclear findings with their place, a proposal and their size, and saves the report in the ignored folder `.project/review/`.
+5. Fixes the clear findings after one yes for the whole list.
+6. Asks you about each open finding separately, at the end.
+7. Compares the changed places again and says what stays open.
 
 ### Questions from the workflow
 
 | Question | What is it? | Mind |
 | --- | --- | --- |
 | Run /plugin-manager:setup (in Codex: $plugin-manager:setup) now? | The setup is missing or incomplete | You get the report; nothing changes before the setup is done. |
+| Shall one helper agent per group check the findings independently? | Start of the run | Each agent costs extra. Without a yes the findings are checked one after another, equally independently. |
 | Shall I start resolving the findings? | The report is done | A yes changes nothing, it only starts the resolution. |
 | Shall I make these clear changes? | The list with the affected files | A yes covers only this list. |
 | What shall count? | An open finding with choices and a recommendation; worded per finding, not fixed | Without an answer it stays open. |

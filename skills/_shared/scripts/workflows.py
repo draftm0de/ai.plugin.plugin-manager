@@ -200,7 +200,7 @@ def apply(files, replace=(), plan=False):
 
 
 # Rules of the plugin template that only newly generated plugin repositories receive.
-PLUGIN_ONLY_IGNORES = frozenset({'/.project/operator.json'})
+PLUGIN_ONLY_IGNORES = frozenset({'/.project/operator.json', '/.project/review/'})
 # Rules every plugin repository needs where the machine-specific marketplace path is stored (never committed).
 PLUGIN_REPO_IGNORES = frozenset({'/.project/plugins/*/local.json'})
 OWNER = 'plugin-manager'  # the running plugin that owns the workpackage evidence of the plugin repositories

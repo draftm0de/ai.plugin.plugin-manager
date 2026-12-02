@@ -26,7 +26,7 @@ class DeliveryTests(WorkflowFixture, unittest.TestCase):
         for relative in (HELPER, REFERENCE):
             self.assertEqual((GENERATOR / relative).read_bytes(), (self.plugin / 'skills/_shared' / relative).read_bytes())
         lines = self.lines(self.plugin)
-        self.assertEqual(1, lines.count(RULE))
+        self.assertEqual((1, 1), (lines.count(RULE), lines.count('/.project/review/')))  # the stored reports are never committed
         for rule in (r for r in template if r and not r.startswith('#')):
             self.assertIn(rule, lines)
         self.assertNotIn('.project/', lines)

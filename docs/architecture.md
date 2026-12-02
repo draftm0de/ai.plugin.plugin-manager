@@ -13,6 +13,7 @@
 - `docs/standards/`: coding, message, test and skill standards, managed by the Manager and identical in every plugin (plugin repositories only; edited only in `skills/_shared/templates/plugin/sync/docs/standards/`).
 - `docs/`: maintained documentation. Do not duplicate authoritative product facts.
 - `.project/plugins/plugin-manager/local.json`: ignored machine-local path of the marketplace checkout, never committed.
+- `.project/review/`: ignored stored review reports of the reviewed repository (R60), never committed.
 
 Plugin repositories have plugin.json and derived host manifests, never marketplace
 catalogs. Marketplace repositories have marketplace.json and derived host catalogs,
@@ -26,7 +27,7 @@ running plugin come in as ONE explicit context (`runtime_context.py`) with no de
   the plugin name; `Locations`, `MessageContext` and the setup `Context` are replaced by it.
 - Only the entry files read `__file__`, once, and pass their location to the resolver: `setup_state.py`,
   `prerequisites.py`, `modify.py`, `workflows.py`, `documentation.py`, `plugin_audit.py`, `standards_check.py`,
-  `operator_language.py`, `messages_base.py` and `verify/__init__.py`.
+  `operator_language.py`, `review_report.py`, `messages_base.py` and `verify/__init__.py`.
 - What only `setup` needs (the kinds, template base and skeleton, `lock_path`) is a layer that `setup` builds
   on top of the shared context in `skills/setup/scripts/state/context.py`.
 - `messages_base.py` takes the texts folder and plugin name as required parameters.
@@ -84,7 +85,7 @@ How the requirements of `SCOPE.md` are met. A requirement states what is observa
 - `scripts/build_hashes.py` (`make build-skeleton-hashes`, which keeps `removed`) writes the file; `scripts/verify/hashes.py` verifies it (exit 1 naming each path on a hash or executable mismatch, a missing or unlisted file, an invalid file or an overlap) and runs in CI as part of verify (R47).
 - The helper trusts the file only as the expected value: before copying or comparing it hashes every source of `sync/` and refuses with a `template_base` conflict (the reason names `make build-skeleton-hashes`) and writes nothing.
 - Removal rules of R12 apply only to paths in `removed`. Templates and manifests carry `-text` in `.gitattributes` so line endings never change a hash. The icon a seed brings is a neutral placeholder.
-- Ignore rules: `/.project/operator.json` is written for new plugin repositories and added by `setup` to every repository it configures (R11); `/.project/plugins/*/local.json` is written in every plugin repository where the association is written, its effectiveness checked with Git before writing; the marketplace side keeps `.local/`.
+- Ignore rules: `/.project/operator.json` and `/.project/review/` are written for new plugin repositories and added by `setup` to every repository it configures (R11), together in one `.gitignore` write; setup accepts `review` next to `operator.json` and `plugins` as an entry of `.project` in a fresh folder; `/.project/plugins/*/local.json` is written in every plugin repository where the association is written, its effectiveness checked with Git before writing; the marketplace side keeps `.local/`.
 
 ### R20: Marketplace creation call
 
@@ -125,3 +126,12 @@ Both texts are built in the helper, German and English.
 ### R60: Evidence for the review
 
 The evidence helper lists all public skill texts, documentation pages, sources and tests and, as `other`, every further public file except `SCOPE.md` (message texts, templates, manifests, root configuration); private and ignored files stay excluded.
+
+The independent check, the stored report and the carrying over of findings solve R60.
+- `skills/_shared/scripts/review_report.py` (entry file, command frame `messages_base.run`) has the operations `save`, `show`, `set-status`, `refuted`, `carried` and `render`. It writes only into `<target>/.project/review/`, and only where `.gitignore` holds the exact line `/.project/review/`; it refuses a link on the way and checks the whole draft before the first write. Its failures carry the codes `review_*` in both languages; the words of the Markdown view stand in the section `review_report` of `plugin/<language>.json`.
+- One run is one call of `/plugin-manager:review`: the fixed question `review_cost` once at the start (one helper agent per group, or sequence), the comparison group after group, the blind check of every finding, then the save, then the resolution. There is no separate call for the check.
+- The check gives a checker, per group, only the cited places (file and line, read at that time) and the text of the requirement or standard; title, observation, proposal and conclusion stay with the comparison. Its result per finding is `verdict` confirmed, refuted or unclear with a reason. The draft handed to `save` carries `verdict` and `reason`; the report shown holds only confirmed and unclear findings and the number of refuted ones.
+- One report is one file `<UTC time>.json`, written atomically; a file with another name in the folder is foreign and untouched. The format is `{schema_version: 1, created_at, commit, completeness: {checked, total, unchecked}, groups: [{id, title}], findings, not_read}`; only version 1 is read. A finding is `{id, group, size, requirements, title, expected, observed, evidence: [{path, line, sha256}], proposal, test, class, managed, status, verdict, reason, updated_at}`. The number `id` is `<group>.<n>`, fixed within the report. `class` is clear, open or test; `managed` marks files the review may only name.
+- Saving sets the status from the verdict: confirmed gives `confirmed`, refuted gives `refuted` (reason required), unclear gives `open` (reason required), no verdict gives `open`. The hash of each cited file is taken at saving; `show`, `refuted` and `carried` report `stale` when a cited file now differs or is gone.
+- Later status changes (`set-status`): `open` to `open` (unclear, reason required), `confirmed`, `refuted` or `decided` (reasons required for the last two); `confirmed` to `fixed` or `decided`; `refuted`, `fixed` and `decided` are final.
+- A later run asks `refuted` and `carried` before it reports: a refuted finding with `stale: false` is left out; an open or confirmed finding of the newest report with `stale: false` is listed again (and checked again); a stale one is examined anew; a fixed or decided one is not listed.

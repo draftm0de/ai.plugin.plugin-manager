@@ -8,7 +8,7 @@ from . import inspection
 from . import preferences
 from . import messages
 from runtime_context import Failure
-from .constants import IGNORE_RULE
+from .constants import IGNORE_RULES
 
 
 def next_flow(operation, needs_choice, plan, missing, state):
@@ -97,7 +97,7 @@ def report(ctx, operation, root, name, plan, created_files=(), created_dirs=(), 
         'matches_template': state != 'unconfigured' and all(s in ('identical', 'removed') for s in files.values()),
         'target_code_executed': False,
         'limitations': ['Existing regular files are replaced only by an explicit adopt decision (sync); deviations are otherwise only reported.',
-                        'Ignore handling checks only the exact line ' + IGNORE_RULE + '; other rules and negations are not evaluated.'],
+                        'Ignore handling checks only the exact lines ' + ', '.join(IGNORE_RULES) + '; other rules and negations are not evaluated.'],
     }
 
 

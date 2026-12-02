@@ -136,16 +136,16 @@ class LanguageTests(Base):
     def test_rule_added_before_language_and_existing_ignore_kept(self):
         (self.p / '.gitignore').write_text('build/\n!keep\n')
         self.setup_ok('--language', 'en')
-        self.assertEqual('build/\n!keep\n/.project/operator.json\n', (self.p / '.gitignore').read_text())
+        self.assertEqual('build/\n!keep\n/.project/operator.json\n/.project/review/\n', (self.p / '.gitignore').read_text())
         self.setup_ok()
-        self.assertEqual(1, (self.p / '.gitignore').read_text().count('/.project/operator.json'))
+        self.assertEqual((1, 1), tuple((self.p / '.gitignore').read_text().count(rule) for rule in ('/.project/operator.json', '/.project/review/')))
 
     def test_no_trailing_newline_and_rule_added_for_existing_preference(self):
         (self.p / '.gitignore').write_text('a')
         (self.p / '.project').mkdir(exist_ok=True)
         (self.p / '.project/operator.json').write_text('{"schema_version": 1, "operator_language": "de"}')
         self.setup_ok()
-        self.assertEqual('a\n/.project/operator.json\n', (self.p / '.gitignore').read_text())
+        self.assertEqual('a\n/.project/operator.json\n/.project/review/\n', (self.p / '.gitignore').read_text())
         self.assertEqual('de', json.loads((self.p / '.project/operator.json').read_text())['operator_language'])
 
     def test_order_ignore_before_language(self):
@@ -343,13 +343,13 @@ class RaceTests(Base):
         with self.after_snapshot(ps, lambda: (self.p / '.gitignore').write_text('old\nnew-rule\n')):
             data = ps.setup(str(self.p), 'de')
         self.assertTrue(data['ok'])
-        self.assertEqual('old\nnew-rule\n/.project/operator.json\n', (self.p / '.gitignore').read_text())
+        self.assertEqual('old\nnew-rule\n/.project/operator.json\n/.project/review/\n', (self.p / '.gitignore').read_text())
 
     def test_gitignore_created_after_snapshot_is_extended_not_replaced(self):
         ps = self.module('race2')
         with self.after_snapshot(ps, lambda: (self.p / '.gitignore').write_text('foreign\n')):
             self.assertTrue(ps.setup(str(self.p), 'de')['ok'])
-        self.assertEqual('foreign\n/.project/operator.json\n', (self.p / '.gitignore').read_text())
+        self.assertEqual('foreign\n/.project/operator.json\n/.project/review/\n', (self.p / '.gitignore').read_text())
 
     def test_gitignore_changed_between_read_and_replace_retries_on_fresh_content(self):
         ps = self.module('race3')
@@ -361,7 +361,7 @@ class RaceTests(Base):
             return real(path)
         with mock.patch.object(ps.fsafe, 'current_bytes', current):
             self.assertTrue(ps.setup(str(self.p), 'de')['ok'])
-        self.assertEqual('a\nb\n/.project/operator.json\n', (self.p / '.gitignore').read_text())
+        self.assertEqual('a\nb\n/.project/operator.json\n/.project/review/\n', (self.p / '.gitignore').read_text())
 
     def test_lock_changed_after_snapshot_keeps_foreign_entries(self):
         ps = self.module('race4')

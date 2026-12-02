@@ -1,5 +1,65 @@
 {
   "failures": {
+    "review_ignore_missing": {
+      "cause": "the rule that keeps stored reports out of Git is missing in {path}",
+      "fix": "Please run /{plugin}:setup (in Codex: ${plugin}:setup) first, which adds it"
+    },
+    "review_link_in_path": {
+      "cause": "{path} is a link or leads through one",
+      "fix": "Please replace the link with the real folder"
+    },
+    "review_not_a_folder": {
+      "cause": "{path} is a file, but a folder is needed",
+      "fix": "Please move or rename the file"
+    },
+    "review_evidence_invalid": {
+      "cause": "the report cites {path}, which is not a public file inside the repository",
+      "fix": "Please cite only files inside the repository and save the report again"
+    },
+    "review_evidence_missing": {
+      "cause": "the report cites {path}, which does not exist or cannot be read",
+      "fix": "Please cite an existing file and save the report again"
+    },
+    "review_report_incomplete": {
+      "cause": "the report to save is incomplete or cannot be read",
+      "fix": "Please complete the report and save it again"
+    },
+    "review_finding_incomplete": {
+      "cause": "finding {finding} of the report lacks a required part",
+      "fix": "Please complete the finding and save the report again"
+    },
+    "review_finding_duplicate": {
+      "cause": "the number {finding} is used by two findings",
+      "fix": "Please give every finding its own number and save the report again"
+    },
+    "review_finding_value": {
+      "cause": "finding {finding} has a value that is not allowed",
+      "fix": "Please correct the finding and save the report again"
+    },
+    "review_finding_unknown": {
+      "cause": "the stored report has no finding {finding}",
+      "fix": "Please name a number that stands in the report"
+    },
+    "review_status_change": {
+      "cause": "the status of finding {finding} cannot be changed that way",
+      "fix": "Please choose a change that the finding allows, or leave it as it is"
+    },
+    "review_reason_missing": {
+      "cause": "the change of finding {finding} needs a reason",
+      "fix": "Please give the reason and repeat the change"
+    },
+    "review_report_missing": {
+      "cause": "no stored report was found at {path}",
+      "fix": "Please review the repository first and save the report"
+    },
+    "review_report_unsupported": {
+      "cause": "the stored report {path} has a format this version does not read",
+      "fix": "Please move the file away or review again; it is neither read nor changed"
+    },
+    "review_write_failed": {
+      "cause": "the report could not be written to {path}",
+      "fix": "Please check the access rights and the free space of the folder"
+    },
     "link_in_path": {
       "cause": "{path} is a link or leads through one",
       "fix": "Please select the real folder or replace the link with the real file"
@@ -340,6 +400,10 @@
         "Delete file"
       ]
     },
+    "review_cost": {
+      "question": "Shall one helper agent per group check the findings independently? Each agent costs extra.",
+      "choices": ["Yes, use agents", "No, check one after another"]
+    },
     "review_start": {
       "question": "Shall I start resolving the findings?",
       "choices": ["Yes, start", "No, the report is enough"]
@@ -402,5 +466,31 @@
     "more": "More",
     "not_set": "(not set yet)",
     "wanted_plugin": "the plugin you want"
+  },
+  "review_report": {
+    "title": "Review report {report} ({created})",
+    "depth": "Checked {checked} of {total} confirmed requirements; not checked: {unchecked}",
+    "none": "none",
+    "status": {
+      "open": "open",
+      "confirmed": "confirmed",
+      "refuted": "refuted",
+      "fixed": "fixed",
+      "decided": "decided by the person"
+    },
+    "class": {
+      "clear": "clear",
+      "open": "open question",
+      "test": "test gap"
+    },
+    "managed": "managed file",
+    "stale": "cited file changed since the report",
+    "expected": "Expected",
+    "observed": "Observed",
+    "evidence": "Evidence",
+    "proposal": "Proposed change",
+    "test": "Test",
+    "reason": "Reason",
+    "not_read": "Not read"
   }
 }

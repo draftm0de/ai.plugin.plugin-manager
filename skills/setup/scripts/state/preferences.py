@@ -5,7 +5,7 @@ import stat
 from . import detection
 from . import fsafe
 from . import inspection
-from .constants import failure, failure_of, IGNORE_RULE
+from .constants import failure, failure_of, IGNORE_RULES
 
 
 def load_language_helper(ctx):
@@ -26,21 +26,26 @@ def read_ignore(root):
 
 
 def has_rule(text):
-    return text is not None and IGNORE_RULE in [line.rstrip('\r') for line in text.split('\n')]
+    if text is None:
+        return False
+    lines = [line.rstrip('\r') for line in text.split('\n')]
+    return all(rule in lines for rule in IGNORE_RULES)
 
 
 def add_ignore_rule(root):
-    """Add the rule to the CURRENT .gitignore (re-read now, never the planning snapshot)."""
+    """Add the missing rules to the CURRENT .gitignore (re-read now, never the planning snapshot)."""
     path = root / '.gitignore'
     for _ in range(3):
         text = read_ignore(root)
         if has_rule(text):
             return {'rule_present': True, 'changed': False}
+        present = [] if text is None else [line.rstrip('\r') for line in text.split('\n')]
+        missing = [rule for rule in IGNORE_RULES if rule not in present]
         if text is None:
-            body, mode = (IGNORE_RULE + '\n').encode(), 0o666 & ~fsafe.current_umask()
+            body, mode = ''.join(rule + '\n' for rule in missing).encode(), 0o666 & ~fsafe.current_umask()
         else:
             newline = '\r\n' if '\r\n' in text else '\n'
-            addition = ('' if text == '' or text.endswith('\n') else newline) + IGNORE_RULE + newline
+            addition = ('' if text == '' or text.endswith('\n') else newline) + ''.join(rule + newline for rule in missing)
             body, mode = (text + addition).encode('utf-8'), stat.S_IMODE(os.stat(path).st_mode)
         if fsafe.replace_if_unchanged(path, body, mode, None if text is None else text.encode('utf-8')):
             return {'rule_present': True, 'changed': True, 'created': text is None}

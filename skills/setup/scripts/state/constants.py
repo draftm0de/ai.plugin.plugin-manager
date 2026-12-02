@@ -19,10 +19,10 @@ HASH_HINT = ' (run make build-skeleton-hashes in the Plugin Manager repository)'
 BASE_ENTRIES = ('.git', '.idea', '.gitignore', '.project', 'CLAUDE.md')
 
 
-PROJECT_ENTRIES = ('operator.json', 'plugins')
+PROJECT_ENTRIES = ('operator.json', 'plugins', 'review')
 
 
-IGNORE_RULE = '/.project/operator.json'
+IGNORE_RULES = ('/.project/operator.json', '/.project/review/')  # setup keeps exactly these lines in .gitignore (R11)
 
 
 OLD_LOCK_PATH = '.project/plugin.skeleton.lock.json'  # former location: unsupported, never read or migrated

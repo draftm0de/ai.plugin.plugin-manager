@@ -1,5 +1,65 @@
 {
   "failures": {
+    "review_ignore_missing": {
+      "cause": "die Regel fehlt, die gespeicherte Berichte aus Git heraushält, in {path}",
+      "fix": "Bitte führe zuerst /{plugin}:setup (in Codex: ${plugin}:setup) aus, das sie ergänzt"
+    },
+    "review_link_in_path": {
+      "cause": "{path} ein Link ist oder über einen führt",
+      "fix": "Bitte ersetze den Link durch den echten Ordner"
+    },
+    "review_not_a_folder": {
+      "cause": "{path} eine Datei ist, aber ein Ordner gebraucht wird",
+      "fix": "Bitte verschiebe oder benenne die Datei um"
+    },
+    "review_evidence_invalid": {
+      "cause": "der Bericht die Datei {path} nennt, die keine öffentliche Datei im Repository ist",
+      "fix": "Bitte nenne nur Dateien im Repository und speichere den Bericht erneut"
+    },
+    "review_evidence_missing": {
+      "cause": "der Bericht die Datei {path} nennt, die nicht existiert oder nicht gelesen werden kann",
+      "fix": "Bitte nenne eine vorhandene Datei und speichere den Bericht erneut"
+    },
+    "review_report_incomplete": {
+      "cause": "der Bericht, der gespeichert werden soll, unvollständig oder nicht lesbar ist",
+      "fix": "Bitte vervollständige den Bericht und speichere ihn erneut"
+    },
+    "review_finding_incomplete": {
+      "cause": "dem Befund {finding} des Berichts ein nötiger Teil fehlt",
+      "fix": "Bitte vervollständige den Befund und speichere den Bericht erneut"
+    },
+    "review_finding_duplicate": {
+      "cause": "die Nummer {finding} zweimal vergeben ist",
+      "fix": "Bitte gib jedem Befund eine eigene Nummer und speichere den Bericht erneut"
+    },
+    "review_finding_value": {
+      "cause": "der Befund {finding} einen Wert hat, der nicht erlaubt ist",
+      "fix": "Bitte korrigiere den Befund und speichere den Bericht erneut"
+    },
+    "review_finding_unknown": {
+      "cause": "der gespeicherte Bericht keinen Befund {finding} hat",
+      "fix": "Bitte nenne eine Nummer, die im Bericht steht"
+    },
+    "review_status_change": {
+      "cause": "sich der Status des Befunds {finding} so nicht ändern lässt",
+      "fix": "Bitte wähle eine Änderung, die der Befund zulässt, oder lass ihn, wie er ist"
+    },
+    "review_reason_missing": {
+      "cause": "die Änderung des Befunds {finding} eine Begründung braucht",
+      "fix": "Bitte nenne die Begründung und wiederhole die Änderung"
+    },
+    "review_report_missing": {
+      "cause": "unter {path} kein gespeicherter Bericht gefunden wurde",
+      "fix": "Bitte prüfe das Repository zuerst mit einem Review und speichere den Bericht"
+    },
+    "review_report_unsupported": {
+      "cause": "der gespeicherte Bericht {path} ein Format hat, das diese Version nicht liest",
+      "fix": "Bitte verschiebe die Datei oder prüfe neu; sie wird weder gelesen noch geändert"
+    },
+    "review_write_failed": {
+      "cause": "der Bericht nicht nach {path} geschrieben werden konnte",
+      "fix": "Bitte prüfe die Zugriffsrechte und den freien Platz des Ordners"
+    },
     "link_in_path": {
       "cause": "{path} eine Verknüpfung ist oder über eine führt",
       "fix": "Bitte wähle den echten Ordner oder ersetze die Verknüpfung durch die echte Datei"
@@ -340,6 +400,10 @@
         "Datei löschen"
       ]
     },
+    "review_cost": {
+      "question": "Soll je ein Hilfsagent pro Gruppe die Befunde unabhängig prüfen? Jeder Agent verursacht zusätzliche Kosten.",
+      "choices": ["Ja, Agenten einsetzen", "Nein, nacheinander prüfen"]
+    },
     "review_start": {
       "question": "Soll ich mit der Auflösung beginnen?",
       "choices": ["Ja, beginnen", "Nein, der Bericht genügt"]
@@ -501,5 +565,31 @@
     "more": "Mehr dazu",
     "not_set": "(noch nicht festgelegt)",
     "wanted_plugin": "das gewünschte Plugin"
+  },
+  "review_report": {
+    "title": "Review-Bericht {report} ({created})",
+    "depth": "{checked} von {total} bestätigten Anforderungen geprüft; nicht geprüft: {unchecked}",
+    "none": "keine",
+    "status": {
+      "open": "offen",
+      "confirmed": "bestätigt",
+      "refuted": "widerlegt",
+      "fixed": "behoben",
+      "decided": "vom Nutzer entschieden"
+    },
+    "class": {
+      "clear": "klar",
+      "open": "offene Frage",
+      "test": "Testlücke"
+    },
+    "managed": "verwaltete Datei",
+    "stale": "zitierte Datei seit dem Bericht geändert",
+    "expected": "Erwartet",
+    "observed": "Beobachtet",
+    "evidence": "Beleg",
+    "proposal": "Änderungsvorschlag",
+    "test": "Test",
+    "reason": "Grund",
+    "not_read": "Nicht gelesen"
   }
 }
