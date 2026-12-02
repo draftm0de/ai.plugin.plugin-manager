@@ -259,8 +259,8 @@ def main(argv=None):
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return int(args.command == 'verify' and result['status'] == 'needs_attention')
     except (OSError, ValueError) as exc:
-        print(f'ERROR: {exc}', file=sys.stderr)
-        return 1
+        from workflows import report_failure  # imported late, workflows imports this module
+        return report_failure(exc, 'verify', args.source, None, None)
 
 
 if __name__ == '__main__':

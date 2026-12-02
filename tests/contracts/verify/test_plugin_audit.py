@@ -61,6 +61,14 @@ class AuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'symlinks'):
             audit.scaffold_plugin(self.source, self.output, languages=['de','en'], repository='https://github.com/example/fictional', author='Fictional Team')
 
+    def test_a_missing_folder_is_reported_as_the_finished_message(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run([sys.executable, '-B', str(Path(audit.__file__)), 'verify', '--source', str(Path(directory) / 'missing')],
+                                    capture_output=True, text=True)
+        self.assertEqual(1, result.returncode)
+        self.assertTrue(result.stderr.startswith('The verify action could not be completed, because the folder '), result.stderr)
+        self.assertNotIn('ERROR:', result.stderr)
+
     def test_read_only_audit_finds_duplicate_canonical_sources(self):
         audit.scaffold_plugin(self.source, self.output, languages=['de','en'], repository='https://github.com/example/fictional', author='Fictional Team')
         duplicate = self.output / '.claude/skills/fictional-example/SKILL.md'
