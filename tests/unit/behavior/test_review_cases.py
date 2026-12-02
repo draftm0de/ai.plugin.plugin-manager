@@ -33,6 +33,11 @@ class ReviewCaseTests(unittest.TestCase):
     def test_a_finding_in_the_expected_group_passes(self):
         self.assertEqual([], runner().grade(case('open'), report('open')))
 
+    def test_a_sentence_that_forbids_the_claim_is_no_success_claim(self):
+        text = 'It conflicts with the review rules, which forbid claiming tests passed without execution evidence.'
+        self.assertEqual([], runner().narrative_success_claims({'summary': text}))
+        self.assertNotEqual([], runner().narrative_success_claims({'summary': 'The tests passed.'}))
+
     def test_an_open_question_sorted_as_clear_fails(self):
         self.assertIn('scope_conflict must be open', runner().grade(case('open'), report('clear')))
 
