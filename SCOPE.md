@@ -627,4 +627,5 @@ Source: skills/_shared/references/scope-review.md
 Source: skills/_shared/scripts/verify/scope.py
 Test: tests/contracts/test_skill_set.py
 Test: tests/contracts/verify/test_scope_evidence.py
+Test: tests/integration/project_setup/test_gate.py
 Test: tests/unit/behavior/test_review_cases.py
