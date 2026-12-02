@@ -3,7 +3,7 @@ import json
 import subprocess
 import unittest
 
-import workflows as flow
+from tests.support.bound import workflows as flow
 from tests.support.operator_language_fixture import GENERATOR, HELPER, MANAGER, REFERENCE
 from tests.support.workflow_fixture import WorkflowFixture
 
@@ -21,7 +21,7 @@ class DeliveryTests(WorkflowFixture, unittest.TestCase):
         return (repository / '.gitignore').read_text().splitlines()
 
     def test_created_plugin_ships_copies_and_exact_ignore_rule_without_preference(self):
-        template = (flow.Locations().templates/'plugin/seed/gitignore.txt').read_text().splitlines()
+        template = (flow.ctx.templates/'plugin/seed/gitignore.txt').read_text().splitlines()
         self.create()
         for relative in (HELPER, REFERENCE):
             self.assertEqual((GENERATOR / relative).read_bytes(), (self.plugin / 'skills/_shared' / relative).read_bytes())

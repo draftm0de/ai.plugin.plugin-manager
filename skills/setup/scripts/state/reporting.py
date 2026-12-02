@@ -38,12 +38,12 @@ def pending_writes(plan):
     return entries
 
 
-def written(root, plan, created_files, updated_files, removed_files, ignore):
+def written(ctx, root, plan, created_files, updated_files, removed_files, ignore):
     """The list of what the skeleton flow wrote to the project; the evidence file is never listed."""
     created, updated = list(created_files), list(updated_files)
     if ignore and ignore.get('changed'):
         (updated if plan['ignore_text'] else created).append('.gitignore')
-    return messages.write_result(updated, created, removed_files, messages.language_for(root))
+    return messages.write_result(updated, created, removed_files, messages.language_for(root), context=ctx.shared)
 
 
 def report(ctx, operation, root, name, plan, created_files=(), created_dirs=(), lock_changed=False,
@@ -65,9 +65,9 @@ def report(ctx, operation, root, name, plan, created_files=(), created_dirs=(), 
         'configuration': {'plugin': ctx.plugin, 'configured': state != 'unconfigured',
                           'kind': state if state in ctx.kinds else None},
         'next': following,
-        'write_request': messages.write_request(pending_writes(plan), messages.language_for(root)) if asks else None,
-        'write_declined': messages.write_declined(messages.language_for(root)) if asks else None,
-        'result_message': written(root, plan, created_files, updated_files, removed_files, ignore)
+        'write_request': messages.write_request(pending_writes(plan), messages.language_for(root), context=ctx.shared) if asks else None,
+        'write_declined': messages.write_declined(messages.language_for(root), context=ctx.shared) if asks else None,
+        'result_message': written(ctx, root, plan, created_files, updated_files, removed_files, ignore)
         if operation == 'setup' and not failed else None,
         'updated': list(updated_files), 'outdated': list(plan['updates']),
         'skeleton': {'open': bool(missing or plan['pending'] or plan['updates'] or plan['rule_pending'] or plan['removals']['auto']
@@ -129,13 +129,13 @@ def gate(ctx, target, action, language=None):
     try:
         data = status(ctx, target)
     except Conflict as conflict:
-        reason = messages.gate_reason('stop', 'en')
+        reason = messages.gate_reason('stop', 'en', context=ctx.shared)
         return {'operation': 'gate', 'ok': False, 'ready': False, 'next': 'stop', 'target': str(target),
                 'reason': reason, 'detail': str(conflict.reason), 'run': '/plugin-manager:setup',
-                'message': messages.gate_message(action, 'stop', lang), 'target_code_executed': False}
+                'message': messages.gate_message(action, 'stop', lang, context=ctx.shared), 'target_code_executed': False}
     ready = bool(data['ok']) and data['next'] == 'ready'
-    reason = '' if ready else messages.gate_reason(data['next'], 'en')
+    reason = '' if ready else messages.gate_reason(data['next'], 'en', context=ctx.shared)
     detail = '; '.join(str(c.get('reason', '')) for c in data['conflicts']) or None
     return {'operation': 'gate', 'ok': ready, 'ready': ready, 'next': data['next'], 'target': data['target'],
             'reason': reason, 'detail': detail, 'run': None if ready else '/plugin-manager:setup',
-            'message': None if ready else messages.gate_message(action, data['next'], lang), 'target_code_executed': False}
+            'message': None if ready else messages.gate_message(action, data['next'], lang, context=ctx.shared), 'target_code_executed': False}

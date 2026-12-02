@@ -8,11 +8,13 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
-import documentation  # noqa: E402
-import licensing  # noqa: E402
-from locations import Locations  # noqa: E402
-import workflows  # noqa: E402
+from tests.support.bound import documentation  # noqa: E402
+from tests.support.bound import licensing  # noqa: E402
+from tests.support.bound import workflows  # noqa: E402
 from messages_base import Texts  # noqa: E402
+from tests.support.bound import CTX, make_context  # noqa: E402
+
+REAL_TEXTS = CTX.texts
 
 FICTIONAL = {'marketplace_summary': 'FICTIONAL SUMMARY', 'not_implemented': 'FICTIONAL PENDING', 'more': 'FICTIONAL MORE',
              'not_set': 'FICTIONAL OPEN', 'wanted_plugin': 'FICTIONAL PLUGIN'}
@@ -40,16 +42,16 @@ class GeneratedTexts(unittest.TestCase):
         keys = ('marketplace_summary', 'not_implemented', 'more', 'not_set', 'wanted_plugin')
         for language, words in expected.items():
             with self.subTest(language=language):
-                self.assertEqual(dict(zip(keys, words)), Texts().section('files', language))
+                self.assertEqual(dict(zip(keys, words)), REAL_TEXTS.section('files', language))
 
     def test_the_code_inserts_the_words_of_the_given_texts(self):
-        texts = self.fictional_texts()
-        page = workflows.marketplace_start_page('en', 'README.en.md', 'Fictional', [], texts=texts)
+        given = make_context(texts=self.fictional_texts())
+        page = workflows.marketplace_start_page('en', 'README.en.md', 'Fictional', [], ctx=given)
         self.assertIn('FICTIONAL SUMMARY', page)
-        listed = documentation.fill_listings('{{SKILL_FEATURES}}', 'en', skills=[('one', '')], section_text='x', texts=texts)
+        listed = documentation.fill_listings('{{SKILL_FEATURES}}', 'en', skills=[('one', '')], section_text='x', ctx=given)
         self.assertIn('[:one – FICTIONAL MORE](docs/en/skills/one.md)', listed)
         facts = {'id': '<plugin>@fictional'}
-        self.assertEqual('FICTIONAL PLUGIN', documentation.fill_installation('{{PLUGIN_LABEL}}', facts, 'en', texts))
+        self.assertEqual('FICTIONAL PLUGIN', documentation.fill_installation('{{PLUGIN_LABEL}}', facts, 'en', ctx=given))
 
     def test_the_license_record_is_the_template_of_the_decision(self):
         (self.folder / 'docs').mkdir()
@@ -70,10 +72,10 @@ class GeneratedTexts(unittest.TestCase):
         licenses = self.folder / 'data/templates/licenses'
         licenses.mkdir(parents=True)
         (licenses / 'record-deferred.md').write_text('# Fictional\n\nFictional deferral.\n')
-        given = Locations(self.folder / 'data')
+        given = make_context(data=self.folder / 'data')
         decision = {'status': 'deferred', 'identifier': None, 'file': None, 'content': None}
-        licensing.document(self.folder, decision, given)
-        self.assertTrue(licensing.check(self.folder, decision, given)['valid'])
+        licensing.document(self.folder, decision, ctx=given)
+        self.assertTrue(licensing.check(self.folder, decision, ctx=given)['valid'])
         self.assertEqual(['Persistent licensing decision differs'], licensing.check(self.folder, decision)['errors'])
 
     def test_the_skeleton_entry_and_default_description(self):
@@ -82,7 +84,7 @@ class GeneratedTexts(unittest.TestCase):
                                          'behavior is available.\n---\n'))
         self.assertIn('`../_shared/references/operator-language.md`', entry)
         self.assertEqual('Unimplemented plugin skeleton; domain requirements are pending.',
-                         Texts().neutral('skeleton_description'))
+                         REAL_TEXTS.neutral('skeleton_description'))
 
 
 if __name__ == '__main__':

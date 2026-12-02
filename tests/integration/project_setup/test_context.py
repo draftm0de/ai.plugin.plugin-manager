@@ -34,12 +34,14 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(set(FICTIONAL), set(mock.ctx.kinds['plugin']['common']))
 
     def test_context_rejects_an_invalid_plugin_and_unusable_parent_data(self):
-        package = fx.load_state().package
+        loaded = fx.load_state()
+        package = loaded.package
         with self.assertRaises(package.Conflict):
-            package.Context('Not A Name')
+            package.Context(loaded.shared, 'Not A Name')
         with tempfile.TemporaryDirectory() as empty:
+            import runtime_context
             with self.assertRaises(package.Conflict) as caught:
-                package.Context(fx.PLUGIN, source_root=empty)
+                package.Context(runtime_context.resolve(fx.HELPER, data=empty), fx.PLUGIN)
             self.assertEqual('template_base', caught.exception.code)
 
     def test_driver_runs_the_real_command_line_in_isolated_mode_with_mock_data(self):

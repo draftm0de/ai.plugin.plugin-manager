@@ -12,6 +12,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'skills/setup/scripts'))
 sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
 from state import questions  # noqa: E402
+from tests.support.bound import CTX  # noqa: E402
+
+TEXTS = CTX.texts
 
 PAGES = {'setup': ('kind', 'name', 'display_name', 'publisher', 'description', 'documentation_languages', 'license', 'copyright_year',
                    'rights_holder', 'marketplace', 'differs', 'template_gone'),
@@ -30,7 +33,7 @@ def fixed_part(question):
 
 class QuestionCatalogue(unittest.TestCase):
     def test_both_languages_carry_the_same_questions_and_placeholders(self):
-        german, english = questions.questions('de'), questions.questions('en')
+        german, english = questions.questions('de', TEXTS), questions.questions('en', TEXTS)
         self.assertEqual(set(german), set(english))
         for key in german:
             if key not in ('language', 'write'):
@@ -39,7 +42,7 @@ class QuestionCatalogue(unittest.TestCase):
 
     def test_the_skill_pages_show_the_wording_that_is_asked(self):
         for language in ('de', 'en'):
-            catalogue = questions.questions(language)
+            catalogue = questions.questions(language, TEXTS)
             for page, keys in PAGES.items():
                 text = read('docs/%s/skills/%s.md' % (language, page))
                 for key in keys:
@@ -48,10 +51,10 @@ class QuestionCatalogue(unittest.TestCase):
 
     def test_the_gate_and_the_language_flow_carry_the_catalogue_wording(self):
         for language in ('de', 'en'):
-            entry = questions.questions(language)['run_setup']
+            entry = questions.questions(language, TEXTS)['run_setup']
             for part in (entry['question'], *entry['choices']):
                 self.assertIn(part, read('skills/_shared/flows/gate.md'))
-        self.assertIn(questions.questions('en')['language']['question'], read('skills/setup/flows/language.md'))
+        self.assertIn(questions.questions('en', TEXTS)['language']['question'], read('skills/setup/flows/language.md'))
 
     def test_the_command_answers_in_the_saved_language_and_writes_nothing(self):
         helper = str(ROOT / 'skills/setup/scripts/setup_state.py')

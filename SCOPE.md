@@ -287,7 +287,7 @@ Test: tests/integration/project_setup/test_sync.py
 ## R30: Shared failure messages for plugins
 
 Status: confirmed
-Acceptance: Every plugin receives, as managed files, the module `skills/_shared/scripts/messages_base.py`, the base texts `skills/_shared/messages/base/de.json` and `en.json` and a language helper whose failures carry codes. Where texts stand and where the layout is built is stated in `docs/standards/messages.md`; only that format is read, a catalogue in code is not supported. The base texts hold the layout sentences and the failures every plugin has (the failures of the language helper: invalid tag, missing project folder, a link in the path, a path that is no folder, an unsupported saved setting; invalid call arguments; the "not known" failure). `messages_base.py` also holds the failure class, the texts as an explicit context, the language choice (anything but German or English falls back to English), the name of the running plugin read from its `plugin.json` and the command frame `run` that every skill script uses (it parses the call, turns a bad call into `ARGS_INVALID`, prints a failure as its finished message and reports anything else as not known, never raw text or a traceback). `operator_language.py` raises failures with codes of the base texts and its command line prints the finished message (options `--skill` and `--message-language`), never raw error text or a traceback; its other behavior is unchanged. The Manager ships byte-identical copies of the two scripts and the base texts. Whether a plugin follows the standards beyond what `verify` can read is a task of `review`.
+Acceptance: Every plugin receives, as managed files, the module `skills/_shared/scripts/messages_base.py`, the base texts `skills/_shared/messages/base/de.json` and `en.json` and a language helper whose failures carry codes. Where texts stand and where the layout is built is stated in `docs/standards/messages.md`; only that format is read, a catalogue in code is not supported. The base texts hold the layout sentences and the failures every plugin has (the failures of the language helper: invalid tag, missing project folder, a link in the path, a path that is no folder, an unsupported saved setting; invalid call arguments; the "not known" failure). `messages_base.py` also holds the failure class, the texts as an explicit context (their folder is required; there is no default context, R61), the language choice (anything but German or English falls back to English), the name of the running plugin read from its `plugin.json` and the command frame `run` that every skill script uses (it takes the texts as a required parameter, parses the call, turns a bad call into `ARGS_INVALID`, prints a failure as its finished message and reports anything else as not known, never raw text or a traceback). `operator_language.py` raises failures with codes of the base texts and its command line prints the finished message (options `--skill` and `--message-language`), never raw error text or a traceback; its other behavior is unchanged. The Manager ships byte-identical copies of the two scripts and the base texts. Whether a plugin follows the standards beyond what `verify` can read is a task of `review`.
 Source: skills/_shared/templates/plugin/sync/skills/_shared/scripts/messages_base.py
 Source: skills/_shared/templates/plugin/sync/skills/_shared/messages/base/de.json
 Source: skills/_shared/templates/plugin/sync/skills/_shared/messages/base/en.json
@@ -629,3 +629,17 @@ Test: tests/contracts/test_skill_set.py
 Test: tests/contracts/verify/test_scope_evidence.py
 Test: tests/integration/project_setup/test_gate.py
 Test: tests/unit/behavior/test_review_cases.py
+
+## R61: Locations and plugin name come in as one explicit context
+
+Status: confirmed
+Acceptance: In the shipped runtime under `skills/` (development tools and tests under `scripts/` and `tests/` are exempt) no script reads its own location: only the entry files (the command-line entries of the skills and of the shared scripts) do, and they hand it on. The places a script reads its data from (templates, manifests, message texts, the root of the running Manager) and the name of the running plugin come in as one explicit context that has no default value anywhere; the shipped command lines have no option for it, and code callers, tests included, pass their own fictional data. Behavior and messages stay the same. The installation of the running Manager stays rejected as a target, and a test shows it. The managed `messages_base.py` and `coding.md` follow the same rule and are delivered byte-identical to every plugin (R30, R27). A contract test fails when a runtime module outside the entry files reads `__file__` or gives the context a default.
+Source: skills/_shared/scripts/runtime_context.py
+Source: skills/_shared/scripts/messages_base.py
+Source: skills/_shared/templates/plugin/sync/skills/_shared/scripts/messages_base.py
+Source: skills/_shared/templates/plugin/sync/docs/standards/coding.md
+Source: skills/setup/scripts/state/context.py
+Test: tests/contracts/test_context_resolution.py
+Test: tests/unit/context/test_resolve.py
+Test: tests/integration/project_setup/test_setup.py
+Test: tests/unit/messages/test_messages_base.py

@@ -7,7 +7,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
-import documentation  # noqa: E402
+from tests.support.bound import documentation  # noqa: E402
 
 
 class MarketplaceDocs(unittest.TestCase):
@@ -48,7 +48,7 @@ class MarketplaceDocs(unittest.TestCase):
         self.assertIn('lacks the entry ### Demo Plugin', found)
 
     def test_a_new_marketplace_receives_a_start_page_in_the_expected_structure(self):
-        import workflows
+        from tests.support.bound import workflows
         for language, name in (('de', 'README.md'), ('en', 'README.en.md')):
             (self.root / name).write_text(workflows.marketplace_start_page(language, name, 'Fictional', []))
         self.assertEqual([], [w for w in documentation.validate(self.root) if w.startswith('README') and 'lacks the entry' not in w])

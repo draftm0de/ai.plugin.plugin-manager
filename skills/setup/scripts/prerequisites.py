@@ -24,7 +24,7 @@ def prerequisites(root):
     return {'action': 'prerequisites', 'ok': True, 'changed': False}
 
 
-def main(argv=None):
+def main(argv, ctx):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path.cwd(), help='User project root, never manager installation')
     parser.add_argument('--message-language', choices=('de', 'en'), help='Language of an error message when no operator language is saved')
@@ -35,9 +35,9 @@ def main(argv=None):
         return 0
     except (ValueError, OSError, KeyError, TypeError) as exc:  # a failing Git is turned into a coded failure by flow.git
         # the saved operator language decides, whatever the call says
-        language = flow.state_helper().messages.saved_language(args.root) or args.message_language
-        return flow.report_failure(exc, 'setup', args.root, language, args.changed)
+        language = flow.state_helper(ctx).messages.saved_language(args.root) or args.message_language
+        return flow.report_failure(exc, 'setup', args.root, language, args.changed, ctx=ctx)
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:], flow.resolve(__file__)))

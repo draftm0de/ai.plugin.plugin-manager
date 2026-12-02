@@ -13,8 +13,8 @@ from tests.support.plugin_fixture import materialize
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
 sys.path.insert(0, str(ROOT/'skills/_shared/scripts'))
-import workflows as flow
-import verify
+from tests.support.bound import Bound, workflows as flow
+from tests.support.bound import verify
 
 from tests.support.workflow_fixture import WorkflowFixture
 
@@ -62,12 +62,12 @@ class ConfigureWorkflowTests(WorkflowFixture, unittest.TestCase):
         value['extensions']['io.example.distribution'] = value['extensions'].pop('io.draftmode.distribution', {'skillRoot': 'skills'})
         path.write_text(json.dumps(value))
         before = {str(p):p.read_bytes() for base in (self.plugin,self.market) for p in base.rglob('*') if p.is_file()}
-        modify = flow.module(ROOT/'skills/modify/scripts/modify.py', 'modify_under_test')
+        modify = Bound(flow.module(ROOT/'skills/modify/scripts/modify.py', 'modify_under_test'), flow.ctx)
         for call in (lambda: flow.associate(self.plugin,self.market), lambda: modify.modify(self.plugin, description='Changed')):
             with self.assertRaises(ValueError) as raised:
                 call()
             self.assertEqual('unsupported_distribution', raised.exception.code)
-            self.assertIn('io.example.distribution', str(raised.exception))
+            self.assertEqual('io.example.distribution', raised.exception.facts['key'])
         self.assertEqual(before, {str(p):p.read_bytes() for base in (self.plugin,self.market) for p in base.rglob('*') if p.is_file()})
 
     def test_second_marketplace_requires_the_explicit_change(self):

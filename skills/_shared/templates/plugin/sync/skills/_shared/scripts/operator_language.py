@@ -72,7 +72,8 @@ def main():
         sys.path.insert(0, str(Path(__file__).resolve().parent))  # the entry file locates its own scripts folder
         from messages_base import Texts, plugin_name_from, render_failure
         code, facts = (exc.code, exc.facts) if isinstance(exc, OperatorLanguageError) else ('UNKNOWN', {})
-        parser.exit(1, render_failure(Texts(), code, args.message_language, plugin_name_from(__file__), args.skill, **facts) + '\n')
+        here = Path(__file__).resolve()
+        parser.exit(1, render_failure(Texts(here.parents[1] / 'messages'), code, args.message_language, plugin_name_from(here), args.skill, **facts) + '\n')
 
 
 if __name__ == '__main__':
