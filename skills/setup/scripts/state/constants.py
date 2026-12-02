@@ -14,9 +14,9 @@ HASH_HINT = ' (run make build-skeleton-hashes in the Plugin Manager repository)'
 
 
 # A folder without configuration evidence and without plugin.json/marketplace.json is a valid target when it holds
-# nothing but these top-level entries plus the common skeleton paths of the planning kind (names only; .git and
-# .idea are never opened).
-BASE_ENTRIES = ('.git', '.idea', '.gitignore', '.project')
+# nothing but these top-level entries (names only; .git and .idea are never opened). CLAUDE.md is the one skeleton
+# file allowed before the configuration: it is the same for every kind (R13) and later meets the sync rules (R12).
+BASE_ENTRIES = ('.git', '.idea', '.gitignore', '.project', 'CLAUDE.md')
 
 
 PROJECT_ENTRIES = ('operator.json', 'plugins')

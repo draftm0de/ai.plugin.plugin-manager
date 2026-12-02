@@ -39,6 +39,8 @@ def classify_unconfigured(ctx, root):
     for entry in ('.git', '.idea'):
         if entry in names:
             fsafe.check_chain(root, entry, 'dir')
+    if 'CLAUDE.md' in names:
+        fsafe.check_chain(root, 'CLAUDE.md', 'file')  # a regular file; its content is never read or changed here
     if '.gitignore' in names:
         preferences.read_ignore(root)  # regular, non-symlink, UTF-8; content is preserved and only extended later
     if '.project' in names:

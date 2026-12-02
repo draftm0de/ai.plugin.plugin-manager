@@ -49,6 +49,14 @@ class DispatchTests(FreshBase):
             self.assertEqual((before, manager), (tree(target), tree(self.box.manager)))
             self.assertFalse((target / 'plugin.json').exists())
 
+    def test_a_claude_file_of_the_person_does_not_block_a_fresh_folder(self):  # R13
+        self.git_idea()
+        (self.p / 'CLAUDE.md').write_text('my own notes\n')
+        before = tree(self.p)
+        _, data, _ = self.call('status')
+        self.assertEqual(('unconfigured', 'language', True), (data['state'], data['next'], data['ok']))
+        self.assertEqual(before, tree(self.p))
+
     def test_conflicts_stop_for_every_operation_without_writes(self):
         def foreign_top(): (self.p / 'README.md').write_text('mine'); (self.p / 'src').mkdir()
         def foreign_in_scripts(): (self.p / 'scripts').mkdir(); (self.p / 'scripts/own.py').write_text('x')
@@ -58,6 +66,7 @@ class DispatchTests(FreshBase):
         def manifest_dir(): (self.p / 'plugin.json').mkdir()
         def marketplace(): (self.p / 'marketplace.json').write_text('{}')
         def idea_file(): (self.p / '.idea').write_text('f')
+        def claude_folder(): (self.p / 'CLAUDE.md').mkdir()
         def git_symlink(): (self.box.base / 'moved').mkdir(); (self.p / '.git').symlink_to(self.box.base / 'moved')
         def bad_language(): (self.p / '.project').mkdir(exist_ok=True); (self.p / '.project/operator.json').write_text('{broken')
         def bad_lock(): (self.p / LOCK).parent.mkdir(parents=True, exist_ok=True); (self.p / LOCK).write_text('{"schema_version": 9, "files": {}}')
@@ -65,7 +74,7 @@ class DispatchTests(FreshBase):
         def ignore_symlink():
             (self.box.base / 'shared.txt').write_text('x\n'); (self.p / '.gitignore').symlink_to(self.box.base / 'shared.txt')
         cases = [foreign_top, foreign_in_scripts, foreign_skill, foreign_project, bad_json, manifest_dir, marketplace,
-                 idea_file, git_symlink, bad_language, bad_lock, scripts_symlink, ignore_symlink]
+                 idea_file, claude_folder, git_symlink, bad_language, bad_lock, scripts_symlink, ignore_symlink]
         for build in cases:
             with self.subTest(build.__name__):
                 for child in list(self.p.iterdir()):
