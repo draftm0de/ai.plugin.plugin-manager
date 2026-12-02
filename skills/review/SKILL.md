@@ -15,7 +15,7 @@ Finds contradictions between target, code and texts, then resolves them with the
 
 ## Start
 
-- TARGET comes from the user or the current project root, never from this plugin installation (the installed copy under the host's plugin folder). The working copy of this plugin's own repository is a project like any other. Reject ambiguous roots. Ask for a path only if it cannot be determined.
+- TARGET comes from the user or the current project root, never from this plugin installation (the installed copy under the host's plugin folder). The working copy of this plugin's own repository can be compared like any project; resolving in it works only when the installed Manager runs (the gate refuses the Manager that runs from that folder). Reject ambiguous roots. Ask for a path only if it cannot be determined.
 - The kind is detected by the helpers (`--kind auto`) and never an argument of the call; this skill passes no `--kind` to any helper. Ambiguous roots are rejected.
 - No gate before the comparison: run `python3 -B "../setup/scripts/setup_state.py" status --target "<folder>" --plugin plugin-manager`. A pending setup or sync, also `next` = `stop`, is reported as a finding and the comparison continues.
 
