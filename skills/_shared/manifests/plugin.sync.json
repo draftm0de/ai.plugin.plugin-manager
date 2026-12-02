@@ -26,7 +26,7 @@
       "executable": false
     },
     "docs/standards/messages.md": {
-      "sha256": "5a926544e285ef97991667edc553bb42de79302fccb47847daec9ba89dadb133",
+      "sha256": "8bf85a5f286d34c666a580f2844268b036d1cb79363d7c8ffb63ae75cd9b5603",
       "executable": false
     },
     "docs/standards/skills.md": {
@@ -98,7 +98,7 @@
       "executable": false
     },
     "skills/_shared/scripts/messages_base.py": {
-      "sha256": "36826c705c8abe084f3d5c9e2d611dc6c103429b2110b2adf06e3dee2a29db4b",
+      "sha256": "70c97201c431959d000f989add0e231dc9b24e0c11720f36410490d3ba4d0e0e",
       "executable": false
     },
     "skills/_shared/scripts/operator_language.py": {

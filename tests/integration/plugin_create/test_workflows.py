@@ -69,7 +69,7 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
             'create','--kind','plugin', '--root', str(self.plugin), '--marketplace', str(self.market), '--skeleton'],
             capture_output=True, text=True)
         self.assertEqual(1, result.returncode)
-        self.assertIn('Product already exists', result.stderr)
+        self.assertIn('there already is a plugin in', result.stderr)
         self.assertNotIn('required', result.stderr)
         self.assertEqual(before, ((self.plugin/'plugin.json').read_bytes(), (self.market/'marketplace.json').read_bytes()))
 
@@ -80,7 +80,7 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
             '--name', 'new-plugin', '--display-name', 'Fictional Plugin', '--author', 'Fixture', '--languages', 'en'],
             capture_output=True, text=True)
         self.assertEqual(1, result.returncode)
-        self.assertIn('Explicit --license', result.stderr)
+        self.assertIn('because no license is chosen yet', result.stderr)
         self.assertFalse((self.plugin/'plugin.json').exists())
         self.assertEqual(before, (self.market/'marketplace.json').read_bytes())
 
@@ -294,8 +294,8 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
                         '--name', 'new-plugin', '--display-name', 'Fixture', '--author', 'Fixture',
                         '--license', 'deferred', '--languages', 'en', option, str(self.source), *mode],
                         capture_output=True, text=True)
-                    self.assertEqual(2, result.returncode)
-                    self.assertIn('unrecognized arguments: ' + option, result.stderr)
+                    self.assertEqual(1, result.returncode)
+                    self.assertIn('the call is incomplete or contains an unknown option', result.stderr)
                     self.assertEqual(before, snapshot())
 
     def test_no_mode_does_not_silently_choose_creation(self):

@@ -5,7 +5,7 @@ import stat
 from . import detection
 from . import fsafe
 from . import inspection
-from .constants import Conflict, IGNORE_RULE, WriteFailure, cause_of
+from .constants import failure, failure_of, IGNORE_RULE
 
 
 def load_language_helper(ctx):
@@ -22,7 +22,7 @@ def read_ignore(root):
     try:
         return fsafe.read_regular(root, '.gitignore').decode('utf-8')
     except UnicodeDecodeError as exc:
-        raise Conflict('.gitignore', '.gitignore is not valid UTF-8', 'product_format') from exc
+        raise failure('unsupported_format', root / '.gitignore', '.gitignore is not valid UTF-8') from exc
 
 
 def has_rule(text):
@@ -44,7 +44,7 @@ def add_ignore_rule(root):
             body, mode = (text + addition).encode('utf-8'), stat.S_IMODE(os.stat(path).st_mode)
         if fsafe.replace_if_unchanged(path, body, mode, None if text is None else text.encode('utf-8')):
             return {'rule_present': True, 'changed': True, 'created': text is None}
-    raise WriteFailure('.gitignore kept changing during setup; nothing was overwritten', '.gitignore')
+    raise failure('changed_meanwhile', path, '.gitignore kept changing during setup; nothing was overwritten')
 
 
 def language_only(ctx, target, requested_language):
@@ -52,9 +52,8 @@ def language_only(ctx, target, requested_language):
     root, name, state = detection.detect_target(ctx, target, allow_unconfigured=True)
     plan = inspection.inspect(ctx, root, requested_language)  # every technical conflict is detected before the first write
     language, preference, ignore_text = plan['language'], plan['preference'], plan['ignore_text']
-    created_dirs, errors, conflicts, saved = [], [], [], False
+    created_dirs, saved = [], False
     ignore = {'rule_present': has_rule(ignore_text), 'changed': False}
-    cause = None
     project_existed = os.path.lexists(root / '.project')
     try:
         if not has_rule(ignore_text):
@@ -62,17 +61,13 @@ def language_only(ctx, target, requested_language):
         if preference['operator_language'] is None:
             language.preference(root, requested_language)
             saved = True
-    except Conflict as conflict:
-        conflicts.append({'path': conflict.path, 'reason': conflict.reason})
-    except (OSError, ValueError) as exc:
-        cause = cause_of(exc)
-        errors.append('Write failed: ' + str(exc))
+    except (OSError, ValueError) as exc:  # a coded failure is a ValueError
+        wrote = bool(saved or ignore.get('changed') or (not project_existed and os.path.isdir(root / '.project')))
+        raise failure_of(exc, wrote) from exc
     if not project_existed and os.path.isdir(root / '.project'):
         created_dirs.append('.project')
-    failed = bool(errors or conflicts)
     stored = preference['operator_language'] or (requested_language if saved else None)
-    return {'cause': cause, 'operation': 'language', 'ok': not failed, 'state': state, 'target': str(root), 'plugin': name,
-            'conflicts': conflicts, 'errors': errors,
+    return {'operation': 'language', 'ok': True, 'state': state, 'target': str(root), 'plugin': name,
             'language': {'operator_language': stored, 'needs_choice': stored is None, 'saved': saved},
             'gitignore': ignore, 'created': {'files': [], 'directories': created_dirs},
-            'next': 'stop' if failed else 'status', 'target_code_executed': False}
+            'next': 'status', 'target_code_executed': False}

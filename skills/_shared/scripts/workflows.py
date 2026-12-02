@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Create separate repositories and associate plugins with their one marketplace. Never commit or publish."""
-import argparse
 import importlib.util
 import json
 import os
@@ -12,6 +11,7 @@ import sys
 import tempfile
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the entry file locates its own scripts folder
+import messages_base  # noqa: E402
 from runtime_context import Failure, resolve  # noqa: E402
 
 
@@ -460,17 +460,11 @@ def check_distribution(root):
 
 
 def load_evidence(root, plugin, *, ctx):
-    """Valid configuration evidence (schema 2) of the running plugin through the central helper, as ValueError."""
+    """Valid configuration evidence (schema 2) of the running plugin through the central helper; a failure carries its code."""
     helper = state_helper(ctx)
     from state import evidence_files
-    try:
-        setup = helper.Context(ctx, plugin)
-        evidence = evidence_files.read_evidence(setup, root)
-    except helper.Conflict as conflict:
-        code, facts = helper.messages.classify(conflict, root)
-        facts['detail'] = conflict.reason + ' (' + str(conflict.path) + ')'
-        raise helper.messages.Failure(code, **facts) from conflict
-    return evidence, setup.kinds
+    setup = helper.Context(ctx, plugin)
+    return evidence_files.read_evidence(setup, root), setup.kinds
 
 
 def associate(root, marketplace, repository=None, drop_missing_old=False, plugin=OWNER, plan=False, message_language=None, *, ctx):
@@ -686,18 +680,7 @@ def args_root(args):
     return args.get('root') or Path.cwd()
 
 
-def report_failure(error, action, folder, language, changed, *, ctx):
-    """One output for every failure of a command line: the finished message of messages.py on stderr (written unchanged
-    to the person), then the technical text after a marker, shown only when the person asks for it."""
-    messages = state_helper(ctx).messages
-    said = messages.explain(action, error, messages.language_for(folder, language), changed, folder=folder, context=ctx)
-    print(said['message'], file=sys.stderr)
-    print('\n[Technical details, only when the person asks: ' + said['detail'] + ']', file=sys.stderr)
-    return 1
-
-
-def main(argv, ctx):
-    parser = argparse.ArgumentParser(description=__doc__, epilog='Requires Git and Python 3.10+; Make is optional. associate sets or changes the one marketplace of a plugin; the example JSON is only a manual template. No automatic tool installation.')
+def add_arguments(parser):
     sub = parser.add_subparsers(dest='action', required=True)
     create = sub.add_parser('create', help='Create a marketplace or a plugin skeleton (--kind)')
     create.add_argument('--kind', required=True, choices=('marketplace', 'plugin'))
@@ -721,38 +704,37 @@ def main(argv, ctx):
     associate_parser.add_argument('--plugin', default=OWNER, help='Running plugin that owns the workpackage evidence')
     associate_parser.add_argument('--drop-missing-old', action='store_true', help='Release only the local reference when the previous marketplace checkout is gone (its catalog entry then remains there)')
     for command in (create, associate_parser):
-        command.add_argument('--message-language', choices=('de', 'en'), help='Language of an error message: the language of the person\'s text; default the saved operator language, else English')
-        command.add_argument('--changed', choices=('none', 'language'), help='What the failed call already saved before it started (named in the message)')
+        command.add_argument('--changed', choices=('none', 'language'), help='What the failed call already saved before it started (a fact of the failure message)')
         command.add_argument('--plan', action='store_true', help='Write-free: answer with the question that names every file the call would write')
-    parsed, unknown = parser.parse_known_args(argv)
-    args = vars(parsed); action = args.pop('action')
-    message_language, changed = args.pop('message_language', None), args.pop('changed', None)
-    if unknown:
-        parser.error('unrecognized arguments: ' + ' '.join(unknown))
+
+
+def operate(parsed, language, out, *, ctx):
+    args = {key: value for key, value in vars(parsed).items() if key not in ('message_language', 'changed')}
+    action = args.pop('action')
     if action == 'create':
         kind = args.pop('kind')
         plugin_only = ('marketplace', 'skeleton', 'description', 'author', 'languages', 'default_language', 'license',
                        'license_file', 'copyright_year', 'copyright_holder')
         if kind == 'marketplace':
-            misplaced = [key for key in plugin_only + ('repository',) if args[key] not in (None, False)]
-            if misplaced:
-                parser.error('create --kind marketplace does not accept ' + ', '.join('--' + key.replace('_', '-') for key in misplaced))
+            if any(args[key] not in (None, False) for key in plugin_only + ('repository',)):
+                raise Failure('ARGS_INVALID')  # an argument of the other kind
             for key in plugin_only + ('repository',):
                 del args[key]
             action = 'create_marketplace'
         else:
-            if args['owner'] is not None:
-                parser.error('create --kind plugin does not accept --owner')
-            if args['marketplace'] is None:
-                parser.error('create --kind plugin requires --marketplace')
+            if args['owner'] is not None or args['marketplace'] is None:
+                raise Failure('ARGS_INVALID')
             del args['owner']
             action = 'create_plugin'
-    try:
-        args['message_language'] = state_helper(ctx).messages.language_for(args_root(args), message_language)
-        result = globals()[action](**args, ctx=ctx)
-        print(json.dumps(result, ensure_ascii=False, indent=2)); return 0
-    except (ValueError, OSError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
-        return report_failure(exc, 'setup', args_root(args), message_language, changed, ctx=ctx)
+    args['message_language'] = language
+    print(json.dumps(globals()[action](**args, ctx=ctx), ensure_ascii=False, indent=2))
+
+
+def main(argv, ctx):
+    return messages_base.run('setup', argv, ctx.plugin, sys.stdout, sys.stderr, add_arguments,
+                             lambda parsed, language, out: operate(parsed, language, out, ctx=ctx), ctx.texts,
+                             saved_language=lambda parsed: state_helper(ctx).messages.saved_language(args_root(vars(parsed))))
+
 
 if __name__ == '__main__':
     sys.exit(main(sys.argv[1:], resolve(__file__)))

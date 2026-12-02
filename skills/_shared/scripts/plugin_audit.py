@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Read-only plugin structure audit and internal `create --kind plugin` builder."""
-import argparse
 import importlib.util
 import json
 from pathlib import Path
@@ -8,6 +7,7 @@ import re
 import sys
 sys.dont_write_bytecode = True
 
+import messages_base
 from documentation import inspect, scaffold, validate
 from runtime_context import resolve
 from repository_policy import hygiene, python_payload
@@ -245,21 +245,24 @@ def scaffold_plugin(source, output, languages=None, default_language=None, repos
             'next': 'Verify structure, author confirmed behavior, test and separately validate host acceptance.'}
 
 
-def main(argv, ctx):
-    parser = argparse.ArgumentParser(description=__doc__)
+def add_arguments(parser):
     sub = parser.add_subparsers(dest='command', required=True)
     verify = sub.add_parser('verify')
     verify.add_argument('--source', type=Path, required=True)
-    args, unknown = parser.parse_known_args(argv)
-    if unknown:
-        parser.error('unrecognized arguments: ' + ' '.join(unknown))
-    try:
-        result = audit(args.source, ctx=ctx)
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-        return int(args.command == 'verify' and result['status'] == 'needs_attention')
-    except (OSError, ValueError) as exc:
-        from workflows import report_failure  # imported late, workflows imports this module
-        return report_failure(exc, 'verify', args.source, None, None, ctx=ctx)
+
+
+def operate(args, language, out, *, ctx):
+    """Prints the result; a repository that needs attention is a result with exit 1, not a failure."""
+    result = audit(args.source, ctx=ctx)
+    out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+    return result['status'] == 'needs_attention'
+
+
+def main(argv, ctx):
+    from workflows import state_helper  # imported late, workflows imports this module
+    return messages_base.run('verify', argv, ctx.plugin, sys.stdout, sys.stderr, add_arguments,
+                             lambda args, language, out: operate(args, language, out, ctx=ctx), ctx.texts,
+                             saved_language=lambda args: state_helper(ctx).messages.saved_language(args.source))
 
 
 if __name__ == '__main__':

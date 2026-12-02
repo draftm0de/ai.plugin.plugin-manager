@@ -30,7 +30,7 @@ class EntryTextTests(unittest.TestCase):
                        'wait for input', 'no endless re-sync', 'the finished message', 'never compose a failure message yourself'):
             self.assertIn(needle, self.text)
         for name in ('language', 'skeleton'):
-            self.assertIn('Check `ok` and the exit code', self.flow(name))
+            self.assertIn('Check the exit code', self.flow(name))
             self.assertIn('messages.md', self.flow(name))  # failures are told in plain words (R25)
 
     def test_read_only_precedence(self):
@@ -118,7 +118,7 @@ class EntryTextTests(unittest.TestCase):
                        'nothing is written or stored', 'sync --target', '--decision keep|adopt', '--source-hash', '--local-hash',
                        'records both current hashes', 'replaces only this file', 'Only the explicitly chosen file is touched',
                        '`stale_decision`', 'not applied', 'run `status` again', 'never mean `matches_template`',
-                       'Check `ok` and the exit code', 'the `message` of the answer unchanged'):
+                       'Check the exit code', 'printed on stderr unchanged'):
             self.assertIn(needle, text)
         self.assertLess(text.index('Ask explicitly'), text.index('sync --target'))
 
@@ -176,8 +176,8 @@ class EntryTextTests(unittest.TestCase):
             self.assertIn(needle, sync)
         self.assertNotIn('keep|adopt|delete', sync)
         skeleton = self.flow('skeleton')
-        self.assertIn('the `message` of the answer unchanged', skeleton.split('2. Check')[1].split('3.')[0])
-        self.assertIn('the `message` of the answer unchanged', sync)  # finished text of the helper (R26)
+        self.assertIn('printed on stderr unchanged', skeleton.split('2. Check')[1].split('3.')[0])
+        self.assertIn('printed on stderr unchanged', sync)  # finished text of the command (R26)
         self.assertNotIn('every other flow leave its bytes unchanged', self.text)
         for needle in ('never replace its bytes', 'only the automatic removal and the explicit `delete` decision',
                        'Never show, quote or describe the content', 'not for `ready`', 'not for accepted deviations or kept files',

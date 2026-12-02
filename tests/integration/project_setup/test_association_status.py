@@ -111,9 +111,10 @@ class AssociationStatusTests(unittest.TestCase):
                                ('plugin not listed', lambda: (self.point(), self.catalog(plugins=[])))):
             with self.subTest(label):
                 prepare()
-                code, data, _ = self.box.call('record', '--kind', 'plugin', '--artifact', 'demo-plugin')
-                self.assertEqual((1, 'association_missing'), (code, data['conflicts'][0]['code']))
-                self.assertIn('associate first', data['conflicts'][0]['reason'])
+                code, out, err = self.box.fails('record', '--kind', 'plugin', '--artifact', 'demo-plugin', '--message-language', 'en')
+                self.assertEqual((1, ''), (code, out))
+                self.assertIn('no marketplace is assigned to the plugin yet', err)
+                self.assertIn('Nothing was changed.', err)
                 self.assertFalse((self.p / '.project/plugins/plugin-manager/config.json').exists())
         self.catalog(); self.point()
         code, data, _ = self.box.call('record', '--kind', 'plugin', '--artifact', 'demo-plugin')

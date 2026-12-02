@@ -1,8 +1,9 @@
 """Template sources of the synced files, checked against the recorded hashes."""
 import os
 from pathlib import Path
+from runtime_context import Failure
 from . import fsafe
-from .constants import Conflict, HASH_HINT
+from .constants import failure, HASH_HINT
 
 
 def load_templates(ctx):
@@ -16,11 +17,11 @@ def load_templates(ctx):
     if ctx.sync_file:  # a kind without synced files needs no sync/ folder
         try:
             if fsafe.check_chain(ctx.source_root, ctx.template_base, 'dir') == 'missing':
-                raise Conflict('.', 'Template base is missing: ' + str(base) + HASH_HINT, 'template_base')
-        except Conflict as conflict:
-            if conflict.code == 'template_base':
+                raise failure('template_base', detail='Template base is missing: ' + str(base) + HASH_HINT)
+        except Failure as error:
+            if error.code == 'template_base':
                 raise
-            raise Conflict('.', 'Template base invalid: ' + conflict.reason, 'template_base') from conflict
+            raise failure('template_base', detail='Template base invalid: ' + error.facts.get('detail', '')) from error
     result = {}
     removed = [r for r in ctx.managed_files if r not in ctx.sync_file]
     for relative in ctx.managed_files:
@@ -30,19 +31,19 @@ def load_templates(ctx):
         source = ctx.template_base + '/' + relative
         try:
             if fsafe.check_chain(ctx.source_root, source, 'file') == 'missing':
-                raise Conflict(relative, 'Template source of a listed file is missing' + HASH_HINT, 'template_base')
+                raise failure('template_base', detail='Template source of ' + relative + ' is missing' + HASH_HINT)
             path = ctx.source_root / source
             data = path.read_bytes()
-        except Conflict as conflict:
-            if conflict.code == 'template_base':
+        except Failure as error:
+            if error.code == 'template_base':
                 raise
-            raise Conflict(relative, 'Template source invalid: ' + conflict.reason, 'template_base') from conflict
+            raise failure('template_base', detail='Template source ' + relative + ' invalid: ' + error.facts.get('detail', '')) from error
         except OSError as exc:
-            raise Conflict(relative, 'Template source unreadable: ' + (exc.strerror or str(exc)), 'template_base') from exc
+            raise failure('template_base', detail='Template source ' + relative + ' unreadable: ' + (exc.strerror or str(exc))) from exc
         if not data:
-            raise Conflict(relative, 'Template source is empty', 'template_base')
+            raise failure('template_base', detail='Template source ' + relative + ' is empty')
         if fsafe.sha256(data) != ctx.sync_file[relative]['sha256']:
-            raise Conflict(relative, 'Template source differs from its recorded hash' + HASH_HINT, 'template_base')
+            raise failure('template_base', detail='Template source ' + relative + ' differs from its recorded hash' + HASH_HINT)
         result[relative] = (data, ctx.sync_file[relative]['executable'])
     unlisted = []
     for current, directories, names in (os.walk(ctx.source_root / ctx.template_base) if base.is_dir() else ()):
@@ -50,9 +51,9 @@ def load_templates(ctx):
             full = Path(current) / entry
             relative = str(full.relative_to(ctx.source_root / ctx.template_base))
             if full.is_symlink():
-                raise Conflict(relative, 'Symlink in the template base', 'template_base')
+                raise failure('template_base', detail='Symlink in the template base: ' + relative)
             if entry in names and relative not in ctx.sync_file:
                 unlisted.append(relative)
     if unlisted:
-        raise Conflict('.', 'Unlisted file(s) in sync/: ' + ', '.join(sorted(unlisted)) + HASH_HINT, 'template_base')
+        raise failure('template_base', detail='Unlisted file(s) in sync/: ' + ', '.join(sorted(unlisted)) + HASH_HINT)
     return result

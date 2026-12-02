@@ -42,8 +42,8 @@
       "local_hash": "c2be11c88f6425180461fd411769b08bf66d140d4cc3b07993740b553f7b2fe9"
     },
     "docs/standards/messages.md": {
-      "source_hash": "5a926544e285ef97991667edc553bb42de79302fccb47847daec9ba89dadb133",
-      "local_hash": "5a926544e285ef97991667edc553bb42de79302fccb47847daec9ba89dadb133"
+      "source_hash": "8bf85a5f286d34c666a580f2844268b036d1cb79363d7c8ffb63ae75cd9b5603",
+      "local_hash": "8bf85a5f286d34c666a580f2844268b036d1cb79363d7c8ffb63ae75cd9b5603"
     },
     "docs/standards/skills.md": {
       "source_hash": "77c10b9e615f6f0939dc89b2e6aeddb7bbcbab197c93dc8298e4fecbc03ad93b",
@@ -114,8 +114,8 @@
       "local_hash": "99a57e0d4a91d65400ffe43e074de316bd557aa5bd5c40a0e619434e3af895fd"
     },
     "skills/_shared/scripts/messages_base.py": {
-      "source_hash": "36826c705c8abe084f3d5c9e2d611dc6c103429b2110b2adf06e3dee2a29db4b",
-      "local_hash": "36826c705c8abe084f3d5c9e2d611dc6c103429b2110b2adf06e3dee2a29db4b"
+      "source_hash": "70c97201c431959d000f989add0e231dc9b24e0c11720f36410490d3ba4d0e0e",
+      "local_hash": "70c97201c431959d000f989add0e231dc9b24e0c11720f36410490d3ba4d0e0e"
     },
     "skills/_shared/scripts/operator_language.py": {
       "source_hash": "2e416ffd0f43922629c8feb19c20e4663733f699cadbecd4d26708d9338507a6",

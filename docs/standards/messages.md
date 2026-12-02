@@ -54,7 +54,7 @@ per line, and the remaining sentences follow the block. Nothing else uses a bloc
 - The one wording in code is the English emergency message of `messages_base.py`, used only when the text files
   themselves are missing or damaged.
 - When no script of the plugin reported the failure (a command fails, a tool is missing), the skill obtains that text with
-  `python3 -B skills/_shared/scripts/messages_base.py --skill <skill> --language <operator language>` and writes it
+  `python3 -B skills/_shared/scripts/messages_base.py --skill <skill> --message-language <operator language>` and writes it
   unchanged; it never words such a message itself.
 
 ## Evidence

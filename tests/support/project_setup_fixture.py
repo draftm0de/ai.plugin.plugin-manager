@@ -10,6 +10,9 @@ import tempfile
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
 SHARED = ROOT / 'skills/_shared'
+if str(SHARED / 'scripts') not in sys.path:
+    sys.path.insert(0, str(SHARED / 'scripts'))
+from runtime_context import Failure  # noqa: E402,F401  (what the state helper raises)
 TEMPLATE_DIR = SHARED / 'templates/plugin/sync'
 SETUP_SCRIPTS = ROOT / 'skills/setup/scripts'  # the setup state helper: setup_state.py and the package state/
 HELPER = SETUP_SCRIPTS / 'setup_state.py'
@@ -109,6 +112,11 @@ class Sandbox:
                    str(target or self.project), *args]
         return subprocess.run(command, capture_output=True, text=True, cwd=self.base, env={'PATH': ''})
 
+    def fails(self, operation, *args, **kw):
+        """A failed operation: (exit status, stdout, stderr). It prints only its finished message on stderr and no JSON."""
+        result = self.run(operation, *args, **kw)
+        return result.returncode, result.stdout, result.stderr
+
     def call(self, operation, *args, **kw):
         result = self.run(operation, *args, **kw)
         return result.returncode, (json.loads(result.stdout) if result.stdout else None), result
@@ -192,7 +200,7 @@ class FictionalSandbox(Sandbox):
 
 class Loaded:
     """A fresh in-process setup state package with its Context. The public operations take the context implicitly;
-    everything else (submodules for patching, Conflict, Context) is the package itself."""
+    everything else (submodules for patching, Context) is the package itself."""
     def __init__(self, package, ctx, shared):
         self.package, self.ctx, self.shared = package, ctx, shared
 

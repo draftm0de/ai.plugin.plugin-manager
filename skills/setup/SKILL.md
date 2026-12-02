@@ -71,4 +71,4 @@ The plugin skeleton is the sync list `../_shared/manifests/plugin.sync.json`, th
 
 ## Messages
 
-Messages to the person (failures, stops, results) follow `../_shared/references/messages.md`: two short paragraphs of running text, shell commands in a code block, (what could not be done, because of what, what was changed; then the request with the exact way and the call to repeat), no labels, no technical terms.
+Messages to the person (failures, stops, results) follow `../_shared/references/messages.md`: two short paragraphs of running text, shell commands in a code block, (what could not be done, because of what, what was changed; then the request with the exact way and the call to repeat), no labels, no technical terms. A command that fails prints the finished message on stderr and ends with exit 1; write that text unchanged. Only `status` (a conflict) and `gate` (a closed gate) answer with the same text in `message`.

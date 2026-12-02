@@ -1,19 +1,19 @@
 """Status and gate answers: dispatch priority and the report structure."""
 import os
 from . import associations
+from .context import Context
 from . import detection
 from . import evidence_files
 from . import inspection
 from . import preferences
 from . import messages
-from .constants import Conflict, IGNORE_RULE
+from runtime_context import Failure
+from .constants import IGNORE_RULE
 
 
-def next_flow(operation, failed, needs_choice, plan, missing, state):
+def next_flow(operation, needs_choice, plan, missing, state):
     """Fixed priority (R17): conflict/error stops; then language, configuration, skeleton, sync decisions, ready.
     Flow operations (setup) only say to run status again; status decides."""
-    if failed:
-        return 'stop'
     if operation != 'status':
         return 'status'
     if needs_choice:
@@ -47,7 +47,7 @@ def written(ctx, root, plan, created_files, updated_files, removed_files, ignore
 
 
 def report(ctx, operation, root, name, plan, created_files=(), created_dirs=(), lock_changed=False,
-           ignore=None, saved=False, errors=(), conflicts=(), unverified=(), state='plugin', removed_files=(), removed_dirs=(), updated_files=()):
+           ignore=None, saved=False, unverified=(), state='plugin', removed_files=(), removed_dirs=(), updated_files=()):
     files = plan['files']
     preference = plan['preference']
     different = sorted(r for r, s in files.items() if s in ('accepted', 'decision_needed'))
@@ -56,11 +56,10 @@ def report(ctx, operation, root, name, plan, created_files=(), created_dirs=(), 
     if ('.project' not in directories and not os.path.isdir(root / '.project')
             and (plan['pending'] or preference['needs_choice'])):
         directories.append('.project')  # management folder needed for language and/or lock
-    failed = bool(errors or conflicts)
-    following = next_flow(operation, failed, preference['needs_choice'], plan, missing, state)
+    following = next_flow(operation, preference['needs_choice'], plan, missing, state)
     asks = operation == 'status' and following == 'skeleton'
     return {
-        'operation': operation, 'ok': not failed, 'state': state, 'target': str(root), 'plugin': name,
+        'operation': operation, 'ok': True, 'state': state, 'target': str(root), 'plugin': name,
         'plugin_configured': state != 'unconfigured',
         'configuration': {'plugin': ctx.plugin, 'configured': state != 'unconfigured',
                           'kind': state if state in ctx.kinds else None},
@@ -68,10 +67,10 @@ def report(ctx, operation, root, name, plan, created_files=(), created_dirs=(), 
         'write_request': messages.write_request(pending_writes(plan), messages.language_for(root), context=ctx.shared) if asks else None,
         'write_declined': messages.write_declined(messages.language_for(root), context=ctx.shared) if asks else None,
         'result_message': written(ctx, root, plan, created_files, updated_files, removed_files, ignore)
-        if operation == 'setup' and not failed else None,
+        if operation == 'setup' else None,
         'updated': list(updated_files), 'outdated': list(plan['updates']),
         'skeleton': {'open': bool(missing or plan['pending'] or plan['updates'] or plan['rule_pending'] or plan['removals']['auto']
-                                  or plan['removals']['lock_cleanup']) if operation == 'status' else failed,
+                                  or plan['removals']['lock_cleanup']) if operation == 'status' else False,
                      'missing_files': missing, 'lock_pending': list(plan['pending']) if operation == 'status' else [],
                      'ignore_rule_pending': plan['rule_pending'] if operation == 'status' else False,
                      'different': different,
@@ -84,7 +83,7 @@ def report(ctx, operation, root, name, plan, created_files=(), created_dirs=(), 
                      'lock_cleanup': list(plan['removals']['lock_cleanup'])} if operation == 'status'
         else {'auto': [], 'decisions': [], 'kept': [], 'unowned': [], 'lock_cleanup': []},
         'removed': {'files': list(removed_files), 'directories': list(removed_dirs)},
-        'conflicts': list(conflicts), 'errors': list(errors),
+        'conflicts': [],
         'files': dict(files),
         'missing': {'files': missing, 'directories': [d for d in directories if not os.path.isdir(root / d)]},
         'identical': sorted(r for r, s in files.items() if s == 'identical'),
@@ -94,8 +93,8 @@ def report(ctx, operation, root, name, plan, created_files=(), created_dirs=(), 
                      'saved': saved},
         'gitignore': ignore or {'rule_present': preferences.has_rule(plan['ignore_text']), 'changed': False},
         'lock': {'path': ctx.lock_path, 'exists': plan['lock_exists'] or lock_changed, 'changed': lock_changed,
-                 'pending': [] if operation == 'setup' and not failed else list(plan['pending'])},
-        'matches_template': state != 'unconfigured' and all(s in ('identical', 'removed') for s in files.values()) and not failed,
+                 'pending': [] if operation == 'setup' else list(plan['pending'])},
+        'matches_template': state != 'unconfigured' and all(s in ('identical', 'removed') for s in files.values()),
         'target_code_executed': False,
         'limitations': ['Existing regular files are replaced only by an explicit adopt decision (sync); deviations are otherwise only reported.',
                         'Ignore handling checks only the exact line ' + IGNORE_RULE + '; other rules and negations are not evaluated.'],
@@ -111,14 +110,22 @@ def status(ctx, target):
                 association=associations.association_report(ctx, root, evidence))
 
 
-def conflict_result(operation, target, conflict):
-    entry = {'path': conflict.path, 'reason': conflict.reason}
-    if conflict.code:
-        entry['code'] = conflict.code
-    if conflict.entries:
-        entry['entries'] = conflict.entries
-    return {'operation': operation, 'ok': False, 'state': 'conflict', 'next': 'stop', 'target': str(target), 'conflicts': [entry],
+def conflict_result(shared, target, failure, language=None):
+    """A read that finds a conflict answers with the state `conflict` and the finished message in the layout of every failure
+    (a result with exit 1, not a failure: the person is told what to fix, nothing was written)."""
+    return {'operation': 'status', 'ok': False, 'state': 'conflict', 'next': 'stop', 'target': str(target),
+            'conflicts': [{'path': failure.facts.get('path', '.'), 'reason': failure.facts.get('detail', ''), 'code': failure.code}],
+            'message': messages.render('setup', failure.code, failure.facts, messages.language_for(target, language), changed='none', context=shared),
             'created': {'files': [], 'directories': []}, 'target_code_executed': False}
+
+
+def read_status(shared, plugin, target, language=None):
+    """`status` as an answer: a conflict, also a technical one while reading (the parent data included), is the answer
+    `conflict_result` (R26)."""
+    try:
+        return status(Context(shared, plugin), target)
+    except (Failure, OSError) as exc:
+        return conflict_result(shared, target, exc if isinstance(exc, Failure) else Failure('UNKNOWN', detail=str(exc)), language)
 
 
 def gate(ctx, target, action, language=None):
@@ -128,10 +135,10 @@ def gate(ctx, target, action, language=None):
     lang = messages.language_for(target, language)
     try:
         data = status(ctx, target)
-    except Conflict as conflict:
+    except (Failure, OSError) as exc:
         reason = messages.gate_reason('stop', 'en', context=ctx.shared)
         return {'operation': 'gate', 'ok': False, 'ready': False, 'next': 'stop', 'target': str(target),
-                'reason': reason, 'detail': str(conflict.reason), 'run': '/plugin-manager:setup',
+                'reason': reason, 'detail': str(exc.facts.get('detail', '') if isinstance(exc, Failure) else exc), 'run': '/plugin-manager:setup',
                 'message': messages.gate_message(action, 'stop', lang, context=ctx.shared), 'target_code_executed': False}
     ready = bool(data['ok']) and data['next'] == 'ready'
     reason = '' if ready else messages.gate_reason(data['next'], 'en', context=ctx.shared)

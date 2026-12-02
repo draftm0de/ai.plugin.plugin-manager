@@ -4,16 +4,15 @@
 The kind comes from the configuration evidence of the workpackage, never from the call. All files of one change are
 written in one rollback-capable transaction. Nothing is committed, pushed, installed or published, and no
 documentation or tests are rewritten. The shared generator library is imported from skills/_shared/scripts."""
-import argparse
 import json
 import os
 from pathlib import Path
 import re
-import subprocess
 import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / '_shared/scripts'))
+import messages_base  # noqa: E402
 import workflows as flow  # noqa: E402
 
 NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
@@ -193,24 +192,26 @@ def modify_marketplace(root, evidence, name, display_name, description, plugin, 
             'catalog_entry_remains': False, 'affected_plugins': affected, 'follow_up': notes}
 
 
-def main(argv, ctx):
-    parser = argparse.ArgumentParser(description=__doc__)
+def add_arguments(parser):
     parser.add_argument('--root', type=Path, default=Path.cwd(), help='The plugin or marketplace repository, never the Manager installation')
     parser.add_argument('--name', help='New technical name (lowercase kebab-case)')
     parser.add_argument('--display-name', help='New display name')
     parser.add_argument('--description', help='New description (plugin only)')
     parser.add_argument('--plugin', default=flow.OWNER, help='Running plugin that owns the workpackage evidence')
     parser.add_argument('--dry-run', action='store_true', help='Write nothing; list the files that would change')
-    parser.add_argument('--message-language', choices=('de', 'en'), help='Language of an error message: the language of the person\'s text; default the saved operator language, else English')
-    args = parser.parse_args(argv)
+
+
+def operate(args, language, out, *, ctx):
     if args.name is None and args.display_name is None and args.description is None:
-        parser.error('give at least one of --name, --display-name, --description')
-    try:
-        print(json.dumps(modify(args.root, name=args.name, display_name=args.display_name, description=args.description,
-                                plugin=args.plugin, dry_run=args.dry_run, message_language=args.message_language, ctx=ctx), ensure_ascii=False, indent=2))
-        return 0
-    except (ValueError, OSError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
-        return flow.report_failure(exc, 'modify', args.root, args.message_language, None, ctx=ctx)
+        raise flow.failure('ARGS_INVALID')  # nothing to change
+    out.write(json.dumps(modify(args.root, name=args.name, display_name=args.display_name, description=args.description,
+                                plugin=args.plugin, dry_run=args.dry_run, message_language=language, ctx=ctx), ensure_ascii=False, indent=2) + '\n')
+
+
+def main(argv, ctx):
+    return messages_base.run('modify', argv, ctx.plugin, sys.stdout, sys.stderr, add_arguments,
+                             lambda args, language, out: operate(args, language, out, ctx=ctx), ctx.texts,
+                             saved_language=lambda args: flow.state_helper(ctx).messages.saved_language(args.root))
 
 
 if __name__ == '__main__':

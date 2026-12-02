@@ -87,11 +87,11 @@ class MessagesBaseTests(unittest.TestCase):
 
     def test_a_failure_no_script_reported_has_a_finished_text_that_claims_nothing(self):
         out, err = io.StringIO(), io.StringIO()
-        self.assertEqual(0, self.base.main(['--skill', 'count', '--language', 'de'], out, err, self.base.Texts(SHARED / 'messages'), 'demo'))
+        self.assertEqual(0, self.base.main(['--skill', 'count', '--message-language', 'de'], out, err, self.base.Texts(SHARED / 'messages'), 'demo'))
         self.assertIn('Die Aktion count konnte nicht abgeschlossen werden, weil die Ursache nicht bekannt ist', out.getvalue())
         self.assertIn('Ob etwas geändert wurde, ist nicht bekannt.', out.getvalue())
         self.assertNotIn('Es wurde nichts geändert', out.getvalue())
-        self.assertEqual(1, self.base.main(['--language', 'en'], io.StringIO(), err, self.base.Texts(SHARED / 'messages'), 'demo'))
+        self.assertEqual(1, self.base.main(['--message-language', 'en'], io.StringIO(), err, self.base.Texts(SHARED / 'messages'), 'demo'))
         self.assertIn('incomplete or contains an unknown option', err.getvalue())
 
     def test_a_stop_says_was_stopped_and_a_named_change_replaces_nothing_was_changed(self):
@@ -135,6 +135,32 @@ class MessagesBaseTests(unittest.TestCase):
             self.assertNotIn('Traceback', result.stderr)
             self.assertFalse((Path(directory) / '.project').exists())
 
+    def test_the_frame_falls_back_to_the_saved_language_and_takes_what_was_changed_as_a_fact(self):
+        base, texts = self.base, self.base.Texts(self.own({'cause': {'en': 'x', 'de': 'y'}, 'fix': {'en': 'Please z', 'de': 'Bitte w'}}))
+        for language, sentence in (('en', 'The language was saved.'), ('de', 'Die Sprache wurde gespeichert.')):
+            data = json.loads((texts.folder / 'plugin' / (language + '.json')).read_text())
+            data['changed'] = {'language': sentence}
+            (texts.folder / 'plugin' / (language + '.json')).write_text(json.dumps(data), encoding='utf-8')
+        def configure(parser):
+            parser.add_argument('--changed')
+        def raising(code, **facts):
+            def body(args, language, out):
+                raise base.Failure(code, **facts)
+            return body
+        def call(argv, body, saved):
+            err = io.StringIO()
+            self.assertEqual(1, base.run('count', argv, 'demo', io.StringIO(), err, configure, body, texts, saved_language=saved))
+            return err.getvalue()
+        self.assertIn('weil y.', call([], raising('OWN'), lambda args: 'de'))
+        self.assertIn('because x.', call([], raising('OWN'), lambda args: None))
+        self.assertIn('because x.', call(['--message-language', 'en'], raising('OWN'), lambda args: 'de'))
+        self.assertIn('because x. The language was saved.', call(['--changed', 'language'], raising('OWN'), None))
+        self.assertIn('because x. Die Sprache wurde gespeichert.'.replace('because x', 'weil y').replace(' Die', ' Die'),
+                      call(['--message-language', 'de'], raising('OWN', changed='language'), None))
+        self.assertIn('Whether anything was changed is not known.', call([], raising('UNKNOWN'), None))
+        self.assertIn('Nothing was changed.', call([], raising('UNKNOWN', changed='none'), None))
+        self.assertIn('was stopped', call([], raising('OWN', stopped=True), None))
+
     def test_the_command_frame_prints_finished_messages_and_never_raw_errors(self):
         import io
         base = self.base
@@ -146,10 +172,10 @@ class MessagesBaseTests(unittest.TestCase):
             if args.name == 'boom':
                 raise RuntimeError('raw internal text 17')
             out.write('ok ' + args.name + ' ' + language + '\\n')
-        for argv, status, in_out, in_err in ((['--name', 'a', '--language', 'de'], 0, 'ok a de', ''),
-                                             (['--name', 'bad', '--language', 'de'], 1, '', 'weil das Sprachkürzel nicht gültig ist'),
+        for argv, status, in_out, in_err in ((['--name', 'a', '--message-language', 'de'], 0, 'ok a de', ''),
+                                             (['--name', 'bad', '--message-language', 'de'], 1, '', 'weil das Sprachkürzel nicht gültig ist'),
                                              (['--name', 'boom'], 1, '', 'because the cause is not known'),
-                                             (['--language', 'de'], 1, '', 'weil der Aufruf unvollständig ist'),
+                                             (['--message-language', 'de'], 1, '', 'weil der Aufruf unvollständig ist'),
                                              (['--unknown'], 1, '', 'because the call is incomplete')):
             out, err = io.StringIO(), io.StringIO()
             self.assertEqual(status, base.run('count', argv, 'demo', out, err, configure, body, base.Texts(SHARED / 'messages')), argv)

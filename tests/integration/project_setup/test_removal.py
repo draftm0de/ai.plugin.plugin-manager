@@ -11,6 +11,7 @@ from unittest import mock
 
 from tests.support.workflow_fixture import WorkflowFixture  # puts the Manager scripts on sys.path
 from tests.support import project_setup_fixture as fx
+from runtime_context import Failure
 from tests.support.project_setup_fixture import (ALPHA, BETA, DELTA, FICTIONAL, GAMMA, LOCK, ZETA, FictionalSandbox,
                                                  digest, tree)
 
@@ -22,6 +23,10 @@ DEEP = 'tools/deep/gamma.sh'  # sole file of two nested folders
 
 def pair(source, local=None):
     return {'source_hash': digest(source), 'local_hash': digest(source if local is None else local)}
+
+
+INVALID = 'the call is incomplete or contains an unknown option'
+STALE = 'changed after the question was asked'
 
 
 class RemovalBase(unittest.TestCase):
@@ -169,19 +174,21 @@ class DecisionTests(RemovalBase):
         before = tree(self.p)
         base = ('sync', '--path', GONE)
         cases = [
-            (('--decision', 'adopt', '--source-hash', 'removed', '--local-hash', item['local_hash']), 'invalid_decision'),
-            (('--decision', 'delete', '--source-hash', digest(b'x'), '--local-hash', item['local_hash']), 'stale_decision'),
-            (('--decision', 'delete', '--source-hash', 'removed', '--local-hash', digest(b'other')), 'stale_decision'),
-            (('--decision', 'delete', '--source-hash', 'REMOVED', '--local-hash', item['local_hash']), 'invalid_hash'),
+            (('--decision', 'adopt', '--source-hash', 'removed', '--local-hash', item['local_hash']), INVALID),
+            (('--decision', 'delete', '--source-hash', digest(b'x'), '--local-hash', item['local_hash']), STALE),
+            (('--decision', 'delete', '--source-hash', 'removed', '--local-hash', digest(b'other')), STALE),
+            (('--decision', 'delete', '--source-hash', 'REMOVED', '--local-hash', item['local_hash']), INVALID),
         ]
-        for args, code in cases:
-            c, data, _ = self.box.call(*base, *args)
-            self.assertEqual((1, code), (c, data['conflicts'][0]['code']))
+        for args, wording in cases:
+            c, out, err = self.box.fails(*base, *args, '--message-language', 'en')
+            self.assertEqual((1, ''), (c, out))
+            self.assertIn(wording, err)
             self.assertEqual(before, tree(self.p))
         (self.p / OTHER).write_bytes(b'x')  # a content question does not accept delete
         shown = next(d for d in self.status()['sync']['decisions'] if d['path'] == OTHER)
-        c, data, _ = self.box.call('sync', '--decision', 'delete', '--path', OTHER, '--source-hash', shown['source_hash'], '--local-hash', shown['local_hash'])
-        self.assertEqual((1, 'invalid_decision'), (c, data['conflicts'][0]['code']))
+        c, out, err = self.box.fails('sync', '--decision', 'delete', '--path', OTHER, '--source-hash', shown['source_hash'], '--local-hash', shown['local_hash'], '--message-language', 'en')
+        self.assertEqual((1, ''), (c, out))
+        self.assertIn(INVALID, err)
         self.assertTrue((self.p / OTHER).exists())
 
     def test_status_output_carries_hashes_and_paths_but_no_file_content(self):
@@ -232,12 +239,13 @@ class FolderTests(RemovalBase):
 class SourceBaseTests(RemovalBase):
     def blocked(self, expect_code=None):
         before = tree(self.p)
-        for args in (('status',), ('setup',)):
-            code, data, _ = self.box.call(*args)
-            self.assertEqual((1, 'stop'), (code, data['next']), args)
-            if expect_code:
-                self.assertEqual(expect_code, data['conflicts'][0].get('code'))
-            self.assertEqual(before, tree(self.p))
+        code, data, _ = self.box.call('status')  # a read answers with the conflict, an operation that writes prints the message
+        self.assertEqual((1, 'stop'), (code, data['next']))
+        if expect_code:
+            self.assertEqual(expect_code, data['conflicts'][0].get('code'))
+        code, out, err = self.box.fails('setup')
+        self.assertEqual((1, '', data['message'] + '\n'), (code, out, err))
+        self.assertEqual(before, tree(self.p))
 
     def test_missing_base_all_sources_missing_and_unsafe_paths_never_mean_removal(self):
         base = self.box.manager / 'skills/_shared/templates/plugin/sync'
@@ -272,10 +280,10 @@ class PartialFailureTests(RemovalBase):
                 raise OSError('device busy')
             return real(*args, **kw)
         with mock.patch.object(ps.skeleton, 'remove_managed_file', failing):
-            data = ps.setup(str(self.p))
-        self.assertFalse(data['ok'])
-        self.assertEqual(1, len(data['removed']['files']))
-        gone = data['removed']['files'][0]
+            with self.assertRaises(Failure) as caught:
+                ps.setup(str(self.p))
+        self.assertEqual(('UNKNOWN', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))  # one file is already gone
+        gone = next(r for r in (OTHER, GONE) if not (self.p / r).exists())
         kept = next(r for r in (OTHER, GONE) if r != gone)
         self.assertFalse((self.p / gone).exists())
         self.assertTrue((self.p / kept).exists())
@@ -292,8 +300,9 @@ class PartialFailureTests(RemovalBase):
         def inspect(*a):
             plan = real(*a); (self.p / GONE).write_bytes(b'edited after the check'); return plan
         with mock.patch.object(ps.inspection, 'inspect', inspect):
-            data = ps.setup(str(self.p))
-        self.assertFalse(data['ok'])
+            with self.assertRaises(Failure) as caught:
+                ps.setup(str(self.p))
+        self.assertEqual(('stale_decision', 'none'), (caught.exception.code, caught.exception.facts['changed']))
         self.assertEqual(b'edited after the check', (self.p / GONE).read_bytes())
         self.assertIn(GONE, self.lock())
 
@@ -312,10 +321,9 @@ class DeleteFailureReportTests(RemovalBase):
         item = self.modified_deep()
         ps = fx.load_state(**self.box.ctx_args)
         with mock.patch.object(os, 'rmdir', side_effect=OSError(16, 'Device busy')):
-            data = self.call_sync(ps, item)
-        self.assertFalse(data['ok'])
-        self.assertEqual(([DEEP], True, False, 'stop'), (data['removed']['files'], data['changed']['file'],
-                                                         data['changed']['lock'], data['next']))
+            with self.assertRaises(Failure) as caught:
+                self.call_sync(ps, item)
+        self.assertEqual(('UNKNOWN', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))  # the file is gone
         self.assertFalse((self.p / DEEP).exists())
         self.assertIn(DEEP, self.lock())  # lock not written yet: the next status heals it
         self.assertEqual(([DEEP], 'skeleton'), (self.status()['removals']['lock_cleanup'], self.status()['next']))
@@ -327,9 +335,9 @@ class DeleteFailureReportTests(RemovalBase):
         item = self.modified_deep()
         ps = fx.load_state(**self.box.ctx_args)
         with mock.patch.object(ps.skeleton_lock, 'write_lock', side_effect=OSError('disk full')):
-            data = self.call_sync(ps, item)
-        self.assertFalse(data['ok'])
-        self.assertEqual(([DEEP], True, False), (data['removed']['files'], data['changed']['file'], data['changed']['lock']))
+            with self.assertRaises(Failure) as caught:
+                self.call_sync(ps, item)
+        self.assertEqual(('UNKNOWN', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))  # the file is gone
         self.assertFalse((self.p / DEEP).exists())
         self.assertIn(DEEP, self.lock())
         status = self.status()
@@ -341,9 +349,9 @@ class DeleteFailureReportTests(RemovalBase):
         item = self.modified_deep()
         ps = fx.load_state(**self.box.ctx_args)
         with mock.patch.object(os, 'unlink', side_effect=OSError(1, 'Operation not permitted')):
-            data = self.call_sync(ps, item)
-        self.assertEqual((False, False, [], b'my notes'), (data['ok'], data['changed']['file'], data['removed']['files'],
-                                                         (self.p / DEEP).read_bytes()))
+            with self.assertRaises(Failure) as caught:
+                self.call_sync(ps, item)
+        self.assertEqual(('UNKNOWN', b'my notes'), (caught.exception.code, (self.p / DEEP).read_bytes()))  # nothing was deleted
 
 
 class GeneratorCooperationTests(WorkflowFixture, unittest.TestCase):

@@ -3,7 +3,6 @@
 
 This helper never generates factual claims or executes the input skill.
 """
-import argparse
 import json
 from pathlib import Path
 import re
@@ -11,6 +10,7 @@ import subprocess
 import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import messages_base  # noqa: E402
 from messages_base import LANGUAGES  # noqa: E402
 from runtime_context import resolve  # noqa: E402
 from verify.docs import (FORMER_PAGES, KINDS, SECTION_LABELS, anchors, check_policy, kind_of,  # noqa: E402,F401
@@ -418,8 +418,7 @@ def run(source, output, title=None, languages=None, default_language=None, messa
     return dict(result, warnings=warnings, result_message=message)
 
 
-def main(argv, ctx):
-    parser = argparse.ArgumentParser(description=__doc__)
+def add_arguments(parser):
     sub = parser.add_subparsers(dest='command', required=True)
     create = sub.add_parser('scaffold')
     create.add_argument('--source', type=Path, required=True)
@@ -427,25 +426,26 @@ def main(argv, ctx):
     create.add_argument('--title')
     create.add_argument('--languages', nargs='+', choices=('de','en'))
     create.add_argument('--default-language', choices=('de','en'))
-    create.add_argument('--message-language', choices=('de','en'), help='Language of result_message; default the saved operator language, else English')
     verify = sub.add_parser('validate')
     verify.add_argument('--output', type=Path, required=True)
-    args = parser.parse_args(argv)
-    try:
-        if args.command == 'scaffold':
-            result = run(args.source, args.output, args.title, args.languages, args.default_language, args.message_language, ctx=ctx)
-        else:
-            errors = validate(args.output)
-            result = {'valid': not errors, 'errors': errors,
-                      'scope': 'Structure, branding and local links only; content and host claims require review.'}
-            print(json.dumps(result, ensure_ascii=False, indent=2))
-            return int(bool(errors))
-        print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+def operate(args, language, out, *, ctx):
+    """Prints the result; returns the exit status (a validation with findings is a result, not a failure)."""
+    if args.command == 'scaffold':
+        result = run(args.source, args.output, args.title, args.languages, args.default_language, language, ctx=ctx)
+        out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
         return 0
-    except (OSError, ValueError) as exc:
-        from workflows import report_failure
-        folder = args.output
-        return report_failure(exc, 'docs', folder, getattr(args, 'message_language', None), None, ctx=ctx)
+    errors = validate(args.output)
+    out.write(json.dumps({'valid': not errors, 'errors': errors,
+                          'scope': 'Structure, branding and local links only; content and host claims require review.'}, ensure_ascii=False, indent=2) + '\n')
+    return int(bool(errors))
+
+
+def main(argv, ctx):
+    return messages_base.run('docs', argv, ctx.plugin, sys.stdout, sys.stderr, add_arguments,
+                             lambda args, language, out: operate(args, language, out, ctx=ctx), ctx.texts,
+                             saved_language=lambda args: operator_language(args.output))
 
 
 if __name__ == '__main__':

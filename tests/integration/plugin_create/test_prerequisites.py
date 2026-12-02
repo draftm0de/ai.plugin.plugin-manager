@@ -35,16 +35,16 @@ class PrerequisitesTests(unittest.TestCase):
             missing = run('--root', str(folder), '--message-language', 'en')
             self.assertIn('has no GitHub address yet', missing.stderr)
             self.assertIn('https://github.com/<owner>/<name>.git', missing.stderr)
-            self.assertNotIn('git init', missing.stderr.split('[Technical')[0])
+            self.assertNotIn('[Technical', missing.stderr)
             subprocess.run(['git', '-C', str(folder), 'remote', 'add', 'origin', 'https://github.com/o/n.git'], check=True)
             self.assertEqual(0, run('--root', str(folder)).returncode)
 
-    def test_the_saved_operator_language_decides_whatever_the_call_names(self):
+    def test_the_language_of_the_call_wins_and_the_saved_operator_language_is_the_fallback(self):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / '.project').mkdir()
             (Path(tmp) / '.project/operator.json').write_text('{"schema_version": 1, "operator_language": "de"}')
-            for extra in (('--message-language', 'en'), ()):
-                self.assertIn('Die Aktion setup', run('--root', tmp, *extra).stderr)
+            self.assertIn('The setup action', run('--root', tmp, '--message-language', 'en').stderr)
+            self.assertIn('Die Aktion setup', run('--root', tmp).stderr)
 
 
 if __name__ == '__main__':

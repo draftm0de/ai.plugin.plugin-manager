@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from tests.support import project_setup_fixture as fx
-from tests.support.project_setup_fixture import FILES, LOCK, Sandbox, digest, pair, raw_pair, template, tree
+from tests.support.project_setup_fixture import Failure, FILES, LOCK, Sandbox, digest, pair, raw_pair, template, tree
 
 
 class Base(unittest.TestCase):
@@ -172,8 +172,9 @@ class LanguageTests(Base):
         (self.p / '.project').mkdir(exist_ok=True)
         (self.p / '.project/operator.json').write_text('{broken')
         before = tree(self.p)
-        code, data, _ = self.box.call('setup', '--language', 'de')
-        self.assertEqual((1, False), (code, data['ok']))
+        code, out, err = self.box.fails('setup', '--language', 'de', '--message-language', 'de')
+        self.assertEqual((1, ''), (code, out))
+        self.assertIn('Die Aktion setup konnte nicht abgeschlossen werden, weil die gespeicherte Spracheinstellung', err)
         self.assertEqual(before, tree(self.p))
 
     def test_invalid_tag_and_conflicting_language_rejected_before_writes(self):
@@ -189,13 +190,15 @@ class LanguageTests(Base):
 class ConflictTests(Base):
     def assert_blocked(self, *args, reason=None):
         before = tree(self.p)
-        code, data, _ = self.box.call('setup', '--language', 'de', *args)
-        self.assertEqual((1, False), (code, data['ok']))
-        self.assertTrue(data['conflicts'])
-        if reason:
+        code, out, err = self.box.fails('setup', '--language', 'de', '--message-language', 'de', *args)  # the operation prints only the finished message
+        self.assertEqual((1, ''), (code, out))
+        self.assertTrue(err.startswith('Die Aktion setup konnte nicht abgeschlossen werden, weil '), err)
+        self.assertNotIn('Traceback', err)
+        if reason:  # the read reports the same conflict as its result, with the technical detail
+            code, data, _ = self.box.call('status')
+            self.assertEqual((1, 'conflict'), (code, data['state']))
             self.assertIn(reason, data['conflicts'][0]['reason'])
         self.assertEqual(before, tree(self.p))
-        return data
 
     def test_lock_problems(self):
         (self.p / '.project').mkdir(exist_ok=True)
@@ -293,9 +296,10 @@ class ConflictTests(Base):
                 raise OSError('disk full')
             return real(path, data, executable)
         with mock.patch.object(ps.fsafe, 'copy_new', failing):
-            data = ps.setup(str(self.p), 'de')
-        self.assertFalse(data['ok'])
-        self.assertIn('scripts/plugin.py', data['created']['files'])
+            with self.assertRaises(Failure) as caught:
+                ps.setup(str(self.p), 'de')
+        self.assertEqual(('UNKNOWN', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))  # files were already created
+        self.assertTrue((self.p / 'scripts/plugin.py').exists())
         self.assertFalse((self.p / LOCK).exists())
         self.assertEqual(0, self.box.call('setup')[0])
         self.assertTrue(set(FILES) <= set(self.box.lock()))
@@ -390,8 +394,9 @@ class RaceTests(Base):
             (self.p / '.project').mkdir(exist_ok=True)
             (self.p / LOCK).write_text('{broken')
         with self.after_snapshot(ps, change):
-            data = ps.setup(str(self.p), 'de')
-        self.assertFalse(data['ok'])
+            with self.assertRaises(Failure) as caught:
+                ps.setup(str(self.p), 'de')
+        self.assertEqual('changed_meanwhile', caught.exception.code)
         self.assertEqual('{broken', (self.p / LOCK).read_text())
 
     def appear_as(self, make, name):
@@ -406,16 +411,16 @@ class RaceTests(Base):
                 make(path)
             return real_copy(path, data, executable)
         with mock.patch.object(ps.fsafe, 'copy_new', racing), mock.patch.object(Path, 'read_bytes', read):
-            data = ps.setup(str(self.p), 'de')
-        return data, reads
+            with self.assertRaises(Failure) as caught:
+                ps.setup(str(self.p), 'de')
+        return caught.exception, reads
 
     def test_symlink_appearing_at_target_is_not_followed_or_read(self):
         secret = self.box.base / 'secret.txt'; secret.write_bytes(b'private')
-        data, reads = self.appear_as(lambda path: path.symlink_to(secret), 'race7')
+        failure, reads = self.appear_as(lambda path: path.symlink_to(secret), 'race7')
         target = self.p / 'scripts/run_tests.py'
-        self.assertFalse(data['ok'])
-        self.assertIn('Symlink', data['conflicts'][0]['reason'])
-        self.assertEqual('conflict', data['files']['scripts/run_tests.py'])
+        self.assertEqual(('link_in_path', 'unsure'), (failure.code, failure.facts['changed']))  # files were created before
+        self.assertIn('Symlink', failure.facts['detail'])
         self.assertNotIn(target, reads)
         self.assertNotIn(secret, reads)
         self.assertTrue(target.is_symlink())
@@ -423,8 +428,8 @@ class RaceTests(Base):
         self.assertFalse((self.p / LOCK).exists())  # no ownership claim after an unsafe entry
 
     def test_directory_appearing_at_target_is_reported_not_read(self):
-        data, reads = self.appear_as(lambda path: path.mkdir(), 'race8')
-        self.assertFalse(data['ok'])
+        failure, reads = self.appear_as(lambda path: path.mkdir(), 'race8')
+        self.assertEqual('wrong_type', failure.code)
         self.assertNotIn(self.p / 'scripts/run_tests.py', reads)
 
 
@@ -478,18 +483,19 @@ class TechnicalErrorTests(Base):
         with mock.patch.object(ps.inspection, 'inspect', inspect):
             return ps.setup(str(self.p), language)
 
+    def fails_with_change(self, name, change, language='de'):
+        with self.assertRaises(Failure) as caught:
+            self.run_with_change(name, change, language)
+        return caught.exception
+
     def preidentical(self):
         (self.p / 'scripts').mkdir()
         target = self.p / 'scripts/plugin.py'
         target.write_bytes(template('scripts/plugin.py'))
         return target
 
-    def assert_technical(self, data, relative='scripts/plugin.py'):
-        self.assertFalse(data['ok'])
-        self.assertTrue(data['conflicts'])
-        self.assertNotIn(relative, data['different'])
-        self.assertEqual('conflict', data['files'][relative])
-        self.assertFalse(data['matches_template'])
+    def assert_technical(self, failure, code):
+        self.assertEqual(code, failure.code)  # a technical error is never a deviation of the content
         self.assertFalse((self.p / LOCK).exists())  # no ownership evidence after a technical error
 
     def test_identical_file_replaced_by_symlink_is_a_conflict_not_a_deviation(self):
@@ -497,20 +503,19 @@ class TechnicalErrorTests(Base):
         outside = self.box.base / 'outside.py'; outside.write_bytes(b'x')
         def change():
             target.unlink(); target.symlink_to(outside)
-        data = self.run_with_change('t1', change)
-        self.assert_technical(data)
+        self.assert_technical(self.fails_with_change('t1', change), 'link_in_path')
         self.assertEqual(b'x', outside.read_bytes())
 
     def test_identical_file_replaced_by_directory_is_a_conflict(self):
         target = self.preidentical()
         def change():
             target.unlink(); target.mkdir()
-        self.assert_technical(self.run_with_change('t2', change))
+        self.assert_technical(self.fails_with_change('t2', change), 'wrong_type')
 
     @unittest.skipIf(os.geteuid() == 0, 'root can read everything')
     def test_identical_file_becoming_unreadable_is_a_conflict(self):
         target = self.preidentical()
-        self.assert_technical(self.run_with_change('t3', lambda: target.chmod(0)))
+        self.assert_technical(self.fails_with_change('t3', lambda: target.chmod(0)), 'unreadable')
 
     def test_plain_byte_change_stays_an_allowed_deviation(self):
         target = self.preidentical()
@@ -521,10 +526,10 @@ class TechnicalErrorTests(Base):
 
     def test_late_gitignore_conflict_keeps_progress_report(self):
         outside = self.box.base / 'ignore-target'; outside.write_text('x\n')
-        data = self.run_with_change('t5', lambda: (self.p / '.gitignore').symlink_to(outside))
-        self.assertFalse(data['ok'])
-        self.assertEqual('.gitignore', data['conflicts'][0]['path'])
-        self.assertIn('scripts', data['created']['directories'])  # folders created before the conflict
+        failure = self.fails_with_change('t5', lambda: (self.p / '.gitignore').symlink_to(outside))
+        self.assertEqual(('link_in_path', 'unsure'), (failure.code, failure.facts['changed']))  # folders were created before the conflict
+        self.assertTrue(failure.facts['path'].endswith('.gitignore'))
+        self.assertTrue((self.p / 'scripts').is_dir())
         self.assertEqual('x\n', outside.read_text())
         self.assertFalse((self.p / LOCK).exists())
 
@@ -534,11 +539,11 @@ class TechnicalErrorTests(Base):
         def corrupt(path, data, executable):
             return real(path, b'corrupt' if path.name == 'structure.py' else data, executable)
         with mock.patch.object(ps.fsafe, 'copy_new', corrupt):
-            data = ps.setup(str(self.p), 'de')
-        self.assertFalse(data['ok'])
-        self.assertIn('scripts/verify/structure.py', data['created']['files'])
-        self.assertEqual(['scripts/verify/structure.py'], data['created']['unverified'])
-        self.assertEqual('unverified', data['files']['scripts/verify/structure.py'])
+            with self.assertRaises(Failure) as caught:
+                ps.setup(str(self.p), 'de')
+        self.assertEqual(('content_differs', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))
+        self.assertTrue(caught.exception.facts['path'].endswith('scripts/verify/structure.py'))
+        self.assertEqual(b'corrupt', (self.p / 'scripts/verify/structure.py').read_bytes())
         self.assertFalse((self.p / LOCK).exists())
         resumed = self.setup_ok()  # a later run keeps the unverified file as a plain deviation
         self.assertIn('scripts/verify/structure.py', resumed['different'])
@@ -557,11 +562,12 @@ class TechnicalErrorTests(Base):
             helper.preference = preference
             return helper
         with mock.patch.object(ps.preferences, 'load_language_helper', loader):
-            data = ps.language_only(str(self.p), 'de')
-        self.assertFalse(data['ok'])
-        self.assertIn('.project', data['created']['directories'])
-        self.assertFalse(data['language']['saved'])
-        self.assertTrue(data['gitignore']['changed'])  # ignore rule was written before the failed save
+            with self.assertRaises(Failure) as caught:
+                ps.language_only(str(self.p), 'de')
+        self.assertEqual(('UNKNOWN', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))
+        self.assertTrue((self.p / '.project').is_dir())
+        self.assertFalse((self.p / '.project/operator.json').exists())  # the language was not saved
+        self.assertIn('/.project/operator.json', (self.p / '.gitignore').read_text())  # ignore rule was written before the failed save
 
     def test_status_reports_missing_management_folder(self):
         shutil.rmtree(self.p / '.project')  # no evidence yet: the management folder is missing
@@ -581,12 +587,13 @@ class TechnicalErrorTests(Base):
         (self.p / 'scripts').mkdir()
         (self.p / 'scripts').chmod(0)
         before = {p.name for p in self.p.iterdir()}
-        for operation in ('status', 'setup'):
-            with self.subTest(operation=operation):
-                code, data, result = self.box.call(operation)
-                self.assertEqual((1, False), (code, data['ok']), result.stderr)
-                self.assertIn('Cannot inspect', data['conflicts'][0]['reason'])
-                self.assertNotIn('Traceback', result.stderr)
+        code, data, result = self.box.call('status')
+        self.assertEqual((1, False), (code, data['ok']), result.stderr)
+        self.assertIn('Cannot inspect', data['conflicts'][0]['reason'])
+        code, out, err = self.box.fails('setup')
+        self.assertEqual((1, ''), (code, out))
+        self.assertNotIn('Traceback', err)
+        self.assertIn('cannot be read', err.replace('cannot be inspected', 'cannot be read'))
         self.assertEqual(before, {p.name for p in self.p.iterdir()})
 
     def test_oserror_outside_write_phase_is_structured(self):
@@ -597,7 +604,9 @@ class TechnicalErrorTests(Base):
             with contextlib.redirect_stdout(out):
                 code = ps.main(['status', '--target', str(self.p), '--plugin', fx.PLUGIN])
         self.assertEqual(1, code)
-        self.assertIn('Filesystem error', json.loads(out.getvalue())['conflicts'][0]['reason'])
+        answer = json.loads(out.getvalue())  # a read that cannot read answers with the conflict and the finished message
+        self.assertEqual(('conflict', 'UNKNOWN'), (answer['state'], answer['conflicts'][0]['code']))
+        self.assertIn('the cause is not known', answer['message'])
 
 
 class TemplateAndIdentityTests(Base):
@@ -613,13 +622,14 @@ class TemplateAndIdentityTests(Base):
             reads.append(path); return real(path)
         before = tree(self.p)
         with mock.patch.object(Path, 'read_bytes', read):
-            with self.assertRaises(ps.Conflict) as caught:
+            with self.assertRaises(Failure) as caught:
                 ps.setup(str(self.p), 'de')
-        self.assertIn('Symlink', caught.exception.reason)
+        self.assertEqual('template_base', caught.exception.code)
+        self.assertIn('Symlink', caught.exception.facts['detail'])
         self.assertFalse([r for r in reads if 'linked-scripts' in str(r) or r.parts[-2:-1] == ('scripts',)])
         self.assertEqual(before, tree(self.p))
-        code, data, _ = self.box.call('setup', '--language', 'de')  # CLI form
-        self.assertEqual((1, False), (code, data['ok']))
+        code, out, _ = self.box.fails('setup', '--language', 'de')  # CLI form
+        self.assertEqual((1, ''), (code, out))
         self.assertEqual(before, tree(self.p))
 
     def test_only_the_running_installation_is_rejected_the_manager_repository_is_a_normal_plugin(self):  # R15

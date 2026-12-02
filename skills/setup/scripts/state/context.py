@@ -5,7 +5,7 @@ Nothing here is module-global and nothing has a default: every function that nee
 import os
 from pathlib import Path
 from . import fsafe
-from .constants import Conflict, HASH_HINT, MANIFEST_KEYS, NAME, SHA256, SKELETON_PATH, SYNC_KEYS
+from .constants import failure, HASH_HINT, MANIFEST_KEYS, NAME, SHA256, SKELETON_PATH, SYNC_KEYS
 
 class Context:
     """shared: the shared context (data of the parent, shared scripts, the Manager itself that is never a target, texts);
@@ -14,7 +14,7 @@ class Context:
 
     def __init__(self, shared, plugin):
         if not isinstance(plugin, str) or not NAME.fullmatch(plugin):
-            raise Conflict('.', 'The running plugin needs a valid name (--plugin)', 'plugin_name')
+            raise failure('ARGS_INVALID', detail='The running plugin needs a valid name (--plugin)')
         self.shared = shared
         self.plugin = plugin
         self.lock_path = SKELETON_PATH.format(plugin=plugin)
@@ -45,7 +45,7 @@ def read_kinds(source_root):
     kinds = {}
     base = source_root / 'manifests'
     if fsafe.check_chain(source_root, 'manifests', 'dir') == 'missing':
-        raise Conflict('.', 'Template base is missing: ' + str(base), 'template_base')
+        raise failure('template_base', detail='Template base is missing: ' + str(base))
     for filename in sorted(os.listdir(base)):
         name = filename[:-5]
         if not filename.endswith('.json') or not NAME.fullmatch(name):  # <kind>.sync.json has a dot: never a kind
@@ -58,7 +58,7 @@ def read_kinds(source_root):
         if not (isinstance(data, dict) and set(data) == MANIFEST_KEYS and type(data['schema_version']) is int
                 and data['schema_version'] == 1 and derived_ok and type(data['requires_marketplace']) is bool
                 and (data['product'] is None or safe_relative(data['product']))):
-            raise Conflict(relative, 'Unsupported kind manifest (schema_version 1 with product, requires_marketplace, derived); no migration', 'template_base')
+            raise failure('template_base', detail='Unsupported kind manifest ' + relative + ' (schema_version 1 with product, requires_marketplace, derived); no migration')
         sync_relative = 'manifests/' + name + '.sync.json'
         sync = read_template_json(source_root, sync_relative)
         files_ok = (isinstance(sync, dict) and set(sync) == SYNC_KEYS and type(sync['schema_version']) is int
@@ -68,15 +68,15 @@ def read_kinds(source_root):
                             for k, v in sync['files'].items())
                     and all(safe_relative(v) for v in sync['removed']) and len(set(sync['removed'])) == len(sync['removed']))
         if not files_ok:
-            raise Conflict(sync_relative, 'Unsupported or invalid sync file (schema_version 1 with files and removed)' + HASH_HINT, 'template_base')
+            raise failure('template_base', detail='Unsupported or invalid sync file ' + sync_relative + ' (schema_version 1 with files and removed)' + HASH_HINT)
         if set(sync['files']) & set(sync['removed']):
-            raise Conflict(sync_relative, 'A path is listed as synced file and as removed: '
-                           + ', '.join(sorted(set(sync['files']) & set(sync['removed']))) + HASH_HINT, 'template_base')
+            raise failure('template_base', detail='A path is listed as synced file and as removed: '
+                       + ', '.join(sorted(set(sync['files']) & set(sync['removed']))) + HASH_HINT)
         kinds[name] = {'base': 'templates/' + name + '/sync', 'product': data['product'], 'requires_marketplace': data['requires_marketplace'],
                        'files': {k: dict(v) for k, v in sync['files'].items()}, 'removed': tuple(sync['removed']),
                        'common': tuple(sorted(sync['files'])) + tuple(sync['removed']), 'derived': tuple(data['derived'])}
     if not kinds:
-        raise Conflict('.', 'No kind manifest found under manifests/', 'template_base')
+        raise failure('template_base', detail='No kind manifest found under manifests/')
     return kinds
 
 
@@ -84,5 +84,5 @@ def read_template_json(source_root, relative):
     try:
         fsafe.check_chain(source_root, relative, 'file')
         return fsafe.strict_json((source_root / relative).read_text(encoding='utf-8'))
-    except (Conflict, ValueError, UnicodeDecodeError, OSError) as exc:
-        raise Conflict(relative, 'Invalid kind file: ' + str(getattr(exc, 'reason', exc)) + HASH_HINT, 'template_base') from exc
+    except (ValueError, UnicodeDecodeError, OSError) as exc:  # a coded failure is a ValueError
+        raise failure('template_base', detail='Invalid kind file ' + relative + ': ' + str(getattr(exc, 'facts', {}).get('detail', exc)) + HASH_HINT) from exc

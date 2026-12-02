@@ -8,7 +8,7 @@ from . import inspection
 from . import preferences
 from . import reporting
 from . import skeleton_lock
-from .constants import Conflict, WriteFailure, cause_of
+from .constants import failure, failure_of
 
 
 def ensure_plugin_dir(ctx, root, created):
@@ -19,16 +19,15 @@ def ensure_plugin_dir(ctx, root, created):
 def setup(ctx, target, requested_language=None):
     root, name, state = detection.detect_target(ctx, target, allow_unconfigured=True)
     if state == 'unconfigured':
-        raise Conflict('.', 'Configure first: the skeleton depends on the configured kind (plugin or marketplace)', 'not_configured')
+        raise failure('not_configured', detail='Configure first: the skeleton depends on the configured kind (plugin or marketplace)')
     plan = inspection.inspect(ctx, root, requested_language)  # fresh check immediately before any write; conflicts end here
     templates, files = plan['templates'], dict(plan['files'])
     preference = plan['preference']
     chosen = preference['operator_language'] or requested_language
-    created_files, created_dirs, unverified, errors, conflicts = [], [], [], [], []
+    created_files, created_dirs, unverified = [], [], []
     removed_files, removed_dirs, updated_files = [], [], []
     ignore = {'rule_present': preferences.has_rule(plan['ignore_text']), 'changed': False}
     saved = lock_changed = False
-    cause = None
     project_existed = os.path.lexists(root / '.project')
     try:
         for relative in plan['directories']:
@@ -49,7 +48,7 @@ def setup(ctx, target, requested_language=None):
                 files[relative] = 'unverified'
                 unverified.append(relative)
                 if destination.read_bytes() != data:
-                    raise WriteFailure('Copied content does not match template: ' + relative, relative, 'content_differs')
+                    raise failure('content_differs', root / relative, 'Copied content does not match template: ' + relative)
                 files[relative] = 'identical'
                 unverified.remove(relative)
             else:  # appeared between check and copy: never overwrite; re-check type, then classify
@@ -61,13 +60,13 @@ def setup(ctx, target, requested_language=None):
             fsafe.check_chain(root, relative, 'file')
             local = fsafe.read_regular(root, relative)
             if fsafe.sha256(local) != plan['lock'][relative]['local_hash']:
-                raise Conflict(relative, 'File changed since it was checked; check status again', 'stale_decision')
+                raise failure('stale_decision', relative, 'File changed since it was checked; check status again')
             data = templates[relative][0]
             mode = stat.S_IMODE(os.lstat(root / relative).st_mode)  # modes of existing files are not changed
             if not fsafe.replace_if_unchanged(root / relative, data, mode, local):
-                raise WriteFailure(relative + ' changed while updating; nothing was replaced', relative)
+                raise failure('changed_meanwhile', root / relative, relative + ' changed while updating; nothing was replaced')
             if (root / relative).read_bytes() != data:
-                raise WriteFailure('Replaced content does not match template: ' + relative, relative, 'content_differs')
+                raise failure('content_differs', root / relative, 'Replaced content does not match template: ' + relative)
             files[relative] = 'identical'
             updated_files.append(relative)
         for relative, file_state in files.items():  # content may have changed since classification
@@ -88,17 +87,14 @@ def setup(ctx, target, requested_language=None):
             if evidence:
                 ensure_plugin_dir(ctx, root, created_dirs)
             lock_changed = skeleton_lock.write_lock(ctx, root, evidence, remove=drop)
-    except Conflict as conflict:
-        conflicts.append({'path': conflict.path, 'reason': conflict.reason})
-    except (OSError, ValueError) as exc:
-        cause = cause_of(exc)
-        errors.append('Write failed: ' + str(exc) + ' (partial changes are listed under created/language/gitignore)')
+    except (OSError, ValueError) as exc:  # a coded failure is a ValueError
+        wrote = bool(created_files or created_dirs or updated_files or removed_files or ignore.get('changed') or saved or lock_changed)
+        raise failure_of(exc, wrote) from exc
     if not project_existed and os.path.isdir(root / '.project') and root / '.project' not in created_dirs:
         created_dirs.append(root / '.project')  # also when only the language helper created it
     plan = dict(plan, files=files, preference=preference)
-    answer = reporting.report(ctx, 'setup', root, name, plan, created_files, [str(Path(d).relative_to(root)) for d in created_dirs],
-                  lock_changed, ignore, saved, errors, conflicts, unverified, state, removed_files, removed_dirs, updated_files)
-    return dict(answer, cause=cause) if cause else answer
+    return reporting.report(ctx, 'setup', root, name, plan, created_files, [str(Path(d).relative_to(root)) for d in created_dirs],
+                            lock_changed, ignore, saved, unverified, state, removed_files, removed_dirs, updated_files)
 
 
 def remove_managed_file(root, relative, expected_hash, needed_dirs, done_files, done_dirs):
@@ -108,7 +104,7 @@ def remove_managed_file(root, relative, expected_hash, needed_dirs, done_files, 
     current skeleton, links or non-folders stop the cleanup. Nothing is ever deleted recursively."""
     fsafe.check_chain(root, relative, 'file')
     if fsafe.sha256(fsafe.read_regular(root, relative)) != expected_hash:
-        raise Conflict(relative, 'File changed since it was checked; check status again', 'stale_decision')
+        raise failure('stale_decision', relative, 'File changed since it was checked; check status again')
     os.unlink(root / relative)
     done_files.append(relative)
     parts = relative.split('/')[:-1]

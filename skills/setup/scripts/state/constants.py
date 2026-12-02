@@ -1,5 +1,7 @@
-"""Constants and the Conflict error of the setup state helper."""
+"""Constants and the failure helper of the setup state helper."""
 import re
+
+from runtime_context import Failure
 
 
 MANIFEST_KEYS = {'schema_version', 'product', 'requires_marketplace', 'derived'}
@@ -56,22 +58,30 @@ NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
 SHA256 = re.compile(r'[0-9a-f]{64}')
 
 
-class Conflict(Exception):
-    def __init__(self, path, reason, code=None, entries=None):
-        super().__init__(reason)
-        self.path, self.reason, self.code, self.entries = path, reason, code, entries
+def from_language_helper(exc):
+    """The failure of an error of the operator-language helper: its own code and facts; anything else is not known."""
+    code = getattr(exc, 'code', None)
+    if isinstance(code, str) and code.startswith('LANGUAGE_'):
+        return Failure(code, **getattr(exc, 'facts', {}))
+    return Failure('UNKNOWN', detail=str(exc))
 
 
-class WriteFailure(OSError):
-    """A write that stopped for a known cause; `code` words it as long as this call has written no file."""
-    def __init__(self, text, path, code='changed_meanwhile'):
-        super().__init__(text)
-        self.path, self.code = path, code
+def failure_of(exc, wrote):
+    """The failure a write phase ends with: a coded failure keeps its code and facts, anything else is not known. `changed` says
+    whether this call already wrote something ('unsure': what was written is listed nowhere), else that nothing was changed."""
+    known = exc if isinstance(exc, Failure) else from_language_helper(exc)
+    if known.code == 'UNKNOWN':
+        return Failure('UNKNOWN', **dict(known.facts, changed='unsure'))
+    return Failure(known.code, **dict(known.facts, changed='unsure' if wrote else 'none'))
 
 
-def cause_of(error):
-    """Code and path of a known cause in a failed write, for the answer; None for anything else."""
-    return {'code': error.code, 'path': error.path} if isinstance(error, WriteFailure) else None
+def failure(code, path=None, detail=''):
+    """A failure of the state helper: the message code, the full path the wording names (when it names one) and the technical
+    detail, which is never part of the message."""
+    facts = {'detail': detail} if detail else {}
+    if path is not None:
+        facts['path'] = str(path)
+    return Failure(code, **facts)
 
 
 LOCK_VERSION = 2

@@ -55,5 +55,6 @@ verify = bind('verify')
 
 def said(error, language='en'):
     """The finished message a person would read for a failure (what the tests of wording compare)."""
-    from state import messages
-    return messages.explain('setup', error, language, context=CTX)['message']
+    import messages_base
+    failure = error if isinstance(error, messages_base.Failure) else messages_base.Failure('UNKNOWN')
+    return messages_base.failure_message(CTX.texts, failure, language, CTX.plugin, 'setup')

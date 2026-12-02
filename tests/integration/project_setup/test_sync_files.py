@@ -14,13 +14,16 @@ class SyncFileTests(unittest.TestCase):
 
     def blocked(self, *fragments):
         before = tree(self.p)
-        for operation in ('status', 'setup'):
-            code, data, _ = self.box.call(operation)
-            self.assertEqual((1, False, 'stop'), (code, data['ok'], data['next']), operation)
-            conflict = data['conflicts'][0]
-            self.assertEqual('template_base', conflict.get('code'), conflict)
-            for fragment in fragments:
-                self.assertIn(fragment, conflict['reason'] + conflict['path'])
+        code, data, _ = self.box.call('status')  # a read reports the conflict as its result, with the finished message
+        self.assertEqual((1, False, 'stop'), (code, data['ok'], data['next']))
+        conflict = data['conflicts'][0]
+        self.assertEqual('template_base', conflict.get('code'), conflict)
+        for fragment in fragments:
+            self.assertIn(fragment, conflict['reason'] + conflict['path'])
+        code, out, err = self.box.fails('setup')  # an operation that writes prints the same message and nothing else
+        self.assertEqual((1, ''), (code, out))
+        self.assertEqual(data['message'] + '\n', err)
+        self.assertIn('Es wurde nichts geändert.', err)
         self.assertEqual(before, tree(self.p))  # nothing was written
 
     def test_changed_source_bytes_are_a_conflict_that_points_at_the_build_command(self):

@@ -162,47 +162,81 @@ class _Parser(argparse.ArgumentParser):
 
 
 def language_in(argv):
-    """The message language named by --language in an argument list, before the arguments are parsed."""
+    """The message language named by --message-language in an argument list, before the arguments are parsed."""
     for index, item in enumerate(argv[:-1]):
-        if item == '--language':
+        if item == '--message-language':
             return pick_language(argv[index + 1])
     return DEFAULT_LANGUAGE
 
 
-def run(skill, argv, plugin, out, err, configure, body, texts):
+def _flag(value):
+    return value is True or value in ('True', 'true', '1')
+
+
+def failure_message(texts, failure, language, plugin, skill, changed=None):
+    """The finished message of a Failure. Its facts may carry `changed` (what was already changed: `none`, `unsure` or a key of
+    the plugin's own section `changed`; the call may name it too), `stopped` and `unsure`; every other fact is for the wording.
+    A cause that is not known says that it is not known whether anything changed unless the call knows better."""
+    facts = dict(failure.facts)
+    changed = facts.pop('changed', None) or changed
+    stopped, unsure = _flag(facts.pop('stopped', None)), _flag(facts.pop('unsure', None))
+    sentence = None
+    if changed not in (None, 'none', 'unsure'):
+        try:
+            sentence = texts.section('changed', pick_language(language))[changed]
+        except (TextsError, KeyError, TypeError):
+            sentence = None  # render_failure words the rest
+    known = changed == 'none' or sentence is not None
+    return render_failure(texts, failure.code, language, plugin, skill, changed=sentence, stopped=stopped,
+                          unsure=unsure or changed == 'unsure' or (failure.code == 'UNKNOWN' and not known), **facts)
+
+
+def run(skill, argv, plugin, out, err, configure, body, texts, saved_language=None):
     """The command frame every skill script uses: parse the arguments (a bad call is ARGS_INVALID), run
-    body(args, language, out) and print a failure as its finished message on `err`. Returns the exit status (0 or 1).
+    body(args, language, out) and print a failure as its finished message on `err`. Returns the exit status (0 or 1; 1 also
+    when body returns something true, for a check that answers with its findings as a result).
+    The message language is --message-language, else what `saved_language(args)` returns (the operator language saved in
+    the project), else English. A call may name what it already changed with an option `changed` of its own (configure adds it).
     Anything that is not a Failure is reported as not known; no raw error text or traceback reaches the person."""
-    language = language_in(argv)
+    language, args = language_in(argv), None
     try:
         parser = _Parser(prog=skill, add_help=False)
-        parser.add_argument('--language')
+        parser.add_argument('--message-language')
         configure(parser)
+        for action in parser._actions:  # the option stands before or after a subcommand
+            if isinstance(action, argparse._SubParsersAction):
+                for subparser in action.choices.values():
+                    subparser.add_argument('--message-language', default=argparse.SUPPRESS)
         args = parser.parse_args(argv)
-        language = pick_language(args.language)
-        body(args, language, out)
-        return 0
+        if args.message_language:
+            language = pick_language(args.message_language)
+        elif saved_language is not None:
+            try:
+                language = pick_language(saved_language(args))
+            except Exception:
+                language = DEFAULT_LANGUAGE
+        return 1 if body(args, language, out) else 0  # a check with findings answers with its result and returns 1
     except Failure as failure:
-        code, facts = failure.code, failure.facts
+        raised = failure
     except Exception:
-        code, facts = 'UNKNOWN', {}
-    err.write(render_failure(texts, code, language, plugin, skill, **facts) + '\n')
+        raised = Failure('UNKNOWN')
+    err.write(failure_message(texts, raised, language, plugin, skill, getattr(args, 'changed', None)) + '\n')
     return 1
 
 
 def main(argv, out, err, texts, plugin):
     """The finished "cause not known" message for a failure no script reported (a command of the host failed):
-    python3 -B messages_base.py --skill <skill> [--language <tag>]. The model writes it unchanged."""
+    python3 -B messages_base.py --skill <skill> [--message-language <tag>]. The model writes it unchanged."""
     language = language_in(argv)
     try:
         parser = _Parser(prog='messages_base', add_help=False)
         parser.add_argument('--skill', required=True)
-        parser.add_argument('--language')
+        parser.add_argument('--message-language')
         args = parser.parse_args(argv)
     except Failure as failure:
         err.write(render_failure(texts, failure.code, language, plugin, None) + '\n')
         return 1
-    language = pick_language(args.language)
+    language = pick_language(args.message_language)
     out.write(render_failure(texts, 'UNKNOWN', language, plugin, args.skill, unsure=True) + '\n')
     return 0
 

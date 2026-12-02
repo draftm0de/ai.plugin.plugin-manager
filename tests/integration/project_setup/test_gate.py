@@ -72,8 +72,10 @@ class GateTests(SyncBase):
             shapes.add(re.sub(r'\(.*?\)', '(...)', data['message']).replace(action, '<action>'))
         self.assertEqual(1, len(shapes))
         self.assertIn('\n\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first.', data['message'])
-        self.assertEqual(2, self.box.call('gate', '--action', 'verify')[0])  # only gated skills are known
-        self.assertEqual(2, self.box.call('gate')[0])  # a message always names the action
+        for call in (('gate', '--action', 'verify'), ('gate',)):  # only gated skills are known; a message always names the action
+            code, out, err = self.box.fails(*call)
+            self.assertEqual((1, ''), (code, out))
+            self.assertIn('the call is incomplete or contains an unknown option', err)
 
     def test_the_message_comes_in_the_requested_language_else_the_saved_one_else_english(self):  # R26
         code, data, _ = self.box.call('gate', '--action', 'docs', '--message-language', 'de')

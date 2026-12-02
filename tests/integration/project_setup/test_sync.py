@@ -13,6 +13,7 @@ from unittest import mock
 
 from tests.support.workflow_fixture import WorkflowFixture  # puts the Manager scripts on sys.path
 from tests.support import project_setup_fixture as fx
+from runtime_context import Failure
 from tests.support.project_setup_fixture import (ALPHA, BETA, DELTA, FICTIONAL, GAMMA, LOCK, ZETA, FictionalSandbox,
                                                  digest, tree)
 
@@ -239,22 +240,25 @@ class StaleAndErrorTests(SyncBase):
         shown = self.status()['sync']['decisions'][0]
         self.deviate(b'changed after the question was shown')
         before = tree(self.p)
-        code, data, _ = self.box.call('sync', '--decision', 'adopt', '--path', TARGET,
-                                      '--source-hash', shown['source_hash'], '--local-hash', shown['local_hash'])
-        self.assertEqual((1, 'stale_decision', 'stop'), (code, data['conflicts'][0]['code'], data['next']))
+        code, out, err = self.box.fails('sync', '--decision', 'adopt', '--path', TARGET,
+                                        '--source-hash', shown['source_hash'], '--local-hash', shown['local_hash'], '--message-language', 'en')
+        self.assertEqual((1, ''), (code, out))
+        self.assertIn('because the file ' + TARGET + ' changed after the question was asked. Nothing was changed.', err)
         self.assertEqual(before, tree(self.p))
 
     def test_no_open_decision_unknown_path_and_bad_hash_are_rejected(self):
         self.setup_all()
         before = tree(self.p)
         h = digest(ALPHA)
-        for path, source, local, code in ((TARGET, h, h, 'no_decision'), ('README.md', h, h, 'unknown_path'), (TARGET, 'x', h, 'invalid_hash')):
-            c, data, _ = self.box.call('sync', '--decision', 'adopt', '--path', path, '--source-hash', source, '--local-hash', local)
-            self.assertEqual((1, code), (c, data['conflicts'][0]['code']))
+        for path, source, local, wording in ((TARGET, h, h, 'there is no open question for the file ' + TARGET), ('README.md', h, h, 'the call is incomplete or contains an unknown option'),
+                                             (TARGET, 'x', h, 'the call is incomplete or contains an unknown option')):
+            c, out, err = self.box.fails('sync', '--decision', 'adopt', '--path', path, '--source-hash', source, '--local-hash', local, '--message-language', 'en')
+            self.assertEqual((1, ''), (c, out))
+            self.assertIn(wording, err)
             self.assertEqual(before, tree(self.p))
         self.deviate(); self.decide('keep')
-        c, data, _ = self.box.call('sync', '--decision', 'keep', '--path', TARGET, '--source-hash', h, '--local-hash', digest(b'my version'))
-        self.assertEqual('no_decision', data['conflicts'][0]['code'])  # accepted deviation: nothing open (taking it back: R45)
+        c, out, err = self.box.fails('sync', '--decision', 'keep', '--path', TARGET, '--source-hash', h, '--local-hash', digest(b'my version'), '--message-language', 'en')
+        self.assertIn('there is no open question for the file ' + TARGET, err)  # accepted deviation: nothing open (taking it back: R45)
         self.assertEqual(b'my version', (self.p / TARGET).read_bytes())
 
     def test_old_or_damaged_lock_is_rejected_unchanged_for_every_operation(self):
@@ -266,12 +270,15 @@ class StaleAndErrorTests(SyncBase):
             before = tree(self.p)
             for args in (('status',), ('setup',), ('sync', '--decision', 'adopt', '--path', TARGET,
                                                   '--source-hash', shown['source_hash'], '--local-hash', shown['local_hash'])):
-                code, data, _ = self.box.call(*args)
-                self.assertEqual((1, 'stop'), (code, data['next']), (text, args))
+                code, data, _ = self.box.call(*args) if args == ('status',) else self.box.fails(*args)
+                if args == ('status',):  # a read answers with the conflict as its result, the others print the message only
+                    self.assertEqual((1, 'stop'), (code, data['next']), (text, args))
+                else:
+                    self.assertEqual((1, ''), (code, data), (text, args))
                 self.assertEqual(before, tree(self.p))
         (self.p / LOCK).write_text('{"schema_version": 1, "files": {}}')
         conflict = self.box.call('status')[1]['conflicts'][0]
-        self.assertEqual('lock_format', conflict['code'])
+        self.assertEqual('unsupported_format', conflict['code'])
         self.assertIn('no migration', conflict['reason'])
 
     def test_symlink_target_is_a_conflict_before_adopt(self):
@@ -289,8 +296,9 @@ class StaleAndErrorTests(SyncBase):
         ps = fx.load_state(**self.box.ctx_args)
         item = self.status()['sync']['decisions'][0]
         with mock.patch.object(ps.skeleton_lock, 'write_lock', side_effect=OSError('disk full')):
-            data = ps.sync(str(self.p), 'adopt', TARGET, item['source_hash'], item['local_hash'])
-        self.assertEqual((False, True, False, 'stop'), (data['ok'], data['changed']['file'], data['changed']['lock'], data['next']))
+            with self.assertRaises(Failure) as caught:
+                ps.sync(str(self.p), 'adopt', TARGET, item['source_hash'], item['local_hash'])
+        self.assertEqual(('UNKNOWN', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))  # a file was replaced, the lock was not written
         self.assertEqual(ALPHA, (self.p / TARGET).read_bytes())
         self.assertEqual(entry(ALPHA), self.lock()['files'][TARGET])  # lock untouched by the failed write
         self.assertEqual('ready', self.status()['next'])  # the file is identical again and its earlier pair still fits
@@ -307,9 +315,9 @@ class ReportShapeTests(SyncBase):
         for operation in ('setup', 'sync'):
             before = tree(self.p)
             args = ('--decision', 'keep', '--path', 'delta.md', '--source-hash', 'a' * 64, '--local-hash', 'b' * 64) if operation == 'sync' else ()
-            code, data, _ = self.box.call(operation, *args)
-            self.assertEqual((1, False, 'stop', 'not_configured'), (code, data['ok'], data['next'], data['conflicts'][0]['code']), operation)
-            self.assertIn('Configure first', data['conflicts'][0]['reason'])
+            code, out, err = self.box.fails(operation, *args, '--message-language', 'en')
+            self.assertEqual((1, ''), (code, out), operation)
+            self.assertIn('because this folder is not configured yet', err)
             self.assertEqual(before, tree(self.p), operation)
         status = self.status()
         self.assertEqual(('unconfigured', False, False, [], False), (status['state'], status['plugin_configured'], status['matches_template'],

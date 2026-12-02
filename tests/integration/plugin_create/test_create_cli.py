@@ -1,4 +1,5 @@
 """R22: the generator CLI has the uniform operations `create --kind marketplace|plugin` and `associate`."""
+import argparse
 import json
 import subprocess
 import sys
@@ -21,14 +22,15 @@ class UniformOperationTests(WorkflowFixture, unittest.TestCase):
         for name in ('marketplace-create', 'plugin-create', 'configure'):
             with self.subTest(name=name):
                 result = self.cli(name, '--root', str(self.plugin))
-                self.assertEqual(2, result.returncode)
-                self.assertIn('invalid choice', result.stderr)
+                self.assertEqual(1, result.returncode)
+                self.assertIn('The setup action could not be completed, because the call is incomplete or contains an unknown option', result.stderr)
+                self.assertNotIn('usage:', result.stderr)
         self.assertEqual(before, self.snapshot())
 
     def test_create_needs_a_known_kind(self):
         for args in ((), ('--kind', 'website')):
             with self.subTest(args=args):
-                self.assertEqual(2, self.cli('create', *args, '--root', str(self.plugin)).returncode)
+                self.assertEqual(1, self.cli('create', *args, '--root', str(self.plugin)).returncode)
 
     def test_arguments_of_the_other_kind_are_invalid_calls_before_any_write(self):
         before = self.snapshot()
@@ -44,7 +46,8 @@ class UniformOperationTests(WorkflowFixture, unittest.TestCase):
         for label, args in cases.items():
             with self.subTest(label):
                 result = self.cli(*args)
-                self.assertEqual(2, result.returncode, result.stderr)
+                self.assertEqual(1, result.returncode, result.stderr)
+                self.assertIn('the call is incomplete or contains an unknown option', result.stderr)
         self.assertEqual(before, self.snapshot())
 
     def test_create_marketplace_reports_its_own_action(self):
@@ -71,9 +74,9 @@ class UniformOperationTests(WorkflowFixture, unittest.TestCase):
             self.assertFalse(hasattr(flow, name), name)
 
     def test_help_lists_exactly_the_known_commands(self):
-        result = self.cli('--help')
-        self.assertEqual(0, result.returncode)
-        self.assertIn('{create,associate}', result.stdout)  # R22
+        parser = argparse.ArgumentParser()
+        flow.add_arguments(parser)
+        self.assertEqual({'create', 'associate'}, set(parser._subparsers._group_actions[0].choices))  # R22
 
 
 if __name__ == '__main__':

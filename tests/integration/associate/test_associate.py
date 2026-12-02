@@ -228,7 +228,8 @@ class AssociateTests(AssociateBase):
         self.assertEqual(('associate', False), (json.loads(run.stdout)['action'], json.loads(run.stdout)['published']))
         old = subprocess.run([sys.executable, '-B', script, 'configure', '--root', str(self.plugin), '--marketplace', str(second)],
                              capture_output=True, text=True)
-        self.assertEqual(2, old.returncode)  # the former operation is gone, no alias
+        self.assertEqual(1, old.returncode)  # the former operation is gone, no alias
+        self.assertIn('the call is incomplete or contains an unknown option', old.stderr)
         self.assertFalse(hasattr(flow, 'configure'))
 
 if __name__ == '__main__':

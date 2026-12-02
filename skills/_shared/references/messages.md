@@ -58,9 +58,11 @@ The wording of every known cause, in both languages, is data in `../messages/` (
 Manager's own, one file per language, R26); the layout comes from the managed `../scripts/messages_base.py`. Scripts
 raise a failure with a code; the command prints the finished message. You write that message unchanged, you never compose, translate, shorten or extend it.
 
-- A helper answer (setup state helper) carries the finished text in `message`.
-- A command line (`workflows.py`, `modify.py`, `prerequisites.py`, `documentation.py`) prints it on stderr. The line `[Technical details, only when the
-  person asks: ...]` after it is not part of the message; show it only when the person asks.
+- Every command of the Manager (`setup_state.py`, `workflows.py`, `modify.py`, `prerequisites.py`, `documentation.py`, `plugin_audit.py`,
+  `standards_check.py`) prints a failure as the finished message on stderr and ends with exit 1; stdout stays empty. Nothing else
+  is printed after it and nothing is shown only when the person asks. An invalid call ends the same way.
+- Two answers carry the finished text in `message` in the same layout: the closed gate and a conflict of `status`
+  (`state: conflict`, exit 1). A check with findings (`verify`) answers with its result and exit 1; that is no failure.
 - Pass `--message-language <language of the person's text>` where the command accepts it; without the option the
   saved operator language counts, else English. Pass `--changed language` when the language was saved before the
   call.
@@ -71,10 +73,10 @@ raise a failure with a code; the command prints the finished message. You write 
 
 A failure without a message code gets the "cause not known" message from the same module; do not guess:
 
-- When a command ends without a finished message (an error of the host, a crash), run
-  `python3 -B "../../setup/scripts/setup_state.py" explain --action <skill> --message-language <language> --error "<raw text>"`
-  and write the `message` it prints unchanged. It says the cause is not known and offers `verify` and a repeat.
-- When the host offers a structured question tool, ask one question: "Show technical details?" with the answers
+- When a command ends without a finished message (an error of the host: a command is missing or cannot start), run
+  `python3 -B "../scripts/messages_base.py" --skill <skill> --message-language <language>`
+  and write the text it prints unchanged. It says the cause is not known and offers `verify` and a repeat.
+- Only for such a failure of the host, when the host offers a structured question tool, ask one question: "Show technical details?" with the answers
   "Show technical details" and "No, thanks" (German: "Technische Details anzeigen" and "Nein, danke"). On yes,
   show the raw error text once in a code block under the heading "Technical details"; on no, end.
 - Never invent a cause, never run a repair command, never retry silently.

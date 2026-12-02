@@ -3,7 +3,7 @@ from . import fsafe
 from . import preferences
 from . import skeleton_lock
 from . import template_sources
-from .constants import Conflict, LANGUAGE_PATH
+from .constants import failure, from_language_helper
 
 
 def kept_files(ctx, root, plan):
@@ -14,22 +14,22 @@ def kept_files(ctx, root, plan):
 
 
 def inspect(ctx, root, requested_language):
-    """Read-only plan; raises Conflict before any write could happen."""
+    """Read-only plan; raises a failure before any write could happen."""
     language = preferences.load_language_helper(ctx)
     if requested_language is not None:
         try:
             language.validate_language(requested_language)
         except ValueError as exc:
-            raise Conflict(LANGUAGE_PATH, str(exc), getattr(exc, 'code', None)) from exc
+            raise from_language_helper(exc) from exc
     templates = template_sources.load_templates(ctx)
     fsafe.check_chain(root, '.project', 'dir')
     try:
         preference = language.preference(root)
     except (ValueError, OSError) as exc:  # includes corrupt JSON (JSONDecodeError)
-        raise Conflict(LANGUAGE_PATH, str(exc), getattr(exc, 'code', None)) from exc
+        raise from_language_helper(exc) from exc
     if requested_language and preference['operator_language'] not in (None, requested_language):
-        raise Conflict(LANGUAGE_PATH, 'Operator language is already ' + preference['operator_language']
-                       + '; changing it is not part of setup', 'language_differs')
+        raise failure('language_differs', detail='Operator language is already ' + preference['operator_language']
+                   + '; changing it is not part of setup')
     lock, lock_exists, _ = skeleton_lock.read_lock(ctx, root)
     ignore_text = preferences.read_ignore(root)
     files, directories, decisions, updates = {}, [], [], []

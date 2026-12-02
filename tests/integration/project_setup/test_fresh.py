@@ -5,6 +5,7 @@ import unittest
 
 from tests.support.workflow_fixture import WorkflowFixture  # puts the Manager scripts on sys.path
 from tests.support import project_setup_fixture as fx
+from runtime_context import Failure
 from tests.support.project_setup_fixture import FILES, LOCK, Sandbox, tree
 
 RULE = '/.project/operator.json'
@@ -74,16 +75,21 @@ class DispatchTests(FreshBase):
                     shutil.rmtree(path) if path.is_dir() else path.unlink(missing_ok=True)
                 build()
                 before = tree(self.p)
-                for operation, extra in (('status', ()), ('setup', ()), ('language', ('--language', 'de'))):
-                    code, data, _ = self.call(operation, *extra)
-                    self.assertEqual((1, 'conflict', 'stop'), (code, data['state'], data['next']), (build.__name__, operation))
-                    self.assertEqual(before, tree(self.p))
+                code, data, _ = self.call('status')  # a read answers with the conflict, the operations that write print its message
+                self.assertEqual((1, 'conflict', 'stop'), (code, data['state'], data['next']), build.__name__)
+                for operation, extra in (('setup', ()), ('language', ('--language', 'de'))):
+                    code, out, err = self.box.fails(operation, *extra)
+                    self.assertEqual((1, ''), (code, out), (build.__name__, operation))
+                    self.assertTrue(err.startswith('The setup action could not be completed, because '), (build.__name__, operation, err))
+                    self.assertNotIn('\n\n\n', err)
+                self.assertEqual(before, tree(self.p))
         # the occupied-folder case also names the entries
         for child in list(self.p.iterdir()):
             shutil.rmtree(child) if child.is_dir() and not child.is_symlink() else child.unlink()
         foreign_top()
         conflict = self.call('status')[1]['conflicts'][0]
-        self.assertEqual(('not_fresh', ['README.md', 'src']), (conflict['code'], conflict['entries']))
+        self.assertEqual('other_content', conflict['code'])
+        self.assertIn('README.md, src', conflict['reason'])  # the entries stay in the detail of the answer
 
 
 class LanguageStepTests(FreshBase):
@@ -127,7 +133,7 @@ class GuidedConfigurationTests(WorkflowFixture, unittest.TestCase):
         self.assertTrue(self.ps.language_only(str(self.plugin), 'de')['ok'])
         self.assertEqual('configure', self.ps.status(str(self.plugin))['next'])
         for operation in (lambda: self.ps.setup(str(self.plugin)),):
-            with self.assertRaises(self.ps.Conflict) as caught:
+            with self.assertRaises(Failure) as caught:
                 operation()
             self.assertEqual('not_configured', caught.exception.code)
 
@@ -159,9 +165,9 @@ class GuidedConfigurationTests(WorkflowFixture, unittest.TestCase):
         self.prepare()
         (self.plugin / 'scripts').mkdir()
         (self.plugin / 'scripts/plugin.py').write_bytes(b'my own version')
-        with self.assertRaises(self.ps.Conflict) as caught:
+        with self.assertRaises(Failure) as caught:
             self.ps.status(str(self.plugin))
-        self.assertEqual('not_fresh', caught.exception.code)
+        self.assertEqual('other_content', caught.exception.code)
 
     def test_generator_license_rules_still_apply(self):
         self.prepare()
@@ -174,6 +180,6 @@ class GuidedConfigurationTests(WorkflowFixture, unittest.TestCase):
 
     def test_foreign_content_blocks_before_configuration_is_offered(self):
         (self.plugin / 'README.md').write_text('existing project')
-        with self.assertRaises(self.ps.Conflict) as caught:
+        with self.assertRaises(Failure) as caught:
             self.ps.status(str(self.plugin))
-        self.assertEqual('not_fresh', caught.exception.code)
+        self.assertEqual('other_content', caught.exception.code)

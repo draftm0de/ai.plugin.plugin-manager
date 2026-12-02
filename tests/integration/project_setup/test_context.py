@@ -36,11 +36,13 @@ class ContextTests(unittest.TestCase):
     def test_context_rejects_an_invalid_plugin_and_unusable_parent_data(self):
         loaded = fx.load_state()
         package = loaded.package
-        with self.assertRaises(package.Conflict):
+        from runtime_context import Failure
+        with self.assertRaises(Failure) as invalid:
             package.Context(loaded.shared, 'Not A Name')
+        self.assertEqual('ARGS_INVALID', invalid.exception.code)
         with tempfile.TemporaryDirectory() as empty:
             import runtime_context
-            with self.assertRaises(package.Conflict) as caught:
+            with self.assertRaises(Failure) as caught:
                 package.Context(runtime_context.resolve(fx.HELPER, data=empty), fx.PLUGIN)
             self.assertEqual('template_base', caught.exception.code)
 
@@ -67,7 +69,8 @@ class ShippedCommandLineTests(unittest.TestCase):
     def test_there_is_no_option_for_the_data_root(self):
         with tempfile.TemporaryDirectory() as folder:
             result = self.run_entry('status', '--target', folder, '--plugin', 'plugin-manager', '--source-root', folder)
-        self.assertEqual(2, result.returncode)  # unknown option: argparse rejects it before any work
+        self.assertEqual(1, result.returncode)  # unknown option: the finished message of an invalid call, before any work
+        self.assertIn('the call is incomplete or contains an unknown option', result.stderr)
 
 
 if __name__ == '__main__':

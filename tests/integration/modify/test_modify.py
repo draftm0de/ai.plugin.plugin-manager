@@ -172,7 +172,9 @@ class ModifyCommandLineTests(ModifyBase):
         self.assertEqual(before, snapshot(self.plugin, self.market))
 
     def test_no_value_is_an_invalid_call(self):
-        self.assertEqual(2, self.run_cli('--root', str(self.plugin)).returncode)
+        result = self.run_cli('--root', str(self.plugin))
+        self.assertEqual(1, result.returncode)
+        self.assertIn('the call is incomplete or contains an unknown option', result.stderr)
 
 
 if __name__ == '__main__':

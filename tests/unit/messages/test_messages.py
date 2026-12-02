@@ -39,43 +39,32 @@ class MessagesTests(unittest.TestCase):
                 self.assertIsNone(FORBIDDEN.search(text), (code, lang, text))
                 self.assertNotRegex(text, r'^(Why|Warum|Solution|L[öo]sung)', code)
 
-    def test_only_a_known_code_is_a_known_cause_everything_else_says_so_and_keeps_the_detail(self):
-        known = self.messages.explain('docs', self.messages.Failure('no_origin', path='/x'), 'en')
-        self.assertTrue(known['known'])
-        self.assertIn('has no GitHub address yet', known['message'])
-        for error in (RuntimeError('internal failure code 17'), ValueError('free text'), self.messages.Conflict if hasattr(self.messages, 'Conflict') else KeyError('k')):
-            said = self.messages.explain('setup', error, 'de')
-            self.assertFalse(said['known'])
-            self.assertIn('weil die Ursache nicht bekannt ist', said['message'])
-            self.assertNotIn('17', said['message'])
-        self.assertIn('internal failure code 17', self.messages.explain('setup', RuntimeError('internal failure code 17'))['detail'])
+    def test_a_known_code_is_worded_and_everything_else_says_that_the_cause_is_not_known(self):
+        from tests.support.bound import said
+        known = said(self.messages.Failure('no_origin', path='/x'), 'en')
+        self.assertIn('has no GitHub address yet', known)
+        for error in (RuntimeError('internal failure code 17'), ValueError('free text'), KeyError('k')):
+            text = said(error, 'de')
+            self.assertIn('weil die Ursache nicht bekannt ist', text)
+            self.assertIn('Ob etwas geändert wurde, ist nicht bekannt.', text)
+            self.assertNotIn('17', text)
 
-    def test_a_state_conflict_with_a_known_code_uses_the_catalogue_with_the_folder(self):
-        conflict = fx.load_state().Conflict('.', 'Folder has other content', 'not_fresh', ['a'])
-        said = self.messages.explain('setup', conflict, 'de', folder='/Users/demo/p')
-        self.assertTrue(said['known'])
-        self.assertIn('Der Ordner /Users/demo/p bereits andere Dateien enthält'.replace('Der', 'der'), said['message'])
+    def test_every_code_of_the_state_helper_has_its_wording_and_names_the_entry_in_full(self):  # R26
+        said = lambda code, language='en', changed='none', **facts: self.messages.render('setup', code, facts, language, changed)
+        for code in ('no_decision', 'stale_decision', 'template_base', 'other_content', 'unsupported_format', 'not_configured', 'link_in_path',
+                     'wrong_type', 'unreadable', 'folder_missing', 'manager_target', 'identity_differs', 'already_configured', 'not_associated',
+                     'language_differs', 'changed_meanwhile', 'content_differs', 'ARGS_INVALID'):
+            self.assertIn(code, self.texts.failures('de'), code)
+        self.assertIn('because /Users/demo/p/docs/a.md cannot be read. Nothing was changed.', said('unreadable', path='/Users/demo/p/docs/a.md'))
+        self.assertIn('because /Users/demo/p/docs/a.md does not have the expected content after it was written. Whether anything was changed is not known.',
+                      said('content_differs', changed='unsure', path='/Users/demo/p/docs/a.md'))
+        self.assertIn('because /Users/demo/p is a link or leads through one', said('link_in_path', path='/Users/demo/p'))
 
-    def test_every_conflict_code_has_its_wording_and_names_the_entry_in_full(self):  # R26
-        state = fx.load_state()
-        for code, wording in self.messages.CONFLICT_CODES.items():
-            self.assertIn(wording, self.texts.failures('de'), code)
-        said = self.messages.explain('setup', state.Conflict('docs/a.md', 'x', 'unreadable'), 'en', changed='none', folder='/Users/demo/p')
-        self.assertIn('because /Users/demo/p/docs/a.md cannot be read. Nothing was changed.', said['message'])
-        after = self.messages.explain('setup', state.Conflict('docs/a.md', 'x', 'content_differs'), 'en', changed='unsure', folder='/Users/demo/p')
-        self.assertIn('because /Users/demo/p/docs/a.md does not have the expected content after it was written. Whether anything was changed is not known.', after['message'])
-        folder = self.messages.explain('setup', state.Conflict('.', 'x', 'link_in_path'), 'en', folder='/Users/demo/p')
-        self.assertIn('because /Users/demo/p is a link or leads through one', folder['message'])
-
-    def test_the_own_texts_extend_the_base_ones_and_a_broken_language_file_is_a_known_cause(self):
+    def test_the_own_texts_extend_the_base_ones_and_a_language_failure_is_a_known_cause(self):
         base = json.loads((ROOT / 'skills/_shared/messages/base/en.json').read_text())['failures']
         self.assertLessEqual(set(base), set(self.texts.failures('en')))
-        conflict = fx.load_state().Conflict('.project/operator.json', 'LANGUAGE_FORMAT_UNSUPPORTED', 'LANGUAGE_FORMAT_UNSUPPORTED')
-        said = self.messages.explain('setup', conflict, 'en', changed='none', folder='/Users/demo/p')
-        self.assertTrue(said['known'])
-        self.assertIn('the saved language setting /Users/demo/p/.project/operator.json has a format this version does not read. Nothing was changed.', said['message'])
-        unknown = self.messages.explain('setup', RuntimeError('x'), 'en')['message']
-        self.assertIn('Whether anything was changed is not known.', unknown)
+        text = self.messages.render('setup', 'LANGUAGE_FORMAT_UNSUPPORTED', {'path': '/Users/demo/p/.project/operator.json'}, 'en', changed='none')
+        self.assertIn('the saved language setting /Users/demo/p/.project/operator.json has a format this version does not read. Nothing was changed.', text)
 
     def test_the_plugin_name_comes_from_the_context(self):  # standards/coding.md: context instead of globals
         from tests.support.bound import make_context

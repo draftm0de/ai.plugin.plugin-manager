@@ -1,8 +1,8 @@
 """Skeleton ownership evidence (skeleton.json): hash pairs and file classification."""
 import json
 from . import fsafe
-from .constants import Conflict, LOCK_VERSION, SHA256
-from .constants import WriteFailure
+from runtime_context import Failure
+from .constants import failure, LOCK_VERSION, SHA256
 
 
 def pair(source_hash, local_hash):
@@ -18,22 +18,22 @@ def read_lock(ctx, root):
     try:
         data = fsafe.strict_json(raw.decode('utf-8'))
     except (ValueError, UnicodeDecodeError) as exc:
-        raise Conflict(ctx.lock_path, 'Invalid lock file: ' + str(exc), 'lock_format') from exc
+        raise failure('unsupported_format', root / ctx.lock_path, 'Invalid lock file: ' + str(exc)) from exc
     if (not isinstance(data, dict) or set(data) != {'schema_version', 'files'}
             or type(data['schema_version']) is not int or data['schema_version'] != LOCK_VERSION
             or not isinstance(data['files'], dict)):
-        raise Conflict(ctx.lock_path, 'Unsupported lock format (only schema_version ' + str(LOCK_VERSION)
-                       + '); existing data preserved, no migration', 'lock_format')
+        raise failure('unsupported_format', root / ctx.lock_path, 'Unsupported lock format (only schema_version ' + str(LOCK_VERSION)
+                   + '); existing data preserved, no migration')
     for key, value in data['files'].items():
         try:
             fsafe.check_chain(root, key, 'file')
-        except Conflict as exc:
-            raise Conflict(ctx.lock_path, 'Unsafe lock path ' + repr(key), 'lock_format') from exc
+        except Failure as exc:
+            raise failure('unsupported_format', root / ctx.lock_path, 'Unsafe lock path ' + repr(key)) from exc
         if (not isinstance(value, dict) or set(value) != {'source_hash', 'local_hash'}
                 or not (isinstance(value['local_hash'], str) and SHA256.fullmatch(value['local_hash']))
                 or not (value['source_hash'] is None
                         or (isinstance(value['source_hash'], str) and SHA256.fullmatch(value['source_hash'])))):
-            raise Conflict(ctx.lock_path, 'Invalid lock entry for ' + key, 'lock_format')
+            raise failure('unsupported_format', root / ctx.lock_path, 'Invalid lock entry for ' + key)
     return {k: dict(v) for k, v in data['files'].items()}, True, raw
 
 
@@ -57,8 +57,8 @@ def write_lock(ctx, root, evidence, remove=()):
     for _ in range(3):
         try:
             lock, exists, expected = read_lock(ctx, root)  # parsed value and raw bytes from ONE read
-        except Conflict as conflict:
-            raise WriteFailure('Lock became invalid during setup: ' + conflict.reason, ctx.lock_path) from conflict
+        except Failure as error:
+            raise failure('changed_meanwhile', path, 'Lock became invalid during setup: ' + error.facts.get('detail', '')) from error
         merged = {k: v for k, v in lock.items() if k not in remove}
         merged.update(evidence)
         if merged == lock:
@@ -66,4 +66,4 @@ def write_lock(ctx, root, evidence, remove=()):
         body = (json.dumps({'schema_version': LOCK_VERSION, 'files': dict(sorted(merged.items()))}, indent=2) + '\n').encode()
         if fsafe.replace_if_unchanged(path, body, 0o666 & ~fsafe.current_umask(), expected):
             return True
-    raise WriteFailure('Lock file kept changing during setup; nothing was overwritten', ctx.lock_path)
+    raise failure('changed_meanwhile', path, 'Lock file kept changing during setup; nothing was overwritten')

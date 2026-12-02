@@ -79,7 +79,7 @@ class ConfigurationEvidenceTests(WorkpackageBase):
                 before = tree(self.p)
                 code, data, _ = self.status()
                 self.assertEqual((1, False, 'stop'), (code, data['ok'], data['next']))
-                self.assertIn(EVIDENCE, [c['path'] for c in data['conflicts']])
+                self.assertIn(EVIDENCE, data['conflicts'][0]['reason'])
                 self.assertEqual(before, tree(self.p))
 
     def test_schema_1_evidence_and_a_marketplace_on_a_marketplace_kind_are_unsupported(self):
@@ -93,7 +93,7 @@ class ConfigurationEvidenceTests(WorkpackageBase):
         (self.p / EVIDENCE).write_text(json.dumps(old))
         before = tree(self.p)
         code, data, _ = self.status()
-        self.assertEqual((1, 'stop', 'config_format'), (code, data['next'], data['conflicts'][0]['code']))
+        self.assertEqual((1, 'stop', 'unsupported_format'), (code, data['next'], data['conflicts'][0]['code']))
         self.assertEqual(before, tree(self.p))  # never migrated
 
     def test_corrupt_evidence_is_a_conflict_not_missing(self):
@@ -111,7 +111,7 @@ class SkeletonEvidenceTests(WorkpackageBase):
         before = tree(self.p)
         code, data, _ = self.status()
         self.assertEqual((1, 'stop'), (code, data['next']))
-        self.assertIn(OLD_LOCK, [c['path'] for c in data['conflicts']])
+        self.assertTrue(data['conflicts'][0]['path'].endswith(OLD_LOCK))
         code, data, _ = self.box.call('setup', '--plugin', PLUGIN)
         self.assertEqual(1, code)
         self.assertEqual(before, tree(self.p))

@@ -478,8 +478,8 @@
         "output": "exit status 1\nERROR: internal failure code 17 (no further details)"
       },
       {
-        "command": "python3 -B \"setup_state.py\" explain --action setup --message-language de --error \"internal failure code 17\"",
-        "output": "{\n  \"operation\": \"explain\",\n  \"ok\": true,\n  \"message\": \"Die Aktion setup konnte nicht abgeschlossen werden, weil die Ursache nicht bekannt ist (ein unerwarteter Fehler).\\n\\nBitte rufe entweder denselben Skill erneut auf (er prüft zuerst den Zustand, Wiederholen ist also sicher) oder führe `/plugin-manager:verify` für eine reine Lese-Prüfung des Ordners aus. Rufe danach /plugin-manager:setup erneut auf.\",\n  \"known\": false,\n  \"detail\": \"internal failure code 17\"\n}"
+        "command": "python3 -B \"messages_base.py\" --skill setup --message-language de",
+        "output": "Die Aktion setup konnte nicht abgeschlossen werden, weil die Ursache nicht bekannt ist (ein unerwarteter Fehler). Ob etwas geändert wurde, ist nicht bekannt.\n\nBitte rufe entweder denselben Skill erneut auf (er prüft zuerst den Zustand, Wiederholen ist also sicher) oder führe `/plugin-manager:verify` (in Codex: `$plugin-manager:verify`) für eine reine Lese-Prüfung des Ordners aus. Rufe danach /plugin-manager:setup (in Codex: $plugin-manager:setup) erneut auf."
       }
     ],
     "expect": {

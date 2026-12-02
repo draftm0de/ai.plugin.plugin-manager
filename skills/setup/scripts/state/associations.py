@@ -3,7 +3,6 @@ import os
 from pathlib import Path
 from . import evidence_files
 from . import fsafe
-from .constants import Conflict
 
 
 def resolve_association(ctx, root, artifact):
@@ -20,14 +19,14 @@ def resolve_association(ctx, root, artifact):
         if not checkout.is_dir() or fsafe.check_chain(checkout, 'marketplace.json', 'file') == 'missing':
             return 'path_invalid', value, None
         market = fsafe.strict_json(fsafe.read_regular(checkout, 'marketplace.json').decode('utf-8'))
-    except (Conflict, ValueError, UnicodeDecodeError, OSError):
+    except (ValueError, UnicodeDecodeError, OSError):
         return 'path_invalid', value, None
     if not (isinstance(market, dict) and isinstance(market.get('name'), str) and isinstance(market.get('plugins'), list)):
         return 'path_invalid', value, None
     identity = {'name': market['name']}
     try:
         plugin_repo = fsafe.strict_json(fsafe.read_regular(root, 'plugin.json').decode('utf-8')).get('repository')
-    except (Conflict, ValueError, UnicodeDecodeError, OSError, AttributeError):
+    except (ValueError, UnicodeDecodeError, OSError, AttributeError):
         plugin_repo = None
     entry = next((e for e in market['plugins'] if isinstance(e, dict) and e.get('name') == artifact), None)
     if entry is None or not isinstance(plugin_repo, str) or not isinstance(entry.get('repository'), str) \
