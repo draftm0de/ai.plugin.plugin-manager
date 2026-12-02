@@ -71,7 +71,7 @@ class SkillSetTests(unittest.TestCase):
         self.assertLess(skill.index('## Comparison (writes nothing)'), skill.index('## Resolution (writes after a yes or an answer)'))
         for needle in ('--action review', 'uncommitted changes', 'Never commit, push', 'No code or test of the target is run'):
             self.assertIn(needle, skill)
-        for needle in ('`SCOPE.md` against itself', 'try to refute every finding', 'ask once', 'one question at a time',
+        for needle in ('`SCOPE.md` against itself', '## Independent check', 'judge every finding again', 'ask once', 'one question at a time',
                        'When in doubt, a finding is open', 'only on an answer', 'Never edit a managed file',
                        '## Depth and parts', 'checked N of M confirmed requirements', 'one after another'):
             self.assertIn(needle, rules)
