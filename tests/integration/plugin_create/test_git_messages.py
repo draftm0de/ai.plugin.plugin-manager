@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.support.bound import said
 from tests.support.workflow_fixture import WorkflowFixture, flow
 
 
@@ -11,7 +12,7 @@ class GitMessageTests(WorkflowFixture, unittest.TestCase):
     def raises(self, call, *needles):
         with self.assertRaises(ValueError) as caught:
             call()
-        message = str(caught.exception)
+        message = said(caught.exception)
         for needle in needles:
             self.assertIn(needle, message)
         for raw in ('returned non-zero', 'CalledProcessError', "['git'"):
@@ -29,7 +30,7 @@ class GitMessageTests(WorkflowFixture, unittest.TestCase):
         bare = self.root / 'bare-plugin'
         bare.mkdir()
         subprocess.run(['git', 'init', '-q', str(bare)], check=True)  # a repository, but no origin
-        self.raises(lambda: flow.git_repository(bare), 'no GitHub address yet', '`git remote add origin https://github.com/<owner>/bare-plugin.git`')
+        self.raises(lambda: flow.git_repository(bare), 'no GitHub address yet', 'git remote add origin https://github.com/<owner>/bare-plugin.git')
 
     def test_a_subfolder_of_a_repository_is_not_accepted_as_the_repository(self):
         sub = self.plugin / 'nested'
@@ -38,7 +39,9 @@ class GitMessageTests(WorkflowFixture, unittest.TestCase):
 
     def test_a_non_github_address_is_explained(self):
         self.raises(lambda: flow.repository_url('https://example.com/x/y.git'), 'is not a plain GitHub address', 'https://github.com/<owner>/<name>.git')
-        self.raises(lambda: flow.repository_url(''), 'A GitHub address is needed')
+        with self.assertRaises(ValueError) as caught:
+            flow.repository_url('')
+        self.assertEqual('address_not_plain', caught.exception.code)
 
     def test_a_given_address_that_differs_from_the_origin_is_named(self):
         self.raises(lambda: flow.git_repository(self.plugin, 'https://github.com/other/place.git'), 'differs from the GitHub address of the folder')

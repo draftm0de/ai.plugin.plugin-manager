@@ -46,7 +46,7 @@ class MessagesBaseTests(unittest.TestCase):
         return folder
 
     def test_every_base_entry_has_the_layout_in_both_languages_without_technical_words(self):
-        texts = self.base.Texts()
+        texts = self.base.Texts(SHARED / 'messages')
         for code in texts.failures('en'):
             for language, headline, please, again in (('en', 'could not be completed, because', 'Please', 'Then call /demo:count (in Codex: $demo:count) again.'),
                                                       ('de', 'konnte nicht abgeschlossen werden, weil', 'Bitte', 'Rufe danach /demo:count (in Codex: $demo:count) erneut auf.')):
@@ -59,7 +59,7 @@ class MessagesBaseTests(unittest.TestCase):
                 self.assertIsNone(FORBIDDEN.search(text), (code, language, text))
 
     def test_a_code_without_a_wording_is_reported_as_not_known_and_own_texts_use_the_same_layout(self):
-        text = self.base.render_failure(self.base.Texts(), 'NO_SUCH_CODE', 'de', 'demo', 'count')
+        text = self.base.render_failure(self.base.Texts(SHARED / 'messages'), 'NO_SUCH_CODE', 'de', 'demo', 'count')
         self.assertIn('weil die Ursache nicht bekannt ist', text)
         own = self.base.Texts(self.own({'cause': {'en': 'x {path}', 'de': 'y {path}'}, 'fix': {'en': 'Please z', 'de': 'Bitte w'}}))
         self.assertIn('because x /a.', self.base.render_failure(own, 'OWN', 'en', 'demo', 'count', path='/a'))
@@ -87,15 +87,15 @@ class MessagesBaseTests(unittest.TestCase):
 
     def test_a_failure_no_script_reported_has_a_finished_text_that_claims_nothing(self):
         out, err = io.StringIO(), io.StringIO()
-        self.assertEqual(0, self.base.main(['--skill', 'count', '--language', 'de'], out, err))
+        self.assertEqual(0, self.base.main(['--skill', 'count', '--language', 'de'], out, err, self.base.Texts(SHARED / 'messages'), 'demo'))
         self.assertIn('Die Aktion count konnte nicht abgeschlossen werden, weil die Ursache nicht bekannt ist', out.getvalue())
         self.assertIn('Ob etwas geändert wurde, ist nicht bekannt.', out.getvalue())
         self.assertNotIn('Es wurde nichts geändert', out.getvalue())
-        self.assertEqual(1, self.base.main(['--language', 'en'], io.StringIO(), err))
+        self.assertEqual(1, self.base.main(['--language', 'en'], io.StringIO(), err, self.base.Texts(SHARED / 'messages'), 'demo'))
         self.assertIn('incomplete or contains an unknown option', err.getvalue())
 
     def test_a_stop_says_was_stopped_and_a_named_change_replaces_nothing_was_changed(self):
-        text = self.base.render_failure(self.base.Texts(), 'UNKNOWN', 'en', 'demo', 'count', changed='The language you chose was saved.', stopped=True)
+        text = self.base.render_failure(self.base.Texts(SHARED / 'messages'), 'UNKNOWN', 'en', 'demo', 'count', changed='The language you chose was saved.', stopped=True)
         self.assertTrue(text.startswith('The count action was stopped, because the cause is not known (an unexpected error). The language you chose was saved.'))
 
     def test_the_plugin_name_comes_from_plugin_json_never_from_a_constant(self):
@@ -123,7 +123,7 @@ class MessagesBaseTests(unittest.TestCase):
         codes = set(re.findall(r"OperatorLanguageError\('([A-Z_]+)'", (SYNC / 'operator_language.py').read_text()))
         self.assertTrue(codes)
         for language in ('de', 'en'):
-            self.assertLessEqual(codes, set(self.base.Texts().failures(language)))
+            self.assertLessEqual(codes, set(self.base.Texts(SHARED / 'messages').failures(language)))
 
     def test_the_helper_prints_a_finished_message_in_the_requested_language_and_no_raw_text(self):
         with tempfile.TemporaryDirectory() as raw:
@@ -152,7 +152,7 @@ class MessagesBaseTests(unittest.TestCase):
                                              (['--language', 'de'], 1, '', 'weil der Aufruf unvollständig ist'),
                                              (['--unknown'], 1, '', 'because the call is incomplete')):
             out, err = io.StringIO(), io.StringIO()
-            self.assertEqual(status, base.run('count', argv, 'demo', out, err, configure, body), argv)
+            self.assertEqual(status, base.run('count', argv, 'demo', out, err, configure, body, base.Texts(SHARED / 'messages')), argv)
             self.assertIn(in_out, out.getvalue())
             self.assertIn(in_err, err.getvalue())
             self.assertNotIn('raw internal text', err.getvalue())

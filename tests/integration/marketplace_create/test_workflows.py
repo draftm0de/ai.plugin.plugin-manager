@@ -13,8 +13,8 @@ from tests.support.plugin_fixture import materialize
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
 sys.path.insert(0, str(ROOT/'skills/_shared/scripts'))
-import workflows as flow
-import verify
+from tests.support.bound import workflows as flow
+from tests.support.bound import verify
 
 from tests.support.workflow_fixture import WorkflowFixture
 
@@ -29,10 +29,10 @@ class MarketplaceCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
     def test_no_embedded_new_plugins_or_automatic_init(self):
         with self.assertRaisesRegex(ValueError,'separate'):
             flow.create_plugin(self.market/'plugins/new',self.market,skeleton=True, license='deferred')
-        result=subprocess.run([sys.executable,'-B',str(flow.Locations().scripts/'workflows.py'),'init'],cwd=self.root,capture_output=True,text=True,check=False)
+        result=subprocess.run([sys.executable,'-B',str(flow.ctx.scripts/'workflows.py'),'init'],cwd=self.root,capture_output=True,text=True,check=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.root/'plugin.json').exists())
-        result=subprocess.run([sys.executable,'-B',str(flow.Locations().scripts/'plugin_audit.py'),'init','--source',str(self.source),'--output',str(self.root/'never-created')],cwd=self.root,capture_output=True,text=True,check=False)
+        result=subprocess.run([sys.executable,'-B',str(flow.ctx.scripts/'plugin_audit.py'),'init','--source',str(self.source),'--output',str(self.root/'never-created')],cwd=self.root,capture_output=True,text=True,check=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.root/'never-created').exists())
 
@@ -45,7 +45,7 @@ class MarketplaceFlowAcceptanceTests(unittest.TestCase):
         self.market = self.root/'catalog'; self.market.mkdir()
         subprocess.run(['git', 'init', '-q', str(self.market)], check=True)
         subprocess.run(['git', '-C', str(self.market), 'remote', 'add', 'origin', 'https://github.com/example/catalog.git'], check=True)
-        self.helper = flow.Locations().setup_scripts/'setup_state.py'
+        self.helper = flow.ctx.setup_scripts/'setup_state.py'
 
     def call(self, operation, *args):
         result = subprocess.run([sys.executable, '-B', '-I', str(self.helper), operation, '--target', str(self.market),
@@ -110,7 +110,7 @@ class MarketplaceFlowAcceptanceTests(unittest.TestCase):
                 self.assertTrue((self.market/'docs'/language/page).is_file(), page)
             self.assertNotIn('{{', (self.market/'docs'/language/'installation.md').read_text(encoding='utf-8'))
         sys.path.insert(0, str(ROOT/'skills/_shared/scripts'))
-        import documentation
+        from tests.support.bound import documentation
         self.assertEqual([], documentation.validate(self.market))
 
     def test_starter_readmes_have_the_expected_structure(self):

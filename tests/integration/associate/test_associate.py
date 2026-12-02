@@ -182,8 +182,9 @@ class AssociateTests(AssociateBase):
             with self.subTest(content=content):
                 (self.plugin / LOCAL).write_bytes(flow.encode(content))
                 before = snapshot(self.plugin, self.market, second)
-                with self.assertRaisesRegex(ValueError, 'has a format this version does not read'):
+                with self.assertRaises(ValueError) as caught:
                     flow.associate(self.plugin, second)
+                self.assertEqual('unsupported_format', caught.exception.code)
                 self.assertEqual(before, snapshot(self.plugin, self.market, second))
 
     def test_former_plugin_side_local_file_is_not_read_and_not_touched(self):
@@ -196,8 +197,9 @@ class AssociateTests(AssociateBase):
 
     def test_requires_the_configuration_evidence_of_a_plugin(self):
         self.create()  # created but never recorded: no config.json yet
-        with self.assertRaisesRegex(ValueError, 'is not configured yet'):
+        with self.assertRaises(ValueError) as caught:
             flow.associate(self.plugin, self.market)
+        self.assertEqual('not_configured', caught.exception.code)
         self.record()
         config = self.config()
         config['schema_version'] = 1

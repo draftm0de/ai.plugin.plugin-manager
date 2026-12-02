@@ -10,9 +10,10 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the entry file locates its own scripts folder
 import verify  # noqa: E402  (the checks as one package; puts its folder on the path)
 from common import kind_of, outcome  # noqa: E402
+from runtime_context import resolve  # noqa: E402
 
 
-def main(argv=None):
+def main(argv, ctx):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=Path.cwd(), help='Project repository root')
     parser.add_argument('--kind', choices=['auto', 'plugin', 'marketplace'], default='auto')
@@ -20,11 +21,11 @@ def main(argv=None):
 
     def check(root):
         kind = kind_of(root, args.kind)
-        verify.standards(root, kind, verify.managed_files(kind))
+        verify.standards(root, kind, verify.managed_files(kind, ctx=ctx))
     result = outcome('standards', args.source, check)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if result['valid'] else 1
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:], resolve(__file__)))

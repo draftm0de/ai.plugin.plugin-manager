@@ -193,11 +193,19 @@ class FictionalSandbox(Sandbox):
 class Loaded:
     """A fresh in-process setup state package with its Context. The public operations take the context implicitly;
     everything else (submodules for patching, Conflict, Context) is the package itself."""
-    def __init__(self, package, ctx):
-        self.package, self.ctx = package, ctx
+    def __init__(self, package, ctx, shared):
+        self.package, self.ctx, self.shared = package, ctx, shared
+
+    @property
+    def messages(self):
+        from tests.support.bound import Bound
+        return Bound(self.package.messages, self.shared)
 
     def __getattr__(self, name):
         return getattr(self.package, name)
+
+    def main(self, argv):
+        return self.package.main(argv, self.shared)
 
     def status(self, target):
         return self.package.status(self.ctx, target)
@@ -226,4 +234,6 @@ def load_state(source_root=None, manager_root=None, plugin=PLUGIN):
     sys.path.insert(0, str(SETUP_SCRIPTS))
     sys.path.insert(0, str(SHARED / 'scripts'))
     import state
-    return Loaded(state, state.Context(plugin, source_root, manager_root))
+    import runtime_context
+    shared = runtime_context.resolve(HELPER, data=source_root, manager_root=manager_root)
+    return Loaded(state, state.Context(shared, plugin), shared)

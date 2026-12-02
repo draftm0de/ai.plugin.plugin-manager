@@ -1,30 +1,26 @@
-"""The explicit context of one helper call: where the sources are, which plugin runs, its kinds and the active skeleton.
+"""The setup layer over the shared context of one helper call: the plugin that owns the evidence, its kinds and the active skeleton.
 
-Nothing here is module-global: every function that needs the context receives it as its first parameter `ctx`. Production
-creates it with the defaults (the locations of this package); tests may pass their own source root."""
+Nothing here is module-global and nothing has a default: every function that needs it receives it as its first parameter
+`ctx`, built from the shared context (runtime_context.py), which the entry file resolved once."""
 import os
 from pathlib import Path
 from . import fsafe
 from .constants import Conflict, HASH_HINT, MANIFEST_KEYS, NAME, SHA256, SKELETON_PATH, SYNC_KEYS
 
-STATE_DIR = Path(__file__).resolve().parent  # skills/setup/scripts/state
-DEFAULT_SOURCE_ROOT = STATE_DIR.parents[2] / '_shared'  # skills/_shared: manifests, templates and the operator-language helper
-DEFAULT_MANAGER_ROOT = STATE_DIR.parents[3]  # plugin root
-
-
 class Context:
-    """source_root: the data of the parent (manifests, templates); the shared scripts always come from this package's own plugin; manager_root: the Manager itself (never a target);
-    plugin: the running plugin that owns the evidence; kinds: read from source_root; the active skeleton follows the
+    """shared: the shared context (data of the parent, shared scripts, the Manager itself that is never a target, texts);
+    plugin: the running plugin that owns the evidence; kinds: read from the data; the active skeleton follows the
     kind that detect_target finds (use_kind)."""
 
-    def __init__(self, plugin, source_root=None, manager_root=None):
+    def __init__(self, shared, plugin):
         if not isinstance(plugin, str) or not NAME.fullmatch(plugin):
             raise Conflict('.', 'The running plugin needs a valid name (--plugin)', 'plugin_name')
+        self.shared = shared
         self.plugin = plugin
         self.lock_path = SKELETON_PATH.format(plugin=plugin)
-        self.source_root = Path(source_root).resolve() if source_root is not None else DEFAULT_SOURCE_ROOT
-        self.scripts_root = DEFAULT_SOURCE_ROOT / 'scripts'  # shared scripts (operator_language.py) are code, never mock data
-        self.manager_root = Path(manager_root).resolve() if manager_root is not None else DEFAULT_MANAGER_ROOT
+        self.source_root = shared.data
+        self.scripts_root = shared.scripts  # shared scripts (operator_language.py) are code, never mock data
+        self.manager_root = shared.manager_root
         self.kinds = read_kinds(self.source_root)
         self.use_kind(None)
 

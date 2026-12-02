@@ -6,6 +6,7 @@ import subprocess
 import sys
 import unittest
 
+from tests.support.bound import Bound
 from tests.support.workflow_fixture import WorkflowFixture, flow, ROOT
 
 MODIFY = ROOT / 'skills/modify/scripts/modify.py'
@@ -14,7 +15,7 @@ LOCAL = '.project/plugins/plugin-manager/local.json'
 
 
 def load_modify():
-    return flow.module(MODIFY, 'modify_under_test')
+    return Bound(flow.module(MODIFY, 'modify_under_test'), flow.ctx)
 
 
 def snapshot(*roots):
@@ -36,8 +37,8 @@ class ModifyBase(WorkflowFixture, unittest.TestCase):
         return next(e for e in data(self.market / 'marketplace.json')['plugins'] if e.get('name') == name)
 
     def record_market(self):
-        helper = flow.state_helper()
-        result = helper.record(helper.Context('plugin-manager'), str(self.market), 'marketplace', 'fictional-market')
+        helper = flow.state_helper(flow.ctx)
+        result = helper.record(helper.Context(flow.ctx, 'plugin-manager'), str(self.market), 'marketplace', 'fictional-market')
         self.assertTrue(result['ok'], result)
 
 
@@ -116,8 +117,9 @@ class PluginModifyTests(ModifyBase):
 
     def test_an_unconfigured_workpackage_is_refused(self):
         other = self.repo('other-plugin')
-        with self.assertRaisesRegex(ValueError, 'is not configured yet'):
+        with self.assertRaises(ValueError) as caught:
             self.modify.modify(other, description='No evidence yet')
+        self.assertEqual('not_configured', caught.exception.code)
 
 
 class MarketplaceModifyTests(ModifyBase):

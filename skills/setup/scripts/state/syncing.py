@@ -74,7 +74,7 @@ def sync(ctx, target, decision, relative, expected_source, expected_local):
             'recorded': evidence if lock_changed else None,
             'result_message': None if failed else messages.write_result(
                 updated=[relative] if decision == 'adopt' and file_changed else (), removed=removed_files,
-                language=messages.language_for(root)),
+                language=messages.language_for(root), context=ctx.shared),
             'removed': {'files': removed_files, 'directories': removed_dirs},
             'created': {'files': [], 'directories': [str(d.relative_to(root)) for d in created_dirs]},
             'next': 'stop' if failed else 'status', 'target_code_executed': False}

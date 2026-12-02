@@ -10,6 +10,8 @@ ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_f
 SPEC = importlib.util.spec_from_file_location('documentation', ROOT / 'skills/_shared/scripts/documentation.py')
 doc = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(doc)
+from tests.support.bound import Bound, CTX  # noqa: E402
+doc = Bound(doc, CTX)
 
 
 class DocumentationTests(unittest.TestCase):

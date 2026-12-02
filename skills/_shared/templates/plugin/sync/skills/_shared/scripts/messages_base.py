@@ -59,11 +59,11 @@ class TextsError(ValueError):
 
 
 class Texts:
-    """The message texts of one plugin: the context every message is built from. Without a folder it is the folder of
-    this plugin (the default context); code callers, tests included, pass another one. Reads only."""
+    """The message texts of one plugin: the context every message is built from. The folder is always given: the entry
+    file of a command line locates it, code callers, tests included, pass their own. Reads only."""
 
-    def __init__(self, folder=None):
-        self.folder = Path(folder) if folder is not None else Path(__file__).resolve().parents[1] / 'messages'
+    def __init__(self, folder):
+        self.folder = Path(folder)
 
     def _read(self, relative, required=True):
         path = self.folder / relative
@@ -169,11 +169,10 @@ def language_in(argv):
     return DEFAULT_LANGUAGE
 
 
-def run(skill, argv, plugin, out, err, configure, body, texts=None):
+def run(skill, argv, plugin, out, err, configure, body, texts):
     """The command frame every skill script uses: parse the arguments (a bad call is ARGS_INVALID), run
     body(args, language, out) and print a failure as its finished message on `err`. Returns the exit status (0 or 1).
     Anything that is not a Failure is reported as not known; no raw error text or traceback reaches the person."""
-    texts = texts or Texts()
     language = language_in(argv)
     try:
         parser = _Parser(prog=skill, add_help=False)
@@ -191,14 +190,10 @@ def run(skill, argv, plugin, out, err, configure, body, texts=None):
     return 1
 
 
-def main(argv=None, out=None, err=None, texts=None):
+def main(argv, out, err, texts, plugin):
     """The finished "cause not known" message for a failure no script reported (a command of the host failed):
     python3 -B messages_base.py --skill <skill> [--language <tag>]. The model writes it unchanged."""
-    argv = sys.argv[1:] if argv is None else argv
-    texts = texts or Texts()
-    out = out or sys.stdout
-    err = err or sys.stderr
-    plugin, language = plugin_name_from(__file__), language_in(argv)
+    language = language_in(argv)
     try:
         parser = _Parser(prog='messages_base', add_help=False)
         parser.add_argument('--skill', required=True)
@@ -213,4 +208,5 @@ def main(argv=None, out=None, err=None, texts=None):
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    here = Path(__file__).resolve()  # the entry file locates its own texts and the plugin it belongs to
+    sys.exit(main(sys.argv[1:], sys.stdout, sys.stderr, Texts(here.parents[1] / 'messages'), plugin_name_from(here)))

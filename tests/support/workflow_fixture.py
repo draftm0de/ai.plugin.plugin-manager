@@ -13,8 +13,8 @@ from tests.support.plugin_fixture import materialize
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
 sys.path.insert(0, str(ROOT/'skills/_shared/scripts'))
-import workflows as flow
-import verify
+from tests.support.bound import workflows as flow
+from tests.support.bound import verify
 
 class WorkflowFixture:
     def setUp(self):
@@ -42,8 +42,8 @@ class WorkflowFixture:
     def record(self, root=None):
         """Configuration evidence (schema 2) of the central entry, written only after a passed creation (record)."""
         root = root or self.plugin
-        helper = flow.state_helper()
-        result = helper.record(helper.Context('plugin-manager'), str(root), 'plugin', root.name)
+        helper = flow.state_helper(flow.ctx)
+        result = helper.record(helper.Context(flow.ctx, 'plugin-manager'), str(root), 'plugin', root.name)
         assert result['ok'], result
         return result
 

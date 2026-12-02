@@ -20,17 +20,16 @@ def conflict_of(result):
     return Conflict(entry.get('path', '.'), entry.get('reason', ''), entry.get('code'))
 
 
-def main(argv=None, source_root=None, manager_root=None):
+def main(argv, shared):
     try:
-        return _run(argv, source_root, manager_root)
+        return _run(argv, shared)
     except messages_base.TextsError:  # unreadable message texts: the emergency message
-        context = messages.MessageContext()
-        sys.stderr.write(messages_base.render_failure(context.texts, 'UNKNOWN', None, context.plugin, 'setup') + '\n')
+        sys.stderr.write(messages_base.render_failure(shared.texts, 'UNKNOWN', None, shared.plugin, 'setup') + '\n')
         return 1
 
 
-def _run(argv, source_root, manager_root):
-    """Command line. source_root/manager_root are for code callers (tests with mock data); the command line has no such option."""
+def _run(argv, shared):
+    """Command line. `shared` is the context the entry file resolved; the command line has no option for it."""
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='operation', required=True)
     read = commands.add_parser('status', help='Write-free inspection of language and development files')
@@ -61,15 +60,15 @@ def _run(argv, source_root, manager_root):
     add.add_argument('--language', help='Explicitly selected operator language tag (de, en, pt-BR)')
     args = parser.parse_args(argv)
     if args.operation == 'explain':
-        said = messages.explain(args.action, RuntimeError(args.error), args.message_language)
+        said = messages.explain(args.action, RuntimeError(args.error), args.message_language, context=shared)
         print(json.dumps({'operation': 'explain', 'ok': True, 'message': said['message'], 'known': said['known'], 'detail': said['detail']}, indent=2, ensure_ascii=False))
         return 0
     if args.operation == 'questions':
         language = messages.saved_language(args.target) or messages.language_for(args.target, args.message_language)
-        print(json.dumps({'operation': 'questions', 'ok': True, 'language': language, 'questions': questions.questions(language)}, indent=2, ensure_ascii=False))
+        print(json.dumps({'operation': 'questions', 'ok': True, 'language': language, 'questions': questions.questions(language, shared.texts)}, indent=2, ensure_ascii=False))
         return 0
     try:
-        ctx = Context(args.plugin, source_root, manager_root)
+        ctx = Context(shared, args.plugin)
         result = {'status': lambda: reporting.status(ctx, args.target), 'gate': lambda: reporting.gate(ctx, args.target, args.action, args.message_language), 'record': lambda: recording.record(ctx, args.target, args.kind, args.artifact), 'setup': lambda: skeleton.setup(ctx, args.target, args.language),
                   'language': lambda: preferences.language_only(ctx, args.target, args.language),
                   'sync': lambda: syncing.sync(ctx, args.target, args.decision, args.path, args.source_hash, args.local_hash)}[args.operation]()
@@ -81,13 +80,13 @@ def _run(argv, source_root, manager_root):
     cause = result.pop('cause', None)
     if not result['ok'] and result.get('operation') != 'gate':
         wrote = result.get('errors') or any((result.get('created') or {}).values()) or (result.get('gitignore') or {}).get('changed')
-        said = messages.explain(args.operation if args.operation in messages.ACTIONS else 'setup', conflict_of(result), messages.language_for(args.target, getattr(args, 'language', None)), changed=None if wrote else 'none', folder=args.target)
+        said = messages.explain(args.operation if args.operation in messages.ACTIONS else 'setup', conflict_of(result), messages.language_for(args.target, getattr(args, 'language', None)), changed=None if wrote else 'none', folder=args.target, context=shared)
         written = ((result.get('created') or {}).get('files') or result.get('updated') or (result.get('removed') or {}).get('files')
                    or (result.get('gitignore') or {}).get('changed') or any((result.get('changed') or {}).values()
                    if isinstance(result.get('changed'), dict) else ()))
         if cause:  # a known cause is worded; "nothing was changed" only when this call has written no file, else it is not known what was
             said = messages.explain(args.operation if args.operation in messages.ACTIONS else 'setup', Conflict(cause['path'], '', cause['code']),
-                                    messages.language_for(args.target, getattr(args, 'language', None)), changed='unsure' if written else 'none', folder=args.target)
+                                    messages.language_for(args.target, getattr(args, 'language', None)), changed='unsure' if written else 'none', folder=args.target, context=shared)
         result['message'] = said['message']
     print(json.dumps(result, indent=2))
     return 0 if result['ok'] else 1

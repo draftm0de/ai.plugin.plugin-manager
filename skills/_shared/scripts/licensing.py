@@ -2,7 +2,6 @@
 from pathlib import Path
 import re
 
-from locations import given
 
 
 def failure(code, **facts):
@@ -11,7 +10,7 @@ def failure(code, **facts):
     return coded(code, **facts)
 
 
-def plan(root, license_id, license_file, copyright_year, copyright_holder, locations=None):
+def plan(root, license_id, license_file, copyright_year, copyright_holder, *, ctx):
     if not isinstance(license_id, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+-]*', license_id):
         raise failure('license_missing', detail='Explicit --license identifier or --license deferred is required')
     existing = [root/name for name in ('LICENSE', 'LICENSE.md', 'LICENSE.txt')
@@ -38,7 +37,7 @@ def plan(root, license_id, license_file, copyright_year, copyright_holder, locat
         if (not isinstance(copyright_holder, str) or not copyright_holder.strip()
                 or any(ord(c) < 32 for c in copyright_holder) or any(c in copyright_holder for c in '{}<>')):
             raise failure('copyright_missing', detail='MIT requires a confirmed single-line --copyright-holder')
-        content = (given(locations).templates/'licenses'/'MIT.txt').read_text().replace('{{YEAR}}', copyright_year).replace('{{HOLDER}}', copyright_holder).encode()
+        content = (ctx.templates/'licenses'/'MIT.txt').read_text().replace('{{YEAR}}', copyright_year).replace('{{HOLDER}}', copyright_holder).encode()
     else:
         raise failure('license_no_template', detail='Unsupported license template; supply a confirmed complete --license-file with --license')
     if len(existing) > 1:
@@ -50,19 +49,19 @@ def plan(root, license_id, license_file, copyright_year, copyright_holder, locat
             'file': existing[0].name if existing else 'LICENSE', 'content': content}
 
 
-def record(decision, locations=None):
+def record(decision, *, ctx):
     """The text of docs/license.md for a decision, from its template."""
     name = 'record.md' if decision['identifier'] else 'record-deferred.md'
-    text = (given(locations).templates/'licenses'/name).read_text(encoding='utf-8')
+    text = (ctx.templates/'licenses'/name).read_text(encoding='utf-8')
     return text.replace('{{IDENTIFIER}}', decision['identifier'] or '').replace('{{FILE}}', decision['file'] or '')
 
 
-def document(stage, decision, locations=None):
+def document(stage, decision, *, ctx):
     """Persist the decision once in docs/license.md; no start page gets a license line."""
-    (stage/'docs/license.md').write_text(record(decision, locations), encoding='utf-8')
+    (stage/'docs/license.md').write_text(record(decision, ctx=ctx), encoding='utf-8')
 
 
-def check(root, decision, locations=None):
+def check(root, decision, *, ctx):
     import json
     errors = []
     for name in ('plugin.json', '.claude-plugin/plugin.json'):
@@ -79,7 +78,7 @@ def check(root, decision, locations=None):
         errors.append('Persistent licensing decision missing')
     else:
         text = page.read_text(encoding='utf-8')
-        expected = record(decision, locations).split('\n\n')[1].strip()  # the paragraph that states the decision
+        expected = record(decision, ctx=ctx).split('\n\n')[1].strip()  # the paragraph that states the decision
         if expected not in text:
             errors.append('Persistent licensing decision differs')
     return {'status': decision['status'], 'identifier': decision['identifier'],

@@ -11,8 +11,8 @@ import subprocess
 import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from locations import given  # noqa: E402
-from messages_base import LANGUAGES, Texts  # noqa: E402
+from messages_base import LANGUAGES  # noqa: E402
+from runtime_context import resolve  # noqa: E402
 from verify.docs import (FORMER_PAGES, KINDS, SECTION_LABELS, anchors, check_policy, kind_of,  # noqa: E402,F401
                         language_policy, outline, page_layout, read_manifest, repository_address, safe_target, slug, strict_json, validate)
 
@@ -52,9 +52,9 @@ def plugins_info(root):
     return result
 
 
-def skill_page(skill, number, policy, language, base=None, text=None, locations=None):
+def skill_page(skill, number, policy, language, base=None, text=None, *, ctx):
     """The subpage of one skill; `text` fills its sections, else placeholders to author."""
-    page = ((base or given(locations).templates / 'documentation' / 'plugin') / 'docs' / language / 'skill.md').read_text(encoding='utf-8')
+    page = ((base or ctx.templates / 'documentation' / 'plugin') / 'docs' / language / 'skill.md').read_text(encoding='utf-8')
     if len(policy['languages']) == 1:
         page = '\n'.join(line for line in page.split('\n') if not ('Deutsch' in line and 'English' in line and ' | ' in line))
     if policy['default_language'] == 'en':
@@ -113,9 +113,9 @@ def installation_facts(root, recorded=None, marketplace=None):
     return facts
 
 
-def fill_installation(text, facts, language, texts=None):
+def fill_installation(text, facts, language, *, ctx):
     """Replace the variables whose fact is known; an unknown one stays as a placeholder that validate reports."""
-    marketplace_text = (texts or Texts()).section('files', language)['wanted_plugin']
+    marketplace_text = ctx.texts.section('files', language)['wanted_plugin']
     values = {'MARKETPLACE_URL': facts.get('url'), 'MARKETPLACE_NAME': facts.get('market'), 'PLUGIN_ID': facts.get('id'),
               'PLUGIN_LABEL': facts.get('label') or (marketplace_text if facts.get('id', '') and facts['id'].startswith('<plugin>@') else None)}
     for key, value in values.items():
@@ -141,12 +141,12 @@ def file_tree(paths):
     return '```text\n' + '\n'.join(lines) + '\n```'
 
 
-def shared_files(kind, part, locations=None):
+def shared_files(kind, part, *, ctx):
     """The files a kind receives: `sync` from its hash file, `seed` from its folder; languages as <lang>."""
     if part == 'sync':
-        names = strict_json((given(locations).manifests / (kind + '.sync.json')).read_text(encoding='utf-8'))['files']
+        names = strict_json((ctx.manifests / (kind + '.sync.json')).read_text(encoding='utf-8'))['files']
     else:
-        base = given(locations).templates / kind / 'seed'
+        base = ctx.templates / kind / 'seed'
         names = [path.relative_to(base).as_posix() for path in base.rglob('*') if path.is_file() and '__pycache__' not in path.parts]
     return {'.gitignore' if name == 'gitignore.txt' else re.sub(r'^docs/(de|en)/', 'docs/<lang>/', name) for name in names}
 
@@ -165,10 +165,10 @@ def description_of(page, language):
     return re.sub(r'\]\((?!https?:|#|\.\./)', '](skills/', text).replace('](../', '](')
 
 
-def skill_entries(root, language, plugin, skills, texts=None):
+def skill_entries(root, language, plugin, skills, *, ctx):
     """One entry per skill: heading, call, its description and the link to its page. Every call names plugin and skill (R58)."""
     entries = []
-    more = (texts or Texts()).section('files', language)['more']
+    more = ctx.texts.section('files', language)['more']
     for number, name in enumerate(skills, 1):
         page = safe_target(root, f'docs/{language}/skills/{name}.md')
         text = description_of(page.read_text(encoding='utf-8'), language) if page.is_file() else ''
@@ -177,26 +177,26 @@ def skill_entries(root, language, plugin, skills, texts=None):
     return '\n\n'.join(entries)
 
 
-def generated_page(policy, language, kind, name, facts=None, unknown=False, root=None, skills=(), texts=None, locations=None):
+def generated_page(policy, language, kind, name, facts=None, unknown=False, root=None, skills=(), *, ctx):
     """A page docs creates itself: fixed text per kind; "Shared files" also gets the trees of what the Manager delivers, the
     installation page the facts. A missing fact stays a placeholder (verify reports it) unless `unknown` states it as open."""
-    page = template_text(f'docs/{language}/{name}', policy, kind=kind, locations=locations)
+    page = template_text(f'docs/{language}/{name}', policy, kind=kind, ctx=ctx)
     if name == 'skills.md':
         manifest = local_json(root / 'plugin.json')
         plugin = manifest.get('name') or root.name
         label = (facts or {}).get('label') or plugin
-        page = page.replace('{{PLUGIN_LABEL}}', label).replace('{{SKILL_ENTRIES}}', skill_entries(root, language, plugin, skills, texts))
+        page = page.replace('{{PLUGIN_LABEL}}', label).replace('{{SKILL_ENTRIES}}', skill_entries(root, language, plugin, skills, ctx=ctx))
     if name == 'installation.md':
-        page = fill_installation(page, facts or {}, language, texts)
+        page = fill_installation(page, facts or {}, language, ctx=ctx)
         if unknown:
-            page = re.sub(r'\{\{[A-Z_]+\}\}', (texts or Texts()).section('files', language)['not_set'], page)
+            page = re.sub(r'\{\{[A-Z_]+\}\}', ctx.texts.section('files', language)['not_set'], page)
     for name in ('plugin', 'marketplace'):
         for part in ('sync', 'seed'):
-            page = page.replace('{{%s_%s_TREE}}' % (name.upper(), part.upper()), file_tree(shared_files(name, part, locations)))
+            page = page.replace('{{%s_%s_TREE}}' % (name.upper(), part.upper()), file_tree(shared_files(name, part, ctx=ctx)))
     return page
 
 
-def write_generated_pages(output, policy=None, facts=None, unknown=False, skills=None, texts=None, locations=None):
+def write_generated_pages(output, policy=None, facts=None, unknown=False, skills=None, *, ctx):
     """Create or refresh the generated pages in every selected language; returns the files written."""
     root = Path(output).expanduser().resolve()
     policy = policy or language_policy(root)
@@ -210,11 +210,11 @@ def write_generated_pages(output, policy=None, facts=None, unknown=False, skills
             target = safe_target(root, f'docs/{language}/skills/{skill}.md')
             if not target.exists():
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text(skill_page(skill, number, policy, language, locations=locations), encoding='utf-8')
+                target.write_text(skill_page(skill, number, policy, language, ctx=ctx), encoding='utf-8')
                 written.append(str(target.relative_to(root)))
         for name in GENERATED_PAGES[kind]:
             target = safe_target(root, f'docs/{language}/{name}')
-            content = generated_page(policy, language, kind, name, facts, unknown, root, skills, texts, locations).encode('utf-8')
+            content = generated_page(policy, language, kind, name, facts, unknown, root, skills, ctx=ctx).encode('utf-8')
             if not target.is_file() or target.read_bytes() != content:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(content)
@@ -222,8 +222,8 @@ def write_generated_pages(output, policy=None, facts=None, unknown=False, skills
     return written
 
 
-def fill_listings(text, language, skills=(), plugins=(), section_text=None, texts=None):
-    more = (texts or Texts()).section('files', language)['more']
+def fill_listings(text, language, skills=(), plugins=(), section_text=None, *, ctx):
+    more = ctx.texts.section('files', language)['more']
     text = text.replace('{{SKILL_FEATURES}}', '\n\n'.join('### :%s\n\n%s\n\n📖 [:%s – %s](docs/%s/skills/%s.md)' % (
         name, section_text or '{{FEATURE_%d}}' % number, name, more, language, name)
         for number, (name, _) in enumerate(skills, 1)))
@@ -232,8 +232,8 @@ def fill_listings(text, language, skills=(), plugins=(), section_text=None, text
         for number, (name, description, link) in enumerate(plugins, 1)))
 
 
-def template_text(template, policy, base=None, kind='plugin', locations=None):
-    text = ((base or given(locations).templates / 'documentation' / kind) / template).read_text(encoding='utf-8')
+def template_text(template, policy, base=None, kind='plugin', *, ctx):
+    text = ((base or ctx.templates / 'documentation' / kind) / template).read_text(encoding='utf-8')
     if len(policy['languages']) == 1:
         text = '\n'.join(line for line in text.split('\n') if not ('Deutsch' in line and 'English' in line and ' | ' in line))
         text = re.sub(r'\n{3,}', '\n\n', text)
@@ -309,7 +309,7 @@ def inspect(source):
     return {'skills': [str(skill) for skill in skills], 'name': name, 'evidence_files': evidence, 'source_executed': False}
 
 
-def scaffold(source, output, title=None, languages=None, default_language=None, texts=None, locations=None):
+def scaffold(source, output, title=None, languages=None, default_language=None, *, ctx):
     root = Path(output).expanduser().resolve()
     source_root = Path(source).expanduser().resolve()
     kind = kind_of(source_root)
@@ -344,16 +344,16 @@ def scaffold(source, output, title=None, languages=None, default_language=None, 
         if name.endswith(tuple('/' + page for page in GENERATED_PAGES[kind])):
             continue  # generated below, also when it already exists
         if not target.exists():
-            text = template_text(template, policy, kind=kind, locations=locations)
-            text = fill_listings(text.replace('{{TITLE}}', title or info['name']), language, skills, plugins, texts=texts)
+            text = template_text(template, policy, kind=kind, ctx=ctx)
+            text = fill_listings(text.replace('{{TITLE}}', title or info['name']), language, skills, plugins, ctx=ctx)
             if name.endswith('/installation.md'):
-                text = fill_installation(text, facts, language, texts)
+                text = fill_installation(text, facts, language, ctx=ctx)
             plans.append((target, text.encode('utf-8')))
     for target, content in plans:
         target.parent.mkdir(parents=True, exist_ok=True)
         with target.open('xb') as handle:
             handle.write(content)
-    generated = write_generated_pages(root, policy, facts, unknown=True, skills=[name for name, _ in skills], texts=texts, locations=locations)
+    generated = write_generated_pages(root, policy, facts, unknown=True, skills=[name for name, _ in skills], ctx=ctx)
     return {'created': [str(p.relative_to(root)) for p, _ in plans] + generated,
             'existing_pages_preserved': True,
             'missing_facts': sorted(key for key in ('url', 'market', 'id') if not facts.get(key)),
@@ -361,9 +361,9 @@ def scaffold(source, output, title=None, languages=None, default_language=None, 
 
 
 # the warnings of the check are English (they also show in CI); the answer of docs speaks the language of the person
-def translate(warning, language, texts=None):
+def translate(warning, language, *, ctx):
     # A warning of the check in the language of the person; an unknown text stays as it is.
-    words = (texts or Texts()).section('docs', language)
+    words = ctx.texts.section('docs', language)
     if warning in words['plain_warnings']:
         return words['plain_warnings'][warning]
     page, separator, text = warning.partition(': ')
@@ -382,10 +382,9 @@ def operator_language(root, requested=None):
     return saved if saved in LANGUAGES else 'en'
 
 
-def result_message(root, created, updated, warnings, missing_facts, language, texts=None):
+def result_message(root, created, updated, warnings, missing_facts, language, *, ctx):
     """The finished answer of docs: only what happened and what is open, then one status line."""
-    texts = texts or Texts()
-    own = texts.section('docs', language)
+    own = ctx.texts.section('docs', language)
     words, kind = own['report'], kind_of(root)
     # skills.md only repeats what is open on a skill page of the same language; without such a page its own warning stays
     still_open = {found[1] for found in (re.match(r'^docs/(\w+)/skills/.+: ".+" is still to be written', warning) for warning in warnings) if found}
@@ -399,27 +398,27 @@ def result_message(root, created, updated, warnings, missing_facts, language, te
     blocks = [words[key] + '\n' + '\n'.join('- ' + line for line in lines) for key, lines in (
         ('updated', sorted(updated)), ('created', sorted(created)),
         ('open', [page + ': ' + ', '.join(names) for page, names in sections.items()]),
-        ('facts', [own['fact_names'].get(fact, fact) for fact in missing_facts]), ('notes', [translate(note, language, texts) for note in notes])) if lines]
+        ('facts', [own['fact_names'].get(fact, fact) for fact in missing_facts]), ('notes', [translate(note, language, ctx=ctx) for note in notes])) if lines]
     count = len(warnings) + len(missing_facts)
     status = words['complete' if not count else 'one' if count == 1 else 'many']
     blocks.append(status.format(kind=kind.title(), name=manifest.get('name') or root.name, count=count))
     return '\n\n'.join(blocks)
 
 
-def run(source, output, title=None, languages=None, default_language=None, message_language=None, locations=None):
+def run(source, output, title=None, languages=None, default_language=None, message_language=None, *, ctx):
     """What the docs skill does in one call: generate and create, check, and say it in one finished message."""
     root = Path(output).expanduser().resolve()
     before = {path.relative_to(root).as_posix() for path in [*root.glob('*.md'), *(root / 'docs').rglob('*.md')]}
-    result = scaffold(source, output, title, languages, default_language, locations=locations)
+    result = scaffold(source, output, title, languages, default_language, ctx=ctx)
     pages = [name for name in result['created'] if name.endswith('.md')]
     warnings = validate(root)
     facts = result['missing_facts'] if kind_of(root) == 'plugin' else [fact for fact in result['missing_facts'] if fact != 'id']
     message = result_message(root, [name for name in pages if name not in before], [name for name in pages if name in before],
-                             warnings, facts, operator_language(root, message_language))
+                             warnings, facts, operator_language(root, message_language), ctx=ctx)
     return dict(result, warnings=warnings, result_message=message)
 
 
-def main(argv=None):
+def main(argv, ctx):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
     create = sub.add_parser('scaffold')
@@ -434,7 +433,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == 'scaffold':
-            result = run(args.source, args.output, args.title, args.languages, args.default_language, args.message_language)
+            result = run(args.source, args.output, args.title, args.languages, args.default_language, args.message_language, ctx=ctx)
         else:
             errors = validate(args.output)
             result = {'valid': not errors, 'errors': errors,
@@ -446,8 +445,8 @@ def main(argv=None):
     except (OSError, ValueError) as exc:
         from workflows import report_failure
         folder = args.output
-        return report_failure(exc, 'docs', folder, getattr(args, 'message_language', None), None)
+        return report_failure(exc, 'docs', folder, getattr(args, 'message_language', None), None, ctx=ctx)
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:], resolve(__file__)))

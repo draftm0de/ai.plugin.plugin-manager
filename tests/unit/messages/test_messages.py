@@ -17,7 +17,7 @@ class MessagesTests(unittest.TestCase):
         self.messages = fx.load_state().messages
         import messages_base
         self.base = messages_base
-        self.texts = messages_base.Texts()
+        self.texts = fx.load_state().shared.texts
 
     def test_every_catalogue_entry_has_the_layout_in_both_languages_and_no_technical_words(self):
         for code in self.texts.failures('en'):
@@ -78,8 +78,9 @@ class MessagesTests(unittest.TestCase):
         self.assertIn('Whether anything was changed is not known.', unknown)
 
     def test_the_plugin_name_comes_from_the_context(self):  # standards/coding.md: context instead of globals
-        context = self.messages.MessageContext(plugin='fictional-plugin')
-        for text in (self.messages.gate_message('docs', 'sync', 'en', context), self.messages.write_declined('en', context),
+        from tests.support.bound import make_context
+        context = make_context(plugin='fictional-plugin')
+        for text in (self.messages.gate_message('docs', 'sync', 'en', context=context), self.messages.write_declined('en', context=context),
                      self.messages.render('setup', 'not_configured', FACTS, 'en', context=context)):
             self.assertIn('/fictional-plugin:setup', text)
             self.assertNotIn('plugin-manager', text)

@@ -94,7 +94,7 @@ class LicensingTests(WorkflowFixture, TestCase):
         self.assertTrue(result['checks']['documentation']['valid'])
 
     def test_cli_accepts_explicit_mit_inputs(self):
-        result=subprocess.run([sys.executable,'-B',str(flow.Locations().scripts/'workflows.py'),'create','--kind','plugin',
+        result=subprocess.run([sys.executable,'-B',str(flow.ctx.scripts/'workflows.py'),'create','--kind','plugin',
             '--root',str(self.plugin),'--marketplace',str(self.market),'--skeleton','--name','new-plugin',
             '--display-name','Fixture','--author','Fixture','--languages','en','--license','MIT',
             '--copyright-year','2026','--copyright-holder','Fictional Holder'],capture_output=True,text=True)
@@ -102,7 +102,7 @@ class LicensingTests(WorkflowFixture, TestCase):
         self.assertEqual('implemented',json.loads(result.stdout)['checks']['licensing']['status'])
 
     def test_checks_detect_changed_license_metadata_and_decision(self):
-        from licensing import plan
+        from tests.support.bound import licensing as _licensing; plan = _licensing.plan
         decision = plan(self.plugin, 'MIT', None, '2026', 'Fictional Holder')
         self.create_license(license='MIT', copyright_year='2026', copyright_holder='Fictional Holder')
         for relative, replacement in (('LICENSE', 'changed'), ('docs/license.md', '# Missing decision'),

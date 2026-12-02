@@ -10,9 +10,9 @@ import unittest
 
 R = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
 sys.path.insert(0, str(R / 'skills/_shared/scripts'))
-import plugin_audit as audit
-import verify as skill_verify
-import workflows
+from tests.support.bound import plugin_audit as audit
+from tests.support.bound import verify as skill_verify
+from tests.support.bound import workflows
 
 NAMES = ('coding.md', 'messages.md', 'testing.md', 'skills.md')
 SOURCE = R / 'skills/_shared/templates/plugin/sync/docs/standards'
@@ -79,7 +79,7 @@ class StandardsTests(unittest.TestCase):
         self.assertIn('`make test` runs unit, integration and contracts only, never native or model tests', text)
 
     def test_every_call_names_plugin_and_skill_also_with_a_single_skill(self):  # R58
-        import documentation
+        from tests.support.bound import documentation
         text = ' '.join((SOURCE / 'skills.md').read_text().split())
         self.assertIn('Every call names plugin and skill (`/plugin:skill`), also when the plugin has exactly one skill.', text)
         for language in ('de', 'en'):

@@ -9,8 +9,7 @@ import sys
 sys.dont_write_bytecode = True
 
 from documentation import inspect, scaffold, validate
-from locations import given
-from messages_base import Texts
+from runtime_context import resolve
 from repository_policy import hygiene, python_payload
 
 def failure(code, **facts):
@@ -30,7 +29,7 @@ def candidates(root):
     return result
 
 
-def audit(root, locations=None):
+def audit(root, *, ctx):
     root = Path(root).expanduser().resolve()
     if not root.is_dir():
         raise failure('folder_missing', detail='Plugin repository directory not found', path=root)
@@ -96,7 +95,7 @@ def audit(root, locations=None):
                     suspicious.append(str(item.relative_to(path)))
             add('payload:' + name, 'fail' if suspicious else 'pass', 'Review unsafe/unexpected distributable paths: ' + ', '.join(suspicious) if suspicious else 'No obvious secret or unexpected paths or symlinks; ordinary Python caches are excluded by snapshot generation, not a secret-content scan')
     # Load our trusted template, never the target repository's executable code.
-    templates = given(locations).templates
+    templates = ctx.templates
     template = templates / 'plugin/sync'
     for relative in ('scripts/plugin.py',):
         target = root / relative
@@ -173,10 +172,10 @@ def audit(root, locations=None):
             'target_code_executed': False}
 
 
-def scaffold_plugin(source, output, languages=None, default_language=None, repository=None, author=None, plugin_name=None, locations=None):
+def scaffold_plugin(source, output, languages=None, default_language=None, repository=None, author=None, plugin_name=None, *, ctx):
     """Internal current `create --kind plugin` builder; not a compatibility entry point."""
     from documentation import language_policy
-    templates = given(locations).templates
+    templates = ctx.templates
     selected = language_policy(Path(output).expanduser().resolve(), languages, default_language)['languages']
     info = inspect(source)
     if len(info['skills']) != 1:
@@ -207,7 +206,7 @@ def scaffold_plugin(source, output, languages=None, default_language=None, repos
             if path.suffix in ('.pem','.key'):
                 raise failure('private_in_source', detail=f'Private key-like file in source: {relative}', path=path)
             files[str(Path('skills') / name / relative)] = path.read_bytes()
-    manifest = {'$schema': 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', 'name': plugin_name, 'description': Texts().neutral('skeleton_description'),
+    manifest = {'$schema': 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', 'name': plugin_name, 'description': ctx.texts.neutral('skeleton_description'),
                 'extensions': {'io.draftmode.distribution': {'skillRoot': 'skills', 'catalogs': False}}}
     if repository:
         if not re.fullmatch(r'https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repository):
@@ -241,12 +240,12 @@ def scaffold_plugin(source, output, languages=None, default_language=None, repos
             handle.write(content)
         if relative in executables:  # keep the executable bit of a managed file (for example the pre-commit hook)
             target.chmod(target.stat().st_mode | 0o111)
-    scaffold(output / 'skills' / name, output, name, languages, default_language, locations=locations)
+    scaffold(output / 'skills' / name, output, name, languages, default_language, ctx=ctx)
     return {'initialized': str(output), 'source_preserved': str(source), 'production_ready': None,
             'next': 'Verify structure, author confirmed behavior, test and separately validate host acceptance.'}
 
 
-def main(argv=None):
+def main(argv, ctx):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
     verify = sub.add_parser('verify')
@@ -255,13 +254,13 @@ def main(argv=None):
     if unknown:
         parser.error('unrecognized arguments: ' + ' '.join(unknown))
     try:
-        result = audit(args.source)
+        result = audit(args.source, ctx=ctx)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return int(args.command == 'verify' and result['status'] == 'needs_attention')
     except (OSError, ValueError) as exc:
         from workflows import report_failure  # imported late, workflows imports this module
-        return report_failure(exc, 'verify', args.source, None, None)
+        return report_failure(exc, 'verify', args.source, None, None, ctx=ctx)
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:], resolve(__file__)))

@@ -8,7 +8,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
-import documentation  # noqa: E402
+from tests.support.bound import documentation  # noqa: E402
 from verify import docs  # noqa: E402
 
 ORDER = (('plugin', 'sync'), ('plugin', 'seed'), ('marketplace', 'sync'), ('marketplace', 'seed'))
