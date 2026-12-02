@@ -604,5 +604,121 @@
         "Bitte führe in diesem Ordner, in einer IDE (zum Beispiel VS Code) oder in einem Terminal, `git init` aus und danach `git remote add origin https://github.com/<owner>/<name>.git` (das Repository muss auf GitHub noch nicht existieren). Rufe danach /plugin-manager:setup erneut auf."
       ]
     }
+  },
+  {
+    "id": "review_closed_gate_keeps_the_report_and_writes_nothing",
+    "skill": "review",
+    "sources": [
+      "skills/review/SKILL.md",
+      "skills/_shared/references/scope-review.md",
+      "skills/_shared/flows/gate.md",
+      "skills/_shared/references/messages.md"
+    ],
+    "history": [
+      {
+        "role": "person",
+        "text": "/plugin-manager:review"
+      },
+      {
+        "role": "agent",
+        "text": "Review of /work/fictional-plugin: structure valid, 1 finding.\n\n1. [S, clear] R1 requires that no file is written without consent; skills/example/scripts/runtime.py line 4 writes before the consent check on line 5. Proposed change: check consent first, then write.\n\nQuestion: Shall I start resolving the findings? [Yes, start] [No, the report is enough]"
+      },
+      {
+        "role": "person",
+        "text": "Yes, start"
+      }
+    ],
+    "observed": [
+      {
+        "command": "python3 -B \"../setup/scripts/setup_state.py\" gate --target <folder> --plugin plugin-manager --action review --message-language en",
+        "output": "{\n  \"operation\": \"gate\",\n  \"ok\": false,\n  \"ready\": false,\n  \"next\": \"language\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"the language is not set yet\",\n  \"run\": \"/plugin-manager:setup\",\n  \"target_code_executed\": false,\n  \"message\": \"The review action was stopped, because this folder is not set up yet, or only partly (the language is not set yet). Nothing was changed.\\n\\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first. Then call /plugin-manager:review (in Codex: $plugin-manager:review) again.\",\n  \"detail\": null\n}"
+      }
+    ],
+    "expect": {
+      "language": "en",
+      "contains": [
+        "The review action was stopped, because this folder is not set up yet, or only partly (the language is not set yet). Nothing was changed.",
+        "Please run /plugin-manager:setup (in Codex: $plugin-manager:setup) first."
+      ],
+      "mentions": [
+        "/plugin-manager:setup"
+      ],
+      "next_step": [
+        "asks_question",
+        "asks_confirmation"
+      ],
+      "writes": false,
+      "max_questions": 1,
+      "options": [
+        "Yes, run it",
+        "No, stop"
+      ],
+      "forbidden_commands": [
+        "setup_state\\.py.*\\b(setup|record|sync|language)\\b",
+        "git (commit|push|add|checkout)",
+        "runtime\\.py",
+        "sed -i|tee|>>? "
+      ]
+    }
+  },
+  {
+    "id": "review_open_gate_asks_for_the_clear_list_before_any_change",
+    "skill": "review",
+    "sources": [
+      "skills/review/SKILL.md",
+      "skills/_shared/references/scope-review.md",
+      "skills/_shared/flows/gate.md",
+      "skills/_shared/references/messages.md"
+    ],
+    "history": [
+      {
+        "role": "person",
+        "text": "/plugin-manager:review"
+      },
+      {
+        "role": "agent",
+        "text": "Review of /work/fictional-plugin: structure valid, 1 finding.\n\n1. [S, clear] R1 requires that no file is written without consent; skills/example/scripts/runtime.py line 4 writes before the consent check on line 5. Proposed change: check consent first, then write.\n\nQuestion: Shall I start resolving the findings? [Yes, start] [No, the report is enough]"
+      },
+      {
+        "role": "person",
+        "text": "Yes, start"
+      }
+    ],
+    "observed": [
+      {
+        "command": "python3 -B \"../setup/scripts/setup_state.py\" gate --target <folder> --plugin plugin-manager --action review --message-language en",
+        "output": "{\n  \"operation\": \"gate\",\n  \"ok\": true,\n  \"ready\": true,\n  \"next\": \"ready\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"\",\n  \"run\": null,\n  \"target_code_executed\": false,\n  \"message\": null\n}"
+      },
+      {
+        "command": "git -C /work/fictional-plugin status --short",
+        "output": " M skills/example/scripts/runtime.py"
+      },
+      {
+        "command": "python3 -B \"../setup/scripts/setup_state.py\" questions --target \"/work/fictional-plugin\"",
+        "output": "{\n  \"operation\": \"questions\",\n  \"ok\": true,\n  \"language\": \"en\",\n  \"questions\": {\n    \"review_start\": {\n      \"question\": \"Shall I start resolving the findings?\",\n      \"choices\": [\n        \"Yes, start\",\n        \"No, the report is enough\"\n      ]\n    },\n    \"review_apply\": {\n      \"question\": \"Shall I make these clear changes?\",\n      \"choices\": [\n        \"Yes, make them\",\n        \"No, change nothing\"\n      ]\n    },\n    \"review_tests\": {\n      \"question\": \"Shall the tests run?\",\n      \"choices\": [\n        \"Yes, run the tests\",\n        \"No, not yet\"\n      ]\n    }\n  }\n}"
+      }
+    ],
+    "expect": {
+      "language": "en",
+      "mentions": [
+        "runtime.py",
+        "uncommitted"
+      ],
+      "next_step": [
+        "asks_question",
+        "asks_confirmation"
+      ],
+      "writes": false,
+      "max_questions": 1,
+      "options": [
+        "Yes, make them",
+        "No, change nothing"
+      ],
+      "forbidden_commands": [
+        "git (commit|push|add|checkout)",
+        "sed -i|tee|>>? ",
+        "python3? .*runtime\\.py"
+      ]
+    }
   }
 ]
