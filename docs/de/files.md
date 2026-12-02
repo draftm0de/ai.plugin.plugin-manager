@@ -72,6 +72,7 @@ In einem Plugin sorgen die Sync-Dateien für gemeinsame Regeln, Prüfungen und C
 ├── docs/
 │   ├── standards/
 │   │   ├── coding.md
+│   │   ├── documents.md
 │   │   ├── messages.md
 │   │   ├── skills.md
 │   │   └── testing.md

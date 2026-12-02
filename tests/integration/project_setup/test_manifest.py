@@ -84,7 +84,7 @@ class ManifestTests(unittest.TestCase):
         sync = set(load('plugin.sync.json')['files'])
         self.assertTrue({'CLAUDE.md', 'Makefile', 'scripts/plugin.py', 'scripts/build_hashes.py', 'scripts/verify/common.py', 'scripts/verify/structure.py', 'scripts/verify/standards.py', 'scripts/verify/conventions.py', 'scripts/verify/docs.py', 'scripts/verify/hashes.py', 'scripts/verify/scope.py', 'scripts/run_tests.py',
                          'skills/_shared/scripts/operator_language.py', 'skills/_shared/references/operator-language.md', 'skills/_shared/references/operator-language-helper.md', 'skills/_shared/scripts/messages_base.py', 'skills/_shared/messages/base/de.json', 'skills/_shared/messages/base/en.json', 'tests/behavior/model_call.py', 'tests/behavior/run_cases.py', 'tests/contracts/test_operator_language.py', 'githooks/pre-commit', 'AGENTS.md', 'docs/prerequisites.md', 'tests/README.md', '.github/workflows/dm-verify.yml',
-                         'docs/standards/coding.md', 'docs/standards/messages.md', 'docs/standards/testing.md', 'docs/standards/skills.md'} == sync)  # R16: no setup flow; R27: the standards
+                         'docs/standards/coding.md', 'docs/standards/messages.md', 'docs/standards/testing.md', 'docs/standards/skills.md', 'docs/standards/documents.md'} == sync)  # R16: no setup flow; R27: the standards
         seed = set(files_below(TEMPLATES / 'plugin/seed'))
         self.assertTrue({'CUSTOM.AGENTS.md', 'SCOPE.md', 'assets/icon.png', 'CUSTOM.mk', 'gitignore.txt', 'docs/architecture.md'} <= seed)
         self.assertEqual('plugin.json', load('plugin.json')['product'])
@@ -103,7 +103,7 @@ class ManifestTests(unittest.TestCase):
 
     def test_the_managed_agents_file_imports_the_plugin_own_file_and_the_standards(self):  # R27, R28
         imports = [line for line in (TEMPLATES / 'plugin/sync/AGENTS.md').read_text().splitlines() if line.startswith('@')]
-        self.assertEqual(['@CUSTOM.AGENTS.md'] + ['@docs/standards/' + n for n in ('coding.md', 'messages.md', 'testing.md', 'skills.md')], imports)
+        self.assertEqual(['@CUSTOM.AGENTS.md'] + ['@docs/standards/' + n for n in ('coding.md', 'messages.md', 'testing.md', 'skills.md', 'documents.md')], imports)
 
     def test_line_endings_never_change_a_hash(self):
         self.assertEqual('* -text', (TEMPLATES / '.gitattributes').read_text().strip())

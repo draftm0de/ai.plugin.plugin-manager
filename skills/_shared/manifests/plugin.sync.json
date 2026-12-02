@@ -6,7 +6,7 @@
       "executable": false
     },
     "AGENTS.md": {
-      "sha256": "2472c6ec9b52f96a424bcf8c7d6dd5b4aec0b93c2d9f5d080ddd4536024e00ae",
+      "sha256": "3fbaca251f68f74a5144b016972228dd24115cc799d0b4a238f017b750ac586a",
       "executable": false
     },
     "CLAUDE.md": {
@@ -23,6 +23,10 @@
     },
     "docs/standards/coding.md": {
       "sha256": "c2be11c88f6425180461fd411769b08bf66d140d4cc3b07993740b553f7b2fe9",
+      "executable": false
+    },
+    "docs/standards/documents.md": {
+      "sha256": "08a5ebd490a7bb2ea23a486886c54486a42dd447cb2e850b17c82faf17c9b4a4",
       "executable": false
     },
     "docs/standards/messages.md": {
@@ -74,7 +78,7 @@
       "executable": false
     },
     "scripts/verify/standards.py": {
-      "sha256": "0fedc96b583a69463751453b507633be3fc24d26c0fc896712730d7163b90938",
+      "sha256": "8dcdd20bc79206cd898129511dc846ede58b8816d3adb4a01a8a4c6ae113af90",
       "executable": false
     },
     "scripts/verify/structure.py": {

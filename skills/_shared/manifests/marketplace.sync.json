@@ -54,7 +54,7 @@
       "executable": false
     },
     "scripts/verify/standards.py": {
-      "sha256": "0fedc96b583a69463751453b507633be3fc24d26c0fc896712730d7163b90938",
+      "sha256": "8dcdd20bc79206cd898129511dc846ede58b8816d3adb4a01a8a4c6ae113af90",
       "executable": false
     },
     "scripts/verify/structure.py": {

@@ -36,7 +36,7 @@ skills. Persist the explicit preference per consuming project; never in the plug
 
 ## Standards
 
-Before implementing, read `docs/standards/coding.md`, `messages.md`, `testing.md` and `skills.md`. They are
+Before implementing, read `docs/standards/coding.md`, `messages.md`, `testing.md`, `skills.md` and `documents.md`. They are
 managed by the plugin manager and identical in every plugin: never edit them here, never copy their text into
 SCOPE.md and never deviate from them. SCOPE.md holds only the goal and requirements of this plugin; when it
 contradicts a standard, the standard wins and `verify` reports the contradiction.
@@ -53,3 +53,4 @@ Imports for Claude Code (other hosts read the files named above as text):
 @docs/standards/messages.md
 @docs/standards/testing.md
 @docs/standards/skills.md
+@docs/standards/documents.md

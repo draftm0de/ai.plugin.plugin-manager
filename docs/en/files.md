@@ -72,6 +72,7 @@ In a plugin the synced files provide shared rules, checks and CI. `skills/_share
 ├── docs/
 │   ├── standards/
 │   │   ├── coding.md
+│   │   ├── documents.md
 │   │   ├── messages.md
 │   │   ├── skills.md
 │   │   └── testing.md

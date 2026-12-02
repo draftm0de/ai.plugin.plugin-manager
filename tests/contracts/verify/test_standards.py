@@ -14,7 +14,7 @@ from tests.support.bound import plugin_audit as audit
 from tests.support.bound import verify as skill_verify
 from tests.support.bound import workflows
 
-NAMES = ('coding.md', 'messages.md', 'testing.md', 'skills.md')
+NAMES = ('coding.md', 'messages.md', 'testing.md', 'skills.md', 'documents.md')
 SOURCE = R / 'skills/_shared/templates/plugin/sync/docs/standards'
 
 
@@ -33,7 +33,7 @@ class StandardsTests(unittest.TestCase):
     def status(self):
         return {c['id']: c['status'] for c in audit.audit(self.plugin)['checks'] if c['id'].startswith('standards:')}
 
-    def test_a_new_plugin_has_the_four_standards_identical_to_the_managed_ones(self):
+    def test_a_new_plugin_has_the_five_standards_identical_to_the_managed_ones(self):
         for name in NAMES:
             self.assertEqual((SOURCE / name).read_bytes(), (self.plugin / 'docs/standards' / name).read_bytes(), name)
         self.assertEqual({'standards:' + n: 'pass' for n in NAMES} | {'standards:AGENTS.md': 'pass', 'standards:scope': 'pass'}, self.status())
