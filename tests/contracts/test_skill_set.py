@@ -73,7 +73,7 @@ class SkillSetTests(unittest.TestCase):
             self.assertIn(needle, skill)
         for needle in ('`SCOPE.md` against itself', 'try to refute every finding', 'ask once', 'one question at a time',
                        'When in doubt, a finding is open', 'only on an answer', 'Never edit a managed file',
-                       '## Depth and parts', 'checked N of M confirmed requirements'):
+                       '## Depth and parts', 'checked N of M confirmed requirements', 'one after another'):
             self.assertIn(needle, rules)
         self.assertNotIn('--review', text('skills/verify/SKILL.md'))
 

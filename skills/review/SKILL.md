@@ -26,7 +26,7 @@ Finds contradictions between target, code and texts, then resolves them with the
 1. Run each structural check with `--source TARGET`: `../_shared/scripts/verify/structure.py`, `../_shared/scripts/standards_check.py`, `../_shared/scripts/verify/docs.py` and for a plugin also `../_shared/scripts/verify/conventions.py` and `../_shared/scripts/verify/hashes.py`.
 2. Run `../_shared/scripts/verify/scope.py --source TARGET`. Its `inventory` names every public text, page, source and test and, as `other`, every further public file (message texts, templates, manifests, root configuration); the pointers of `SCOPE.md` are not the limit.
 3. A helper that exits 1 with findings has reported a result, not failed. Put an output too large to read at once into a file outside TARGET (the host's temp folder) and read it in parts.
-4. Compare, try to refute each finding and report as `scope-review.md` says, with its depth and parts ("Depth and parts"): a partial run states how many requirements it checked and never reports "no findings" alone.
+4. Compare, try to refute each finding and report as `scope-review.md` says, with its depth and parts ("Depth and parts"): a partial run states how many requirements it checked and never reports "no findings" alone. With no group named it works through all groups one after another, writes nothing and reports once at the end.
 
 Helper agents only after the person's yes to their cost; without that yes, or on a host without them, work in sequence.
 
