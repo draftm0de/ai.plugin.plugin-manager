@@ -72,4 +72,4 @@ In Plugins liegt auch ein Git-Hook, der die Standards vor jedem Commit prüft. E
 
 ## Liest und schreibt
 
-Liest den Ordner, seine Git-Angaben und den ausgewählten Marketplace. Schreibt Verwaltungsdateien unter `.project/`, eine Regel in `.gitignore`, die gemeinsamen Dateien, den Schreibstil und beim Anlegen das Gerüst. Beim Anlegen eines Plugins und beim Wechsel des Marketplace ändert es auch den ausgewählten Marketplace-Ordner, beim Wechsel zusätzlich den bisherigen. Gelöscht werden nur gemeinsame Dateien, deren Vorlage entfallen ist: unveränderte von selbst, geänderte nur nach deiner Entscheidung.
+Liest den Ordner, seine Git-Angaben und den ausgewählten Marketplace. Schreibt Verwaltungsdateien unter `.project/`, die zwei Regeln `/.project/operator.json` und `/.project/review/` in `.gitignore`, die gemeinsamen Dateien, den Schreibstil und beim Anlegen das Gerüst. Beim Anlegen eines Plugins und beim Wechsel des Marketplace ändert es auch den ausgewählten Marketplace-Ordner, beim Wechsel zusätzlich den bisherigen. Gelöscht werden nur gemeinsame Dateien, deren Vorlage entfallen ist: unveränderte von selbst, geänderte nur nach deiner Entscheidung.

@@ -46,11 +46,7 @@ Only the headings are prescribed. Everything below them is free.
 ├── ## Description         required
 │   └── ### …              free
 ├── ## Workflow            required
-├── 
-
-You are asked only when the setup is missing ("Run /plugin-manager:setup (in Codex: $plugin-manager:setup) now?") or, the first time, for the documentation languages ("Which documentation languages?").
-
-## Example             required
+├── ## Example             required
 └── ## Reads and writes    required
 ```
 
@@ -113,6 +109,8 @@ When a fact is missing, for example the address of the marketplace, the page say
 2. Writes the automatically created pages anew and creates missing pages.
 3. Checks structure and links.
 4. Reports briefly what was written and what is still open. It writes no texts.
+
+You are asked only when the setup is missing ("Run /plugin-manager:setup (in Codex: $plugin-manager:setup) now?") or, the first time, for the documentation languages ("Which documentation languages?").
 
 ## Example
 

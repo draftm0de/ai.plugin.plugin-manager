@@ -72,4 +72,4 @@ Plugins also get a Git hook that checks the standards before every commit. It ru
 
 ## Reads and writes
 
-Reads the folder, its Git settings and the selected marketplace. Writes management files under `.project/`, one rule in `.gitignore`, the shared files, the writing style and, when creating, the skeleton. Creating a plugin or changing its marketplace also changes the selected marketplace folder, and a change touches the previous one too. Only shared files whose template was dropped are deleted: untouched ones automatically, changed ones only by your decision.
+Reads the folder, its Git settings and the selected marketplace. Writes management files under `.project/`, the two rules `/.project/operator.json` and `/.project/review/` in `.gitignore`, the shared files, the writing style and, when creating, the skeleton. Creating a plugin or changing its marketplace also changes the selected marketplace folder, and a change touches the previous one too. Only shared files whose template was dropped are deleted: untouched ones automatically, changed ones only by your decision.
