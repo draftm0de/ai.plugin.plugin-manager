@@ -69,6 +69,12 @@ How the requirements of `SCOPE.md` are met. A requirement states what is observa
 - Status reports automatic removals, questions, kept files, unowned files and lock cleanup separately; the skeleton flow executes the automatic part. Folders are not hashed or moved; a new managed file needs an entry in the fixed list; a removed source stays recognizable only while its path remains in that list. Accepted deviations cause no sync routing and never mean `matches_template`.
 - Configuration runs through the existing `create --kind plugin` generator; how it treats managed files is R17. Read-only requests run one status only. Dialogue and flow text is instruction evidence, not model or host behavior.
 
+### R15: Configuration evidence
+
+- The helper receives the plugin name as `--plugin plugin-manager`. The format is `{schema_version: 2, plugin, kind, artifact, configured_at, marketplace}`: `kind` is plugin or marketplace (the kinds of the manifests); `artifact` is the name of the created plugin or marketplace; `configured_at` is an ISO-8601 UTC timestamp; `marketplace` is `{name}` (the name is the identity of a marketplace, which has no repository of its own) for a kind whose manifest says `requires_marketplace`, and null for every other kind. `schema_version` 1 is unsupported.
+- Status reports `configuration {plugin, configured, kind}`.
+- The operation `record` writes the file only after a passed configuration run (generator checks passed) and, for a kind with `requires_marketplace`, only if `local.json` names a marketplace checkout whose `marketplace.json` lists the plugin (name and the plugin's repository URL). It takes the identity `{name}` from that checkout and otherwise refuses with `association_missing` ("associate first") without writing.
+
 ### R16: Skeleton templates, lock and manifests
 
 - Templates lie in `skills/_shared/templates/<kind>/sync/<project path>` (copied 1:1, recorded in the lock, synchronized under R12) and `skills/_shared/templates/<kind>/seed/<project path>` (created once when missing, with a short intro of what the file is for, never what it does; never hashed or synced). The folders and the generated hash file are the lists.
