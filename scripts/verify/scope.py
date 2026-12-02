@@ -150,7 +150,7 @@ def scope_review(root):
                             finding('source_syntax_error', ref, exc.lineno or 1, 'Python syntax cannot be parsed.',
                                     'The supplied source is not syntactically valid Python.', 'Correct the syntax and rerun the review.', identifier)
                     marker = skeleton_marker(content, python=ref.endswith('.py'))
-                    if field == 'Source' and marker is not None:
+                    if field == 'Source' and marker is not None and 'templates' not in Path(ref).parts:  # a template's marker is the text of the repositories generated from it
                         finding('skeleton_unimplemented', ref, marker, 'Explicit unimplemented skeleton marker.',
                                 'This source disclaims functional behavior.', 'Implement the confirmed requirement and add acceptance tests before removing the marker.', identifier)
                 except (OSError, ValueError, UnicodeError) as exc:

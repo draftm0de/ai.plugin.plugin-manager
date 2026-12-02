@@ -70,7 +70,7 @@
       "executable": false
     },
     "scripts/verify/scope.py": {
-      "sha256": "2234e8c25b0cf5ec46e5b65ab83fa8f577e991646a0e3fbbf983f05dbf60fc29",
+      "sha256": "9f03e0db5218bf4316f85dc38ed8b4894c0748ab1afc3f7f251b8268247441e3",
       "executable": false
     },
     "scripts/verify/standards.py": {

@@ -30,6 +30,13 @@ class ScopeReviewTests(unittest.TestCase):
         self.source.write_text('MARKER = "<!-- plugin-skeleton: unimplemented -->"\n')
         self.assertNotIn('skeleton_unimplemented', {f['code'] for f in verify.scope_review(self.root)['findings']})
 
+    def test_the_marker_of_a_template_is_the_text_of_the_generated_repositories(self):
+        template = self.root/'skills/_shared/templates/skeleton/entry.md'
+        template.parent.mkdir(parents=True)
+        template.write_text('<!-- plugin-skeleton: unimplemented -->\n')
+        (self.root/'SCOPE.md').write_text(self.scope + 'Source: skills/_shared/templates/skeleton/entry.md\n')
+        self.assertNotIn('skeleton_unimplemented', {f['code'] for f in verify.scope_review(self.root)['findings']})
+
     def test_available_evidence_never_claims_semantic_compliance_or_test_success(self):
         before = self.snapshot()
         report = verify.scope_review(self.root)
