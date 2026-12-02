@@ -253,6 +253,8 @@ Test: tests/unit/messages/test_messages.py
 Test: tests/integration/plugin_create/test_prerequisites.py
 Test: tests/integration/project_setup/test_gate.py
 Test: tests/unit/behavior/test_skill_cases.py
+Test: tests/contracts/test_one_failure_path.py
+Test: tests/integration/test_failure_path.py
 
 ## R27: One set of standards for every plugin
 
@@ -636,7 +638,7 @@ Test: tests/unit/behavior/test_review_cases.py
 ## R61: Locations and plugin name come in as one explicit context
 
 Status: confirmed
-Acceptance: In the shipped runtime under `skills/` (development tools and tests under `scripts/` and `tests/` are exempt) no script reads its own location: only the entry files (the command-line entries of the skills and of the shared scripts) do, and they hand it on. The places a script reads its data from (templates, manifests, message texts, the root of the running Manager) and the name of the running plugin come in as one explicit context that has no default value anywhere; the shipped command lines have no option for it, and code callers, tests included, pass their own fictional data. Behavior and messages stay the same. The installation of the running Manager stays rejected as a target, and a test shows it. The managed `messages_base.py` and `coding.md` follow the same rule and are delivered byte-identical to every plugin (R30, R27). A contract test fails when a runtime module outside the entry files reads `__file__` or gives the context a default.
+Acceptance: In the shipped runtime under `skills/` (development tools and tests under `scripts/` and `tests/` are exempt) no script reads its own location: only the entry files (the command-line entries of the skills and of the shared scripts, and the package `skills/_shared/scripts/verify/__init__.py` that loads the check scripts) do, and they hand it on. The places a script reads its data from (templates, manifests, message texts, the root of the running Manager) and the name of the running plugin come in as one explicit context that has no default value anywhere; the shipped command lines have no option for it, and code callers, tests included, pass their own fictional data. Behavior and messages stay the same. The installation of the running Manager stays rejected as a target, and a test shows it. The managed `messages_base.py` and `coding.md` follow the same rule and are delivered byte-identical to every plugin (R30, R27). A contract test fails when a runtime module outside the entry files reads `__file__` or gives the context a default.
 Source: skills/_shared/scripts/runtime_context.py
 Source: skills/_shared/scripts/messages_base.py
 Source: skills/_shared/templates/plugin/sync/skills/_shared/scripts/messages_base.py
