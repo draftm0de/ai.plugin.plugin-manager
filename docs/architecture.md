@@ -33,6 +33,20 @@ running plugin come in as ONE explicit context (`runtime_context.py`) with no de
 - Shared scripts are code, never part of the context, and the shipped command line has no option for it.
   Code callers, tests included, pass their own data. A contract test checks the `__file__` rule.
 
+Failures have one path (R26, R30): every entry file starts its work through `messages_base.run`, and code below it raises
+`Failure` with a message code and facts. Nothing prints a failure itself.
+- Removed: `report_failure` in `workflows.py`, `setup_state.py explain` with `messages.explain`/`classify`, the
+  late mapping of `Conflict` and free `ValueError` texts to codes (`CONFLICT_CODES`), every `parser.error` and the
+  JSON `ok: false`/`message` answer of a failed state helper operation. The state package raises `Failure` where it raises
+  `Conflict` today.
+- Stays: the answers of `status`, `gate` and `questions` (results, JSON); a check that finds problems (`validate`,
+  `plugin_audit verify`, `standards_check`) answers with its result and exit 1.
+- `run` reads `--message-language` (not `--language`, which `setup_state.py setup` uses for the operator language), falls
+  back to the saved operator language and takes what was already changed as a fact. That changes the managed
+  `messages_base.py` and the sentence naming the option in `docs/standards/messages.md`; both change in
+  `skills/_shared/templates/plugin/sync/`, in a step that is authorized to change managed files.
+- `messages.md` and `gate.md` under `skills/_shared/` name `messages_base.py --skill <skill>` for host failures.
+
 Root scripts are not shipped runtime. Keep runtime dependencies inside the plugin
 payload. Do not store user state in the installed plugin. Use only needed directories.
 Before claiming completion, compare implementation against each confirmed requirement
