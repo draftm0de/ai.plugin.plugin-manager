@@ -72,10 +72,10 @@ that would make it wrong. State each remaining one as confirmed or partly confir
 ## Report
 
 Lead with structure status, local configuration availability and review completeness.
-For each material finding include its size (S, M, L), the requirement ID, expected behavior, observed behavior,
+For each material finding include its size (S, M, L), the requirement ID (a finding no requirement covers names the standard, text or file instead), expected behavior, observed behavior,
 file and line evidence, why it matters, a specific proposed change and the missing or
 relevant test. Distinguish observed contradiction from absent evidence. End with a suggested order. Include the
-reviewed source hashes, unreviewed dependencies, tests not run and host/remote limits.
+reviewed source hashes of the files the findings cite (not of every file), unreviewed dependencies, tests not run and host/remote limits.
 Produce the report in the conversation by default; save it only at an explicit user
 path. No state of earlier reviews is stored. Never describe a skeleton or
 an automated evidence check as a functioning or accepted product.
