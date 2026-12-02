@@ -42,7 +42,7 @@ Helper agents only after the person's yes to their cost; without that yes, or on
 
 - No code or test of the target is run. Tests run only on the person's separate yes; without a run, changed code is reported as not tested.
 - Never commit, push, publish or install.
-- Never edit a managed file. In this plugin's own repository the files below `skills/_shared/templates/*/sync/` are the managed source: change one only on the answer to an open question that names it; `setup` brings the copies along.
+- Never edit a managed file, and in this plugin's own repository never the managed sources below `skills/_shared/templates/*/sync/` either; name the change for the person to make.
 - A review is no product acceptance.
 
 ## Messages
