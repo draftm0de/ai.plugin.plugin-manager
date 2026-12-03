@@ -9,7 +9,7 @@ from tests.support import project_setup_fixture as fx
 ROOT = Path(__file__).resolve().parents[3]
 FORBIDDEN = re.compile(r'\b(exit|json|stderr|traceback|schema|evidence|hash|lock|manifest|migration|generator|transaction)\b|'
                        r'\b(Öffnen|Führen|Rufen|Prüfen|Starten|Wählen|Verwenden|Geben|Nutzen|Legen|Setzen) Sie\b|\b(Ihr|Ihre|Ihrem|Ihren|Ihrer|Ihnen)\b', re.I)
-FACTS = {'path': '/Users/demo/plugin.a', 'root': '/Users/demo', 'address': 'https://x.test/a.git', 'origin': 'https://github.com/o/n.git', 'repo': 'plugin.a', 'key': 'io.example.distribution', 'reason': 'a shared file needs your decision', 'name': 'demo-market', 'finding': '1.1', 'commit': 'abc123def456', 'findings': '1.1, 2.3'}
+FACTS = {'path': '/Users/demo/plugin.a', 'root': '/Users/demo', 'address': 'https://x.test/a.git', 'origin': 'https://github.com/o/n.git', 'repo': 'plugin.a', 'key': 'io.example.distribution', 'reason': 'a shared file needs your decision', 'name': 'demo-market', 'finding': '1.1', 'commit': 'abc123def456', 'findings': '1.1, 2.3', 'files': 'a.md, b.md', 'target': 'claude', 'command': 'claude plugin install', 'pointer': 'docs/x.md'}
 
 
 class MessagesTests(unittest.TestCase):
@@ -89,8 +89,7 @@ class MessagesTests(unittest.TestCase):
     def test_every_code_the_scripts_raise_is_in_the_catalogue_and_the_layout_exists_once(self):
         codes = set()
         for path in (ROOT / 'skills').rglob('*.py'):
-            codes |= set(re.findall(r"failure\('([a-z_]+)'", path.read_text()))
-            codes |= set(re.findall(r"Failure\('([a-z_]+)'", path.read_text()))
+            codes |= {found.group(2) for found in re.finditer(r"""[Ff]ailure\(\s*(['"])([A-Za-z0-9_]+)\1""", path.read_text())}
         self.assertTrue(codes)
         for language in ('de', 'en'):
             self.assertLessEqual(codes, set(self.texts.failures(language)), language)

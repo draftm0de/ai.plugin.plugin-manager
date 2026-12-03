@@ -24,7 +24,8 @@ LANGUAGES = ('de', 'en')
 PLACEHOLDER = re.compile(r'\{[a-z_]+\}')
 
 
-CODE_USE = re.compile(r"(?:Failure|failure|OperatorLanguageError)\(\s*'([A-Za-z_]+)'")
+CODE_USE = re.compile(r"""(?:Failure|failure|OperatorLanguageError)\(\s*(['"])([A-Za-z0-9_]+)\1""")
+CODE_USE_GROUP = 2  # the code is the second group of CODE_USE
 
 
 FREE_TEXT_RAISE = re.compile(r"""raise\s+(?:ValueError|RuntimeError|OSError|Exception)\(\s*[fF]?['"]""")
@@ -96,7 +97,7 @@ def conventions(root):
     free = free_text_raises(root, texts)
     if free:
         problems.append('a failure is raised as free text instead of with a code (add a code, or mark a raise the same script catches with "' + CAUGHT_HERE + '"): ' + ', '.join(free))
-    codes = sorted({code for text in texts.values() for code in CODE_USE.findall(text)})
+    codes = sorted({found.group(CODE_USE_GROUP) for text in texts.values() for found in CODE_USE.finditer(text)})
     worded = wording(root, problems)
     missing = [code for code in codes if code not in worded]
     if missing:

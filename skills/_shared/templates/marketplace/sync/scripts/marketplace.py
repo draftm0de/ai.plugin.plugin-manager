@@ -1,62 +1,75 @@
 #!/usr/bin/env python3
 """Generate or validate host catalogs from marketplace.json and local plugin manifests."""
-import argparse
 import json
 from pathlib import Path
 import re
+import sys
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
+import messages_base  # noqa: E402
 
-def strict_json(text):
+
+class Failure(messages_base.Failure, ValueError):
+    """A failure with a message code; still a ValueError for callers that catch one."""
+
+
+def strict_json(text, path):
     """Reject ambiguous or non-round-trippable JSON before planning writes."""
     def unique(pairs):
         result = {}
         for key, value in pairs:
             if key in result:
-                raise ValueError('Duplicate JSON field: ' + key)
+                raise Failure('FILE_AMBIGUOUS', path=str(path))
             result[key] = value
         return result
     def invalid_constant(value):
-        raise ValueError('Invalid JSON numeric constant: ' + value)
+        raise Failure('FILE_AMBIGUOUS', path=str(path))
     def finite_number(value):
         import math
         from decimal import Decimal
         number = float(value)
         if not math.isfinite(number):
-            raise ValueError('Invalid JSON numeric constant: ' + value)
+            raise Failure('FILE_AMBIGUOUS', path=str(path))
         if Decimal(value) != Decimal(str(number)):
-            raise ValueError('Unsupported JSON numeric precision: ' + value)
+            raise Failure('FILE_AMBIGUOUS', path=str(path))
         return number
     return json.loads(text, object_pairs_hook=unique, parse_constant=invalid_constant, parse_float=finite_number)
 
 
 def expected(root=ROOT, config=None):
-    config = config if config is not None else strict_json((root/'marketplace.json').read_text())
+    where = str(root/'marketplace.json')
+    config = config if config is not None else strict_json((root/'marketplace.json').read_text(), where)
+    for key in ('name', 'owner', 'displayName', 'plugins'):  # what the catalogs are made of
+        if key not in config:
+            raise Failure('FILE_FORMAT_UNSUPPORTED', path=where)
     if 'version' in config:
-        raise ValueError('Marketplace manifests must not pin a version')
+        raise Failure('MARKETPLACE_VERSION_PINNED', path=where)
     if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', config['name']):
-        raise ValueError('Marketplace name must be lowercase kebab-case')
+        raise Failure('MARKETPLACE_NAME_INVALID', path=where)
     claude = {'name':config['name'], 'owner':config['owner'], 'metadata':{'description':config['displayName']}, 'plugins':[]}
     codex = {'name':config['name'], 'interface':{'displayName':config['displayName']}, 'plugins':[]}
     seen = set()
     for entry in config['plugins']:
         if 'version' in entry:
-            raise ValueError('Marketplace entries must not pin a version')
+            raise Failure('MARKETPLACE_VERSION_PINNED', path=where)
         if 'path' in entry:
-            raise ValueError('A marketplace embeds no plugin: each entry names the repository of a separate plugin')
+            raise Failure('MARKETPLACE_ENTRY_EMBEDDED', path=where)
         if set(entry) - {'name', 'displayName', 'description', 'repository'}:
-            raise ValueError('Unsupported marketplace entry fields: ' + ', '.join(sorted(set(entry) - {'name', 'displayName', 'description', 'repository'})))
+            raise Failure('MARKETPLACE_ENTRY_FIELDS', path=where)
         if 'repository' not in entry:
-            raise ValueError('Each plugin needs its remote repository')
+            raise Failure('MARKETPLACE_ENTRY_REPOSITORY', path=where)
         repository=entry['repository']
         if not re.fullmatch(r'https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.git', repository):
-            raise ValueError('Remote source must be a GitHub HTTPS clone URL')
+            raise Failure('MARKETPLACE_ENTRY_REPOSITORY', path=where)
+        if any(key not in entry for key in ('name', 'description', 'displayName')):
+            raise Failure('FILE_FORMAT_UNSUPPORTED', path=where)
         name=entry['name']
         description=entry['description']
         display_name=entry['displayName']
         claude_source={'source':'url','url':repository}
         codex_source={'source':'url','url':repository}
         if name in seen or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', name):
-            raise ValueError('Duplicate or invalid plugin name')
+            raise Failure('MARKETPLACE_ENTRY_NAME', path=where)
         seen.add(name)
         claude['plugins'].append({'name':name,'source':claude_source,'description':description,'displayName':display_name})
         codex['plugins'].append({'name':name,'source':codex_source,'policy':{'installation':'AVAILABLE','authentication':'ON_INSTALL'},'category':'Productivity'})
@@ -68,19 +81,27 @@ def sync(check=False):
     for relative, data in files.items():
         path=ROOT/relative
         if any(part.is_symlink() for part in (path,*path.parents)):
-            raise ValueError('Catalog path must not use symlinks')
-        if not path.is_file() or strict_json(path.read_text()) != data:
+            raise Failure('CATALOG_LINK', path=str(path))
+        if not path.is_file() or strict_json(path.read_text(), str(path)) != data:
             drift.append(relative)
     if check and drift:
-        raise ValueError('Stale marketplace metadata: '+', '.join(drift))
+        raise Failure('CATALOG_STALE', files=', '.join(drift))
     if not check:
         for relative in drift:
             path=ROOT/relative;path.parent.mkdir(parents=True,exist_ok=True)
             path.write_text(json.dumps(files[relative],ensure_ascii=False,indent=2)+'\n')
     return {'valid':True,'updated':drift}
 
+def main(argv, out, err):
+    """The command frame prints a failure as its finished message; this tool is no skill, so the message names no call."""
+    def configure(parser):
+        parser.add_argument('action', choices=['check', 'sync'])
+
+    def body(args, language, out):
+        out.write(json.dumps(sync(args.action == 'check'), indent=2) + '\n')
+    skill = next((word for word in argv if word in ('check', 'sync')), 'sync')
+    return messages_base.run(skill, argv, None, out, err, configure, body, messages_base.Texts(ROOT / 'skills/_shared/messages'))
+
+
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['check','sync'])
-    args=parser.parse_args()
-    print(json.dumps(sync(args.action=='check'),indent=2))
+    sys.exit(main(sys.argv[1:], sys.stdout, sys.stderr))

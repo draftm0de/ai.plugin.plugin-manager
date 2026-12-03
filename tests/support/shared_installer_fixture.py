@@ -41,6 +41,7 @@ class SharedInstallerTestsFixture:
             target.parent.mkdir(parents=True,exist_ok=True)
             shutil.copy2(ROOT / relative,target)
         shutil.copy2(ROOT / 'skills/_shared/templates/plugin/sync/Makefile', self.root / 'Makefile')
+        shutil.copytree(ROOT / 'skills/_shared/templates/plugin/sync/skills/_shared', self.root / 'skills/_shared', ignore=shutil.ignore_patterns('__pycache__', 'references'))  # the texts of the failures
 
 
     def write_manifest(self):

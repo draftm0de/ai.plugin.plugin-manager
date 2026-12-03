@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Install working-tree snapshots through one shared development marketplace."""
-import argparse
 import importlib.util
 import json
 from pathlib import Path
@@ -10,27 +9,35 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
+import messages_base  # noqa: E402
+
+
+class Failure(messages_base.Failure, ValueError):
+    """A failure with a message code; still a ValueError for callers that catch one."""
+
+
 MARKER = '.draftmode-local-marketplace'
 
-def strict_json(text):
+def strict_json(text, path):
     """Reject ambiguous or non-round-trippable JSON before planning writes."""
     def unique(pairs):
         result = {}
         for key, value in pairs:
             if key in result:
-                raise ValueError('Duplicate JSON field: ' + key)
+                raise Failure('FILE_AMBIGUOUS', path=str(path))
             result[key] = value
         return result
     def invalid_constant(value):
-        raise ValueError('Invalid JSON numeric constant: ' + value)
+        raise Failure('FILE_AMBIGUOUS', path=str(path))
     def finite_number(value):
         import math
         from decimal import Decimal
         number = float(value)
         if not math.isfinite(number):
-            raise ValueError('Invalid JSON numeric constant: ' + value)
+            raise Failure('FILE_AMBIGUOUS', path=str(path))
         if Decimal(value) != Decimal(str(number)):
-            raise ValueError('Unsupported JSON numeric precision: ' + value)
+            raise Failure('FILE_AMBIGUOUS', path=str(path))
         return number
     return json.loads(text, object_pairs_hook=unique, parse_constant=invalid_constant, parse_float=finite_number)
 
@@ -44,12 +51,12 @@ def module(path, name):
 def prepare(root, target):
     root = Path(root).resolve()
     catalogs = module(root/'scripts/marketplace.py', 'shared_catalog').expected(root)
-    config = strict_json((root/'marketplace.json').read_text())
+    config = strict_json((root/'marketplace.json').read_text(), str(root/'marketplace.json'))
     local_file = root/'.local/marketplace.json'
-    local = strict_json(local_file.read_text()) if local_file.exists() else {}
+    local = strict_json(local_file.read_text(), str(local_file)) if local_file.exists() else {}
     sources = local.get('sources', {})
     if not isinstance(sources, dict):
-        raise ValueError('Local sources must map plugin names to checkout paths')
+        raise Failure('LOCAL_SOURCES_INVALID', path=str(local_file))
     engine = module(Path(__file__).with_name('plugin_payload.py'), 'snapshot_payload')
     snapshots = {}
     for entry, catalog_entry in zip(config['plugins'], catalogs['.claude-plugin/marketplace.json']['plugins']):
@@ -59,7 +66,7 @@ def prepare(root, target):
         else:
             configured = sources.get(name)
             if not isinstance(configured, str) or not configured:
-                raise ValueError(f'Missing local checkout for {name}; set sources.{name} in {local_file} (plugin-manager associate writes it)')
+                raise Failure('LOCAL_CHECKOUT_MISSING', name=name, path=str(local_file))
             source = Path(configured).expanduser()
             if not source.is_absolute():
                 source = root/source
@@ -67,9 +74,9 @@ def prepare(root, target):
         engine.ROOT = source
         manifest = engine.configuration()[0]
         if manifest['name'] != name:
-            raise ValueError(f'Local identity mismatch for {name}: {source}')
+            raise Failure('LOCAL_IDENTITY_MISMATCH', name=name, path=str(source))
         if 'repository' in entry and manifest.get('repository', '').removesuffix('.git') != entry['repository'].removesuffix('.git'):
-            raise ValueError(f'Local repository metadata does not match catalog for {name}')
+            raise Failure('LOCAL_REPOSITORY_MISMATCH', name=name, path=str(source))
         version, portable, claude = engine.payload()
         files = claude if target == 'claude' else engine.codex_payload(portable)
         snapshots[name] = {'files': files, 'version': version, 'source': str(source)}
@@ -95,10 +102,10 @@ def install_local(target, dry_run=False, root=ROOT):
     destination = output/(target + '-marketplace')
     # Reject foreign outputs before any replacement. Host caches are managed by the CLI.
     if any(path.is_symlink() for path in (destination, *destination.parents)):
-        raise ValueError('Development output must not use symlinks')
+        raise Failure('LOCAL_OUTPUT_LINK', path=str(destination))
     marker = destination/MARKER
     if destination.exists() and (not marker.is_file() or marker.is_symlink() or marker.read_text().strip() != marketplace):
-        raise ValueError('Refusing to replace an unowned development marketplace')
+        raise Failure('LOCAL_OUTPUT_FOREIGN', path=str(destination))
     output.mkdir(parents=True, exist_ok=True)
     staged = Path(tempfile.mkdtemp(prefix='.staged-', dir=output))
     backup = None
@@ -135,27 +142,28 @@ def install_local(target, dry_run=False, root=ROOT):
                         ['claude', 'plugin', 'install', selector, '--scope', 'user'])
     if not dry_run:
         if not shutil.which(target):
-            raise ValueError(f'{target} CLI not found; snapshots prepared but no plugins installed')
+            raise Failure('LOCAL_CLI_MISSING', target=target)
         for command in commands:
-            subprocess.run(command, check=True)
+            try:
+                subprocess.run(command, check=True)
+            except subprocess.CalledProcessError as exc:
+                raise Failure('LOCAL_HOST_COMMAND_FAILED', command=' '.join(command)) from exc
     return {'marketplace': marketplace, 'path': str(destination),
             'plugins': {name: {key: value for key, value in data.items() if key != 'files'} for name, data in snapshots.items()},
             'commands': commands, 'executed': not dry_run, 'published': False,
             'next': 'Open a new local session. Enable only the intended remote or development copy.'}
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, epilog='Snapshots use current checkouts, including uncommitted edits, on any branch. After edits/branch switches run install-local and open a new host session. No commit/push/PR or per-branch marketplace. Host CLI is only needed without --dry-run. The checkouts of the plugins are read only from the ignored .local/marketplace.json (plugin-manager associate writes it).')
-    parser.add_argument('action', choices=['install-local'])
-    parser.add_argument('--target', choices=['claude', 'codex'], default='claude')
-    parser.add_argument('--dry-run', action='store_true')
-    args = parser.parse_args()
-    try:
-        result = install_local(args.target, args.dry_run)
-        print(json.dumps(result, indent=2))
-        return 0
-    except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as exc:
-        print(f'ERROR: {exc}', file=sys.stderr)
-        return 1
+def main(argv, out, err):
+    """The command frame prints a failure as its finished message; this tool is no skill, so the message names no call."""
+    def configure(parser):
+        parser.add_argument('action', choices=['install-local'])
+        parser.add_argument('--target', choices=['claude', 'codex'], default='claude')
+        parser.add_argument('--dry-run', action='store_true')
+
+    def body(args, language, out):
+        out.write(json.dumps(install_local(args.target, args.dry_run), indent=2) + '\n')
+    return messages_base.run('install-local', argv, None, out, err, configure, body, messages_base.Texts(ROOT / 'skills/_shared/messages'))
+
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:], sys.stdout, sys.stderr))

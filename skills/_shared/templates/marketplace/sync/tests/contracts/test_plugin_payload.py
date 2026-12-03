@@ -30,8 +30,9 @@ class PluginPayloadTests(unittest.TestCase):
             previous = payload_module.ROOT
             self.addCleanup(setattr, payload_module, 'ROOT', previous)
             payload_module.ROOT = root
-            with self.assertRaisesRegex(ValueError, 'Private file'):    # refused, not skipped
+            with self.assertRaises(ValueError) as caught:    # refused, not skipped
                 payload_module.payload()
+            self.assertEqual('PAYLOAD_PRIVATE_FILE', caught.exception.code)
             (root / 'skills/example/templates/site/.env.tpl').unlink()
             names = set(payload_module.payload()[2])
             self.assertIn('skills/example/templates/site/.gitignore.tpl', names)

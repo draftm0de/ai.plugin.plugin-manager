@@ -107,7 +107,7 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
         (self.plugin/'docs').mkdir()
         (self.plugin/'docs/documentation.json').write_text(json.dumps({'schema_version':True,'documentation':{'languages':['en'],'default_language':'en'}}))
         before = {str(p):p.read_bytes() for base in (self.plugin,self.market) for p in base.rglob('*') if p.is_file()}
-        with self.assertRaisesRegex(ValueError, 'Invalid documentation manifest'):
+        with self.assertRaisesRegex(ValueError, 'DOCS_SETTINGS_UNSUPPORTED'):
             self.create()
         self.assertEqual(before, {str(p):p.read_bytes() for base in (self.plugin,self.market) for p in base.rglob('*') if p.is_file()})
 
@@ -115,7 +115,7 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
         docs = self.plugin/'docs'; docs.mkdir()
         (docs/'documentation.json').write_text('{"schema_version":1}')
         before = {str(p):p.read_bytes() for base in (self.plugin,self.market) for p in base.rglob('*') if p.is_file()}
-        with self.assertRaisesRegex(ValueError, 'explicit documentation'):
+        with self.assertRaisesRegex(ValueError, 'DOCS_SETTINGS_UNSUPPORTED'):
             self.create()
         self.assertEqual(before, {str(p):p.read_bytes() for base in (self.plugin,self.market) for p in base.rglob('*') if p.is_file()})
 

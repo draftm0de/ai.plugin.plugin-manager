@@ -35,7 +35,7 @@ class IntegrationWorkflowTests(IntegrationWorkflowTestsFixture, unittest.TestCas
         self.assertFalse(report['local_development']['complete'])
         engine=flow.module(self.market/'scripts/local_plugins.py','fixture_local')
         with patch.object(engine.subprocess,'run') as run:
-            with self.assertRaisesRegex(ValueError,'Missing local checkout'):engine.install_local('claude',root=self.market)
+            with self.assertRaisesRegex(ValueError,'LOCAL_CHECKOUT_MISSING'):engine.install_local('claude',root=self.market)
             run.assert_not_called()
 
 

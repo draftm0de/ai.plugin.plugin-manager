@@ -73,6 +73,204 @@
       "cause": "the file {path} sets rules for exporting files, so the state that would be checked could differ from the state that is pushed",
       "fix": "Please remove the export-ignore and export-subst rules from that file",
       "after": "Then commit the change and push again."
+    },
+    "FILE_AMBIGUOUS": {
+      "cause": "the file {path} contains an entry twice or a number that cannot be kept exactly",
+      "fix": "Please correct the file so that every entry appears once and numbers are written plainly",
+      "after": "Then run the command again."
+    },
+    "FILE_FORMAT_UNSUPPORTED": {
+      "cause": "the file {path} has a content this version does not read",
+      "fix": "Please bring the file to the current format (it is never converted automatically)",
+      "after": "Then run the command again."
+    },
+    "SOURCE_NOT_REGULAR": {
+      "cause": "{path} is missing, is not a regular file or is a link",
+      "fix": "Please restore it as a regular file",
+      "after": "Then run the command again."
+    },
+    "SOURCE_PATH_UNSAFE": {
+      "cause": "the path {path} points outside the repository or leads through a link",
+      "fix": "Please use a path inside the repository that leads through no link",
+      "after": "Then run the command again."
+    },
+    "DISTRIBUTION_KEY_UNSUPPORTED": {
+      "cause": "the file {path} uses the entry {key}, which this version does not read",
+      "fix": "Please rename that entry in the file to io.draftmode.distribution and leave its content as it is",
+      "after": "Then run the command again."
+    },
+    "PLUGIN_NAME_INVALID": {
+      "cause": "the plugin name in {path} is not written in lowercase words joined by single hyphens",
+      "fix": "Please change it, for example to my-plugin",
+      "after": "Then run the command again."
+    },
+    "PLUGIN_VERSION_PINNED": {
+      "cause": "{path} pins a version, but a plugin repository is distributed by its commits",
+      "fix": "Please remove the version from that file",
+      "after": "Then run the command again."
+    },
+    "PLUGIN_DESCRIPTION_MISSING": {
+      "cause": "the plugin description in {path} is missing or empty",
+      "fix": "Please add a description to that file",
+      "after": "Then run the command again."
+    },
+    "PLUGIN_OWNS_CATALOG": {
+      "cause": "this plugin repository owns a marketplace catalog ({path}), which only a marketplace repository may own",
+      "fix": "Please remove that catalog or its setting from this repository",
+      "after": "Then run the command again."
+    },
+    "PLUGIN_LAYOUT_OBSOLETE": {
+      "cause": "{path} is a layout of an earlier version that this version does not read",
+      "fix": "Please move or remove it yourself (it is never converted or deleted)",
+      "after": "Then run the command again."
+    },
+    "PLUGIN_SKILLS_MISSING": {
+      "cause": "the folder {path} holds no skill",
+      "fix": "Please create at least one skill as skills/<name>/SKILL.md",
+      "after": "Then run the command again."
+    },
+    "DISTRIBUTION_ENTRY_FORBIDDEN": {
+      "cause": "the distribution entry {path} is reserved, private or generated and cannot be distributed",
+      "fix": "Please remove it from the distributed files of the plugin",
+      "after": "Then run the command again."
+    },
+    "DISTRIBUTION_SOURCE_MISSING": {
+      "cause": "the source {path} of a distributed file does not exist",
+      "fix": "Please create that file or remove the entry that names it",
+      "after": "Then run the command again."
+    },
+    "DISTRIBUTION_DESTINATION_CONFLICT": {
+      "cause": "two different sources are distributed to the same place {path}",
+      "fix": "Please give one of them another destination",
+      "after": "Then run the command again."
+    },
+    "PAYLOAD_LINK": {
+      "cause": "the distributed source {path} is or contains a link",
+      "fix": "Please replace the link with the real file or folder",
+      "after": "Then run the command again."
+    },
+    "PAYLOAD_PRIVATE_FILE": {
+      "cause": "the distributed source holds the private file {path}",
+      "fix": "Please move it out of the distributed folders",
+      "after": "Then run the command again."
+    },
+    "PAYLOAD_ASSET_MISSING": {
+      "cause": "the packaged plugin lacks {name}, which the plugin file {path} refers to",
+      "fix": "Please add that file or remove the reference from the plugin file",
+      "after": "Then run the command again."
+    },
+    "METADATA_STALE": {
+      "cause": "the committed host files are missing or out of date ({files})",
+      "fix": "Please generate them again with make sync in the repository folder",
+      "after": "Then run the command again."
+    },
+    "MARKETPLACE_VERSION_PINNED": {
+      "cause": "{path} pins a version, which a marketplace never does",
+      "fix": "Please remove the version from that file",
+      "after": "Then run the command again."
+    },
+    "MARKETPLACE_NAME_INVALID": {
+      "cause": "the marketplace name in {path} is not written in lowercase words joined by single hyphens",
+      "fix": "Please change it, for example to my-marketplace",
+      "after": "Then run the command again."
+    },
+    "MARKETPLACE_ENTRY_EMBEDDED": {
+      "cause": "an entry in {path} embeds a plugin folder, but a marketplace embeds no plugin",
+      "fix": "Please name the separate GitHub repository of that plugin instead",
+      "after": "Then run the command again."
+    },
+    "MARKETPLACE_ENTRY_FIELDS": {
+      "cause": "an entry in {path} has settings this version does not read",
+      "fix": "Please keep only name, display name, description and repository in each entry",
+      "after": "Then run the command again."
+    },
+    "MARKETPLACE_ENTRY_REPOSITORY": {
+      "cause": "an entry in {path} has no GitHub clone address of the form https://github.com/<owner>/<name>.git",
+      "fix": "Please give every plugin its GitHub address in that form",
+      "after": "Then run the command again."
+    },
+    "MARKETPLACE_ENTRY_NAME": {
+      "cause": "a plugin name in {path} is used twice or is not written in lowercase words joined by single hyphens",
+      "fix": "Please give every plugin its own name in that form",
+      "after": "Then run the command again."
+    },
+    "CATALOG_LINK": {
+      "cause": "the catalog path {path} is or leads through a link",
+      "fix": "Please replace the link with a real folder or file",
+      "after": "Then run the command again."
+    },
+    "CATALOG_STALE": {
+      "cause": "the catalogs of the marketplace are missing or out of date ({files})",
+      "fix": "Please generate them again with make sync in the repository folder",
+      "after": "Then run the command again."
+    },
+    "LOCAL_SOURCES_INVALID": {
+      "cause": "the local checkouts in {path} are not given as a list of plugin names with folders",
+      "fix": "Please correct that file or let /plugin-manager:setup (in Codex: $plugin-manager:setup) write it again",
+      "after": "Then run the command again."
+    },
+    "LOCAL_CHECKOUT_MISSING": {
+      "cause": "no local folder is recorded for the plugin {name} in {path}",
+      "fix": "Please run /plugin-manager:setup (in Codex: $plugin-manager:setup) in this marketplace to record it, or enter the folder in that file yourself",
+      "after": "Then run the command again."
+    },
+    "LOCAL_IDENTITY_MISMATCH": {
+      "cause": "the folder {path} does not hold the plugin {name}",
+      "fix": "Please record the folder of that plugin for {name}",
+      "after": "Then run the command again."
+    },
+    "LOCAL_REPOSITORY_MISMATCH": {
+      "cause": "the repository address of the plugin {name} in {path} differs from the address in the marketplace",
+      "fix": "Please make both addresses the same",
+      "after": "Then run the command again."
+    },
+    "LOCAL_OUTPUT_LINK": {
+      "cause": "the folder {path} for the development copies is or leads through a link",
+      "fix": "Please remove the link yourself",
+      "after": "Then run the command again."
+    },
+    "LOCAL_OUTPUT_FOREIGN": {
+      "cause": "the folder {path} was not created by this tool and is not replaced",
+      "fix": "Please move or remove it yourself",
+      "after": "Then run the command again."
+    },
+    "LOCAL_CLI_MISSING": {
+      "cause": "the {target} command is not installed or cannot be found, so the prepared copies were not installed",
+      "fix": "Please install it, or repeat the call with --dry-run to only prepare the copies",
+      "after": "Then run the command again."
+    },
+    "LOCAL_HOST_COMMAND_FAILED": {
+      "cause": "the command {command} ended with an error",
+      "fix": "Please run that command yourself to see what the host reports",
+      "after": "Then run the command again."
+    },
+    "DOCS_OUTPUT_PATH_UNSAFE": {
+      "cause": "the documentation would be written to {path}, which leaves the repository or leads through a link",
+      "fix": "Please use a folder inside the repository that leads through no link"
+    },
+    "DOCS_POLICY_INVALID": {
+      "cause": "the documentation languages are not valid",
+      "fix": "Please select unique languages from de and en and a default language among them"
+    },
+    "DOCS_LANGUAGES_UNSET": {
+      "cause": "no documentation languages are chosen for this repository",
+      "fix": "Please name the languages in the call or record them in {path}"
+    },
+    "DOCS_LANGUAGES_CONFLICT": {
+      "cause": "the chosen languages differ from those recorded in {path}",
+      "fix": "Please use the recorded languages or change the record yourself first"
+    },
+    "DOCS_SETTINGS_UNSUPPORTED": {
+      "cause": "the file {path} has a content this version does not read",
+      "fix": "Please bring the file to the current format (it is never converted automatically)"
+    },
+    "DOCS_SETTINGS_SOURCE_SKILL": {
+      "cause": "{path} still holds a setting for a single source skill, which this version does not read",
+      "fix": "Please remove that setting; the documentation reads every skill of the repository"
+    },
+    "DOCS_SETTINGS_POINTER": {
+      "cause": "{path} points to {pointer}, which is missing or outside the repository",
+      "fix": "Please correct or remove that pointer"
     }
   },
   "notices": {

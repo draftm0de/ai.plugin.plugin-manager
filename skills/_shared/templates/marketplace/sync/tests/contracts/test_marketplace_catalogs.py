@@ -52,8 +52,9 @@ class MarketplaceCatalogTests(unittest.TestCase):
         self.assertEqual([], engine.sync(check=True)['updated'])
         (self.root / CATALOGS[0]).write_text('{}')
         before = self.files()
-        with self.assertRaisesRegex(ValueError, 'Stale'):
+        with self.assertRaises(ValueError) as caught:
             engine.sync(check=True)
+        self.assertEqual('CATALOG_STALE', caught.exception.code)
         self.assertEqual(before, self.files())
 
     def test_a_version_pin_is_rejected_before_catalog_writes(self):
@@ -69,8 +70,9 @@ class MarketplaceCatalogTests(unittest.TestCase):
                 (config if pinned == 'marketplace' else config['plugins'][0])['version'] = '1.0.0'
                 self.write(config)
                 before = self.files()
-                with self.assertRaisesRegex(ValueError, 'version'):
+                with self.assertRaises(ValueError) as caught:
                     engine.sync()
+                self.assertEqual('MARKETPLACE_VERSION_PINNED', caught.exception.code)
                 self.assertEqual(before, self.files())
 
     def test_embedded_ambiguous_or_credentialed_entries_are_rejected(self):

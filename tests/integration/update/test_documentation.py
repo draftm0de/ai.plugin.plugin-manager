@@ -54,7 +54,7 @@ class DocumentationTests(unittest.TestCase):
         text = json.dumps({'schema_version':1,'source_skill':'skills/one','documentation':{'languages':['en'],'default_language':'en'}})
         manifest.write_text(text)
         for call in (lambda: doc.scaffold(repo, self.output, languages=['en']),):
-            with self.assertRaisesRegex(ValueError, 'Unsupported field source_skill'):
+            with self.assertRaisesRegex(ValueError, 'DOCS_SETTINGS_SOURCE_SKILL'):
                 call()
         self.assertFalse(self.output.exists())
         self.assertEqual(text, manifest.read_text())
@@ -67,7 +67,7 @@ class DocumentationTests(unittest.TestCase):
         (self.source/'.claude/skills').rmdir()
         (self.source/'docs').mkdir()
         (self.source/'docs/documentation.json').write_text('{"schema_version":true}')
-        with self.assertRaisesRegex(ValueError,'Invalid documentation manifest'):
+        with self.assertRaisesRegex(ValueError, 'DOCS_SETTINGS_UNSUPPORTED'):
             doc.scaffold(self.source,self.output,languages=['en'])
         self.assertFalse(self.output.exists())
 
@@ -77,7 +77,7 @@ class DocumentationTests(unittest.TestCase):
         for version in (True,1.0):
             path.write_text(json.dumps({'schema_version':version,'documentation':{'languages':['en'],'default_language':'en'}}))
             before = {str(p):p.read_bytes() for p in self.output.rglob('*') if p.is_file()}
-            with self.assertRaisesRegex(ValueError, 'Invalid documentation manifest'):
+            with self.assertRaisesRegex(ValueError, 'DOCS_SETTINGS_UNSUPPORTED'):
                 doc.scaffold(self.source,self.output,languages=['en'])
             self.assertEqual(before, {str(p):p.read_bytes() for p in self.output.rglob('*') if p.is_file()})
 
@@ -96,7 +96,7 @@ class DocumentationTests(unittest.TestCase):
         (repo / 'README.en.md').write_text('Existing content')
         (repo / 'docs/documentation.json').write_text(json.dumps({'schema_version':1,'extra_sources':[]}))
         before = {str(p):p.read_bytes() for p in repo.rglob('*') if p.is_file()}
-        with self.assertRaisesRegex(ValueError, 'explicit documentation'):
+        with self.assertRaisesRegex(ValueError, 'DOCS_SETTINGS_UNSUPPORTED'):
             doc.language_policy(repo)
         self.assertEqual(before, {str(p):p.read_bytes() for p in repo.rglob('*') if p.is_file()})
 
@@ -146,7 +146,7 @@ class DocumentationTests(unittest.TestCase):
             doc.scaffold(self.source, self.source, languages=['de','en'])
         self.output.mkdir()
         (self.output / 'docs').symlink_to(self.source, target_is_directory=True)
-        with self.assertRaisesRegex(ValueError, 'symlink'):
+        with self.assertRaisesRegex(ValueError, 'DOCS_OUTPUT_PATH_UNSAFE'):
             doc.scaffold(self.source, self.output, languages=['de','en'])
         self.assertFalse((self.output / 'README.md').exists())
 
@@ -193,7 +193,7 @@ class DocumentationTests(unittest.TestCase):
             self.assertFalse(self.output.exists())
         doc.scaffold(self.source,self.output,languages=['en'])
         (self.output/'README.md').write_text('Preserve this text')
-        with self.assertRaisesRegex(ValueError,'conflicts'):
+        with self.assertRaisesRegex(ValueError, 'DOCS_LANGUAGES_CONFLICT'):
             doc.scaffold(self.source,self.output,languages=['de'])
         self.assertEqual('Preserve this text',(self.output/'README.md').read_text())
 
@@ -207,7 +207,7 @@ class DocumentationTests(unittest.TestCase):
         self.assertIn('missing link target','\n'.join(doc.validate(self.output)))
 
     def test_new_project_requires_language_decision_before_writes(self):
-        with self.assertRaisesRegex(ValueError,'Choose documentation languages'):
+        with self.assertRaisesRegex(ValueError, 'DOCS_LANGUAGES_UNSET'):
             doc.scaffold(self.source,self.output)
         self.assertFalse(self.output.exists())
 
@@ -343,6 +343,6 @@ class DocumentationTests(unittest.TestCase):
         self.assertIn('marketplace add https://github.com/other/place', (repo / 'docs/en/installation.md').read_text())
         for bad in ('https://user:pw@github.com/o/n', 'git@github.com:o/n.git', 'https://example.com/o/n'):
             manifest.write_text(json.dumps(dict(base, marketplace_url=bad)))
-            with self.assertRaisesRegex(ValueError, 'marketplace_url'):
+            with self.assertRaisesRegex(ValueError, 'DOCS_SETTINGS_UNSUPPORTED'):
                 doc.language_policy(repo)
 

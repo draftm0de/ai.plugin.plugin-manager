@@ -42,7 +42,7 @@ def skills_info(skills):
 
 def plugins_info(root):
     """[(name, description, link)] of the plugins a marketplace lists."""
-    data = strict_json((Path(root) / 'marketplace.json').read_text(encoding='utf-8'))
+    data = strict_json((Path(root) / 'marketplace.json').read_text(encoding='utf-8'), str(Path(root) / 'marketplace.json'))
     result = []
     for entry in data.get('plugins', []):
         link = entry.get('repository') or entry.get('homepage') or ''
@@ -78,7 +78,7 @@ def origin_of(folder):
 
 def local_json(path):
     try:
-        data = strict_json(Path(path).read_text(encoding='utf-8'))
+        data = strict_json(Path(path).read_text(encoding='utf-8'), str(path))
     except (OSError, ValueError):
         return {}
     return data if isinstance(data, dict) else {}
@@ -144,7 +144,7 @@ def file_tree(paths):
 def shared_files(kind, part, *, ctx):
     """The files a kind receives: `sync` from its hash file, `seed` from its folder; languages as <lang>."""
     if part == 'sync':
-        names = strict_json((ctx.manifests / (kind + '.sync.json')).read_text(encoding='utf-8'))['files']
+        names = strict_json((ctx.manifests / (kind + '.sync.json')).read_text(encoding='utf-8'), str(ctx.manifests / (kind + '.sync.json')))['files']
     else:
         base = ctx.templates / kind / 'seed'
         names = [path.relative_to(base).as_posix() for path in base.rglob('*') if path.is_file() and '__pycache__' not in path.parts]
@@ -346,7 +346,7 @@ def inspect(source):
         name = match.group(1).strip('"\'') if match else root.name
     elif (root / 'plugin.json').is_file():
         try:
-            name = strict_json((root / 'plugin.json').read_text(encoding='utf-8')).get('name') or root.name
+            name = strict_json((root / 'plugin.json').read_text(encoding='utf-8'), str(root / 'plugin.json')).get('name') or root.name
         except (ValueError, OSError, AttributeError):
             name = root.name
     else:
@@ -360,7 +360,7 @@ def scaffold(source, output, title=None, languages=None, default_language=None, 
     kind = kind_of(source_root)
     skills, plugins = [], []
     if kind == 'marketplace':
-        data = strict_json((source_root / 'marketplace.json').read_text(encoding='utf-8'))
+        data = strict_json((source_root / 'marketplace.json').read_text(encoding='utf-8'), str(source_root / 'marketplace.json'))
         info = {'name': data.get('displayName') or data.get('name') or source_root.name, 'skills': []}
         plugins = plugins_info(source_root)
     else:

@@ -79,6 +79,6 @@ class RepositoryMetadataTests(unittest.TestCase):
             shutil.copy2(ROOT / 'plugin.json', root / 'plugin.json')
             outside = root / 'outside'; outside.mkdir()
             (root / '.claude-plugin').symlink_to(outside, target_is_directory=True)
-            with patch.object(plugin, 'ROOT', root), self.assertRaisesRegex(ValueError, 'Symlink'):
+            with patch.object(plugin, 'ROOT', root), self.assertRaisesRegex(ValueError, 'SOURCE_PATH_UNSAFE'):
                 plugin.repository_metadata()
             self.assertEqual([], list(outside.iterdir()))

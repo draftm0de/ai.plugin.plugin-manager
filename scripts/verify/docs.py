@@ -10,26 +10,46 @@ from urllib.parse import unquote, urlsplit
 
 from common import run_command
 
+_CODED = []
 
-def strict_json(text):
+
+def failure(code, **facts):
+    """A failure with a message code (messages.md); still a ValueError for the callers that catch one. messages_base is on sys.path
+    when this runs: the importing script or run_command put it there."""
+    import messages_base
+    if not _CODED:
+        _CODED.append(type('Failure', (messages_base.Failure, ValueError), {}))
+    return _CODED[0](code, **facts)
+
+
+def finding_of(root, error):
+    """A finding of the check for an error: a coded failure as its finished message in English (the warnings of the check are English, they
+    also show in CI), from the texts of the checked repository; anything else as it is."""
+    import messages_base
+    if not isinstance(error, messages_base.Failure):
+        return str(error)
+    return messages_base.render_failure(messages_base.Texts(Path(root) / 'skills/_shared/messages'), error.code, 'en', None, 'docs', **error.facts)
+
+
+def strict_json(text, path):
     """Reject ambiguous or non-round-trippable JSON before planning writes."""
     def unique(pairs):
         result = {}
         for key, value in pairs:
             if key in result:
-                raise ValueError('Duplicate JSON field: ' + key)
+                raise failure('FILE_AMBIGUOUS', path=str(path))
             result[key] = value
         return result
     def invalid_constant(value):
-        raise ValueError('Invalid JSON numeric constant: ' + value)
+        raise failure('FILE_AMBIGUOUS', path=str(path))
     def finite_number(value):
         import math
         from decimal import Decimal
         number = float(value)
         if not math.isfinite(number):
-            raise ValueError('Invalid JSON numeric constant: ' + value)
+            raise failure('FILE_AMBIGUOUS', path=str(path))
         if Decimal(value) != Decimal(str(number)):
-            raise ValueError('Unsupported JSON numeric precision: ' + value)
+            raise failure('FILE_AMBIGUOUS', path=str(path))
         return number
     return json.loads(text, object_pairs_hook=unique, parse_constant=invalid_constant, parse_float=finite_number)
 
@@ -97,20 +117,20 @@ def safe_target(root, relative):
     path = root
     for part in Path(relative).parts:
         if part in ('..', '/'):
-            raise ValueError('Unsafe output path')
+            raise failure('DOCS_OUTPUT_PATH_UNSAFE', path=str(Path(root) / relative))
         path /= part
         if path.is_symlink():
-            raise ValueError(f'Output path must not be a symlink: {path}')
+            raise failure('DOCS_OUTPUT_PATH_UNSAFE', path=str(path))
     return path
 
 
 def check_policy(policy):
     if not isinstance(policy, dict) or set(policy) != {'languages', 'default_language'}:
-        raise ValueError('documentation requires languages and default_language')
+        raise failure('DOCS_POLICY_INVALID')
     languages = policy['languages']
     if (not isinstance(languages, list) or not languages or any(x not in ('de', 'en') for x in languages)
             or len(set(languages)) != len(languages) or policy['default_language'] not in languages):
-        raise ValueError('Select unique languages from de/en and a default_language in that selection')
+        raise failure('DOCS_POLICY_INVALID')
     return policy
 
 
@@ -125,25 +145,25 @@ def read_manifest(root):
     if not path.exists() and not path.is_symlink():
         return None
     if path.is_symlink():
-        raise ValueError('Documentation manifest must not be a symlink')
-    data = strict_json(path.read_text(encoding='utf-8'))
+        raise failure('DOCS_OUTPUT_PATH_UNSAFE', path=str(path))
+    data = strict_json(path.read_text(encoding='utf-8'), str(path))
     allowed = {'schema_version', 'extra_sources', 'open_questions', 'documentation', 'marketplace_url'}
     if isinstance(data, dict) and 'source_skill' in data:
-        raise ValueError('Unsupported field source_skill in the documentation manifest: the documentation reads every skill of the repository. Remove the field; nothing is converted automatically.')
+        raise failure('DOCS_SETTINGS_SOURCE_SKILL', path=str(path))
     if not isinstance(data, dict) or set(data) - allowed or type(data.get('schema_version')) is not int or data.get('schema_version') != 1:
-        raise ValueError('Invalid documentation manifest; store source pointers, not duplicated product facts')
+        raise failure('DOCS_SETTINGS_UNSUPPORTED', path=str(path))
     if 'marketplace_url' in data and repository_address(data['marketplace_url']) != data['marketplace_url']:
-        raise ValueError('marketplace_url must be a plain https://github.com/<owner>/<name> address')
+        raise failure('DOCS_SETTINGS_UNSUPPORTED', path=str(path))
     if 'documentation' not in data:
-        raise ValueError('Missing explicit documentation language policy; unsupported manifest, no automatic inference or migration')
+        raise failure('DOCS_SETTINGS_UNSUPPORTED', path=str(path))
     check_policy(data['documentation'])
     for key in ('extra_sources', 'open_questions'):
         if not isinstance(data.get(key, []), list) or not all(isinstance(value, str) for value in data.get(key, [])):
-            raise ValueError(f'Manifest {key} must be a list of strings')
+            raise failure('DOCS_SETTINGS_UNSUPPORTED', path=str(path))
     for value in data.get('extra_sources', []):
         target = (root / value).resolve()
         if Path(value).is_absolute() or not target.is_relative_to(root.resolve()) or not target.exists():
-            raise ValueError(f'Manifest source pointer is missing or outside the repository: {value}')
+            raise failure('DOCS_SETTINGS_POINTER', path=str(path), pointer=str(value))
     return data
 
 
@@ -152,13 +172,13 @@ def language_policy(root, languages=None, default_language=None):
     saved = manifest.get('documentation') if manifest else None
     if languages is None:
         if default_language is not None:
-            raise ValueError('default_language requires languages')
+            raise failure('DOCS_POLICY_INVALID')
         if saved:
             return check_policy(saved)
-        raise ValueError('Choose documentation languages for this repository; use --languages or docs/documentation.json documentation settings')
+        raise failure('DOCS_LANGUAGES_UNSET', path=str(root / 'docs/documentation.json'))
     requested = check_policy({'languages': list(languages), 'default_language': default_language or (languages[0] if languages else None)})
     if saved and saved != requested:
-        raise ValueError('Language selection conflicts with docs/documentation.json; review the repository policy first')
+        raise failure('DOCS_LANGUAGES_CONFLICT', path=str(root / 'docs/documentation.json'))
     return requested
 
 
@@ -276,7 +296,7 @@ def validate(output):
     try:
         policy = language_policy(root)
     except (OSError, ValueError) as exc:
-        return [str(exc)]
+        return [finding_of(root, exc)]
     kind = kind_of(root)
     pages = page_layout(policy, kind)
     skills = [skill_name(p) for p in sorted((root / 'skills').glob('*/SKILL.md'))] if kind == 'plugin' else []
@@ -321,7 +341,7 @@ def validate(output):
         if name.startswith('README') and kind == 'plugin' and listed:
             errors += feature_errors(name, prose, skills, language)
         if name.startswith('README') and kind == 'marketplace':
-            errors += plugin_entry_errors(name, prose, strict_json((root / 'marketplace.json').read_text(encoding='utf-8')).get('plugins', []))
+            errors += plugin_entry_errors(name, prose, strict_json((root / 'marketplace.json').read_text(encoding='utf-8'), str(root / 'marketplace.json')).get('plugins', []))
         if len(re.findall(r'^# ', prose, re.MULTILINE)) != 1:
             errors.append(f'{name}: expected exactly one page title')
         if re.search(r'(?:/Users/|/home/[^/\s]+/|[A-Za-z]:\\Users\\)', text):
@@ -371,7 +391,7 @@ def check(source):
     try:
         warnings = validate(root)
     except (OSError, ValueError) as exc:
-        warnings = [str(exc)]
+        warnings = [finding_of(root, exc)]
     result = {'valid': True, 'check': 'docs', 'documentation': 'checked', 'warnings': warnings}
     if warnings:
         result['next'] = 'Run /plugin-manager:docs (in Codex: $plugin-manager:docs) to create the missing pages; write the texts yourself.'

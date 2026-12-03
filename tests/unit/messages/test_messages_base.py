@@ -50,7 +50,7 @@ class MessagesBaseTests(unittest.TestCase):
         for code in texts.failures('en'):
             for language, headline, please, again in (('en', 'could not be completed, because', 'Please', 'Then call /demo:count (in Codex: $demo:count) again.'),
                                                       ('de', 'konnte nicht abgeschlossen werden, weil', 'Bitte', 'Rufe danach /demo:count (in Codex: $demo:count) erneut auf.')):
-                text = self.base.render_failure(texts, code, language, 'demo', 'count', path='/p', commit='abc123', findings='1.1')
+                text = self.base.render_failure(texts, code, language, 'demo', 'count', path='/p', commit='abc123', findings='1.1', key='k', name='n', files='a, b', target='claude', command='claude plugin install', pointer='docs/x.md')
                 first, second = text.split('\n\n')
                 self.assertIn(headline, first, code)
                 self.assertTrue(second.startswith(please), code)

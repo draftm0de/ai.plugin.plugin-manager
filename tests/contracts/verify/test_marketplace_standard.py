@@ -70,7 +70,7 @@ class MarketplaceStandardTests(unittest.TestCase):
         spec.loader.exec_module(engine)
         with self.assertRaises(ValueError) as caught:
             engine.expected(config=config)
-        self.assertEqual(reason, str(caught.exception))
+        self.assertEqual('MARKETPLACE_ENTRY_EMBEDDED', caught.exception.code)
         self.assertFalse((self.market / 'plugins').exists())  # nothing converted
 
     def test_the_review_of_a_new_marketplace_has_no_findings(self):

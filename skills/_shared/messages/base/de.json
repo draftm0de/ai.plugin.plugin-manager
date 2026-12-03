@@ -73,6 +73,204 @@
       "cause": "die Datei {path} Regeln für das Exportieren von Dateien setzt, sodass der geprüfte Stand vom gepushten abweichen könnte",
       "fix": "Bitte entferne die Regeln export-ignore und export-subst aus dieser Datei",
       "after": "Committe danach die Änderung und pushe erneut."
+    },
+    "FILE_AMBIGUOUS": {
+      "cause": "die Datei {path} einen Eintrag doppelt oder eine Zahl enthält, die sich nicht genau erhalten lässt",
+      "fix": "Bitte korrigiere die Datei, sodass jeder Eintrag nur einmal vorkommt und Zahlen schlicht geschrieben sind",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "FILE_FORMAT_UNSUPPORTED": {
+      "cause": "die Datei {path} einen Inhalt hat, den diese Version nicht liest",
+      "fix": "Bitte bringe die Datei auf das aktuelle Format (sie wird nie automatisch umgewandelt)",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "SOURCE_NOT_REGULAR": {
+      "cause": "{path} fehlt, keine normale Datei ist oder ein Link ist",
+      "fix": "Bitte stelle sie als normale Datei wieder her",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "SOURCE_PATH_UNSAFE": {
+      "cause": "der Pfad {path} aus dem Repository hinausführt oder über einen Link läuft",
+      "fix": "Bitte verwende einen Pfad innerhalb des Repositorys, der über keinen Link läuft",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "DISTRIBUTION_KEY_UNSUPPORTED": {
+      "cause": "die Datei {path} den Eintrag {key} verwendet, den diese Version nicht liest",
+      "fix": "Bitte benenne diesen Eintrag in der Datei in io.draftmode.distribution um und lasse seinen Inhalt unverändert",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "PLUGIN_NAME_INVALID": {
+      "cause": "der Plugin-Name in {path} nicht aus kleingeschriebenen, mit einzelnen Bindestrichen verbundenen Wörtern besteht",
+      "fix": "Bitte ändere ihn, zum Beispiel in mein-plugin",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "PLUGIN_VERSION_PINNED": {
+      "cause": "{path} eine Version festlegt, ein Plugin-Repository aber über seine Commits verteilt wird",
+      "fix": "Bitte entferne die Version aus dieser Datei",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "PLUGIN_DESCRIPTION_MISSING": {
+      "cause": "die Beschreibung des Plugins in {path} fehlt oder leer ist",
+      "fix": "Bitte ergänze eine Beschreibung in dieser Datei",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "PLUGIN_OWNS_CATALOG": {
+      "cause": "dieses Plugin-Repository einen Marketplace-Katalog besitzt ({path}), den nur ein Marketplace-Repository besitzen darf",
+      "fix": "Bitte entferne diesen Katalog oder seine Einstellung aus diesem Repository",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "PLUGIN_LAYOUT_OBSOLETE": {
+      "cause": "{path} ein Aufbau einer früheren Version ist, den diese Version nicht liest",
+      "fix": "Bitte verschiebe oder entferne ihn selbst (er wird nie umgewandelt oder gelöscht)",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "PLUGIN_SKILLS_MISSING": {
+      "cause": "der Ordner {path} keinen Skill enthält",
+      "fix": "Bitte lege mindestens einen Skill als skills/<name>/SKILL.md an",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "DISTRIBUTION_ENTRY_FORBIDDEN": {
+      "cause": "der Verteilungseintrag {path} reserviert, privat oder erzeugt ist und nicht verteilt werden kann",
+      "fix": "Bitte entferne ihn aus den verteilten Dateien des Plugins",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "DISTRIBUTION_SOURCE_MISSING": {
+      "cause": "die Quelle {path} einer verteilten Datei nicht existiert",
+      "fix": "Bitte lege diese Datei an oder entferne den Eintrag, der sie nennt",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "DISTRIBUTION_DESTINATION_CONFLICT": {
+      "cause": "zwei verschiedene Quellen an dieselbe Stelle {path} verteilt werden",
+      "fix": "Bitte gib einer der beiden Quellen ein anderes Ziel",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "PAYLOAD_LINK": {
+      "cause": "die verteilte Quelle {path} ein Link ist oder einen enthält",
+      "fix": "Bitte ersetze den Link durch die echte Datei oder den echten Ordner",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "PAYLOAD_PRIVATE_FILE": {
+      "cause": "die verteilte Quelle die private Datei {path} enthält",
+      "fix": "Bitte verschiebe sie aus den verteilten Ordnern heraus",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "PAYLOAD_ASSET_MISSING": {
+      "cause": "dem gepackten Plugin {name} fehlt, worauf die Plugin-Datei {path} verweist",
+      "fix": "Bitte ergänze diese Datei oder entferne den Verweis aus der Plugin-Datei",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "METADATA_STALE": {
+      "cause": "die eingecheckten Host-Dateien fehlen oder veraltet sind ({files})",
+      "fix": "Bitte erzeuge sie mit make sync im Repository-Ordner neu",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "MARKETPLACE_VERSION_PINNED": {
+      "cause": "{path} eine Version festlegt, was ein Marketplace nie tut",
+      "fix": "Bitte entferne die Version aus dieser Datei",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "MARKETPLACE_NAME_INVALID": {
+      "cause": "der Marketplace-Name in {path} nicht aus kleingeschriebenen, mit einzelnen Bindestrichen verbundenen Wörtern besteht",
+      "fix": "Bitte ändere ihn, zum Beispiel in mein-marketplace",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "MARKETPLACE_ENTRY_EMBEDDED": {
+      "cause": "ein Eintrag in {path} einen Plugin-Ordner einbettet, ein Marketplace aber kein Plugin einbettet",
+      "fix": "Bitte nenne stattdessen das eigene GitHub-Repository dieses Plugins",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "MARKETPLACE_ENTRY_FIELDS": {
+      "cause": "ein Eintrag in {path} Einstellungen hat, die diese Version nicht liest",
+      "fix": "Bitte behalte in jedem Eintrag nur Name, Anzeigename, Beschreibung und Repository",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "MARKETPLACE_ENTRY_REPOSITORY": {
+      "cause": "ein Eintrag in {path} keine GitHub-Klonadresse der Form https://github.com/<owner>/<name>.git hat",
+      "fix": "Bitte gib jedem Plugin seine GitHub-Adresse in dieser Form an",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "MARKETPLACE_ENTRY_NAME": {
+      "cause": "ein Plugin-Name in {path} doppelt vorkommt oder nicht aus kleingeschriebenen, mit einzelnen Bindestrichen verbundenen Wörtern besteht",
+      "fix": "Bitte gib jedem Plugin einen eigenen Namen in dieser Form",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "CATALOG_LINK": {
+      "cause": "der Katalogpfad {path} ein Link ist oder über einen läuft",
+      "fix": "Bitte ersetze den Link durch einen echten Ordner oder eine echte Datei",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "CATALOG_STALE": {
+      "cause": "die Kataloge des Marketplace fehlen oder veraltet sind ({files})",
+      "fix": "Bitte erzeuge sie mit make sync im Repository-Ordner neu",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "LOCAL_SOURCES_INVALID": {
+      "cause": "die lokalen Checkouts in {path} nicht als Liste von Plugin-Namen mit Ordnern angegeben sind",
+      "fix": "Bitte korrigiere diese Datei oder lasse sie mit /plugin-manager:setup (in Codex: $plugin-manager:setup) neu schreiben",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "LOCAL_CHECKOUT_MISSING": {
+      "cause": "für das Plugin {name} in {path} kein lokaler Ordner eingetragen ist",
+      "fix": "Bitte rufe /plugin-manager:setup (in Codex: $plugin-manager:setup) in diesem Marketplace auf, um ihn einzutragen, oder trage den Ordner selbst in dieser Datei ein",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "LOCAL_IDENTITY_MISMATCH": {
+      "cause": "der Ordner {path} nicht das Plugin {name} enthält",
+      "fix": "Bitte trage für {name} den Ordner dieses Plugins ein",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "LOCAL_REPOSITORY_MISMATCH": {
+      "cause": "die Repository-Adresse des Plugins {name} in {path} von der Adresse im Marketplace abweicht",
+      "fix": "Bitte gleiche beide Adressen an",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "LOCAL_OUTPUT_LINK": {
+      "cause": "der Ordner {path} für die Entwicklungskopien ein Link ist oder über einen läuft",
+      "fix": "Bitte entferne den Link selbst",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "LOCAL_OUTPUT_FOREIGN": {
+      "cause": "der Ordner {path} nicht von diesem Werkzeug angelegt wurde und nicht ersetzt wird",
+      "fix": "Bitte verschiebe oder entferne ihn selbst",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "LOCAL_CLI_MISSING": {
+      "cause": "der Befehl {target} nicht installiert oder nicht auffindbar ist, die vorbereiteten Kopien also nicht installiert wurden",
+      "fix": "Bitte installiere ihn oder wiederhole den Aufruf mit --dry-run, um die Kopien nur vorzubereiten",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "LOCAL_HOST_COMMAND_FAILED": {
+      "cause": "der Befehl {command} mit einem Fehler endete",
+      "fix": "Bitte führe diesen Befehl selbst aus, um die Meldung des Hosts zu sehen",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "DOCS_OUTPUT_PATH_UNSAFE": {
+      "cause": "die Dokumentation nach {path} geschrieben würde, was aus dem Repository hinausführt oder über einen Link läuft",
+      "fix": "Bitte verwende einen Ordner innerhalb des Repositorys, der über keinen Link läuft"
+    },
+    "DOCS_POLICY_INVALID": {
+      "cause": "die Dokumentationssprachen nicht gültig sind",
+      "fix": "Bitte wähle eindeutige Sprachen aus de und en und eine Standardsprache darunter"
+    },
+    "DOCS_LANGUAGES_UNSET": {
+      "cause": "für dieses Repository keine Dokumentationssprachen gewählt sind",
+      "fix": "Bitte nenne die Sprachen im Aufruf oder trage sie in {path} ein"
+    },
+    "DOCS_LANGUAGES_CONFLICT": {
+      "cause": "die gewählten Sprachen von denen in {path} abweichen",
+      "fix": "Bitte verwende die eingetragenen Sprachen oder ändere den Eintrag zuerst selbst"
+    },
+    "DOCS_SETTINGS_UNSUPPORTED": {
+      "cause": "die Datei {path} einen Inhalt hat, den diese Version nicht liest",
+      "fix": "Bitte bringe die Datei auf das aktuelle Format (sie wird nie automatisch umgewandelt)"
+    },
+    "DOCS_SETTINGS_SOURCE_SKILL": {
+      "cause": "{path} noch eine Einstellung für einen einzelnen Quell-Skill enthält, die diese Version nicht liest",
+      "fix": "Bitte entferne diese Einstellung; die Dokumentation liest jeden Skill des Repositorys"
+    },
+    "DOCS_SETTINGS_POINTER": {
+      "cause": "{path} auf {pointer} verweist, was fehlt oder außerhalb des Repositorys liegt",
+      "fix": "Bitte korrigiere oder entferne diesen Verweis"
     }
   },
   "notices": {

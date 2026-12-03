@@ -9,7 +9,7 @@ class SharedInstallerTests(SharedInstallerTestsFixture, unittest.TestCase):
         self.manifest['description']='   ';self.write_manifest()
         result=self.make_install()
         self.assertNotEqual(result.returncode,0)
-        self.assertIn('description is required',result.stderr)
+        self.assertIn('the plugin description in '+str(self.root/'plugin.json')+' is missing or empty',result.stderr)
         self.assertEqual(before,{str(p):p.read_bytes() for p in (self.market/'dist').rglob('*') if p.is_file()})
 
     def test_parallel_host_layout_preserves_existing_snapshots(self):
@@ -20,7 +20,7 @@ class SharedInstallerTests(SharedInstallerTestsFixture, unittest.TestCase):
             path = self.root/obsolete; path.mkdir(parents=True)
             result = self.make_install()
             self.assertNotEqual(0,result.returncode)
-            self.assertIn('Unsupported host-local',result.stderr)
+            self.assertIn(str(self.root/obsolete)+' is a layout of an earlier version',result.stderr)
             self.assertEqual(before, {str(p):p.read_bytes() for p in (self.market/'dist').rglob('*') if p.is_file()})
             path.rmdir()
 
@@ -45,7 +45,7 @@ class SharedInstallerTests(SharedInstallerTestsFixture, unittest.TestCase):
         for command in ('build', 'install', 'update', 'install-local'):
             for prefix in ([sys.executable, 'scripts/plugin.py'],):
                 result = subprocess.run(prefix + [command], cwd=self.root, capture_output=True)
-                self.assertEqual(2, result.returncode, command)
+                self.assertEqual(1, result.returncode, command)  # an invalid call is the finished message, exit 1 (R26)
         self.assertFalse((self.market/'dist').exists())
         self.assertFalse((self.root/'plugin.mk').exists())
 
@@ -68,7 +68,7 @@ class SharedInstallerTests(SharedInstallerTestsFixture, unittest.TestCase):
         with patch.object(engine, 'ROOT', self.root), patch.object(packaging, 'ROOT', self.root):
             for call in (engine.configuration, engine.repository_metadata, packaging.payload,
                          lambda: engine.repository_files(self.manifest)):
-                with self.assertRaisesRegex(ValueError, 'Unsupported distribution key in plugin.json: io.example.distribution'):
+                with self.assertRaisesRegex(ValueError, 'DISTRIBUTION_KEY_UNSUPPORTED'):
                     call()
         self.assertEqual(before, {str(p): p.read_bytes() for p in self.root.rglob('*') if p.is_file()})
 
@@ -77,9 +77,9 @@ class SharedInstallerTests(SharedInstallerTestsFixture, unittest.TestCase):
         self.manifest['extensions']['io.draftmode.distribution']['marketplace'] = 'another-marketplace'
         self.write_manifest()
         with patch.object(engine, 'ROOT', self.root):
-            with self.assertRaisesRegex(ValueError, 'Unsupported distribution'):
+            with self.assertRaisesRegex(ValueError, 'FILE_FORMAT_UNSUPPORTED'):
                 engine.configuration()
-            with self.assertRaisesRegex(ValueError, 'Unsupported distribution'):
+            with self.assertRaisesRegex(ValueError, 'FILE_FORMAT_UNSUPPORTED'):
                 engine.repository_files(self.manifest)
 
 
@@ -92,11 +92,11 @@ class SharedInstallerTests(SharedInstallerTestsFixture, unittest.TestCase):
                 source.write_text('Fictional local output')
                 self.manifest['extensions']['io.draftmode.distribution']['files'] = {'assets/leak.txt': relative}
                 self.write_manifest()
-                with self.assertRaisesRegex(ValueError, 'Generated/local'):
+                with self.assertRaisesRegex(ValueError, 'DISTRIBUTION_ENTRY_FORBIDDEN'):
                     engine.configuration(self.root)
         self.manifest['extensions']['io.draftmode.distribution']['files'] = {'dist/leak.txt': 'plugin.json'}
         self.write_manifest()
-        with self.assertRaisesRegex(ValueError, 'Generated/local'):
+        with self.assertRaisesRegex(ValueError, 'DISTRIBUTION_ENTRY_FORBIDDEN'):
             engine.configuration(self.root)
 
 
@@ -115,7 +115,7 @@ class SharedInstallerTests(SharedInstallerTestsFixture, unittest.TestCase):
         env=dict(os.environ,HOME=str(self.root/'home'))
         for args in (('claude-chat',),('all',)):
             result=subprocess.run([sys.executable,'scripts/plugin.py',*args],cwd=self.root,env=env,capture_output=True)
-            self.assertEqual(2,result.returncode)
+            self.assertEqual(1,result.returncode)
         self.install('claude')
         self.assertEqual('preserve',(legacy/'SKILL.md').read_text())
         self.assertEqual('fictional-progress',(private/'state.json').read_text())
@@ -151,6 +151,6 @@ class LocalDevelopmentTests(LocalDevelopmentTestsFixture, unittest.TestCase):
     def test_local_install_preserves_foreign_output(self):
         output=self.market/'dist/local-development/codex-marketplace'
         output.mkdir(parents=True);(output/'keep.txt').write_text('Fictional unrelated file')
-        with self.assertRaisesRegex(ValueError,'unowned'):
+        with self.assertRaisesRegex(ValueError,'LOCAL_OUTPUT_FOREIGN'):
             self.install('codex')
         self.assertEqual('Fictional unrelated file',(output/'keep.txt').read_text())

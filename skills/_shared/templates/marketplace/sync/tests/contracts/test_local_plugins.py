@@ -70,8 +70,9 @@ class LocalPluginTests(unittest.TestCase):
         before = {str(p): p.read_bytes() for p in path.rglob('*') if p.is_file()}
         (self.root / '.local/marketplace.json').unlink()
         with patch.object(engine.subprocess, 'run') as run:
-            with self.assertRaisesRegex(ValueError, 'Missing local checkout'):
+            with self.assertRaises(ValueError) as caught:
                 engine.install_local('claude', root=self.root)
+            self.assertEqual(('LOCAL_CHECKOUT_MISSING', NAMES[0]), (caught.exception.code, caught.exception.facts['name']))
             run.assert_not_called()
         self.assertEqual(before, {str(p): p.read_bytes() for p in path.rglob('*') if p.is_file()})
 
@@ -79,15 +80,18 @@ class LocalPluginTests(unittest.TestCase):
         output = self.root / 'dist/local-development/claude-marketplace'
         output.mkdir(parents=True)
         (output / 'keep').write_text('preserve')
-        with self.assertRaisesRegex(ValueError, 'unowned'):
+        with self.assertRaises(ValueError) as caught:
             self.install('claude')
+        self.assertEqual('LOCAL_OUTPUT_FOREIGN', caught.exception.code)
         self.assertEqual('preserve', (output / 'keep').read_text())
 
-    def test_host_errors_propagate(self):
+    def test_a_failing_host_command_is_a_coded_failure_with_the_command(self):
         with patch.object(engine.shutil, 'which', return_value='claude'), \
                 patch.object(engine.subprocess, 'run', side_effect=subprocess.CalledProcessError(7, ['claude'])):
-            with self.assertRaises(subprocess.CalledProcessError):
+            with self.assertRaises(ValueError) as caught:
                 engine.install_local('claude', root=self.root)
+        self.assertEqual('LOCAL_HOST_COMMAND_FAILED', caught.exception.code)
+        self.assertTrue(caught.exception.facts['command'].startswith('claude plugin marketplace add'))
 
     def test_the_example_file_is_never_runtime_configuration(self):
         (self.root / 'local-marketplace.example.json').write_text('{broken optional example')

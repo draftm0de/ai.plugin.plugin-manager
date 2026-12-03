@@ -16,6 +16,7 @@ class ManagedMarketplaceTests(unittest.TestCase):
             ignored = shutil.ignore_patterns('__pycache__')
             for source in ('sync/scripts', 'sync/tests'):
                 shutil.copytree(TEMPLATES / source, root / source.split('/')[1], ignore=ignored)
+            shutil.copytree(TEMPLATES / 'sync/skills', root / 'skills', ignore=ignored)  # the scripts word their failures from the delivered texts
             for package in ('tests/__init__.py', 'tests/contracts/__init__.py'):
                 shutil.copy2(TEMPLATES / 'seed' / package, root / package)
             result = subprocess.run([sys.executable, '-B', str(root / 'scripts/run_tests.py')],

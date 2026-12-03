@@ -26,15 +26,15 @@
       "executable": false
     },
     "scripts/local_plugins.py": {
-      "sha256": "e43812e571110587816617f6ba81f9fc8b579a9baf236bef6e190cb5120e50d3",
+      "sha256": "da1979a1e753038f6f5f4ea0e18c37e1c532aedace655b05f93e60d1951f907e",
       "executable": false
     },
     "scripts/marketplace.py": {
-      "sha256": "e289c268468e33ec2d06a8340316a4e1d3a016bc165b5abeeb550e97bab910b3",
+      "sha256": "c094720358d304e4f41c76078cbf61cebfe32e5e94deace14d8b90793cd9c833",
       "executable": false
     },
     "scripts/plugin_payload.py": {
-      "sha256": "b2c381f272f2f21bff43063196225bc75b428b7b93393c88f2a177b2148043aa",
+      "sha256": "6be6bf19c129a1cd1693e2d8a8a66026bc36299d72e4d0e613cf3e3beddb572c",
       "executable": false
     },
     "scripts/run_tests.py": {
@@ -46,7 +46,7 @@
       "executable": false
     },
     "scripts/verify/docs.py": {
-      "sha256": "c1a9d494ee48b414ce1a9dac3153e9b17705bb772df44a22fb4cb0bbc4674a1e",
+      "sha256": "6a1a79a6f8b80d2d1b484eab0a7cc8fb36e4d31e087f0aaccf047b501136cbf4",
       "executable": false
     },
     "scripts/verify/scope.py": {
@@ -62,11 +62,11 @@
       "executable": false
     },
     "skills/_shared/messages/base/de.json": {
-      "sha256": "d848a595aeaa18af44d1c23cb6f044475fc4d6dff9e54438ae33432ac2123904",
+      "sha256": "23ca30208d1e2f757e47dc4d1568ccdedaf24ac3294e943671160535a55924a3",
       "executable": false
     },
     "skills/_shared/messages/base/en.json": {
-      "sha256": "f8fcfdd065bf6089116d6e7cf203793895c8d081ddb493a546613f9e5bcbc79e",
+      "sha256": "7f0bdf159541125f2d8124990801f8cf87702a273749750a8131f16b6ce10385",
       "executable": false
     },
     "skills/_shared/scripts/messages_base.py": {
@@ -78,15 +78,15 @@
       "executable": false
     },
     "tests/contracts/test_local_plugins.py": {
-      "sha256": "c616f4ed3082cdc17de9a207cb79b13b35dbcc634fb70aee4c3fa8bb7170f940",
+      "sha256": "ed6b0243cde97b6f21d5ef0afc0f8b3fd0e6fa1653295d5590d80b821bb405b9",
       "executable": false
     },
     "tests/contracts/test_marketplace_catalogs.py": {
-      "sha256": "1677a4be32fb4473dfd6c5cce77afa08aeb0508c3ca07e992276fbfd30fcd318",
+      "sha256": "c06dce6a94414533acd9785de553deab4c620803e536052f3f7fd304d58d2a87",
       "executable": false
     },
     "tests/contracts/test_plugin_payload.py": {
-      "sha256": "c3de3e9e4780f32a6eba947cc6d0c54dcd825d5278a52061bf6cc97acf00f103",
+      "sha256": "e2340f1edcf282fc42c1750a2277972c69f545819acdbfde505e56d764d7d71e",
       "executable": false
     },
     "tests/contracts/test_run_tests.py": {
