@@ -112,6 +112,16 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(1, len(contents))
         self.assertEqual(['@AGENTS.md'], [line for line in contents.pop().splitlines() if line.startswith('@')])
 
+    def test_the_manager_repository_has_the_same_claude_file_with_only_a_comment_and_the_import(self):  # R13
+        template = (TEMPLATES / 'plugin/sync/CLAUDE.md').read_text()
+        own = (ROOT / 'CLAUDE.md').read_text()
+        self.assertEqual(template, own)  # the same file for every kind and for this repository itself
+        for text in (template, own):
+            comment, separator, rest = text.partition('-->')
+            self.assertTrue(comment.startswith('<!--'))
+            self.assertTrue(separator)
+            self.assertEqual('@AGENTS.md', rest.strip())  # nothing but the comment and the import
+
     def test_the_managed_agents_file_imports_the_plugin_own_file_and_the_standards(self):  # R27, R28
         imports = [line for line in (TEMPLATES / 'plugin/sync/AGENTS.md').read_text().splitlines() if line.startswith('@')]
         self.assertEqual(['@CUSTOM.AGENTS.md'] + ['@docs/standards/' + n for n in ('coding.md', 'messages.md', 'testing.md', 'skills.md', 'documents.md')], imports)

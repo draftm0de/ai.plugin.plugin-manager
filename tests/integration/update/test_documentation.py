@@ -290,6 +290,19 @@ class DocumentationTests(unittest.TestCase):
                 for page in [first / 'README.md', *(first / 'docs').rglob('*.md')]:
                     self.assertIn('development.md', page.read_text(), page.name)
 
+    def test_the_shared_files_page_is_linked_from_every_plugin_page_and_not_from_a_marketplace(self):  # R46
+        for kind, make, linked in (('plugin', self.installation_repo, True), ('marketplace', self.marketplace_repo, False)):
+            repo = make()
+            doc.scaffold(repo, repo, languages=['en', 'de'])
+            for language in ('en', 'de'):
+                pages = sorted((repo / 'docs' / language).glob('*.md'))
+                self.assertEqual(linked, (repo / 'docs' / language / 'files.md').exists(), (kind, language))
+                self.assertTrue(pages)
+                for page in pages:
+                    with self.subTest(kind=kind, language=language, page=page.name):
+                        navigation = next(line for line in page.read_text().splitlines() if line.startswith('[Home]') or line.startswith('[Start'))
+                        self.assertEqual(linked, '(files.md)' in navigation)
+
     def other_repo(self, kind):
         """A second repository of the kind with different names."""
         folder = self.root / ('other-' + kind)
