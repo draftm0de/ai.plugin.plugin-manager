@@ -37,7 +37,7 @@ Mostly you do not need to, because there is a file of your own for your own thin
 
 If you change a synced file anyway, nothing happens at first. At the next `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) it notices that your version differs from the template and asks you about each such file:
 
-1. **Keep local file:** your version stays. It asks again only when you change it again or a new template arrives.
+1. **Keep my file:** your version stays. It asks again only when you change it again or a new template arrives.
 2. **Adopt template:** your version is replaced. Save what you want to keep first, for example with a commit.
 
 `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) does not show the difference; look at it with Git beforehand.

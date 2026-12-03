@@ -162,7 +162,7 @@ def check_draft(draft, root):
     """The finished report from the draft a skill hands over: every part checked, the hashes of the cited files computed
     now and the numbers compared with all stored reports. Raises before anything is written."""
     known = history(root)
-    if not isinstance(draft, dict) or not isinstance(draft.get('findings'), list) or not draft['findings']:
+    if not isinstance(draft, dict) or not isinstance(draft.get('findings'), list):
         raise Failure('review_report_incomplete')
     groups = draft.get('groups')
     if not isinstance(groups, list) or not groups:

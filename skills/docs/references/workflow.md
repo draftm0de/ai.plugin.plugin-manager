@@ -24,7 +24,7 @@ The rules of the `docs` action. Paths are relative to `skills/_shared/` unless e
 
 Run this one command, exactly as written. The helper lies in the shared folder, `../../_shared/scripts/documentation.py` relative to this file, not in the folder of this skill:
 
-`python3 -B "<plugin>/skills/_shared/scripts/documentation.py" scaffold --source "<repository>" --output "<repository>"`
+`python3 -B "<plugin>/skills/_shared/scripts/documentation.py" scaffold --source "<repository>" --output "<repository>" --message-language <operator language>`
 
 Add `--languages` and `--default-language` only for the first run. The command
 

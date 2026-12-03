@@ -15,7 +15,7 @@ Creates the structure of the documentation, writes the generated pages anew and 
 
 ## Start
 
-Follow `../_shared/flows/gate.md` (`setup_state.py gate --action docs`) before writing anything. When the gate is closed, stop as that flow says: the one-sentence stop message, then the question whether to run `/plugin-manager:setup`; this skill writes nothing then.
+Follow `../_shared/flows/gate.md` (`setup_state.py gate --action docs`) before writing anything. When the gate is closed, stop as that flow says: the finished stop message of the gate, unchanged, then the question whether to run `/plugin-manager:setup`; this skill writes nothing then.
 
 Only `setup` changes configuration, skeleton files or sync decisions.
 

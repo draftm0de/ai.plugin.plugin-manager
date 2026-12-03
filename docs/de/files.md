@@ -37,7 +37,7 @@ Meistens musst du das nicht, weil es für Eigenes eine eigene Datei gibt:
 
 Änderst du eine Sync-Datei trotzdem, passiert zunächst nichts. Beim nächsten `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) merkt er, dass deine Fassung von der Vorlage abweicht, und fragt dich für jede solche Datei einzeln:
 
-1. **Lokal behalten:** Deine Fassung bleibt. Er fragt erst wieder, wenn du sie erneut änderst oder eine neue Vorlage kommt.
+1. **Meine Datei behalten:** Deine Fassung bleibt. Er fragt erst wieder, wenn du sie erneut änderst oder eine neue Vorlage kommt.
 2. **Vorlage übernehmen:** Deine Fassung wird ersetzt. Was du behalten willst, sicherst du vorher, zum Beispiel mit einem Commit.
 
 Den Unterschied zeigt `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) nicht an; sieh ihn dir vorher mit Git an.

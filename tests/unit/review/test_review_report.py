@@ -55,6 +55,12 @@ class DraftTests(Base):
                                                  report['findings'][0]['verdict'], report['findings'][0]['reason']))
         self.assertEqual(rr.sha256(b'one\ntwo\nthree\n'), report['findings'][0]['evidence'][0]['sha256'])
 
+    def test_a_clean_draft_without_findings_is_stored_and_listed_with_no_findings(self):
+        report = rr.check_draft(draft(findings=[]), self.root)
+        self.assertEqual([], report['findings'])
+        name = self.saved(findings=[])
+        self.assertEqual([], rr.show(self.root, name, None)['findings'])
+
     def test_a_verdict_in_the_draft_sets_the_status_and_needs_a_reason_when_refuted_or_unclear(self):
         def stored(**values):
             return rr.check_draft(draft(findings=[dict(draft()['findings'][0], **values)]), self.root)['findings'][0]
@@ -70,7 +76,7 @@ class DraftTests(Base):
             item = draft()['findings'][0]
             item.update(values)
             return draft(findings=[item])
-        cases = [(draft(findings=[]), 'review_report_incomplete'), (draft(groups=[]), 'review_report_incomplete'),
+        cases = [(draft(findings='x'), 'review_report_incomplete'), (draft(groups=[]), 'review_report_incomplete'),
                  (draft(completeness={'checked': 3, 'total': 2, 'unchecked': []}), 'review_report_incomplete'),
                  (change(id='x'), 'review_report_incomplete'), (change(title=3), 'review_finding_incomplete'),
                  (change(size='XL'), 'review_finding_value'), (change(group='G9'), 'review_finding_value'),
