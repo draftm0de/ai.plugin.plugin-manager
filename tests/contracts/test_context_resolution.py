@@ -1,5 +1,6 @@
 """R61: the shipped runtime reads its own location only in the entry files and has no default context anywhere."""
 import ast
+import json
 from pathlib import Path
 import unittest
 
@@ -49,6 +50,12 @@ class ContextResolution(unittest.TestCase):
                     found += [(path.name, arg.value) for arg in node.args if isinstance(arg, ast.Constant) and isinstance(arg.value, str)
                               and any(option in arg.value for option in OPTIONS)]
         self.assertEqual([], found)
+
+    def test_review_delta_holds_neither_the_plugin_name_nor_a_path_below_it(self):
+        name = json.loads((ROOT / 'plugin.json').read_text(encoding='utf-8'))['name']
+        source = (ROOT / 'skills/_shared/scripts/review_delta.py').read_text(encoding='utf-8')
+        self.assertNotIn('plugins/' + name, source)
+        self.assertNotIn(name, source)
 
 
 if __name__ == '__main__':

@@ -20,7 +20,6 @@ from messages_base import Failure  # noqa: E402
 from runtime_context import resolve  # noqa: E402
 import review_report  # noqa: E402
 
-LOCK = Path('.project/plugins/plugin-manager/skeleton.json')
 SKIPPED_PARTS = ('.git', '.project', '.idea', '__pycache__')
 # Files that carry the rules of the review itself: a change in one of them makes a check of everything necessary.
 REVIEW_RULES = ('skills/review/SKILL.md', 'skills/_shared/references/scope-review.md', 'skills/_shared/scripts/review_report.py',
@@ -106,9 +105,14 @@ def file_hash(root, name):
         return None
 
 
-def synced_paths(root):
+def lock_path(ctx):
+    """The lock of the synced files, relative to the reviewed repository: it lies under the name of the running plugin."""
+    return Path('.project/plugins') / ctx.plugin / 'skeleton.json'
+
+
+def synced_paths(root, ctx):
     """The paths the lock of the synced files records; empty when there is no lock or it cannot be read."""
-    path = Path(root) / LOCK
+    path = Path(root) / lock_path(ctx)
     try:
         data = json.loads(path.read_text(encoding='utf-8')) if path.is_file() and not path.is_symlink() else {}
         files = data.get('files') if isinstance(data, dict) else None
@@ -137,10 +141,10 @@ def review_texts(root, base):
     return out
 
 
-def escalation_reasons(root, base, files, forced):
+def escalation_reasons(root, base, files, forced, ctx):
     """The mechanical reasons for a check of the whole repository, in a fixed order."""
     reasons = ['full_requested'] if forced else []
-    synced = synced_paths(root)
+    synced = synced_paths(root, ctx)
     if any(name.startswith('docs/standards/') for name in files):
         reasons.append('standards_changed')
     if 'AGENTS.md' in files:
@@ -156,7 +160,7 @@ def escalation_reasons(root, base, files, forced):
     return reasons
 
 
-def delta(root, forced):
+def delta(root, forced, ctx):
     """The answer of one call: see the module text."""
     root = Path(root)
     if not root.is_dir():
@@ -178,7 +182,7 @@ def delta(root, forced):
     if found is None:
         return answer('full', head, None, None, None, ['full_requested'] * forced + ['no_git'])
     files, renames = found
-    reasons = escalation_reasons(root, base, files, forced)
+    reasons = escalation_reasons(root, base, files, forced, ctx)
     if reasons:
         return answer('full', head, None, None, None, reasons)
     now, before = scope_at(root, base)
@@ -215,14 +219,14 @@ def add_arguments(parser):
     sub.add_argument('--full', action='store_true', help='Check the whole repository, as the person asked')
 
 
-def operate(args, language, out):
-    out.write(json.dumps(delta(args.target, args.full), ensure_ascii=False, indent=2) + '\n')
+def operate(args, language, out, *, ctx):
+    out.write(json.dumps(delta(args.target, args.full, ctx), ensure_ascii=False, indent=2) + '\n')
     return False
 
 
 def main(argv, ctx):
     return messages_base.run('review', argv, ctx.plugin, sys.stdout, sys.stderr, add_arguments,
-                             operate, ctx.texts)
+                             lambda args, language, out: operate(args, language, out, ctx=ctx), ctx.texts)
 
 
 if __name__ == '__main__':

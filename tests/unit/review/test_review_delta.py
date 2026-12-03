@@ -7,6 +7,7 @@ import unittest
 
 from tests.support import bound  # noqa: F401  (puts the shared scripts on the path)
 import review_delta as rd
+from runtime_context import Context
 
 SCOPE = """# Scope
 
@@ -44,26 +45,41 @@ class RequirementTests(unittest.TestCase):
         self.assertEqual({}, rd.requirements_of('# Title\n\nSource: src/a.py\n'))
 
 
+def context(plugin):
+    """A context of an invented plugin; only its name matters here."""
+    return Context('/fictional/skills/_shared/scripts', '/fictional/skills/_shared', '/fictional', None, plugin)
+
+
 class LockTests(unittest.TestCase):
     def setUp(self):
         box = tempfile.TemporaryDirectory()
         self.addCleanup(box.cleanup)
         self.root = Path(box.name)
-        (self.root / '.project/plugins/plugin-manager').mkdir(parents=True)
-        self.lock = self.root / rd.LOCK
+        self.ctx = context('fictional-suite')
+        (self.root / '.project/plugins/fictional-suite').mkdir(parents=True)
+        self.lock = self.root / '.project/plugins/fictional-suite/skeleton.json'
+
+    def test_the_lock_lies_under_the_name_of_the_plugin_of_the_context(self):
+        self.assertEqual(Path('.project/plugins/fictional-suite/skeleton.json'), rd.lock_path(self.ctx))
+        self.assertEqual(Path('.project/plugins/other-suite/skeleton.json'), rd.lock_path(context('other-suite')))
+
+    def test_the_lock_of_another_plugin_name_is_not_read(self):
+        self.lock.write_text(json.dumps({'schema_version': 2, 'files': {'Makefile': {}}}))
+        self.assertEqual({'Makefile'}, rd.synced_paths(self.root, self.ctx))
+        self.assertEqual(set(), rd.synced_paths(self.root, context('other-suite')))
 
     def test_the_paths_of_the_lock_are_the_synced_files(self):
         self.lock.write_text(json.dumps({'schema_version': 2, 'files': {'Makefile': {}, 'docs/standards/coding.md': {}}}))
-        self.assertEqual({'Makefile', 'docs/standards/coding.md'}, rd.synced_paths(self.root))
+        self.assertEqual({'Makefile', 'docs/standards/coding.md'}, rd.synced_paths(self.root, self.ctx))
 
     def test_a_missing_unreadable_or_foreign_lock_names_no_file(self):
-        self.assertEqual(set(), rd.synced_paths(self.root))
+        self.assertEqual(set(), rd.synced_paths(self.root, self.ctx))
         for text in ('not json', '[]', '{"files": []}', '{}'):
             self.lock.write_text(text)
-            self.assertEqual(set(), rd.synced_paths(self.root), text)
+            self.assertEqual(set(), rd.synced_paths(self.root, self.ctx), text)
         self.lock.unlink()
         self.lock.symlink_to(self.root / 'elsewhere')
-        self.assertEqual(set(), rd.synced_paths(self.root))
+        self.assertEqual(set(), rd.synced_paths(self.root, self.ctx))
 
 
 class PathTests(unittest.TestCase):
