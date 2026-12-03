@@ -129,6 +129,26 @@ class DeliveredFailureMessageTests(unittest.TestCase):
                                         'Die Aktion verify konnte nicht abgeschlossen werden, weil der Ordner %s keine Marketplace-Datei enthält, obwohl ein Marketplace-Repository verlangt wurde. Es wurde nichts geändert.\n\n'
                                         'Bitte gib den Ordner eines Marketplace-Repositorys an oder verlange ein Plugin-Repository.' % none)
 
+    def test_a_check_with_several_problems_lists_each_as_its_finished_message_in_the_language_of_the_call(self):  # verify/structure.py, standards.py, conventions.py, hashes.py
+        root = self.folder('plugin')
+        (root / 'plugin.json').write_text(json.dumps({'name': 'Bad Name', 'description': 'Fictional'}))
+        self.assert_finding(run(root, 'verify/structure.py', '--source', str(root)),
+                            'The verify action could not be completed, because the plugin name in %s is not written in lowercase words joined by single hyphens. Nothing was changed.\n\n'
+                            'Please change it, for example to my-plugin. Then run the command again.' % (root / 'plugin.json'))
+        self.assert_finding(run(root, 'verify/structure.py', '--source', str(root), '--message-language', 'de'),
+                            'Die Aktion verify konnte nicht abgeschlossen werden, weil der Plugin-Name in %s nicht aus kleingeschriebenen, mit einzelnen Bindestrichen verbundenen Wörtern besteht. Es wurde nichts geändert.\n\n'
+                            'Bitte ändere ihn, zum Beispiel in mein-plugin. Führe danach den Befehl erneut aus.' % (root / 'plugin.json'))
+        result = run(root, 'verify/standards.py', '--source', str(root))  # no managed file is in this repository: every one is a finding of its own
+        report = json.loads(result.stdout)
+        self.assertEqual((1, False, 6), (result.returncode, report['valid'], len(report['errors'])))
+        self.assertTrue(report['errors'][0].startswith('The verify action could not be completed, because the managed file %s is missing or is a link. Nothing was changed.\n\nPlease bring the managed files back' % (root / 'docs/standards/coding.md')))
+        (root / 'tests/regression').mkdir(parents=True)
+        self.assert_finding(run(root, 'verify/conventions.py', '--source', str(root)),
+                            'The verify action could not be completed, because the folder %s is not a test folder of the standard. Nothing was changed.\n\n'
+                            'Please move the tests into one of the folders unit, integration, contracts, behavior, native, fixtures or support.' % (root / 'tests/regression'))
+        result = run(root, 'verify/hashes.py', '--source', str(root))  # a plugin without synchronized files has nothing to check
+        self.assertEqual((0, True, 0), (result.returncode, json.loads(result.stdout)['valid'], json.loads(result.stdout)['sync_structures']))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -15,6 +15,9 @@ SHARED = ROOT / 'skills/_shared/templates/plugin/sync/skills/_shared'
 SYNC = SHARED / 'scripts'
 FORBIDDEN = re.compile(r'\b(exit|json|stderr|traceback|schema|evidence|hash|lock|manifest|migration|generator)\b|\b(Ihr|Ihre|Ihren|Ihrer|Ihnen)\b', re.I)
 
+# the failures of the synchronized files name the command that builds the list again
+SYNC_COMMANDS = {code: ['make build-skeleton-hashes'] for code in ('SYNC_LIST_MISSING', 'SYNC_ENTRY_INVALID', 'SYNC_FILE_MISSING', 'SYNC_FILE_UNLISTED', 'SYNC_FILE_CHANGED', 'SYNC_FILE_MODE', 'SYNC_LIST_FORM')}
+
 
 def load(name):
     spec = importlib.util.spec_from_file_location('managed_' + name, SYNC / (name + '.py'))
@@ -50,7 +53,7 @@ class MessagesBaseTests(unittest.TestCase):
         for code in texts.failures('en'):
             for language, headline, please, again in (('en', 'could not be completed, because', 'Please', 'Then call /demo:count (in Codex: $demo:count) again.'),
                                                       ('de', 'konnte nicht abgeschlossen werden, weil', 'Bitte', 'Rufe danach /demo:count (in Codex: $demo:count) erneut auf.')):
-                text = self.base.render_failure(texts, code, language, 'demo', 'count', path='/p', commit='abc123', findings='1.1', key='k', name='n', files='a, b', target='claude', command='claude plugin install', pointer='docs/x.md')
+                text = self.base.render_failure(texts, code, language, 'demo', 'count', path='/p', commit='abc123', findings='1.1', key='k', name='n', files='a, b', target='claude', command='claude plugin install', pointer='docs/x.md', entry='e', entry_display='E', display='D', file='f', link='l', skill_name='s', title='t', limit='200', length='201', section='S', named='N', line='L', places='p:1', codes='A, B', failure_code='C', folder='F', address='a')
                 parts = text.split('\n\n')
                 if code in texts.neutral('commands', {}):  # request with colon, code block, remaining sentences
                     self.assertEqual(4, len(parts), code)
@@ -106,13 +109,13 @@ class MessagesBaseTests(unittest.TestCase):
         folder = self.own({'cause': {'en': 'x', 'de': 'y'}, 'fix': {'en': 'Please run', 'de': 'Bitte f\u00fchre aus'}}, ['git init'])
         (folder / 'plugin/neutral.json').write_text(json.dumps({'commands': {'OWN': ['git init'], 'METADATA_STALE': ['make sync-all']}}))
         texts = self.base.Texts(folder)
-        self.assertEqual({'METADATA_STALE': ['make sync-all'], 'CATALOG_STALE': ['make sync'], 'OWN': ['git init']}, texts.neutral('commands'))
+        self.assertEqual({**SYNC_COMMANDS, 'METADATA_STALE': ['make sync-all'], 'CATALOG_STALE': ['make sync'], 'OWN': ['git init']}, texts.neutral('commands'))
         self.assertIn('```bash\nmake sync-all\n```', self.base.render_failure(texts, 'METADATA_STALE', 'en', 'demo', 'count', files='a'))
         self.assertIn('```bash\nmake sync\n```', self.base.render_failure(texts, 'CATALOG_STALE', 'en', 'demo', 'count', files='a'))
 
     def test_the_managed_neutral_commands_work_without_a_plugin_neutral_file(self):  # R30
         folder = self.own({'cause': {'en': 'x', 'de': 'y'}, 'fix': {'en': 'Please run', 'de': 'Bitte f\u00fchre aus'}})
-        self.assertEqual({'METADATA_STALE': ['make sync'], 'CATALOG_STALE': ['make sync']}, self.base.Texts(folder).neutral('commands'))
+        self.assertEqual({**SYNC_COMMANDS, 'METADATA_STALE': ['make sync'], 'CATALOG_STALE': ['make sync']}, self.base.Texts(folder).neutral('commands'))
 
     def test_missing_or_damaged_texts_give_the_emergency_message_never_an_error(self):
         entry = {'cause': {'en': 'x', 'de': 'y'}, 'fix': {'en': 'Please z', 'de': 'Bitte w'}}

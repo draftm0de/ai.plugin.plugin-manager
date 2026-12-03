@@ -42,6 +42,23 @@ class GradingTests(unittest.TestCase):
         for expected in ('mentions none of', 'options are', 'missing command'):
             self.assertIn(expected, errors)
 
+    def test_an_unknown_expectation_key_fails_the_case_instead_of_passing_silently(self):
+        case = {'expect': {'hands_over_to': 'setup', 'writes': False}}
+        errors = runner.grade(case, answer('A fine reply.'))
+        self.assertEqual(1, len(errors))
+        self.assertIn('unknown expectation key hands_over_to', errors[0])
+        self.assertIn('unknown expectation key hands_over_to', ' '.join(runner.grade(case, answer('  '))))
+        self.assertIn('empty reply', ' '.join(runner.grade(case, answer('  '))))
+        self.assertIn('unknown expectation key mention', ' '.join(runner.grade({'expect': {'mention': ['x']}}, answer('x'))))  # a typo
+
+    def test_every_known_expectation_key_is_accepted_and_the_list_stands_in_one_place(self):
+        case = {'expect': {'language': 'en', 'mentions': ['message'], 'contains': ['text'], 'in_order': ['message', 'text'],
+                           'forbidden_text': [r'\bexit\b'], 'mentions_any': ['text'], 'next_step': 'reports_only',
+                           'options': [], 'writes': False, 'max_questions': 0, 'required_commands': [r'^run'],
+                           'forbidden_commands': [r'--confirm']}}
+        self.assertEqual(set(runner.EXPECTATION_KEYS), set(case['expect']))
+        self.assertEqual([], runner.grade(case, answer('This is the message text, not changed.', ['run a'])))
+
     def test_the_prompt_holds_the_real_skill_text_the_observed_output_and_the_conversation(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import sys
 
-from common import run_command
+from common import failure, finding, run_command
 
 SHA256 = re.compile(r'[0-9a-f]{64}')
 KEYS = {'schema_version', 'files', 'removed'}
@@ -30,7 +30,7 @@ def kinds(root):
 
 
 def scan(sync_dir):
-    """Actual files below sync/: {path: {sha256, executable}}; symlinks and special files are errors."""
+    """Actual files below sync/: ({path: {sha256, executable}}, failures); symlinks and special files are failures."""
     found, problems = {}, []
     if not sync_dir.is_dir():
         return found, problems
@@ -39,7 +39,7 @@ def scan(sync_dir):
             full = Path(current) / entry
             relative = str(full.relative_to(sync_dir))
             if full.is_symlink():
-                problems.append(f'{relative}: symlink in sync/')
+                problems.append(failure('SYNC_FILE_LINK', path=str(sync_dir), file=relative))
             elif entry in names and '__pycache__' not in full.parts:
                 mode = full.stat().st_mode
                 found[relative] = {'sha256': hashlib.sha256(full.read_bytes()).hexdigest(), 'executable': bool(mode & 0o111)}
@@ -51,53 +51,53 @@ def render(files, removed):
 
 
 def read_sync(path):
-    """(data, problems); a missing file returns (None, [])."""
+    """(data, failures); a missing file returns (None, [])."""
     if not path.is_file():
         return None, []
     try:
         data = json.loads(path.read_text(encoding='utf-8'))
-    except (ValueError, UnicodeDecodeError) as exc:
-        return None, [f'{path.name}: invalid JSON ({exc})']
+    except (ValueError, UnicodeDecodeError):
+        return None, [failure('FILE_FORMAT_UNSUPPORTED', path=str(path))]
     problems = []
     if not (isinstance(data, dict) and set(data) == KEYS and type(data['schema_version']) is int and data['schema_version'] == 1
             and isinstance(data['files'], dict) and isinstance(data['removed'], list)):
-        return None, [f'{path.name}: unsupported format (schema_version 1 with files and removed)']
+        return None, [failure('FILE_FORMAT_UNSUPPORTED', path=str(path))]
     for key, value in data['files'].items():
         if not (safe(key) and isinstance(value, dict) and set(value) == {'sha256', 'executable'}
                 and isinstance(value['sha256'], str) and SHA256.fullmatch(value['sha256']) and type(value['executable']) is bool):
-            problems.append(f'{path.name}: invalid entry {key!r}')
+            problems.append(failure('SYNC_ENTRY_INVALID', path=str(path), entry=str(key)))
     if not all(safe(v) for v in data['removed']) or len(set(data['removed'])) != len(data['removed']):
-        problems.append(f'{path.name}: invalid or duplicate removed entries')
+        problems.append(failure('SYNC_REMOVED_INVALID', path=str(path)))
     return (None if problems else data), problems
 
 
 def check(root):
+    """The failures of every sync structure below `root`; none when all is as the hash files say."""
     problems = []
     for base, name in kinds(root):
         sync_path = base / 'manifests' / f'{name}.sync.json'
-        label = sync_path.relative_to(root).as_posix()
         data, errors = read_sync(sync_path)
         if data is None and not errors:
-            problems.append(f'{label}: missing (run make build-skeleton-hashes)')
-        problems += [f'{label}: {e}' for e in errors]
+            problems.append(failure('SYNC_LIST_MISSING', path=str(sync_path)))
+        problems += errors
         if data is None:
             continue
         overlap = sorted(set(data['files']) & set(data['removed']))
         if overlap:
-            problems.append(f'{label}: listed as file and as removed: {", ".join(overlap)}')
+            problems.append(failure('SYNC_LISTED_AND_REMOVED', path=str(sync_path), files=', '.join(overlap)))
         actual, scan_problems = scan(base / 'templates' / name / 'sync')
-        problems += [f'{label}: {p}' for p in scan_problems]
+        problems += [failure(item.code, **dict(item.facts, path=str(sync_path))) for item in scan_problems]
         for path in sorted(set(data['files']) - set(actual)):
-            problems.append(f'{label}: {path}: listed but missing in sync/')
+            problems.append(failure('SYNC_FILE_MISSING', path=str(sync_path), file=path))
         for path in sorted(set(actual) - set(data['files'])):
-            problems.append(f'{label}: {path}: in sync/ but not listed')
+            problems.append(failure('SYNC_FILE_UNLISTED', path=str(sync_path), file=path))
         for path in sorted(set(actual) & set(data['files'])):
             if actual[path]['sha256'] != data['files'][path]['sha256']:
-                problems.append(f'{label}: {path}: hash differs from sync file')
+                problems.append(failure('SYNC_FILE_CHANGED', path=str(sync_path), file=path))
             elif actual[path]['executable'] != data['files'][path]['executable']:
-                problems.append(f'{label}: {path}: executable bit differs from sync file')
+                problems.append(failure('SYNC_FILE_MODE', path=str(sync_path), file=path))
         if not overlap and sync_path.read_text(encoding='utf-8') != render(data['files'], data['removed']):
-            problems.append(f'{label}: not in canonical form (sorted, 2-space JSON, trailing newline)')
+            problems.append(failure('SYNC_LIST_FORM', path=str(sync_path)))
     return problems
 
 
@@ -108,13 +108,11 @@ def add_arguments(parser):
 def operate(args, language, out):
     root = args.source.resolve()
     problems = check(root)
-    for problem in problems:
-        print(problem, file=sys.stderr)
+    result = {'valid': not problems, 'check': 'hashes', 'source': str(root), 'sync_structures': len(kinds(root)), 'target_code_executed': False}
     if problems:
-        print(f'skeleton hashes: {len(problems)} problem(s); run make build-skeleton-hashes', file=sys.stderr)
-        return True
-    out.write(('skeleton hashes: ok' if kinds(root) else 'skeleton hashes: no sync templates') + '\n')
-    return False
+        result['errors'] = [finding(item, args.texts, language) for item in problems]
+    out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+    return bool(problems)
 
 
 def main(argv=None):

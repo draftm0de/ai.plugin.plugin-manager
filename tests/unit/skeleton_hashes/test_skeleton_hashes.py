@@ -71,44 +71,46 @@ class CheckTests(ToolBase):
 
     def assert_fails(self, *fragments):
         result = self.run_tool('check')
-        self.assertEqual((1, ''), (result.returncode, result.stdout))
+        self.assertEqual((1, ''), (result.returncode, result.stderr))
+        answer = json.loads(result.stdout)
+        self.assertFalse(answer['valid'])
         for fragment in fragments:
-            self.assertIn(fragment, result.stderr)
+            self.assertIn(fragment, ' '.join(answer['errors']))
 
     def test_green_after_build(self):
         result = self.run_tool('check')
-        self.assertEqual((0, 'skeleton hashes: ok\n'), (result.returncode, result.stdout))
+        self.assertEqual((0, True, 1), (result.returncode, json.loads(result.stdout)['valid'], json.loads(result.stdout)['sync_structures']))
 
     def test_changed_bytes_fail_naming_the_path(self):
         self.write('skills/_shared/templates/demo/sync/b.txt', 'changed\n')
-        self.assert_fails('b.txt', 'hash differs')
+        self.assert_fails('the checksum of the file b.txt differs')
 
     def test_executable_flip_fails(self):
         (self.root / 'skills/_shared/templates/demo/sync/a/run.sh').chmod(0o644)
-        self.assert_fails('a/run.sh', 'executable')
+        self.assert_fails('the executable setting of the file a/run.sh differs')
 
     def test_unlisted_and_missing_files_fail(self):
         self.write('skills/_shared/templates/demo/sync/new.txt', 'x')
         (self.root / 'skills/_shared/templates/demo/sync/b.txt').unlink()
-        self.assert_fails('new.txt: in sync/ but not listed', 'b.txt: listed but missing')
+        self.assert_fails('the file new.txt is among the synchronized files but not listed in', 'lists the file b.txt, but it is missing among the synchronized files')
 
     def test_missing_sync_file_invalid_file_overlap_and_noncanonical_form_fail(self):
         original = self.sync_path().read_text()
         self.sync_path().unlink()
-        self.assert_fails('demo.sync.json: missing', 'make build-skeleton-hashes')
+        self.assert_fails('demo.sync.json of the synchronized files is missing', 'make build-skeleton-hashes')
         self.sync_path().write_text('{not json')
-        self.assert_fails('invalid JSON')
+        self.assert_fails('has a content this version does not read')
         data = json.loads(original); data['removed'] = ['b.txt']
         self.sync_path().write_text(json.dumps(data, indent=2) + '\n')
-        self.assert_fails('listed as file and as removed')
+        self.assert_fails('names the same file as synchronized and as removed (b.txt)')
         self.sync_path().write_text(original.replace('\n', '', 1))
-        self.assert_fails('canonical form')
+        self.assert_fails('not in its canonical form')
 
     def test_seed_changes_and_symlinks(self):
         self.write('skills/_shared/templates/demo/seed/once.md', 'edited seed\n')
         self.assertEqual(0, self.run_tool('check').returncode)  # seeds are not hashed
         (self.root / 'skills/_shared/templates/demo/sync/link.txt').symlink_to(self.root)
-        self.assert_fails('link.txt: symlink in sync/')
+        self.assert_fails('contain the link link.txt')
 
 
 if __name__ == '__main__':

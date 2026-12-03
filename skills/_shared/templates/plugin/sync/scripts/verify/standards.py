@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
-from common import kind_of, outcome, run_command, strict_json
+from common import Problems, failure, kind_of, outcome, run_command, strict_json
 
 
 # The managed standard files of each kind, what the managed AGENTS.md must name, and the files that never copy them.
@@ -22,7 +22,7 @@ def recorded_hashes(root):
         if lock.is_symlink():
             continue
         try:
-            files = strict_json(lock.read_text(encoding='utf-8'))['files']
+            files = strict_json(lock.read_text(encoding='utf-8'), lock)['files']
             found.update({path: {'sha256': entry['source_hash']} for path, entry in files.items() if entry.get('source_hash')})
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             continue
@@ -41,32 +41,31 @@ def standards(root, kind='plugin', managed=None):
     for name in files:
         path = root / name
         if path.is_symlink() or not path.is_file():
-            problems.append(name + ' is missing')
+            problems.append(failure('MANAGED_FILE_MISSING', path=str(path)))
             continue
         data = path.read_bytes()
         texts.append(data.decode('utf-8', 'replace'))
         expected = known.get(name, {}).get('sha256')
         if expected and hashlib.sha256(data).hexdigest() != expected:
-            problems.append(name + ' differs from the managed standard')
+            problems.append(failure('MANAGED_FILE_CHANGED', path=str(path)))
     agents = root / 'AGENTS.md'
     agents_data = agents.read_bytes() if agents.is_file() and not agents.is_symlink() else None
     if agents_data is None:
-        problems.append('AGENTS.md is missing')
+        problems.append(failure('MANAGED_FILE_MISSING', path=str(agents)))
     else:
         expected = known.get('AGENTS.md', {}).get('sha256')
         if expected and hashlib.sha256(agents_data).hexdigest() != expected:
-            problems.append('AGENTS.md differs from the managed one (own instructions belong into CUSTOM.AGENTS.md)')
+            problems.append(failure('MANAGED_FILE_CHANGED', path=str(agents)))
         if named.encode() not in agents_data:
-            problems.append('AGENTS.md does not tell to read ' + named)
+            problems.append(failure('AGENTS_READING_MISSING', path=str(agents), named=named))
     own = [root / name for name in writable]
     own_texts = {path.name: path.read_text(encoding='utf-8', errors='replace') for path in own if path.is_file() and not path.is_symlink()}
     copied = [(name, line.strip()) for text in texts for line in text.splitlines() if len(line.strip()) >= 60
               for name, own_text in own_texts.items() if line.strip() in own_text]
     if copied:
-        problems.append(copied[0][0] + ' copies standard text: ' + copied[0][1][:60] + '...')
+        problems.append(failure('STANDARD_TEXT_COPIED', path=str(root / copied[0][0]), line=copied[0][1][:60] + '...'))
     if problems:
-        raise ValueError('The managed standards are not in place: ' + '; '.join(problems)
-                         + '. A standard is never edited in a repository; run /plugin-manager:setup (in Codex: $plugin-manager:setup) to bring the managed files back.')
+        raise Problems(problems)
 
 
 def add_arguments(parser):

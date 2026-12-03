@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Build the hash files of sync templates (R16): skills/<skill>/manifests/<kind>.sync.json from templates/<kind>/sync/,
 keeping the `removed` entries. A plugin without such templates has nothing to build. Managed by the plugin manager: do not edit."""
-import argparse
 import os
 from pathlib import Path
 import sys
@@ -9,10 +8,12 @@ import tempfile
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'verify'))
+from common import failure, finding, run_command  # noqa: E402
 from hashes import kinds, read_sync, render, scan  # noqa: E402
 
 
 def build(root):
+    """Writes the hash files; returns the failures that stopped a kind (a failure of a file stays a failure, nothing is guessed)."""
     problems = []
     for base, name in kinds(root):
         sync_path = base / 'manifests' / f'{name}.sync.json'
@@ -20,13 +21,13 @@ def build(root):
         old, errors = read_sync(sync_path)
         removed = old['removed'] if old else []
         if errors:
-            problems += [f'{label}: {e}' for e in errors]
+            problems += errors
             continue
         files, scan_problems = scan(base / 'templates' / name / 'sync')
-        problems += [f'{label}: {p}' for p in scan_problems]
+        problems += [failure(item.code, **dict(item.facts, path=str(sync_path))) for item in scan_problems]
         both = sorted(set(files) & set(removed))
         if both:
-            problems.append(f'{label}: listed as file and as removed: {", ".join(both)}')
+            problems.append(failure('SYNC_LISTED_AND_REMOVED', path=str(sync_path), files=', '.join(both)))
         if scan_problems or both:
             continue
         text = render(files, removed)
@@ -40,16 +41,20 @@ def build(root):
     return problems
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+def add_arguments(parser):
     parser.add_argument('--source', type=Path, default=Path(__file__).resolve().parents[1], help='Plugin root (default: this repository)')
-    problems = build(parser.parse_args(argv).source.resolve())
+
+
+def operate(args, language, out):
+    problems = build(args.source.resolve())
     for problem in problems:
-        print(problem, file=sys.stderr)
-    if problems:
-        print(f'skeleton hashes: {len(problems)} problem(s)', file=sys.stderr)
-        return 1
-    return 0
+        sys.stderr.write(finding(problem, args.texts, language) + '\n\n')
+    return bool(problems)
+
+
+def main(argv=None):
+    # the command frame and the texts are located from the check scripts beside this one
+    return run_command(Path(__file__).resolve().parent / 'verify' / 'hashes.py', argv, add_arguments, operate)
 
 
 if __name__ == '__main__':

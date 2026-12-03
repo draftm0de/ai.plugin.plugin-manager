@@ -19,6 +19,7 @@ import sys
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
 CASES = ROOT / 'tests/fixtures/skills/cases.json'
+HANDOVER_CASES = ROOT / 'tests/fixtures/skills/handover_cases.json'  # expect hands_over_to, which the managed run_cases.py does not know
 spec = importlib.util.spec_from_file_location('run_review_shared', ROOT / 'tests/behavior/run_review.py')
 review = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(review)
@@ -153,6 +154,10 @@ def run_case(cli, case, output, timeout):
     return result
 
 
+def load_cases(files=(CASES, HANDOVER_CASES)):
+    return [case for file in files for case in json.loads(file.read_text())]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cli', choices=['claude', 'codex'])
@@ -161,7 +166,7 @@ def main():
     parser.add_argument('--timeout', type=int, default=240)
     parser.add_argument('--output-dir', type=Path)
     args = parser.parse_args()
-    cases = json.loads(CASES.read_text())
+    cases = load_cases()
     if args.case:
         cases = [c for c in cases if c['id'] == args.case]
     if not cases:

@@ -81,8 +81,10 @@ class TemplateHashCheck(unittest.TestCase):
     def write(self, files, removed=()):
         (self.base / 'manifests/thing.sync.json').write_text(hashes.render(files, list(removed)))
 
-    def finds(self, text):
-        self.assertIn(text, ' '.join(hashes.check(self.root)))
+    def finds(self, code, **facts):
+        """The check reports a failure with this code whose facts include these (the paths are given relative to the folder)."""
+        found = [(item.code, item.facts) for item in hashes.check(self.root)]
+        self.assertTrue(any(c == code and all(f.get(k) == v for k, v in facts.items()) for c, f in found), (code, facts, found))
 
     def test_matching_hash_files_pass_and_a_plugin_without_sync_templates_is_untouched(self):
         self.assertEqual([], hashes.check(self.root))
@@ -92,18 +94,18 @@ class TemplateHashCheck(unittest.TestCase):
 
     def test_a_changed_template_is_a_finding(self):
         self.template.write_text('changed\n')
-        self.finds('rules.md: hash differs')
+        self.finds('SYNC_FILE_CHANGED', file='rules.md')
 
     def test_an_unlisted_and_a_missing_file_are_findings(self):
         (self.template.parent / 'new.md').write_text('x')
-        self.finds('new.md: in sync/ but not listed')
+        self.finds('SYNC_FILE_UNLISTED', file='new.md')
         (self.template.parent / 'new.md').unlink()
         self.template.unlink()
-        self.finds('rules.md: listed but missing')
+        self.finds('SYNC_FILE_MISSING', file='rules.md')
 
     def test_a_missing_hash_file_is_a_finding(self):
         (self.base / 'manifests/thing.sync.json').unlink()
-        self.finds('thing.sync.json: missing')
+        self.finds('SYNC_LIST_MISSING', path=str(self.base / 'manifests/thing.sync.json'))
 
     def test_the_hash_files_of_the_manager_fit(self):
         self.assertEqual([], hashes.check(R))

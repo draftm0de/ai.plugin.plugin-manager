@@ -151,7 +151,16 @@ class PluginModifyTests(ModifyBase):
         self.assertIn('because the name taken-name is already listed in the marketplace for another repository', said(caught.exception, 'en'))
         self.assertIn('Please choose another name', said(caught.exception, 'en'))
 
-    def test_a_repository_that_fails_its_structure_check_is_refused_with_the_code_structure_invalid_and_its_message(self):  # R24
+    def test_a_structure_check_failure_without_a_code_becomes_structure_invalid_and_a_coded_one_stays(self):  # R24
+        def uncoded():
+            raise ValueError('unforeseen')
+        with self.assertRaises(ValueError) as caught:
+            self.modify.structure_checked(uncoded, self.plugin)
+        self.assertEqual(('structure_invalid', str(self.plugin)), (caught.exception.code, str(caught.exception.facts['path'])))
+        self.assertIn('because the files of the repository %s are not in the state the checks expect.' % self.plugin, said(caught.exception, 'en'))
+        self.assertIn('Bitte rufe /plugin-manager:verify (in Codex: $plugin-manager:verify) für diesen Ordner auf', said(caught.exception, 'de'))
+
+    def test_a_repository_that_fails_its_structure_check_is_refused_with_the_code_of_that_failure_and_its_message(self):  # R24
         config = data(self.market / 'marketplace.json')
         config['plugins'].append({'name': 'unlisted', 'displayName': 'Unlisted', 'description': 'Not in the catalogs',
                                  'repository': 'https://github.com/example/unlisted.git'})
@@ -159,11 +168,11 @@ class PluginModifyTests(ModifyBase):
         before = snapshot(self.plugin, self.market)
         with self.assertRaises(ValueError) as caught:
             self.modify.modify(self.plugin, description='Changed')
-        self.assertEqual(('structure_invalid', self.market.resolve()), (caught.exception.code, Path(caught.exception.facts['path']).resolve()))
+        self.assertEqual('CATALOG_STALE', caught.exception.code)
         self.assertEqual(before, snapshot(self.plugin, self.market))
-        self.assertIn('because the files of the repository %s are not in the state the checks expect.' % caught.exception.facts['path'], said(caught.exception, 'en'))
+        self.assertIn('because the catalogs of the marketplace are missing or out of date', said(caught.exception, 'en'))
         self.assertNotIn('drift', said(caught.exception, 'en'))
-        self.assertIn('Bitte rufe /plugin-manager:verify (in Codex: $plugin-manager:verify) für diesen Ordner auf', said(caught.exception, 'de'))
+        self.assertIn('Bitte erzeuge sie neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausführst', said(caught.exception, 'de'))
 
     def test_an_unconfigured_workpackage_is_refused(self):
         other = self.repo('other-plugin')

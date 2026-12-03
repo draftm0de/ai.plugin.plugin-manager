@@ -10,6 +10,7 @@ SPEC = importlib.util.spec_from_file_location('catalog_verifier', ROOT/'skills/_
 verify = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(verify)
 from tests.support.bound import Bound, CTX  # noqa: E402
+TEXTS = CTX.texts
 verify = Bound(verify, CTX)
 REPO = 'https://github.com/example/ai.plugin.demo'
 
@@ -37,18 +38,18 @@ class CatalogIdentityTests(unittest.TestCase):
 
     def test_matching_entry_is_complete(self):
         self.catalog('demo-manager', 'Demo Manager')
-        self.assertTrue(verify.local_configuration(self.plugin, 'plugin')['complete'])
+        self.assertTrue(verify.local_configuration(self.plugin, 'plugin', TEXTS)['complete'])
 
     def test_renamed_plugin_with_stale_catalog_name_names_the_catalog_as_the_place_to_fix(self):
         self.catalog('demo', 'Demo Manager')
-        result = verify.local_configuration(self.plugin, 'plugin')
+        result = verify.local_configuration(self.plugin, 'plugin', TEXTS)
         self.assertFalse(result['complete'])
-        self.assertIn("catalog entry 'demo'", result['findings'][0])
-        self.assertIn('does not own the catalog', result['findings'][0])
+        self.assertIn('the entry demo (Demo Manager) in the marketplace', result['findings'][0])
+        self.assertIn('a plugin repository never owns the catalog', result['findings'][0])
 
     def test_stale_display_name_is_reported(self):
         self.catalog('demo-manager', 'Demo')
-        self.assertFalse(verify.local_configuration(self.plugin, 'plugin')['complete'])
+        self.assertFalse(verify.local_configuration(self.plugin, 'plugin', TEXTS)['complete'])
 
 
 if __name__ == '__main__':

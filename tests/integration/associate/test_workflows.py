@@ -40,8 +40,9 @@ class ConfigureWorkflowTests(WorkflowFixture, unittest.TestCase):
         config = json.loads(path.read_text()); config['plugins'][0]['private_annotation'] = 'preserve'
         path.write_text(json.dumps(config))
         before = {str(p):p.read_bytes() for base in (self.plugin,self.market) for p in base.rglob('*') if p.is_file()}
-        with self.assertRaisesRegex(ValueError, 'Unsupported marketplace entry'):
+        with self.assertRaises(ValueError) as caught:
             flow.associate(self.plugin,self.market)
+        self.assertEqual(('MARKETPLACE_ENTRY_FIELDS', str(path)), (caught.exception.code, str(caught.exception.facts['path'])))
         self.assertEqual(before, {str(p):p.read_bytes() for base in (self.plugin,self.market) for p in base.rglob('*') if p.is_file()})
 
     def test_unsupported_distribution_rejected_before_configuration(self):
@@ -51,8 +52,9 @@ class ConfigureWorkflowTests(WorkflowFixture, unittest.TestCase):
             value = json.loads(json.dumps(original)); value['extensions']['io.draftmode.distribution'] = invalid
             path.write_text(json.dumps(value))
             before = {str(p):p.read_bytes() for base in (self.plugin,self.market) for p in base.rglob('*') if p.is_file()}
-            with self.assertRaisesRegex(ValueError, 'Unsupported distribution|Distribution files|Unsafe or reserved'):
+            with self.assertRaises(ValueError) as caught:
                 flow.associate(self.plugin,self.market)
+            self.assertIn(caught.exception.code, ('FILE_FORMAT_UNSUPPORTED', 'DISTRIBUTION_ENTRY_FORBIDDEN'), invalid)
             self.assertEqual(before, {str(p):p.read_bytes() for base in (self.plugin,self.market) for p in base.rglob('*') if p.is_file()})
 
     def test_another_distribution_key_is_named_and_nothing_is_written(self):

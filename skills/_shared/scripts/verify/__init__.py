@@ -17,7 +17,7 @@ from structure import local_configuration, marketplace  # noqa: E402,F401
 def managed_files(kind, *, ctx):
     """The files of the kind with their hashes, from the manifests of the data given; None when the kind has no manifest."""
     path = ctx.manifests / (kind + '.sync.json')
-    return strict_json(path.read_text(encoding='utf-8')).get('files', {}) if path.is_file() else None
+    return strict_json(path.read_text(encoding='utf-8'), path).get('files', {}) if path.is_file() else None
 
 
 def plugin(root, *, ctx):

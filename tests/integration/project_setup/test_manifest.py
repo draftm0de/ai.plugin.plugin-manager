@@ -56,7 +56,7 @@ class ManifestTests(unittest.TestCase):
 
     def test_check_tool_is_green_on_the_real_repository(self):
         result = subprocess.run([sys.executable, '-B', str(TOOL), '--source', str(ROOT)], capture_output=True, text=True)
-        self.assertEqual((0, 'skeleton hashes: ok\n'), (result.returncode, result.stdout), result.stderr)
+        self.assertEqual((0, True), (result.returncode, json.loads(result.stdout)['valid']), result.stderr)
 
     def test_a_file_is_either_synced_or_seeded_never_both(self):
         for kind in KINDS:

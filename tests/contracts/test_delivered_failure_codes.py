@@ -1,5 +1,6 @@
 """R26, R32: every code a delivered script raises is worded in both languages in the texts that repository receives; the language
 helper reference describes the invalid call as the finished message (exit 1), not as an argparse exit code."""
+import ast
 import json
 from pathlib import Path
 import re
@@ -46,6 +47,39 @@ class DeliveredFailureCodeTests(unittest.TestCase):
                                        'MARKETPLACE_ENTRY_REPOSITORY', 'MARKETPLACE_ENTRY_NAME', 'CATALOG_LINK', 'CATALOG_STALE', 'LOCAL_SOURCES_INVALID',
                                        'LOCAL_CHECKOUT_MISSING', 'LOCAL_IDENTITY_MISMATCH', 'LOCAL_REPOSITORY_MISMATCH', 'LOCAL_OUTPUT_LINK',
                                        'LOCAL_OUTPUT_FOREIGN', 'LOCAL_CLI_MISSING', 'LOCAL_HOST_COMMAND_FAILED'}, set(raised('marketplace')))
+
+    def test_the_check_scripts_raise_these_codes_for_what_they_find(self):  # R26, R32: no free text is left in scripts/verify/
+        structure = {'PLUGIN_REPOSITORY_INVALID', 'SKILL_FRONTMATTER_MISSING', 'LOCAL_CONFIGURATION_MISSING', 'LOCAL_MARKETPLACE_MISSING', 'LOCAL_CATALOG_MISMATCH',
+                     'LOCAL_PLUGIN_UNLISTED', 'MARKETPLACE_DISPLAY_MISSING', 'MARKETPLACE_ENTRY_TEXT', 'METADATA_STALE', 'CATALOG_STALE', 'PLUGIN_NAME_INVALID',
+                     'SOURCE_PATH_UNSAFE', 'FILE_AMBIGUOUS', 'FILE_FORMAT_UNSUPPORTED', 'REVIEW_FILE_TOO_LARGE', 'REVIEW_PATH_NOT_ALLOWED',
+                     'MANAGED_FILE_MISSING', 'MANAGED_FILE_CHANGED', 'AGENTS_READING_MISSING', 'STANDARD_TEXT_COPIED'}
+        plugin_only = {'COMMAND_FILE_MISSING', 'FAILURE_LAYOUT_REBUILT', 'FAILURE_RAISED_FREE', 'FAILURE_WORDING_MISSING', 'MESSAGE_TEXTS_UNREADABLE',
+                       'MESSAGE_LAYOUT_OWN', 'FAILURE_CODE_LANGUAGE', 'FAILURE_CODE_PLACEHOLDERS', 'TEST_FOLDER_UNKNOWN', 'TEST_INIT_MISSING',
+                       'SYNC_LIST_MISSING', 'SYNC_ENTRY_INVALID', 'SYNC_REMOVED_INVALID', 'SYNC_LISTED_AND_REMOVED', 'SYNC_FILE_LINK', 'SYNC_FILE_MISSING',
+                       'SYNC_FILE_UNLISTED', 'SYNC_FILE_CHANGED', 'SYNC_FILE_MODE', 'SYNC_LIST_FORM'}
+        self.assertLessEqual(structure | plugin_only, set(raised('plugin')))
+        self.assertLessEqual(structure, set(raised('marketplace')))
+        for kind in ('plugin', 'marketplace'):
+            base = TEMPLATES / kind / 'sync/skills/_shared/messages/base'
+            for language in ('de', 'en'):
+                self.assertLessEqual(structure | (plugin_only if kind == 'plugin' else set()), set(failures(base, language)), (kind, language))
+
+    def test_every_place_that_raises_a_code_gives_the_facts_its_wording_asks_for(self):  # R26: a placeholder is never left unfilled
+        for kind in ('plugin', 'marketplace'):
+            base = TEMPLATES / kind / 'sync/skills/_shared/messages/base'
+            for language in ('de', 'en'):
+                worded = failures(base, language)
+                for path in sorted((TEMPLATES / kind / 'sync/scripts/verify').glob('*.py')):
+                    for node in ast.walk(ast.parse(path.read_text())):
+                        if not (isinstance(node, ast.Call) and getattr(node.func, 'id', None) in ('failure', 'Failure') and node.args
+                                and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)):
+                            continue
+                        if any(keyword.arg is None for keyword in node.keywords):  # facts handed on as they are
+                            continue
+                        code, given = node.args[0].value, {keyword.arg for keyword in node.keywords}
+                        wanted = {name[1:-1] for text in worded[code].values() for name in PLACEHOLDER.findall(text)}
+                        with self.subTest(kind=kind, language=language, script=path.name, code=code, line=node.lineno):
+                            self.assertLessEqual(wanted, given | {'plugin', 'skill'})
 
     def test_the_delivered_texts_hold_the_same_codes_with_the_same_placeholders_in_both_languages(self):
         for kind in ('plugin', 'marketplace'):

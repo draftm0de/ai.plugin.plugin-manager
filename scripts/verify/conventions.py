@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 import sys
-from common import outcome, run_command
+from common import Problems, failure, outcome, run_command
 
 
 LAYOUT_PHRASES = ('could not be completed' + ', because', 'was stopped' + ', because',  # written in two pieces: this file builds no message
@@ -34,18 +34,14 @@ FREE_TEXT_RAISE = re.compile(r"""raise\s+(?:ValueError|RuntimeError|OSError|Exce
 CAUGHT_HERE = '# caught here'
 
 
-CHECK_SCRIPTS = ('scripts', 'verify')  # consecutive path parts of a check script
-
-
 def free_text_raises(root, texts):
     """The raises of a free text in runtime code: a person reaches a failure only with a code (coding.md, Failures). A
-    raise that the same script catches and turns into a coded failure says so with `# caught here` on its line. The
-    check scripts under scripts/verify/ (also their copies in the templates) report findings to developers and are not looked at;
-    test code (a `tests` folder, also inside the templates) is no runtime code; the other shipped scripts, templates included, are."""
+    raise that the same script catches and turns into a coded failure says so with `# caught here` on its line. Test code (a
+    `tests` folder, also inside the templates) is no runtime code; every other shipped script, check scripts and templates included, is."""
     found = []
     for path, text in texts.items():
         parts = path.relative_to(root).parts
-        if CHECK_SCRIPTS in zip(parts, parts[1:]) or 'tests' in parts:
+        if 'tests' in parts:
             continue
         for number, line in enumerate(text.splitlines(), 1):
             if FREE_TEXT_RAISE.search(line) and CAUGHT_HERE not in line:
@@ -71,18 +67,18 @@ def wording(root, problems):
                 if len(entries[language]) != len(failures):
                     raise ValueError(relative)
             except (OSError, ValueError, KeyError, TypeError, AttributeError):
-                problems.append(relative + ' is missing or not readable as message texts (failures with cause and fix)')
+                problems.append(failure('MESSAGE_TEXTS_UNREADABLE', path=str(root / relative)))
                 continue
             if part == 'plugin' and 'layout' in data:
-                problems.append(relative + ' has a layout of its own (the layout is managed)')
+                problems.append(failure('MESSAGE_LAYOUT_OWN', path=str(root / relative)))
             found[language].update(entries[language])
         if len(entries) == len(LANGUAGES):
             first, second = (entries[language] for language in LANGUAGES)
             for code in sorted(set(first) | set(second)):
                 if code not in first or code not in second:
-                    problems.append('failure code ' + code + ' is not worded in every language in ' + MESSAGES + '/' + part)
+                    problems.append(failure('FAILURE_CODE_LANGUAGE', failure_code=code, folder=str(root / MESSAGES / part)))
                 elif first[code] != second[code]:
-                    problems.append('failure code ' + code + ' has different placeholders per language in ' + MESSAGES + '/' + part)
+                    problems.append(failure('FAILURE_CODE_PLACEHOLDERS', failure_code=code, folder=str(root / MESSAGES / part)))
     return set.intersection(*(set(entries) for entries in found.values()))
 
 
@@ -93,36 +89,37 @@ def conventions(root):
     skills = sorted(path.parent.name for path in (root / 'skills').glob('*/SKILL.md'))
     for name in skills if len(skills) > 1 else ():  # a plugin with exactly one skill needs no command file
         if not (root / 'commands' / (name + '.md')).is_file():
-            problems.append('skill ' + name + ' has no commands/' + name + '.md')
+            problems.append(failure('COMMAND_FILE_MISSING', skill_name=name, path=str(root / 'commands' / (name + '.md'))))
     sources = [path for path in sorted((root / 'skills').rglob('*.py')) if '__pycache__' not in path.parts and not path.is_symlink()]
     texts = {path: path.read_text(encoding='utf-8', errors='replace') for path in sources}
     for path, text in texts.items():
         if path.name != 'messages_base.py' and any(phrase in text for phrase in LAYOUT_PHRASES):
-            problems.append(str(path.relative_to(root)) + ' builds a failure message itself (the layout lives in messages_base.py)')
+            problems.append(failure('FAILURE_LAYOUT_REBUILT', path=str(path)))
     free = free_text_raises(root, texts)
     if free:
-        problems.append('a failure is raised as free text instead of with a code (add a code, or mark a raise the same script catches with "' + CAUGHT_HERE + '"): ' + ', '.join(free))
+        problems.append(failure('FAILURE_RAISED_FREE', places=', '.join(free)))
     codes = sorted({found.group(CODE_USE_GROUP) for text in texts.values() for found in CODE_USE.finditer(text)})
     worded = wording(root, problems)
     missing = [code for code in codes if code not in worded]
     if missing:
-        problems.append('failure codes without a wording: ' + ', '.join(missing))
+        problems.append(failure('FAILURE_WORDING_MISSING', codes=', '.join(missing)))
     tests = root / 'tests'
     if tests.is_dir():
         for entry in sorted(tests.iterdir()):
             if entry.is_dir() and entry.name not in TEST_FOLDERS and entry.name != '__pycache__' and not entry.name.startswith('.'):
-                problems.append('tests/' + entry.name + ' is not a test folder of the standard (unit, integration, contracts, behavior, native, fixtures, support)')
+                problems.append(failure('TEST_FOLDER_UNKNOWN', path=str(entry)))
         for test in sorted(tests.rglob('test_*.py')):
             if '__pycache__' in test.parts:
                 continue
             folder = test.parent
             while folder != root:
                 if not (folder / '__init__.py').is_file():
-                    problems.append(str(folder.relative_to(root)) + ' has test files but no __init__.py')
+                    problems.append(failure('TEST_INIT_MISSING', path=str(folder)))
                     break
                 folder = folder.parent
     if problems:
-        raise ValueError('The plugin does not follow the standards: ' + '; '.join(sorted(set(problems))) + '. See docs/standards/.')
+        unique = {(item.code, tuple(sorted(item.facts.items()))): item for item in problems}  # the same problem once
+        raise Problems([unique[key] for key in sorted(unique)])
 
 
 def add_arguments(parser):

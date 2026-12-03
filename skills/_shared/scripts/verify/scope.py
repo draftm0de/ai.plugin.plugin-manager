@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-from common import run_command, safe, skeleton_marker
+from common import failure, run_command, safe, skeleton_marker
 
 TEXT_SUFFIXES = ('.md',)
 CODE_SUFFIXES = ('.py', '.sh', '.js', '.ts')
@@ -66,7 +66,7 @@ def scope_review(root):
     def read_text(relative):
         path = safe(root, relative)
         if path.stat().st_size > 512_000:
-            raise ValueError('File exceeds review size limit')
+            raise failure('REVIEW_FILE_TOO_LARGE', path=str(path))
         content = path.read_bytes()
         text = content.decode('utf-8')
         evidence.append({'file': relative, 'sha256': hashlib.sha256(content).hexdigest()})
@@ -85,7 +85,7 @@ def scope_review(root):
         if (not parts or parts[0] not in allowed or hidden or any(p in
                 ('fixtures', 'candidate', 'jobs', 'runs', 'node_modules', '__pycache__') for p in parts)
                 or not readable or name in ('state.md', 'profile.md')):
-            raise ValueError('Outside the allowed public code/test evidence paths')
+            raise failure('REVIEW_PATH_NOT_ALLOWED', path=str(relative))
         return read_text(relative)
 
     try:

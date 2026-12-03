@@ -25,6 +25,8 @@ SCHEMA = {'type': 'object', 'additionalProperties': False,
                          'next_step': {'type': 'string', 'enum': ['reports_only', 'asks_question', 'asks_confirmation']},
                          'options': {'type': 'array', 'items': STRING}, 'writes': {'type': 'boolean'}},
           'required': ['reply', 'commands', 'next_step', 'options', 'writes']}
+EXPECTATION_KEYS = ('language', 'mentions', 'contains', 'in_order', 'forbidden_text', 'mentions_any', 'next_step', 'options',
+                    'writes', 'max_questions', 'required_commands', 'forbidden_commands')
 ENGLISH = {'the', 'and', 'is', 'not', 'to', 'of', 'this', 'run', 'first', 'please', 'before', 'with', 'was', 'are', 'it', 'you'}
 GERMAN = {'der', 'die', 'das', 'und', 'ist', 'nicht', 'zu', 'bitte', 'zuerst', 'vor', 'mit', 'wurde', 'sind', 'es', 'sie', 'noch', 'bevor', 'kann'}
 
@@ -52,10 +54,11 @@ def build_prompt(case, root=ROOT):
 
 def grade(case, report):
     """Deterministic grading of one answer against case['expect']; returns the list of errors."""
-    expect, errors = case['expect'], []
+    expect = case['expect']
+    errors = ['unknown expectation key ' + key + ' (the case cannot be judged)' for key in expect if key not in EXPECTATION_KEYS]
     reply, commands = report.get('reply', ''), report.get('commands', [])
     if not isinstance(reply, str) or not reply.strip():
-        return ['empty reply']
+        return errors + ['empty reply']
     if 'language' in expect and language_of(reply) != expect['language']:
         errors.append('reply is not in ' + expect['language'])
     for key in ('mentions', 'contains'):

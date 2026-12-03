@@ -48,7 +48,7 @@ gives the model the real skill texts, the output of the helper commands the skil
 conversation so far. It has no tools and answers with the reply and the commands it would run. The grading is deterministic:
 language of the stop message (English for a bare command, the person's language otherwise), the pointer to
 `/plugin-manager:setup`, no questions where none belong, no forbidden command (for example `modify.py` without `--dry-run`
-before a yes). The cases are in `tests/fixtures/skills/cases.json`; the deterministic unit tests of the cases and the grading
+before a yes). The cases are in `tests/fixtures/skills/cases.json` and, those that expect `hands_over_to` (which the managed runner does not know), in `tests/fixtures/skills/handover_cases.json`; the deterministic unit tests of the cases and the grading
 are `tests/unit/behavior/test_skill_cases.py`.
 
 This evaluates the instruction texts with a model. It does not test host routing (`/plugin-manager:<skill>` reaching the

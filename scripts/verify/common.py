@@ -7,44 +7,46 @@ import sys
 
 NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
 
-def strict_json(text):
-    """Reject ambiguous or non-round-trippable JSON before planning writes."""
+def strict_json(text, path):
+    """Reject ambiguous or non-round-trippable JSON before planning writes; `path` names the file in the coded failure."""
     def unique(pairs):
         result = {}
         for key, value in pairs:
             if key in result:
-                raise ValueError('Duplicate JSON field: ' + key)
+                raise failure('FILE_AMBIGUOUS', path=str(path))
             result[key] = value
         return result
     def invalid_constant(value):
-        raise ValueError('Invalid JSON numeric constant: ' + value)
+        raise failure('FILE_AMBIGUOUS', path=str(path))
     def finite_number(value):
         import math
         from decimal import Decimal
         number = float(value)
-        if not math.isfinite(number):
-            raise ValueError('Invalid JSON numeric constant: ' + value)
-        if Decimal(value) != Decimal(str(number)):
-            raise ValueError('Unsupported JSON numeric precision: ' + value)
+        if not math.isfinite(number) or Decimal(value) != Decimal(str(number)):
+            raise failure('FILE_AMBIGUOUS', path=str(path))
         return number
-    return json.loads(text, object_pairs_hook=unique, parse_constant=invalid_constant, parse_float=finite_number)
+    try:
+        return json.loads(text, object_pairs_hook=unique, parse_constant=invalid_constant, parse_float=finite_number)
+    except json.JSONDecodeError as exc:
+        raise failure('FILE_FORMAT_UNSUPPORTED', path=str(path)) from exc
 
 
 def safe(root, relative):
     if not isinstance(relative, str) or Path(relative).is_absolute() or '..' in Path(relative).parts:
-        raise ValueError('Expected a repository-relative path')
+        raise failure('SOURCE_PATH_UNSAFE', path=str(relative))
     path = root
     for part in Path(relative).parts:
         path /= part
         if path.is_symlink():
-            raise ValueError('Symlink is not a verified source: ' + relative)
+            raise failure('SOURCE_PATH_UNSAFE', path=str(root / relative))
     return path
 
 
 def read(root, relative):
-    data = strict_json(safe(root, relative).read_text())
+    path = safe(root, relative)
+    data = strict_json(path.read_text(), path)
     if not isinstance(data, dict):
-        raise ValueError(relative + ' must contain a JSON object')
+        raise failure('FILE_FORMAT_UNSUPPORTED', path=str(path))
     return data
 
 
@@ -80,6 +82,14 @@ def failure(code, **facts):
     return type('Failure', (messages_base.Failure, ValueError), {})(code, **facts)
 
 
+class Problems(ValueError):
+    """Several coded failures of one check, found together: each becomes one finding (see `findings`)."""
+
+    def __init__(self, found):
+        super().__init__('; '.join(item.code for item in found))
+        self.failures = list(found)
+
+
 def kind_of(root, kind='auto'):
     """The checked kind of the repository root; ambiguous or mismatching roots are refused with a coded failure, which
     the command frame prints as the finished message: call it before a check that turns errors into findings."""
@@ -99,12 +109,20 @@ def kind_of(root, kind='auto'):
 
 
 def finding(error, texts, language='en'):
-    """The finding of a check for an error: a coded failure as its finished message in the message language when the texts
-    are given (the command frame gives them), anything else as it is."""
-    if texts is None or not hasattr(error, 'code'):
+    """The finding of a check for an error: its finished message in the message language when the texts are given (the
+    command frame gives them), a failure without a code as the message for a cause that is not known, without texts the
+    error as it is."""
+    if texts is None:
         return str(error)
     import messages_base
+    if not hasattr(error, 'code'):
+        error = messages_base.Failure('UNKNOWN')
     return messages_base.failure_message(texts, error, language, None, 'verify')
+
+
+def findings(error, texts, language='en'):
+    """The findings of a check for an error: one for each failure of a `Problems`, else the one of `finding`."""
+    return [finding(item, texts, language) for item in getattr(error, 'failures', [error])]
 
 
 def outcome(check, source, run, texts, language='en'):
@@ -113,7 +131,7 @@ def outcome(check, source, run, texts, language='en'):
     try:
         return dict(run(root) or {}, valid=True, check=check, source=str(root), target_code_executed=False)
     except (ValueError, OSError, KeyError, TypeError, AttributeError, IndexError) as exc:
-        return {'valid': False, 'check': check, 'source': str(root), 'errors': [finding(exc, texts, language)], 'target_code_executed': False}
+        return {'valid': False, 'check': check, 'source': str(root), 'errors': findings(exc, texts, language), 'target_code_executed': False}
 
 
 def run_command(entry_file, argv, configure, operate):

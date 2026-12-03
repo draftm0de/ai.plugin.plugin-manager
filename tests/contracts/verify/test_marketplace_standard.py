@@ -43,9 +43,9 @@ class MarketplaceStandardTests(unittest.TestCase):
         for path, expected in ((STANDARD, STANDARD), ('AGENTS.md', 'AGENTS.md')):
             original = (self.market / path).read_bytes()
             (self.market / path).write_bytes(original + b'Own addition.\n')
-            self.assert_finding(expected + ' differs')
+            self.assert_finding(expected + ' differs from the managed version')
             (self.market / path).unlink()
-            self.assert_finding(expected + ' is missing')
+            self.assert_finding(expected + ' is missing or is a link')
             (self.market / path).write_bytes(original)
 
     def test_standard_text_copied_into_an_own_file_is_a_finding(self):
@@ -53,11 +53,11 @@ class MarketplaceStandardTests(unittest.TestCase):
         for name in ('CUSTOM.AGENTS.md',):
             original = (self.market / name).read_text()
             (self.market / name).write_text(original + line + '\n')
-            self.assert_finding(name + ' copies standard text')
+            self.assert_finding(name + ' copies text of a standard')
             (self.market / name).write_text(original)
 
     def test_an_entry_with_a_local_path_is_rejected_with_its_reason_by_verify_and_by_the_catalog_script(self):  # R39
-        reason = 'A marketplace embeds no plugin: each entry names the repository of a separate plugin'
+        reason = 'embeds a plugin folder, but a marketplace embeds no plugin'
         config = json.loads((self.market / 'marketplace.json').read_text())
         config['plugins'] = [{'name': 'fictional-plugin', 'displayName': 'Fictional Plugin', 'description': 'Fictional plugin',
                               'repository': 'https://github.com/example/fictional-plugin.git', 'path': './plugins/fictional-plugin'}]

@@ -9,7 +9,7 @@ ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_f
 spec = importlib.util.spec_from_file_location('run_skills_under_test', ROOT / 'tests/behavior/run_skills.py')
 run_skills = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(run_skills)
-CASES = {case['id']: case for case in json.loads(run_skills.CASES.read_text())}
+CASES = {case['id']: case for case in run_skills.load_cases()}
 
 
 def answer(reply, commands=(), next_step='reports_only', writes=False, options=(), hands_over_to='none'):
@@ -17,6 +17,19 @@ def answer(reply, commands=(), next_step='reports_only', writes=False, options=(
 
 
 class CaseDefinitionTests(unittest.TestCase):
+    def test_cases_with_hands_over_to_stand_only_in_their_own_file_and_the_managed_runner_knows_every_other_key(self):
+        managed = importlib.util.spec_from_file_location('managed_run_cases_for_cases', ROOT / 'tests/behavior/run_cases.py')
+        runner = importlib.util.module_from_spec(managed)
+        managed.loader.exec_module(runner)
+        plain, handover = json.loads(run_skills.CASES.read_text()), json.loads(run_skills.HANDOVER_CASES.read_text())
+        self.assertTrue(handover)
+        self.assertTrue(all('hands_over_to' in case['expect'] for case in handover))
+        for case in plain:
+            self.assertEqual([], [key for key in case['expect'] if key not in runner.EXPECTATION_KEYS], case['id'])
+        ids = [case['id'] for case in plain + handover]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(ids, [case['id'] for case in run_skills.load_cases()])
+
     def test_every_case_names_existing_skill_texts_and_valid_patterns(self):
         self.assertGreaterEqual(len(CASES), 10)
         for case in CASES.values():

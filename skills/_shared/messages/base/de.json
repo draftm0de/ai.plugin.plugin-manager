@@ -292,6 +292,160 @@
       "cause": "der Eintrag für das Plugin {name} in {path} keine Repository-Adresse hat, sodass kein Link zu seiner README entstehen kann",
       "fix": "Bitte trage in diesem Eintrag die GitHub-Adresse des Plugins als repository ein",
       "after": "Führe danach den Befehl erneut aus."
+    },
+    "PLUGIN_REPOSITORY_INVALID": {
+      "cause": "die GitHub-Adresse des Plugins in {path} fehlt oder nicht die Form https://github.com/<Inhaber>/<Name> hat",
+      "fix": "Bitte trage die GitHub-Adresse des Plugin-Repositorys in dieser Form ein",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "SKILL_FRONTMATTER_MISSING": {
+      "cause": "die Skill-Datei {path} keinen Kopfbereich mit Name und Beschreibung hat",
+      "fix": "Bitte ergänze oben in dieser Datei einen Kopfbereich mit Name und Beschreibung",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "LOCAL_CONFIGURATION_MISSING": {
+      "cause": "für dieses Repository keine lokale Entwicklungsumgebung eingetragen ist ({path} existiert nicht)",
+      "fix": "Bitte rufe /plugin-manager:setup (in Codex: $plugin-manager:setup) auf, um sie einzutragen; in einem frischen Klon ist das zu erwarten",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "LOCAL_MARKETPLACE_MISSING": {
+      "cause": "der für dieses Repository eingetragene lokale Marketplace-Ordner {path} nicht existiert oder keinen Marketplace enthält",
+      "fix": "Bitte trage den Ordner des Marketplace erneut ein mit /plugin-manager:setup (in Codex: $plugin-manager:setup)",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "LOCAL_CATALOG_MISMATCH": {
+      "cause": "der Eintrag {entry} ({entry_display}) im Marketplace {path} nicht zum Plugin {name} ({display}) dieses Repositorys passt",
+      "fix": "Bitte passe Name, Anzeigename und Beschreibung dieses Eintrags im Marketplace-Repository an und erzeuge dessen Kataloge neu; ein Plugin-Repository besitzt den Katalog nie",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "LOCAL_PLUGIN_UNLISTED": {
+      "cause": "das Plugin {name} im Marketplace {path} nicht eingetragen ist",
+      "fix": "Bitte trage das Plugin in dieses Marketplace-Repository ein",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "MARKETPLACE_DISPLAY_MISSING": {
+      "cause": "der Anzeigename oder der Name des Inhabers in {path} fehlt oder leer ist",
+      "fix": "Bitte trage beide in dieser Datei ein",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "MARKETPLACE_ENTRY_TEXT": {
+      "cause": "ein Eintrag in {path} keinen Anzeigenamen oder keine Beschreibung hat",
+      "fix": "Bitte gib jedem Plugin beides als nicht leeren Text an",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "MANAGED_FILE_MISSING": {
+      "cause": "die verwaltete Datei {path} fehlt oder ein Link ist",
+      "fix": "Bitte hole die verwalteten Dateien zurück, indem du /plugin-manager:setup (in Codex: $plugin-manager:setup) aufrufst; lege sie nie von Hand an"
+    },
+    "MANAGED_FILE_CHANGED": {
+      "cause": "die verwaltete Datei {path} von der verwalteten Fassung abweicht",
+      "fix": "Bitte hole sie zurück, indem du /plugin-manager:setup (in Codex: $plugin-manager:setup) aufrufst; eine verwaltete Datei wird in einem Repository nie bearbeitet, eigene Anweisungen gehören in CUSTOM.AGENTS.md"
+    },
+    "AGENTS_READING_MISSING": {
+      "cause": "die Datei {path} nicht dazu auffordert, {named} zu lesen",
+      "fix": "Bitte hole die verwaltete Datei zurück, indem du /plugin-manager:setup (in Codex: $plugin-manager:setup) aufrufst"
+    },
+    "STANDARD_TEXT_COPIED": {
+      "cause": "die Datei {path} Text eines Standards kopiert („{line}“)",
+      "fix": "Bitte entferne den kopierten Text und verweise stattdessen auf den Standard"
+    },
+    "COMMAND_FILE_MISSING": {
+      "cause": "der Skill {skill_name} keine Befehlsdatei {path} hat",
+      "fix": "Bitte lege diese Datei an, denn ein Plugin mit mehreren Skills braucht für jeden Skill eine Befehlsdatei"
+    },
+    "FAILURE_LAYOUT_REBUILT": {
+      "cause": "die Datei {path} eine Fehlermeldung selbst aufbaut",
+      "fix": "Bitte entferne das und lass die eine gemeinsame Stelle das Layout der Fehlermeldungen aufbauen"
+    },
+    "FAILURE_RAISED_FREE": {
+      "cause": "ein Fehler als freier Text statt mit einem Code ausgelöst wird ({places})",
+      "fix": "Bitte gib jedem einen Code mit Wortlaut in beiden Sprachen oder kennzeichne eine Stelle, die das eigene Skript abfängt, mit dem Kommentar „# caught here“"
+    },
+    "FAILURE_WORDING_MISSING": {
+      "cause": "diese Fehlercodes in den Meldungstexten keinen Wortlaut haben: {codes}",
+      "fix": "Bitte ergänze jeden Code mit seinem Wortlaut in den Meldungstexten beider Sprachen"
+    },
+    "MESSAGE_TEXTS_UNREADABLE": {
+      "cause": "die Meldungstexte in {path} fehlen oder sich nicht als Fehler mit Ursache und Lösung lesen lassen",
+      "fix": "Bitte stelle diese Datei im Format wieder her, das der Meldungsstandard beschreibt"
+    },
+    "MESSAGE_LAYOUT_OWN": {
+      "cause": "die Datei {path} ein eigenes Layout festlegt, das Layout aber verwaltet wird",
+      "fix": "Bitte entferne das Layout aus dieser Datei"
+    },
+    "FAILURE_CODE_LANGUAGE": {
+      "cause": "der Fehlercode {failure_code} in {folder} nicht in jeder Sprache formuliert ist",
+      "fix": "Bitte ergänze den fehlenden Wortlaut"
+    },
+    "FAILURE_CODE_PLACEHOLDERS": {
+      "cause": "der Fehlercode {failure_code} in den Sprachen von {folder} unterschiedliche Platzhalter hat",
+      "fix": "Bitte verwende in jeder Sprache dieselben Platzhalter"
+    },
+    "TEST_FOLDER_UNKNOWN": {
+      "cause": "der Ordner {path} kein Testordner des Standards ist",
+      "fix": "Bitte verschiebe die Tests in einen der Ordner unit, integration, contracts, behavior, native, fixtures oder support"
+    },
+    "TEST_INIT_MISSING": {
+      "cause": "der Ordner {path} Tests enthält, aber keine Datei __init__.py",
+      "fix": "Bitte lege in diesem Ordner eine leere Datei __init__.py an"
+    },
+    "SYNC_LIST_MISSING": {
+      "cause": "die Prüfsummenliste {path} der synchronisierten Dateien fehlt",
+      "fix": "Bitte erzeuge die Liste neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausführst",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "SYNC_ENTRY_INVALID": {
+      "cause": "die Prüfsummenliste {path} den ungültigen Eintrag {entry} enthält",
+      "fix": "Bitte erzeuge die Liste neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausführst",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "SYNC_REMOVED_INVALID": {
+      "cause": "die Liste der entfernten Dateien in {path} ungültige oder doppelte Einträge enthält",
+      "fix": "Bitte korrigiere diese Liste von Hand; sie wird nie automatisch neu geschrieben",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "SYNC_LISTED_AND_REMOVED": {
+      "cause": "die Prüfsummenliste {path} dieselbe Datei als synchronisiert und als entfernt nennt ({files})",
+      "fix": "Bitte entscheide von Hand, ob die Datei synchronisiert bleibt oder entfernt ist, und korrigiere die Liste",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "SYNC_FILE_LINK": {
+      "cause": "die synchronisierten Dateien zu {path} den Link {file} enthalten",
+      "fix": "Bitte ersetze den Link durch die echte Datei",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "SYNC_FILE_MISSING": {
+      "cause": "{path} die Datei {file} nennt, sie aber bei den synchronisierten Dateien fehlt",
+      "fix": "Bitte erzeuge die Liste neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausführst",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "SYNC_FILE_UNLISTED": {
+      "cause": "die Datei {file} bei den synchronisierten Dateien liegt, aber nicht in {path} steht",
+      "fix": "Bitte erzeuge die Liste neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausführst",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "SYNC_FILE_CHANGED": {
+      "cause": "die Prüfsumme der Datei {file} von der in {path} abweicht",
+      "fix": "Bitte erzeuge die Liste neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausführst",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "SYNC_FILE_MODE": {
+      "cause": "die Ausführbarkeit der Datei {file} von der in {path} abweicht",
+      "fix": "Bitte erzeuge die Liste neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausführst",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "SYNC_LIST_FORM": {
+      "cause": "die Prüfsummenliste {path} nicht in der festgelegten Form vorliegt (sortiert, mit zwei Leerzeichen eingerückt, mit abschließendem Zeilenumbruch)",
+      "fix": "Bitte erzeuge die Liste neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausführst",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "REVIEW_FILE_TOO_LARGE": {
+      "cause": "die Datei {path} für die Prüfung zu groß ist",
+      "fix": "Bitte teile die Datei oder nenne eine andere"
+    },
+    "REVIEW_PATH_NOT_ALLOWED": {
+      "cause": "der Pfad {path} keine öffentliche Datei des Repositorys ist, die die Prüfung lesen darf",
+      "fix": "Bitte nenne eine vorhandene öffentliche Quell- oder Testdatei des Repositorys, nie einen privaten Pfad oder einen Link"
     }
   },
   "notices": {

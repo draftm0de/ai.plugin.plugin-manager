@@ -101,7 +101,7 @@ class StandardsTests(unittest.TestCase):
         line = next(l.strip() for l in (SOURCE / 'messages.md').read_text().splitlines() if len(l.strip()) >= 60)
         original = custom.read_bytes()
         custom.write_text(custom.read_text() + '\n' + line + '\n')
-        self.assertIn('CUSTOM.AGENTS.md copies standard text', ' '.join(skill_verify.verify(self.plugin, 'plugin')['errors']))
+        self.assertIn('CUSTOM.AGENTS.md copies text of a standard', ' '.join(skill_verify.verify(self.plugin, 'plugin')['errors']))
         custom.write_bytes(original)
         custom.unlink()
         result = skill_verify.verify(self.plugin, 'plugin')
@@ -112,19 +112,19 @@ class StandardsTests(unittest.TestCase):
         standard = self.plugin / 'docs/standards/coding.md'
         original = standard.read_bytes()
         standard.write_text('my own rules\n')
-        self.assertIn('differs from the managed standard', ' '.join(skill_verify.verify(self.plugin, 'plugin')['errors']))
+        self.assertIn('differs from the managed version', ' '.join(skill_verify.verify(self.plugin, 'plugin')['errors']))
         standard.unlink()
-        self.assertIn('docs/standards/coding.md is missing', ' '.join(skill_verify.verify(self.plugin, 'plugin')['errors']))
+        self.assertIn('docs/standards/coding.md is missing or is a link', ' '.join(skill_verify.verify(self.plugin, 'plugin')['errors']))
         standard.write_bytes(original)
         agents = self.plugin / 'AGENTS.md'
         text = agents.read_text()
         agents.write_text(text.split('## Standards')[0])
-        self.assertIn('AGENTS.md differs from the managed one', ' '.join(skill_verify.verify(self.plugin, 'plugin')['errors']))
+        self.assertIn('AGENTS.md differs from the managed version', ' '.join(skill_verify.verify(self.plugin, 'plugin')['errors']))
         agents.write_text(text)
         line = next(l.strip() for l in original.decode().splitlines() if len(l.strip()) >= 60)
         scope = self.plugin / 'SCOPE.md'
         scope.write_text(scope.read_text() + '\n' + line + '\n')
-        self.assertIn('SCOPE.md copies standard text', ' '.join(skill_verify.verify(self.plugin, 'plugin')['errors']))
+        self.assertIn('SCOPE.md copies text of a standard', ' '.join(skill_verify.verify(self.plugin, 'plugin')['errors']))
 
     def test_the_manager_follows_its_own_standards_and_all_copies_of_the_verifier_agree(self):
         for name in NAMES:
@@ -139,7 +139,7 @@ class StandardsTests(unittest.TestCase):
         second = self.plugin / 'skills/second'
         second.mkdir()
         (second / 'SKILL.md').write_text('---\nname: second\ndescription: A fictional second capability.\n---\n# Second\n')
-        self.assertIn('has no commands/', self.errors())
+        self.assertIn('has no command file', self.errors())
         (self.plugin / 'commands').mkdir(exist_ok=True)
         for name in ('fictional-example', 'second'):
             (self.plugin / 'commands' / (name + '.md')).write_text('Run the skill.\n')
@@ -167,18 +167,14 @@ class StandardsTests(unittest.TestCase):
         self.assertNotIn('raised as free text', self.errors())
         script.write_text("raise ValueError(message)\n")  # only a literal text is recognised
         self.assertNotIn('raised as free text', self.errors())
-        checks = self.plugin / 'skills/_shared/scripts/verify/check.py'  # findings for developers, not failures for a person
-        checks.parent.mkdir(parents=True, exist_ok=True)
-        checks.write_text("raise ValueError('A finding')\n")
-        self.assertNotIn('raised as free text', self.errors())
-        checks.unlink()
-        for shipped in ('skills/verify/scripts/run.py', 'skills/_shared/templates/marketplace/sync/scripts/tool.py'):  # only scripts/verify/ is exempt
+        for shipped in ('skills/verify/scripts/run.py', 'skills/_shared/templates/marketplace/sync/scripts/tool.py',
+                        'skills/_shared/scripts/verify/check.py', 'skills/_shared/templates/plugin/sync/scripts/verify/check.py'):  # the check scripts are no exception
             script = self.plugin / shipped
             script.parent.mkdir(parents=True, exist_ok=True)
             script.write_text("raise ValueError('The file is broken')\n")
             self.assertIn(shipped + ':1', self.errors())
             script.unlink()
-        for exempt in ('skills/_shared/templates/plugin/sync/scripts/verify/check.py', 'skills/_shared/templates/plugin/sync/tests/unit/test_x.py'):
+        for exempt in ('skills/_shared/templates/plugin/sync/tests/unit/test_x.py',):  # only test code is no runtime code
             script = self.plugin / exempt
             script.parent.mkdir(parents=True, exist_ok=True)
             script.write_text("raise ValueError('A finding')\n")
@@ -187,7 +183,7 @@ class StandardsTests(unittest.TestCase):
     def test_every_failure_code_used_in_the_scripts_needs_a_wording_in_every_language(self):  # R32
         scripts = self.plugin / 'skills/_shared/scripts'
         (scripts / 'work.py').write_text("from messages_base import Failure\nraise Failure('NO_ENTRY_FOR_THIS')\n")
-        self.assertIn('failure codes without a wording: NO_ENTRY_FOR_THIS', self.errors())
+        self.assertIn('have no wording in the message texts: NO_ENTRY_FOR_THIS', self.errors())
         own = self.plugin / 'skills/_shared/messages/plugin'
         own.mkdir(parents=True)
 
@@ -196,13 +192,13 @@ class StandardsTests(unittest.TestCase):
 
         entry = {'failures': {'NO_ENTRY_FOR_THIS': {'cause': '{path} x', 'fix': 'y'}}}
         word('en', **entry)
-        self.assertIn('plugin/de.json is missing or not readable', self.errors())
+        self.assertIn('plugin/de.json are missing or cannot be read', self.errors())
         word('de', failures={})
-        self.assertIn('NO_ENTRY_FOR_THIS is not worded in every language', self.errors())
+        self.assertIn('the failure code NO_ENTRY_FOR_THIS is not worded in every language', self.errors())
         word('de', failures={'NO_ENTRY_FOR_THIS': {'cause': 'x', 'fix': 'y'}})
-        self.assertIn('different placeholders per language', self.errors())
+        self.assertIn('has different placeholders in the languages of', self.errors())
         word('de', layout={}, **entry)
-        self.assertIn('has a layout of its own', self.errors())
+        self.assertIn('sets a layout of its own', self.errors())
         word('de', **entry)
         self.assertTrue(skill_verify.verify(self.plugin, 'plugin')['structure_valid'])
 
@@ -213,7 +209,7 @@ class StandardsTests(unittest.TestCase):
         nested = self.plugin / 'tests/unit/thing'
         nested.mkdir(parents=True)
         (nested / 'test_x.py').write_text('')
-        self.assertIn('has test files but no __init__.py', self.errors())
+        self.assertIn('holds tests but no file __init__.py', self.errors())
         (self.plugin / 'tests/unit/__init__.py').write_text('')
         (nested / '__init__.py').write_text('')
         self.assertTrue(skill_verify.verify(self.plugin, 'plugin')['structure_valid'])
@@ -238,7 +234,7 @@ class StandardsTests(unittest.TestCase):
         standard.write_text(standard.read_text() + 'my own rule\n')
         result = self.run_copy(*command)
         self.assertEqual(1, result.returncode)
-        self.assertIn('docs/standards/testing.md differs from the managed standard', result.stdout)
+        self.assertIn('docs/standards/testing.md differs from the managed version', result.stdout)
 
     def test_the_manager_check_finds_a_changed_standard_in_a_repository_without_a_lock(self):  # R33
         standard = self.plugin / 'docs/standards/testing.md'
@@ -248,7 +244,7 @@ class StandardsTests(unittest.TestCase):
         manager = subprocess.run([sys.executable, '-B', str(R / 'skills/_shared/scripts/standards_check.py'), '--source', str(self.plugin),
                                   '--kind', 'plugin'], capture_output=True, text=True)
         self.assertEqual(1, manager.returncode)
-        self.assertIn('docs/standards/testing.md differs from the managed standard', manager.stdout)
+        self.assertIn('docs/standards/testing.md differs from the managed version', manager.stdout)
 
     def test_the_ci_of_a_new_plugin_runs_the_verifier(self):  # R33
         workflow = (self.plugin / '.github/workflows/dm-verify.yml').read_text()  # R44
@@ -262,7 +258,7 @@ class StandardsTests(unittest.TestCase):
         (self.plugin / 'docs/standards/coding.md').unlink()
         bad = self.run_copy('sh', 'githooks/pre-commit')
         self.assertEqual(1, bad.returncode)
-        self.assertIn('docs/standards/coding.md is missing', bad.stderr)
+        self.assertIn('docs/standards/coding.md is missing or is a link', bad.stderr)
 
     def test_nothing_activates_the_hook_without_the_person(self):  # R33
         self.assertIn('git config core.hooksPath githooks', (self.plugin / 'Makefile').read_text())
