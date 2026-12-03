@@ -1,4 +1,4 @@
-# Message standards / Meldungs-Standards
+# Message standards
 
 Managed by the plugin manager and identical in every plugin. Do not edit it here.
 
@@ -38,7 +38,9 @@ per line, and the remaining sentences follow the block. Nothing else uses a bloc
 - The wording is data, never a constant in code. It stands in static files, one per supported language:
   `skills/_shared/messages/base/<language>.json` is managed and holds the layout sentences and the failures every plugin
   has; `skills/_shared/messages/plugin/<language>.json` belongs to the plugin. What is the same in every language (shell
-  commands of a fix) stands in `skills/_shared/messages/plugin/neutral.json`.
+  commands of a fix) stands in a neutral file: `skills/_shared/messages/base/neutral.json` (managed) holds the commands of
+  the base failures, `skills/_shared/messages/plugin/neutral.json` those of the plugin; an own entry of the same code
+  replaces the base entry.
 - `failures` maps a code to `cause`, `fix` and optionally `after`, each a whole sentence or part of one with
   `{placeholders}`. Every code stands in every language with the same placeholders. An own entry replaces the base entry
   of the same code as a whole; the layout is never replaced. Other texts a person reads from a script (questions, lists)

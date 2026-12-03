@@ -98,7 +98,8 @@ In einem Plugin sorgen die Sync-Dateien für gemeinsame Regeln, Prüfungen und C
 │       ├── messages/
 │       │   └── base/
 │       │       ├── de.json
-│       │       └── en.json
+│       │       ├── en.json
+│       │       └── neutral.json
 │       ├── references/
 │       │   ├── operator-language-helper.md
 │       │   └── operator-language.md
@@ -166,7 +167,8 @@ In einem Marketplace sorgen die Sync-Dateien für die Katalog-Erzeugung, die lok
 │       ├── messages/
 │       │   └── base/
 │       │       ├── de.json
-│       │       └── en.json
+│       │       ├── en.json
+│       │       └── neutral.json
 │       └── scripts/
 │           └── messages_base.py
 ├── tests/

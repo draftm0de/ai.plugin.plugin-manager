@@ -1,8 +1,8 @@
 """Layout of failure messages and access to the message texts. Managed by the plugin manager, identical in every plugin.
 
 This module is the only place that builds the layout of a failure message (standards/messages.md). The wording is data in
-the folder skills/_shared/messages: base/<language>.json is managed, plugin/<language>.json and plugin/neutral.json belong
-to the plugin. A plugin raises Failure with a code and facts and calls render_failure; it never builds the layout itself."""
+the folder skills/_shared/messages: base/<language>.json and base/neutral.json are managed, plugin/<language>.json and
+plugin/neutral.json belong to the plugin. A plugin raises Failure with a code and facts and calls render_failure; it never builds the layout itself."""
 import argparse
 import json
 from pathlib import Path
@@ -109,19 +109,23 @@ class Texts:
         return data[name]
 
     def neutral(self, name, default=None):
-        """A part of plugin/neutral.json: what is the same in every language, such as shell commands."""
-        data = self._read('plugin/neutral.json', required=False)
-        if name in data:
-            return data[name]
-        if default is None:
-            raise TextsError(name)
-        return default
+        """A part of the neutral texts, what is the same in every language, such as shell commands: base/neutral.json
+        (managed) and plugin/neutral.json (own). Mappings are merged by key and an own entry replaces the base entry."""
+        found = [data[name] for data in (self._read('base/neutral.json', required=False), self._read('plugin/neutral.json', required=False))
+                 if name in data]
+        if not found:
+            if default is None:
+                raise TextsError(name)
+            return default
+        if all(isinstance(part, dict) for part in found):
+            return {key: value for part in found for key, value in part.items()}
+        return found[-1]
 
 
 def render_failure(texts, code, language, plugin, skill, changed=None, stopped=False, unsure=False, **facts):
     """The finished two-paragraph message from `texts`. A code without an entry is reported as not known.
     `changed` is the sentence about what was already changed; without it the message says that nothing was changed, or,
-    with `unsure`, that this is not known. A code with commands in neutral.json ends its request with a colon, the
+    with `unsure`, that this is not known. A code with commands in a neutral.json ends its request with a colon, the
     commands stand in one code block and the remaining sentences follow it."""
     try:
         return _build(texts, code, pick_language(language), plugin, skill, changed, stopped, unsure, facts)

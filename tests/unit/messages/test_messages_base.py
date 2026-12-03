@@ -51,7 +51,13 @@ class MessagesBaseTests(unittest.TestCase):
             for language, headline, please, again in (('en', 'could not be completed, because', 'Please', 'Then call /demo:count (in Codex: $demo:count) again.'),
                                                       ('de', 'konnte nicht abgeschlossen werden, weil', 'Bitte', 'Rufe danach /demo:count (in Codex: $demo:count) erneut auf.')):
                 text = self.base.render_failure(texts, code, language, 'demo', 'count', path='/p', commit='abc123', findings='1.1', key='k', name='n', files='a, b', target='claude', command='claude plugin install', pointer='docs/x.md')
-                first, second = text.split('\n\n')
+                parts = text.split('\n\n')
+                if code in texts.neutral('commands', {}):  # request with colon, code block, remaining sentences
+                    self.assertEqual(4, len(parts), code)
+                    self.assertTrue(parts[1].endswith(':'), code)
+                    first, second = parts[0], parts[1] + ' ' + parts[3]
+                else:
+                    first, second = parts
                 self.assertIn(headline, first, code)
                 self.assertTrue(second.startswith(please), code)
                 self.assertTrue(second.endswith(again), code)
@@ -71,6 +77,42 @@ class MessagesBaseTests(unittest.TestCase):
                                         'after': {'en': 'It is local.', 'de': 'Das bleibt lokal.'}}, ['git init', 'cd {path}']))
         parts = self.base.render_failure(own, 'OWN', 'en', 'demo', 'count', path='/a').split('\n\n')
         self.assertEqual(['Please run:', '```bash\ngit init\ncd /a\n```', 'It is local. Then call /demo:count (in Codex: $demo:count) again.'], parts[1:])
+
+    def test_the_sync_commands_of_the_managed_codes_stand_in_the_code_block_in_both_languages(self):  # R30
+        texts = self.base.Texts(SHARED / 'messages')
+        expected = {
+            ('METADATA_STALE', 'en'): ['The count action could not be completed, because the committed host files are missing or out of date (a, b). Nothing was changed.',
+                                       'Please generate them again by running this command in a terminal in the repository folder:',
+                                       '```bash\nmake sync\n```',
+                                       'Then run the command again. Then call /demo:count (in Codex: $demo:count) again.'],
+            ('METADATA_STALE', 'de'): ['Die Aktion count konnte nicht abgeschlossen werden, weil die eingecheckten Host-Dateien fehlen oder veraltet sind (a, b). Es wurde nichts ge\u00e4ndert.',
+                                       'Bitte erzeuge sie neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausf\u00fchrst:',
+                                       '```bash\nmake sync\n```',
+                                       'F\u00fchre danach den Befehl erneut aus. Rufe danach /demo:count (in Codex: $demo:count) erneut auf.'],
+            ('CATALOG_STALE', 'en'): ['The count action could not be completed, because the catalogs of the marketplace are missing or out of date (a, b). Nothing was changed.',
+                                      'Please generate them again by running this command in a terminal in the repository folder:',
+                                      '```bash\nmake sync\n```',
+                                      'Then run the command again. Then call /demo:count (in Codex: $demo:count) again.'],
+            ('CATALOG_STALE', 'de'): ['Die Aktion count konnte nicht abgeschlossen werden, weil die Kataloge des Marketplace fehlen oder veraltet sind (a, b). Es wurde nichts ge\u00e4ndert.',
+                                      'Bitte erzeuge sie neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausf\u00fchrst:',
+                                      '```bash\nmake sync\n```',
+                                      'F\u00fchre danach den Befehl erneut aus. Rufe danach /demo:count (in Codex: $demo:count) erneut auf.'],
+        }
+        for (code, language), parts in expected.items():
+            with self.subTest(code=code, language=language):
+                self.assertEqual('\n\n'.join(parts), self.base.render_failure(texts, code, language, 'demo', 'count', files='a, b'))
+
+    def test_an_own_neutral_entry_of_the_same_code_replaces_the_managed_commands_and_others_stay(self):  # R30
+        folder = self.own({'cause': {'en': 'x', 'de': 'y'}, 'fix': {'en': 'Please run', 'de': 'Bitte f\u00fchre aus'}}, ['git init'])
+        (folder / 'plugin/neutral.json').write_text(json.dumps({'commands': {'OWN': ['git init'], 'METADATA_STALE': ['make sync-all']}}))
+        texts = self.base.Texts(folder)
+        self.assertEqual({'METADATA_STALE': ['make sync-all'], 'CATALOG_STALE': ['make sync'], 'OWN': ['git init']}, texts.neutral('commands'))
+        self.assertIn('```bash\nmake sync-all\n```', self.base.render_failure(texts, 'METADATA_STALE', 'en', 'demo', 'count', files='a'))
+        self.assertIn('```bash\nmake sync\n```', self.base.render_failure(texts, 'CATALOG_STALE', 'en', 'demo', 'count', files='a'))
+
+    def test_the_managed_neutral_commands_work_without_a_plugin_neutral_file(self):  # R30
+        folder = self.own({'cause': {'en': 'x', 'de': 'y'}, 'fix': {'en': 'Please run', 'de': 'Bitte f\u00fchre aus'}})
+        self.assertEqual({'METADATA_STALE': ['make sync'], 'CATALOG_STALE': ['make sync']}, self.base.Texts(folder).neutral('commands'))
 
     def test_missing_or_damaged_texts_give_the_emergency_message_never_an_error(self):
         entry = {'cause': {'en': 'x', 'de': 'y'}, 'fix': {'en': 'Please z', 'de': 'Bitte w'}}
@@ -185,7 +227,7 @@ class MessagesBaseTests(unittest.TestCase):
             self.assertNotIn('Traceback', err.getvalue())
 
     def test_the_manager_ships_byte_identical_copies(self):
-        for name in ('scripts/messages_base.py', 'scripts/operator_language.py', 'messages/base/de.json', 'messages/base/en.json'):
+        for name in ('scripts/messages_base.py', 'scripts/operator_language.py', 'messages/base/de.json', 'messages/base/en.json', 'messages/base/neutral.json'):
             self.assertEqual((SHARED / name).read_bytes(), (ROOT / 'skills/_shared' / name).read_bytes(), name)
 
 

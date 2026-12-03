@@ -1,4 +1,4 @@
-# Test standards / Test-Standards
+# Test standards
 
 Managed by the plugin manager and identical in every plugin. Do not edit it here.
 

@@ -1,4 +1,4 @@
-# Coding standards / Coding-Standards
+# Coding standards
 
 Managed by the plugin manager and identical in every plugin. Do not edit it here; a deviation is a finding of
 `verify`. The plugin's own goal and requirements live in `SCOPE.md`, never here.

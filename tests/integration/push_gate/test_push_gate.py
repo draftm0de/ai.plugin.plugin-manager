@@ -45,7 +45,7 @@ class Repository(unittest.TestCase):
         shutil.copy2(TEMPLATE / 'scripts/push_gate.py', self.repo / 'scripts/push_gate.py')
         (self.repo / 'githooks').mkdir()
         shutil.copy2(TEMPLATE / 'githooks/pre-push', self.repo / 'githooks/pre-push')
-        for relative in ('scripts/messages_base.py', 'scripts/operator_language.py', 'messages/base/de.json', 'messages/base/en.json'):
+        for relative in ('scripts/messages_base.py', 'scripts/operator_language.py', 'messages/base/de.json', 'messages/base/en.json', 'messages/base/neutral.json'):
             target = self.repo / 'skills/_shared' / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(TEMPLATE / 'skills/_shared' / relative, target)

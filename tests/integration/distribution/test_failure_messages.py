@@ -57,7 +57,7 @@ class DeliveredFailureMessageTests(unittest.TestCase):
         (root / 'plugin.json').write_text(json.dumps({'name': 'fictional', 'description': 'Fictional'}))
         self.assert_finished(run(root, 'plugin.py', 'check'),
                              'The check action could not be completed, because the committed host files are missing or out of date (.claude-plugin/plugin.json). Nothing was changed.',
-                             'Please generate them again with make sync in the repository folder.')
+                             'Please generate them again by running this command in a terminal in the repository folder:')
         self.assertFalse((root / '.claude-plugin').exists())  # a check writes nothing
         self.assertEqual(0, run(root, 'plugin.py', 'sync').returncode)
         self.assertEqual(0, run(root, 'plugin.py', 'check').returncode)
@@ -78,7 +78,7 @@ class DeliveredFailureMessageTests(unittest.TestCase):
         (root / 'marketplace.json').write_text(json.dumps(config))
         self.assert_finished(run(root, 'marketplace.py', 'check'),
                              'The check action could not be completed, because the catalogs of the marketplace are missing or out of date (.claude-plugin/marketplace.json, .agents/plugins/marketplace.json). Nothing was changed.',
-                             'Please generate them again with make sync in the repository folder.')
+                             'Please generate them again by running this command in a terminal in the repository folder:')
         config['plugins'] = [{'name': 'fictional-plugin', 'repository': entry['repository']}]
         (root / 'marketplace.json').write_text(json.dumps(config))
         self.assert_finished(run(root, 'marketplace.py', 'check', '--message-language', 'de'),

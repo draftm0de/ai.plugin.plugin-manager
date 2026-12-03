@@ -1,0 +1,10 @@
+{
+  "commands": {
+    "METADATA_STALE": [
+      "make sync"
+    ],
+    "CATALOG_STALE": [
+      "make sync"
+    ]
+  }
+}

@@ -65,7 +65,7 @@ class PushGateContracts(unittest.TestCase):
             with self.subTest(file=relative):
                 self.assertEqual((ROOT / relative).read_bytes(), (SYNC / relative).read_bytes())
                 self.assertEqual({'sha256': hashlib.sha256((SYNC / relative).read_bytes()).hexdigest(), 'executable': executable}, sync[relative])
-        for relative in ('skills/_shared/messages/base/de.json', 'skills/_shared/messages/base/en.json'):
+        for relative in ('skills/_shared/messages/base/de.json', 'skills/_shared/messages/base/en.json', 'skills/_shared/messages/base/neutral.json'):
             self.assertEqual((ROOT / relative).read_bytes(), (SYNC / relative).read_bytes())
 
     def test_a_marketplace_receives_neither_the_hook_nor_the_gate(self):

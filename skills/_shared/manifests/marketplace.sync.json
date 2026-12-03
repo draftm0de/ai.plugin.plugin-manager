@@ -6,7 +6,7 @@
       "executable": false
     },
     "AGENTS.md": {
-      "sha256": "a329a687c6ce9c30403b2694abadc61d36604340f2a412952b81ca2b6d4bf395",
+      "sha256": "e60d5fdde653f879d19b2becaf7156c270d8d4060a36f36e189286dc43ddf61e",
       "executable": false
     },
     "CLAUDE.md": {
@@ -62,15 +62,19 @@
       "executable": false
     },
     "skills/_shared/messages/base/de.json": {
-      "sha256": "bb6ea02e4d506449ea233602afffb775f6c86cd7b72f6202d84cfb6c09d03757",
+      "sha256": "44e2715d30c59f60e821afa15fd5eff5f4aa17164fbf9205547cd434eb58c667",
       "executable": false
     },
     "skills/_shared/messages/base/en.json": {
-      "sha256": "01c5162a87e59c0a4439bb1a12a3759908a7b6b7ac22abc60b3c31f4802ae4d9",
+      "sha256": "f7939be8664da8f7a4de08cfee7c424d34980d9dbd7dd34628d2fb5d8c9005d6",
+      "executable": false
+    },
+    "skills/_shared/messages/base/neutral.json": {
+      "sha256": "b8099c8317396d4003311eb55d821382f9ad63f9cac5858ee9d03fe406e45bde",
       "executable": false
     },
     "skills/_shared/scripts/messages_base.py": {
-      "sha256": "70c97201c431959d000f989add0e231dc9b24e0c11720f36410490d3ba4d0e0e",
+      "sha256": "5a6af0b384d516af20b2ac27d682d96473f7ee08815c91079f7858de156ffa37",
       "executable": false
     },
     "tests/README.md": {

@@ -161,7 +161,7 @@
     },
     "METADATA_STALE": {
       "cause": "the committed host files are missing or out of date ({files})",
-      "fix": "Please generate them again with make sync in the repository folder",
+      "fix": "Please generate them again by running this command in a terminal in the repository folder",
       "after": "Then run the command again."
     },
     "MARKETPLACE_VERSION_PINNED": {
@@ -201,7 +201,7 @@
     },
     "CATALOG_STALE": {
       "cause": "the catalogs of the marketplace are missing or out of date ({files})",
-      "fix": "Please generate them again with make sync in the repository folder",
+      "fix": "Please generate them again by running this command in a terminal in the repository folder",
       "after": "Then run the command again."
     },
     "LOCAL_SOURCES_INVALID": {

@@ -80,7 +80,7 @@ class ManifestTests(unittest.TestCase):
                           'scripts/run_tests.py', 'scripts/verify/common.py', 'scripts/verify/structure.py', 'scripts/verify/standards.py', 'scripts/verify/docs.py', 'scripts/verify/scope.py', 'docs/prerequisites.md', 'tests/README.md', '.github/workflows/dm-verify.yml',
                           'tests/contracts/test_local_plugins.py', 'tests/contracts/test_marketplace_catalogs.py',
                           'tests/contracts/test_plugin_payload.py', 'tests/contracts/test_run_tests.py',
-                          'skills/_shared/scripts/messages_base.py', 'skills/_shared/messages/base/de.json', 'skills/_shared/messages/base/en.json'}, set(sync['files']))  # R40; the check scripts report through the shared frame
+                          'skills/_shared/scripts/messages_base.py', 'skills/_shared/messages/base/de.json', 'skills/_shared/messages/base/en.json', 'skills/_shared/messages/base/neutral.json'}, set(sync['files']))  # R40; the check scripts report through the shared frame
         seed = set(files_below(TEMPLATES / 'marketplace/seed'))
         self.assertEqual({'assets/icon.png', 'CUSTOM.mk', 'CUSTOM.AGENTS.md', 'docs/architecture.md', 'docs/style.md', 'local-marketplace.example.json',
                           'tests/__init__.py', 'tests/contracts/__init__.py', 'tests/contracts/test_structure.py'}, seed)
@@ -94,7 +94,7 @@ class ManifestTests(unittest.TestCase):
     def test_plugin_classes_follow_the_scope(self):
         sync = set(load('plugin.sync.json')['files'])
         self.assertTrue({'CLAUDE.md', 'Makefile', 'scripts/plugin.py', 'scripts/push_gate.py', 'githooks/pre-push', 'scripts/build_hashes.py', 'scripts/verify/common.py', 'scripts/verify/structure.py', 'scripts/verify/standards.py', 'scripts/verify/conventions.py', 'scripts/verify/docs.py', 'scripts/verify/hashes.py', 'scripts/verify/scope.py', 'scripts/run_tests.py',
-                         'skills/_shared/scripts/operator_language.py', 'skills/_shared/references/operator-language.md', 'skills/_shared/references/operator-language-helper.md', 'skills/_shared/scripts/messages_base.py', 'skills/_shared/messages/base/de.json', 'skills/_shared/messages/base/en.json', 'tests/behavior/model_call.py', 'tests/behavior/run_cases.py', 'tests/contracts/test_operator_language.py', 'githooks/pre-commit', 'AGENTS.md', 'docs/prerequisites.md', 'tests/README.md', '.github/workflows/dm-verify.yml',
+                         'skills/_shared/scripts/operator_language.py', 'skills/_shared/references/operator-language.md', 'skills/_shared/references/operator-language-helper.md', 'skills/_shared/scripts/messages_base.py', 'skills/_shared/messages/base/de.json', 'skills/_shared/messages/base/en.json', 'skills/_shared/messages/base/neutral.json', 'tests/behavior/model_call.py', 'tests/behavior/run_cases.py', 'tests/contracts/test_operator_language.py', 'githooks/pre-commit', 'AGENTS.md', 'docs/prerequisites.md', 'tests/README.md', '.github/workflows/dm-verify.yml',
                          'docs/standards/coding.md', 'docs/standards/messages.md', 'docs/standards/testing.md', 'docs/standards/skills.md', 'docs/standards/documents.md'} == sync)  # R16: no setup flow; R27: the standards
         seed = set(files_below(TEMPLATES / 'plugin/seed'))
         self.assertTrue({'CUSTOM.AGENTS.md', 'SCOPE.md', 'assets/icon.png', 'CUSTOM.mk', 'gitignore.txt', 'docs/architecture.md'} <= seed)

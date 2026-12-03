@@ -161,7 +161,7 @@
     },
     "METADATA_STALE": {
       "cause": "die eingecheckten Host-Dateien fehlen oder veraltet sind ({files})",
-      "fix": "Bitte erzeuge sie mit make sync im Repository-Ordner neu",
+      "fix": "Bitte erzeuge sie neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausführst",
       "after": "Führe danach den Befehl erneut aus."
     },
     "MARKETPLACE_VERSION_PINNED": {
@@ -201,7 +201,7 @@
     },
     "CATALOG_STALE": {
       "cause": "die Kataloge des Marketplace fehlen oder veraltet sind ({files})",
-      "fix": "Bitte erzeuge sie mit make sync im Repository-Ordner neu",
+      "fix": "Bitte erzeuge sie neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausführst",
       "after": "Führe danach den Befehl erneut aus."
     },
     "LOCAL_SOURCES_INVALID": {

@@ -98,7 +98,8 @@ In a plugin the synced files provide shared rules, checks and CI. `skills/_share
 │       ├── messages/
 │       │   └── base/
 │       │       ├── de.json
-│       │       └── en.json
+│       │       ├── en.json
+│       │       └── neutral.json
 │       ├── references/
 │       │   ├── operator-language-helper.md
 │       │   └── operator-language.md
@@ -166,7 +167,8 @@ In a marketplace the synced files provide catalog generation, local installation
 │       ├── messages/
 │       │   └── base/
 │       │       ├── de.json
-│       │       └── en.json
+│       │       ├── en.json
+│       │       └── neutral.json
 │       └── scripts/
 │           └── messages_base.py
 ├── tests/

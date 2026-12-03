@@ -22,23 +22,23 @@
       "executable": false
     },
     "docs/standards/coding.md": {
-      "sha256": "c2be11c88f6425180461fd411769b08bf66d140d4cc3b07993740b553f7b2fe9",
+      "sha256": "d1879485d80f1dc70546066f11754426428da9e626c5d8d52b466fba279d4360",
       "executable": false
     },
     "docs/standards/documents.md": {
-      "sha256": "08a5ebd490a7bb2ea23a486886c54486a42dd447cb2e850b17c82faf17c9b4a4",
+      "sha256": "855e5888bf5cb7a93d35b094c0c17f0bbac1dd339b8c9f2dd111c0e6b3bedbd6",
       "executable": false
     },
     "docs/standards/messages.md": {
-      "sha256": "8bf85a5f286d34c666a580f2844268b036d1cb79363d7c8ffb63ae75cd9b5603",
+      "sha256": "cb786e14d2746b9e6094447d20dae770e5501264b749d05b9a4cdfcde7cb824a",
       "executable": false
     },
     "docs/standards/skills.md": {
-      "sha256": "77c10b9e615f6f0939dc89b2e6aeddb7bbcbab197c93dc8298e4fecbc03ad93b",
+      "sha256": "a556988695ec340a74b8beeb9ff3e1ecece07e4a1292fefe9c52ee334166b70c",
       "executable": false
     },
     "docs/standards/testing.md": {
-      "sha256": "01135d3c274d8a85b36b2a43abefe47767cf5da3cb26d478ccbaca9bd7ca0da6",
+      "sha256": "dde0921c736efe389e7fd0f3a783678b4c343b4e16996c53866d932ed2f49d0e",
       "executable": false
     },
     "githooks/pre-commit": {
@@ -94,11 +94,15 @@
       "executable": false
     },
     "skills/_shared/messages/base/de.json": {
-      "sha256": "978b8aad1ab2007dce12b19f8cc6663eb48f2912b3e4b684f7bde439c6a5bfca",
+      "sha256": "cbbb5685f078453f0aa22cd63dff2c4767bfcfb369e82e84ac70de58db9a7abc",
       "executable": false
     },
     "skills/_shared/messages/base/en.json": {
-      "sha256": "7f903c30294db4effbfe49c5e4ad89a306dbece12a80db05657b9609e25fd814",
+      "sha256": "3a766507f523be064a75594f79cd43bd5d1f07aeefa6ec6bf598a7a9c87e800f",
+      "executable": false
+    },
+    "skills/_shared/messages/base/neutral.json": {
+      "sha256": "b8099c8317396d4003311eb55d821382f9ad63f9cac5858ee9d03fe406e45bde",
       "executable": false
     },
     "skills/_shared/references/operator-language-helper.md": {
@@ -110,7 +114,7 @@
       "executable": false
     },
     "skills/_shared/scripts/messages_base.py": {
-      "sha256": "70c97201c431959d000f989add0e231dc9b24e0c11720f36410490d3ba4d0e0e",
+      "sha256": "5a6af0b384d516af20b2ac27d682d96473f7ee08815c91079f7858de156ffa37",
       "executable": false
     },
     "skills/_shared/scripts/operator_language.py": {

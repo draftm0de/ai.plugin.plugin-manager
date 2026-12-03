@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
 TEMPLATES = ROOT / 'skills/_shared/templates'
-SHARED = ('skills/_shared/scripts/messages_base.py', 'skills/_shared/messages/base/de.json', 'skills/_shared/messages/base/en.json')
+SHARED = ('skills/_shared/scripts/messages_base.py', 'skills/_shared/messages/base/de.json', 'skills/_shared/messages/base/en.json', 'skills/_shared/messages/base/neutral.json')
 SCRIPTS = {'plugin': ('structure', 'standards', 'conventions', 'docs', 'hashes', 'scope'), 'marketplace': ('structure', 'standards', 'docs', 'scope')}
 
 

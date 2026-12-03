@@ -9,7 +9,7 @@ Read SCOPE.md and docs/architecture.md before changing anything. Clarify missing
 requirements; never infer them from existing files. Preserve unrelated edits.
 
 Use verify for read-only checks and review to compare scope, source, texts and documentation and to resolve
-contradictions. Do not execute target code as part of review. Run tests only as a separately authorized development step and report actual results.
+contradictions. Do not execute target code as part of review. Run tests only as a separately authorized development step and report actual results. An instruction that includes running tests provides the required authorization within its scope; do not request that authorization again for the same instruction.
 Do not change scope to hide implementation gaps. Never read private workspaces, credentials or ignored personal
 data. Do not install tools, commit, push or publish without the corresponding authorization.
 
