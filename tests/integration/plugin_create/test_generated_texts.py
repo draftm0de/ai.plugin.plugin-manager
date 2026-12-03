@@ -77,6 +77,7 @@ class GeneratedTexts(unittest.TestCase):
         licensing.document(self.folder, decision, ctx=given)
         self.assertTrue(licensing.check(self.folder, decision, ctx=given)['valid'])
         self.assertEqual(['Persistent licensing decision differs'], licensing.check(self.folder, decision)['errors'])
+        self.assertEqual(['Die festgehaltene Lizenzentscheidung weicht ab'], licensing.check(self.folder, decision, 'de')['errors'])
 
     def test_the_skeleton_entry_and_default_description(self):
         entry = (ROOT / 'skills/_shared/templates/skeleton-skill/entry.md').read_text(encoding='utf-8')

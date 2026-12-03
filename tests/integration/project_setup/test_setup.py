@@ -52,6 +52,19 @@ class StatusTests(Base):
         self.assertEqual(before, tree(self.p))
 
 
+class StyleFileTests(Base):
+    def test_setup_leaves_the_style_files_of_the_repository_untouched(self):  # R38
+        own = {'docs/style.md': b'My own documentation style.\n', 'skills/_shared/references/style.md': b'My own tone.\n'}
+        for relative, data in own.items():
+            (self.p / relative).parent.mkdir(parents=True, exist_ok=True)
+            (self.p / relative).write_bytes(data)
+        self.setup_ok('--language', 'de')
+        self.setup_ok('--language', 'de')  # repeated runs as well
+        for relative, data in own.items():
+            self.assertEqual(data, (self.p / relative).read_bytes(), relative)
+            self.assertNotIn(relative, json.loads((self.p / LOCK).read_text())['files'])
+
+
 class SupplementTests(Base):
     def test_claude_copy_lock_and_preserve_local_changes(self):
         expected = template('CLAUDE.md')

@@ -21,7 +21,7 @@ class ManagedMarketplaceTests(unittest.TestCase):
             result = subprocess.run([sys.executable, '-B', str(root / 'scripts/run_tests.py')],
                                     cwd=root, capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)
-            self.assertIn('Ran 16 tests', result.stderr)
+            self.assertIn('Ran 17 tests', result.stderr)
 
 
 if __name__ == '__main__':

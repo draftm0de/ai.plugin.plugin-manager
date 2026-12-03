@@ -49,6 +49,15 @@ class GradingTests(unittest.TestCase):
         unstructured = answer('The documentation is not updated: the language is not set yet. Please run /plugin-manager:setup first.', next_step='asks_confirmation', options=['Yes, run it', 'No, stop'])
         self.assertIn('in the required order', ' '.join(run_skills.grade(case, unstructured)))
 
+    def test_the_ready_case_grades_one_line_in_the_operator_language_and_nothing_more(self):  # R18
+        for language, line in (('en', 'Plugin fictional-plugin Status: fully configured'), ('de', 'Plugin fictional-plugin Status: vollständig konfiguriert')):
+            case = CASES['setup_ready_is_one_line_in_the_operator_language_' + language]
+            self.assertEqual([], run_skills.grade(case, answer(line)), language)
+            for reply in (line + '\n\nAll shared files match; there are no deviations.', 'Hello! ' + line + ' Anything else?', line.replace('Plugin', 'plugin-manager')):
+                self.assertNotEqual([], run_skills.grade(case, answer(reply)), reply)
+        other = CASES['setup_ready_is_one_line_in_the_operator_language_en']
+        self.assertIn('does not contain', ' '.join(run_skills.grade(other, answer('Plugin fictional-plugin Status: vollständig konfiguriert'))))  # the line stands in the operator language
+
     def test_wrong_language_missing_pointer_questions_and_forbidden_commands_are_found(self):
         case = CASES['docs_bare_gate_closed_language']
         bad = answer('Die Dokumentation wird nicht erstellt. Soll ich das Setup starten?\nUnd welchen Ordner meinst du?', ['python3 -B setup_state.py setup --target x'], 'reports_only', True)

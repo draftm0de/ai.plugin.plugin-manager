@@ -56,6 +56,23 @@ class MarketplaceStandardTests(unittest.TestCase):
             self.assert_finding(name + ' copies standard text')
             (self.market / name).write_text(original)
 
+    def test_an_entry_with_a_local_path_is_rejected_with_its_reason_by_verify_and_by_the_catalog_script(self):  # R39
+        reason = 'A marketplace embeds no plugin: each entry names the repository of a separate plugin'
+        config = json.loads((self.market / 'marketplace.json').read_text())
+        config['plugins'] = [{'name': 'fictional-plugin', 'displayName': 'Fictional Plugin', 'description': 'Fictional plugin',
+                              'repository': 'https://github.com/example/fictional-plugin.git', 'path': './plugins/fictional-plugin'}]
+        (self.market / 'marketplace.json').write_text(json.dumps(config))
+        report = verify.verify(self.market)
+        self.assertFalse(report['valid'], report)
+        self.assertIn(reason, ' '.join(report['errors']))
+        spec = importlib.util.spec_from_file_location('fictional_marketplace_script', TEMPLATES / 'sync/scripts/marketplace.py')
+        engine = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(engine)
+        with self.assertRaises(ValueError) as caught:
+            engine.expected(config=config)
+        self.assertEqual(reason, str(caught.exception))
+        self.assertFalse((self.market / 'plugins').exists())  # nothing converted
+
     def test_the_review_of_a_new_marketplace_has_no_findings(self):
         review = verify.scope_review(self.market)
         self.assertEqual([], review['findings'])

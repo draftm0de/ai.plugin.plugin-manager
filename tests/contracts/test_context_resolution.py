@@ -9,7 +9,8 @@ ENTRY_FILES = {'skills/setup/scripts/setup_state.py', 'skills/setup/scripts/prer
                'skills/_shared/scripts/workflows.py', 'skills/_shared/scripts/documentation.py', 'skills/_shared/scripts/plugin_audit.py',
                'skills/_shared/scripts/standards_check.py', 'skills/_shared/scripts/operator_language.py',
                'skills/_shared/scripts/messages_base.py', 'skills/_shared/scripts/verify/__init__.py',
-               'skills/_shared/scripts/review_report.py'}
+               'skills/_shared/scripts/review_report.py',
+               *('skills/_shared/scripts/verify/%s.py' % name for name in ('structure', 'standards', 'docs', 'conventions', 'hashes', 'scope'))}
 CONTEXT_NAMES = {'ctx', 'context', 'shared', 'locations', 'texts', 'source_root', 'manager_root', 'scripts_root'}
 OPTIONS = ('context', 'locations', 'source-root', 'manager-root', 'texts')
 

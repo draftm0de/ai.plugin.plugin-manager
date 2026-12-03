@@ -19,8 +19,8 @@ class WorkpackageBase(unittest.TestCase):
         code, data, result = self.box.call('status', '--plugin', plugin)
         return code, data, result
 
-    def language(self):
-        code, data, result = self.box.call('language', '--language', 'de')
+    def language(self, tag='de'):
+        code, data, result = self.box.call('language', '--language', tag)
         self.assertEqual(0, code, result.stderr + result.stdout)
 
     def evidence(self, path=EVIDENCE, **override):
@@ -102,6 +102,85 @@ class ConfigurationEvidenceTests(WorkpackageBase):
         (self.p / EVIDENCE).write_text('{not json')
         code, data, _ = self.status()
         self.assertEqual((1, 'stop'), (code, data['next']))
+
+
+class RecordTests(WorkpackageBase):
+    """R15: `record` writes the evidence only after a configuration run and, for a kind that needs a marketplace, only with the association."""
+    REPOSITORY = 'https://github.com/example/demo-plugin'
+
+    def associate(self, listed=True):
+        """A fictional marketplace checkout next to the plugin and the ignored local.json that names it."""
+        market = self.box.base / 'market'
+        market.mkdir()
+        entries = [{'name': 'demo-plugin', 'repository': self.REPOSITORY + '.git'}] if listed else []
+        (market / 'marketplace.json').write_text(json.dumps({'name': 'fictional-market', 'plugins': entries}))
+        (self.p / 'plugin.json').write_text(json.dumps({'name': 'demo-plugin', 'repository': self.REPOSITORY}))
+        local = self.p / '.project/plugins' / PLUGIN / 'local.json'
+        local.parent.mkdir(parents=True, exist_ok=True)
+        local.write_text(json.dumps({'schema_version': 1, 'marketplace_path': '../market'}))
+
+    def record(self, *args):
+        return self.box.call('record', *args)
+
+    def test_a_plugin_records_all_its_facts_and_the_name_of_its_marketplace_but_never_a_path(self):
+        self.language(); self.associate()
+        code, data, result = self.record('--kind', 'plugin', '--artifact', 'demo-plugin')
+        self.assertEqual((0, True), (code, data['ok']), result.stderr)
+        self.assertEqual([EVIDENCE], data['created']['files'])
+        text = (self.p / EVIDENCE).read_text()
+        written = json.loads(text)
+        self.assertEqual({'schema_version', 'plugin', 'kind', 'artifact', 'configured_at', 'marketplace'}, set(written))
+        self.assertEqual((2, PLUGIN, 'plugin', 'demo-plugin', {'name': 'fictional-market'}),
+                         (written['schema_version'], written['plugin'], written['kind'], written['artifact'], written['marketplace']))
+        self.assertRegex(written['configured_at'], r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$')
+        for private in ('../market', 'marketplace_path', str(self.box.base)):
+            self.assertNotIn(private, text)  # the machine-specific path stays in the ignored local file
+        _, status, _ = self.status()
+        self.assertEqual({'plugin': PLUGIN, 'configured': True, 'kind': 'plugin'}, status['configuration'])
+
+    def test_a_marketplace_records_no_marketplace_of_its_own(self):
+        self.language()
+        (self.p / 'plugin.json').unlink()
+        (self.p / 'marketplace.json').write_text(json.dumps({'name': 'demo-marketplace'}))
+        code, data, result = self.record('--kind', 'marketplace', '--artifact', 'demo-marketplace')
+        self.assertEqual((0, True), (code, data['ok']), result.stderr)
+        written = json.loads((self.p / EVIDENCE).read_text())
+        self.assertEqual(('marketplace', 'demo-marketplace', None), (written['kind'], written['artifact'], written['marketplace']))
+
+    def test_without_a_valid_association_the_run_is_refused_and_nothing_is_written(self):
+        self.language('en')  # the message follows the saved operator language
+        (self.p / 'plugin.json').write_text(json.dumps({'name': 'demo-plugin', 'repository': self.REPOSITORY}))
+        for prepare in (lambda: None, lambda: self.associate(listed=False)):  # no local.json at all; a marketplace that does not list the plugin
+            prepare()
+            before = tree(self.p)
+            code, stdout, stderr = self.box.fails('record', '--kind', 'plugin', '--artifact', 'demo-plugin')
+            self.assertEqual((1, ''), (code, stdout))
+            self.assertIn('no marketplace is assigned to the plugin yet', stderr)
+            self.assertIn('/plugin-manager:setup (in Codex: $plugin-manager:setup)', stderr)
+            self.assertEqual(before, tree(self.p))
+            self.assertFalse((self.p / EVIDENCE).exists())
+
+    def test_an_unknown_kind_or_a_product_with_another_name_is_refused_before_any_write(self):
+        self.language(); self.associate()
+        before = tree(self.p)
+        for args in (('--kind', 'website', '--artifact', 'demo-plugin'), ('--kind', 'plugin', '--artifact', 'other-name'),
+                     ('--kind', 'plugin', '--artifact', 'Bad Name')):
+            with self.subTest(args=args):
+                code, stdout, stderr = self.box.fails('record', *args)
+                self.assertEqual((1, ''), (code, stdout))
+                self.assertTrue(stderr.strip())
+                self.assertEqual(before, tree(self.p))
+
+    def test_a_repeated_record_changes_nothing_and_a_different_one_is_refused(self):
+        self.language(); self.associate()
+        self.record('--kind', 'plugin', '--artifact', 'demo-plugin')
+        before = tree(self.p)
+        code, data, _ = self.record('--kind', 'plugin', '--artifact', 'demo-plugin')
+        self.assertEqual((0, []), (code, data['created']['files']))
+        self.assertEqual(before, tree(self.p))
+        code, stdout, stderr = self.box.fails('record', '--kind', 'marketplace', '--artifact', 'demo-plugin')
+        self.assertEqual((1, ''), (code, stdout))
+        self.assertEqual(before, tree(self.p))
 
 
 class SkeletonEvidenceTests(WorkpackageBase):

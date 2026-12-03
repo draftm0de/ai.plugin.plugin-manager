@@ -21,6 +21,14 @@ class OneFailurePathTests(unittest.TestCase):
         for relative in ENTRY_FILES:
             self.assertIn('messages_base.run(', (SKILLS / relative).read_text(), relative)
 
+    def test_every_check_script_and_the_language_helper_start_through_the_frame(self):
+        for name in ('structure', 'standards', 'conventions', 'docs', 'hashes', 'scope'):
+            text = (SKILLS / '_shared/scripts/verify' / (name + '.py')).read_text()
+            self.assertIn('run_command(__file__, argv, add_arguments, operate)', text, name)
+            self.assertNotIn('argparse', text, name)
+        self.assertIn('messages_base.run(', (SKILLS / '_shared/scripts/operator_language.py').read_text())
+        self.assertNotIn('argparse', (SKILLS / '_shared/scripts/operator_language.py').read_text())
+
     def test_no_second_way_to_report_a_failure_is_left(self):
         for path in runtime_files():
             text = path.read_text()

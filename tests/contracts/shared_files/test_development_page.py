@@ -24,6 +24,15 @@ class DevelopmentPage(unittest.TestCase):
                     self.assertEqual([], [s for s in steps if f'| `{s}` |' not in page])
                     self.assertEqual(len(steps), len(re.findall(r'^\| `python3 ', page, re.M)))  # no step that CI no longer runs
 
+    def test_every_call_a_generated_page_names_has_both_host_forms(self):  # R58
+        pages = sorted((TEMPLATES / 'documentation').glob('*/docs/*/*.md'))
+        self.assertTrue(pages)
+        for page in pages:
+            text = page.read_text(encoding='utf-8')
+            for call in re.finditer(r'`/plugin-manager:(\w+)`', text):
+                both = ' (in Codex: `$plugin-manager:%s`)' % call[1]
+                self.assertTrue(text[call.end():].startswith(both), '%s: %s' % (page.relative_to(TEMPLATES), call[0]))
+
 
 if __name__ == '__main__':
     unittest.main()

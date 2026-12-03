@@ -87,23 +87,25 @@ class CliTests(unittest.TestCase):
         link = self.box.base / 'linked project'; link.symlink_to(self.project, target_is_directory=True)
         self.assertEqual(1, self.call('--set', 'de', root=link).returncode)
 
-    def test_invalid_cli_arguments_exit_2_and_leave_project_unchanged(self):
+    def test_invalid_cli_arguments_end_as_the_finished_message_and_leave_project_unchanged(self):
         self.assertEqual(0, self.call('--set', 'de').returncode)
         before = tree(self.project)
         invalid = (('--unknown',), ('--set',), ('--set', 'en', 'extra'), ('--set', 'en', '--bogus'))
         for args in invalid:
             result = self.call(*args)
-            self.assertEqual(2, result.returncode, args)
+            self.assertEqual(1, result.returncode, args)
             self.assertEqual('', result.stdout)
-            self.assertIn('usage:', result.stderr)
+            self.assertIn('could not be completed, because the call is incomplete or contains an unknown option', result.stderr)
+            self.assertNotIn('usage:', result.stderr)
             self.assertEqual(before, tree(self.project))
         for args in ((), ('--set', 'en')):  # --root missing
             result = run_without_root(self.helper, *args, cwd=self.box.base)
-            self.assertEqual((2, ''), (result.returncode, result.stdout))
-            self.assertIn('--root', result.stderr)
+            self.assertEqual((1, ''), (result.returncode, result.stdout))
+            self.assertIn('the call is incomplete or contains an unknown option', result.stderr)
+            self.assertNotIn('usage:', result.stderr)
             self.assertEqual(before, tree(self.project))
         fresh = self.box.base / 'untouched'; fresh.mkdir()
-        self.assertEqual(2, self.call('--unknown', root=fresh).returncode)
+        self.assertEqual(1, self.call('--unknown', root=fresh).returncode)
         self.assertEqual({}, tree(fresh))
 
     def test_regular_file_as_project_directory_is_a_path_conflict_on_read(self):
@@ -171,7 +173,7 @@ class CliTests(unittest.TestCase):
         tree_ = ast.parse((GENERATOR / HELPER).read_text())
         imported = {n.names[0].name.split('.')[0] for n in ast.walk(tree_) if isinstance(n, ast.Import)}
         imported |= {n.module.split('.')[0] for n in ast.walk(tree_) if isinstance(n, ast.ImportFrom)}
-        self.assertEqual({'argparse', 'json', 'os', 'pathlib', 're', 'sys', 'tempfile', 'messages_base'}, imported)  # the managed sibling only for failure messages
+        self.assertEqual({'json', 'os', 'pathlib', 're', 'sys', 'tempfile', 'messages_base'}, imported)  # the managed sibling only for failure messages
         source = (GENERATOR / HELPER).read_text()
         for forbidden in ('subprocess', 'socket', 'urllib', 'os.system', 'shell=True', '/Users/', 'scripts/'):
             self.assertNotIn(forbidden, source)

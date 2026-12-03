@@ -55,7 +55,7 @@ class SharedFilesPage(unittest.TestCase):
             skills = [path.parent.name for path in sorted((ROOT / 'skills').glob('*/SKILL.md'))]
             generated = documentation.generated_page(policy, language, 'plugin', name, facts, root=ROOT, skills=skills)
             self.assertEqual(generated, (ROOT / 'docs' / language / name).read_text(encoding='utf-8'), name)
-            self.assertIn('/plugin-manager:docs', generated.rstrip().split('\n')[-1])
+            self.assertIn('`/plugin-manager:docs` (in Codex: `$plugin-manager:docs`)', generated.rstrip().split('\n')[-1])
 
     def test_a_generated_page_is_refreshed_and_a_changed_heading_is_a_finding(self):
         with tempfile.TemporaryDirectory() as directory:

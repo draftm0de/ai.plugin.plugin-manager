@@ -64,12 +64,23 @@ class ManifestTests(unittest.TestCase):
                 self.assertFalse(set(files_below(TEMPLATES / kind / 'sync')) & set(files_below(TEMPLATES / kind / 'seed')))
                 self.assertEqual({'sync', 'seed'}, {p.name for p in (TEMPLATES / kind).iterdir()})
 
+    def test_the_style_files_are_seeded_once_and_never_managed(self):  # R38
+        for kind in KINDS:
+            with self.subTest(kind=kind):
+                self.assertIn('docs/style.md', files_below(TEMPLATES / kind / 'seed'))  # a new repository receives the seed
+                sync = load(f'{kind}.sync.json')
+                for relative in ('docs/style.md', 'skills/_shared/references/style.md'):
+                    self.assertNotIn(relative, sync['files'])  # setup never rewrites it
+                    self.assertNotIn(relative, sync['removed'])  # and never removes it
+                self.assertFalse((TEMPLATES / kind / 'sync/docs/style.md').exists())
+
     def test_marketplace_classes_follow_the_scope(self):
         sync = load('marketplace.sync.json')
         self.assertEqual({'AGENTS.md', 'CLAUDE.md', 'Makefile', 'SCOPE.md', 'scripts/local_plugins.py', 'scripts/marketplace.py', 'scripts/plugin_payload.py',
                           'scripts/run_tests.py', 'scripts/verify/common.py', 'scripts/verify/structure.py', 'scripts/verify/standards.py', 'scripts/verify/docs.py', 'scripts/verify/scope.py', 'docs/prerequisites.md', 'tests/README.md', '.github/workflows/dm-verify.yml',
                           'tests/contracts/test_local_plugins.py', 'tests/contracts/test_marketplace_catalogs.py',
-                          'tests/contracts/test_plugin_payload.py', 'tests/contracts/test_run_tests.py'}, set(sync['files']))  # R40
+                          'tests/contracts/test_plugin_payload.py', 'tests/contracts/test_run_tests.py',
+                          'skills/_shared/scripts/messages_base.py', 'skills/_shared/messages/base/de.json', 'skills/_shared/messages/base/en.json'}, set(sync['files']))  # R40; the check scripts report through the shared frame
         seed = set(files_below(TEMPLATES / 'marketplace/seed'))
         self.assertEqual({'assets/icon.png', 'CUSTOM.mk', 'CUSTOM.AGENTS.md', 'docs/architecture.md', 'docs/style.md', 'local-marketplace.example.json',
                           'tests/__init__.py', 'tests/contracts/__init__.py', 'tests/contracts/test_structure.py'}, seed)

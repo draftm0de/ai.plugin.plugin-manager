@@ -241,6 +241,88 @@ class DocumentationTests(unittest.TestCase):
                          'claude plugin uninstall demo@demo-market', 'codex plugin remove demo@demo-market', 'Demo Tool'):
                 self.assertIn(line, text, language)
 
+    def marketplace_repo(self, name='demo-market', origin='git@github.com:example/own-market.git'):
+        repo = self.root / name
+        repo.mkdir()
+        (repo / 'marketplace.json').write_text(json.dumps({'name': name, 'displayName': 'Demo Market', 'owner': {'name': 'Fixture'}, 'plugins': [
+            {'name': 'demo', 'displayName': 'Demo', 'description': 'A fictional plugin.', 'repository': 'https://github.com/example/demo.git'}]}))
+        subprocess.run(['git', 'init', '-q', str(repo)], check=True)
+        if origin:
+            subprocess.run(['git', '-C', str(repo), 'remote', 'add', 'origin', origin], check=True)
+        self.give_icon(repo)
+        return repo
+
+    def test_a_marketplace_uses_its_own_origin_and_the_desktop_path_is_described_as_menu_steps(self):  # R35
+        repo = self.marketplace_repo()
+        doc.scaffold(repo, repo, languages=['en'])
+        text = (repo / 'docs/en/installation.md').read_text()
+        self.assertIn('/plugin marketplace add https://github.com/example/own-market\n', text)
+        self.assertEqual('https://github.com/example/own-market', json.loads((repo / 'docs/documentation.json').read_text())['marketplace_url'])
+        desktop = text.split('### Claude Desktop App')[1].split('### Claude CLI')[0]
+        self.assertNotIn('/plugin marketplace add', desktop)  # no command for a path that only exists in the interface
+        self.assertIn('Aus einem Repository hinzufügen', desktop)
+        self.assertIn('The `/plugin` commands in the desktop app only open the plugin settings', desktop)
+
+    def test_the_concepts_page_is_the_same_text_for_both_kinds_and_only_the_navigation_differs(self):  # R36
+        plugin = self.installation_repo()
+        market = self.marketplace_repo()
+        for repo in (plugin, market):
+            doc.scaffold(repo, repo, languages=['en'])
+
+        def body(repo):
+            lines = (repo / 'docs/en/concepts.md').read_text().splitlines()
+            return [line for line in lines if not line.startswith('[Home]')], next(line for line in lines if line.startswith('[Home]'))
+        (plugin_body, plugin_nav), (market_body, market_nav) = body(plugin), body(market)
+        self.assertEqual(plugin_body, market_body)
+        for link in ('skills.md', 'files.md'):
+            self.assertIn('(' + link + ')', plugin_nav)
+            self.assertNotIn('(' + link + ')', market_nav)
+
+    def test_the_development_page_is_one_text_per_kind_and_linked_from_every_page(self):  # R42
+        for kind, make in (('plugin', self.installation_repo), ('marketplace', self.marketplace_repo)):
+            first = make()
+            with self.subTest(kind=kind):
+                doc.scaffold(first, first, languages=['en', 'de'])
+                other = self.other_repo(kind)
+                doc.scaffold(other, other, languages=['en', 'de'])
+                for language in ('en', 'de'):
+                    self.assertEqual((first / 'docs' / language / 'development.md').read_text(), (other / 'docs' / language / 'development.md').read_text())
+                for page in [first / 'README.md', *(first / 'docs').rglob('*.md')]:
+                    self.assertIn('development.md', page.read_text(), page.name)
+
+    def other_repo(self, kind):
+        """A second repository of the kind with different names."""
+        folder = self.root / ('other-' + kind)
+        folder.mkdir()
+        if kind == 'plugin':
+            (folder / 'skills/two').mkdir(parents=True)
+            (folder / 'skills/two/SKILL.md').write_text('---\nname: two\ndescription: Two.\n---\n')
+            (folder / 'plugin.json').write_text(json.dumps({'name': 'other', 'extensions': {'com.openai': {'interface': {'displayName': 'Other Tool'}}}}))
+            self.give_icon(folder)
+            return folder
+        (folder / 'marketplace.json').write_text(json.dumps({'name': 'other-market', 'displayName': 'Other Market', 'owner': {'name': 'Fixture'}, 'plugins': []}))
+        subprocess.run(['git', 'init', '-q', str(folder)], check=True)
+        self.give_icon(folder)
+        return folder
+
+    def test_docs_answers_with_the_findings_in_order_then_one_status_line_and_with_nothing_open_only_that_line(self):  # R53
+        repo = self.marketplace_repo(origin=None)
+        message = doc.run(repo, repo, languages=['en'], message_language='en')['result_message']
+        headings = ['Created:', 'Still to be written:', 'Missing facts:']
+        positions = [message.index(heading) for heading in headings]
+        self.assertEqual(sorted(positions), positions)
+        self.assertIn('- marketplace address', message)
+        self.assertIn('- README.md: "introduction"', message)
+        last = message.split('\n\n')[-1]
+        self.assertEqual('Marketplace demo-market docs: 2 warnings', last)  # the status line closes the answer
+        self.assertNotIn('Updated', message)
+        subprocess.run(['git', '-C', str(repo), 'remote', 'add', 'origin', 'https://github.com/example/own-market.git'], check=True)
+        for page in [repo / 'README.md', *(repo / 'docs').rglob('*.md')]:
+            page.write_text(re.sub(r'\{\{[^}]+\}\}', 'Verified fictional example.', page.read_text()))
+        self.assertIn('Rewritten:\n- docs/en/installation.md', doc.run(repo, repo, message_language='en')['result_message'])  # the address is now known
+        self.assertEqual('Marketplace demo-market docs: complete', doc.run(repo, repo, message_language='en')['result_message'])
+        self.assertEqual('Marketplace demo-market Doku: vollständig', doc.run(repo, repo, message_language='de')['result_message'])
+
     def test_an_unknown_address_is_reported_and_never_invented(self):  # R35
         repo = self.installation_repo(origin=None)
         result = doc.scaffold(repo, repo, languages=['en'])

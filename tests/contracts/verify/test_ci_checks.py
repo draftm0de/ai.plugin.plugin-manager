@@ -44,6 +44,9 @@ class DocumentationCheck(unittest.TestCase):
 
     def test_the_copy_in_a_repository_runs_without_the_manager_and_writes_nothing(self):
         shutil.copytree(R / 'scripts/verify', self.root / 'scripts/verify', ignore=shutil.ignore_patterns('__pycache__'))
+        for relative in ('skills/_shared/scripts/messages_base.py', 'skills/_shared/messages/base/de.json', 'skills/_shared/messages/base/en.json'):
+            (self.root / relative).parent.mkdir(parents=True, exist_ok=True)  # delivered with the scripts: they report through the shared frame
+            shutil.copy2(R / relative, self.root / relative)
         result = subprocess.run([sys.executable, '-B', 'scripts/verify/docs.py'], cwd=self.root, capture_output=True, text=True)
         self.assertEqual((0, 'not_created'), (result.returncode, json.loads(result.stdout)['documentation']), result.stderr)
         self.assertEqual([], list(self.root.rglob('__pycache__')))

@@ -94,6 +94,19 @@ class StandardsTests(unittest.TestCase):
         scope.write_text(scope.read_text() + '\n' + line + '\n')
         self.assertEqual('fail', self.status()['standards:scope'])
 
+    def test_standard_text_copied_into_custom_agents_md_is_a_finding_and_a_missing_custom_file_is_valid(self):  # R28
+        custom = self.plugin / 'CUSTOM.AGENTS.md'
+        self.assertTrue(custom.is_file())
+        self.assertTrue(skill_verify.verify(self.plugin, 'plugin')['structure_valid'])
+        line = next(l.strip() for l in (SOURCE / 'messages.md').read_text().splitlines() if len(l.strip()) >= 60)
+        original = custom.read_bytes()
+        custom.write_text(custom.read_text() + '\n' + line + '\n')
+        self.assertIn('CUSTOM.AGENTS.md copies standard text', ' '.join(skill_verify.verify(self.plugin, 'plugin')['errors']))
+        custom.write_bytes(original)
+        custom.unlink()
+        result = skill_verify.verify(self.plugin, 'plugin')
+        self.assertNotIn('CUSTOM.AGENTS.md', ' '.join(result.get('errors', [])))
+
     def test_the_verify_skill_reports_a_missing_changed_or_unreferenced_standard_and_a_copy_in_scope(self):  # R27
         self.assertTrue(skill_verify.verify(self.plugin, 'plugin')['structure_valid'])
         standard = self.plugin / 'docs/standards/coding.md'

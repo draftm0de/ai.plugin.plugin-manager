@@ -256,7 +256,7 @@ class EntryTextTests(unittest.TestCase):
         for needle in ('A plugin belongs to exactly one marketplace', 'config.json', 'local.json', 'status', '`association`',
                        'path_missing', 'path_invalid', 'mismatch', 'unsupported', 'a suggestion is never a selection',
                        'question `marketplace`', 'Another marketplace folder', 'Guided dialogue (both kinds)',
-                       'workflows.py" associate --root', '--plugin plugin-manager', '--marketplace', '--drop-missing-old',
+                       'workflows.py" associate --root', '--marketplace', '--drop-missing-old',
                        'old_catalog_entry_remains', '`action: "associate"`', 'success means exit 0', 'no `ok`',
                        'unversioned', 'publish', 'one transaction with rollback', 'never read or migrate the former plugin-side'):
             self.assertIn(needle, text)
