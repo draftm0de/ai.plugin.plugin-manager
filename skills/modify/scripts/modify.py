@@ -16,12 +16,6 @@ import messages_base  # noqa: E402
 import workflows as flow  # noqa: E402
 
 NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
-PUBLISH_NOTE = ('The changed files are committed files left unversioned; commit and push them yourself '
-                '(plugin and marketplace repositories separately). Nothing was committed, pushed, installed or published.')
-DOCS_NOTE = ('Call forms (/<name>:<skill> or $<name>:<skill>, <name>@<marketplace>), documentation and tests that name the old values are not '
-             'rewritten here; refresh the documentation with /plugin-manager:docs (in Codex: $plugin-manager:docs).')
-
-
 def check_values(name, display_name, description):
     if name is not None and not NAME.fullmatch(name):
         raise flow.failure('invalid_name')
@@ -31,13 +25,13 @@ def check_values(name, display_name, description):
         raise flow.failure('empty_description')
 
 
-def modify(root, *, name=None, display_name=None, description=None, plugin=flow.OWNER, dry_run=False, message_language=None, ctx):
+def modify(root, *, name=None, display_name=None, description=None, dry_run=False, message_language=None, ctx):
     """Change name, display name and/or description. A dry run answers with the question that names every file
     (write_request, as the generators do); the writing run lists what it wrote (result_message)."""
-    values = dict(name=name, display_name=display_name, description=description, plugin=plugin, ctx=ctx)
-    planned = change(root, dry_run=True, **values)
     messages = flow.state_helper(ctx).messages
     language = messages.language_for(root, message_language)
+    values = dict(name=name, display_name=display_name, description=description, language=language, ctx=ctx)
+    planned = change(root, dry_run=True, **values)
     paths = planned['would_change']
     if dry_run:
         entries = [(os.path.relpath(path, flow.safe_path(root)), 'change' if Path(path).exists() else 'create') for path in paths]
@@ -47,21 +41,21 @@ def modify(root, *, name=None, display_name=None, description=None, plugin=flow.
     return dict(done, result_message=flow.written(flow.safe_path(root), done['changed'], existing, language, ctx=ctx))
 
 
-def change(root, *, name=None, display_name=None, description=None, plugin=flow.OWNER, dry_run=False, ctx):
+def change(root, *, name=None, display_name=None, description=None, language='en', dry_run=False, ctx):
     """Change name, display name and/or description of the plugin or marketplace at `root`.
     dry_run writes nothing and lists the files that would change (`would_change`), to show the consequences first."""
     check_values(name, display_name, description)
     if name is None and display_name is None and description is None:
         raise flow.failure('nothing_to_change')
     root = flow.safe_path(root)
-    evidence, _ = flow.load_evidence(root, plugin, ctx=ctx)
+    evidence, _ = flow.load_evidence(root, ctx=ctx)
     if evidence is None:
         raise flow.failure('not_configured')
     if evidence['kind'] == 'plugin':
-        return modify_plugin(root, evidence, name, display_name, description, plugin, dry_run, ctx=ctx)
+        return modify_plugin(root, evidence, name, display_name, description, language, dry_run, ctx=ctx)
     if evidence['kind'] == 'marketplace':
-        return modify_marketplace(root, evidence, name, display_name, description, plugin, dry_run, ctx=ctx)
-    raise flow.failure('unsupported_format', detail='Unsupported kind in the configuration evidence: ' + str(evidence['kind']), path=root / '.project/plugins' / plugin / 'config.json')
+        return modify_marketplace(root, evidence, name, display_name, description, language, dry_run, ctx=ctx)
+    raise flow.failure('unsupported_format', detail='Unsupported kind in the configuration evidence: ' + str(evidence['kind']), path=root / flow.evidence_path(ctx))
 
 
 def write(files, dry_run):
@@ -74,9 +68,9 @@ def display_name_of(manifest):
     return manifest.get('extensions', {}).get('com.openai', {}).get('interface', {}).get('displayName', manifest['name'])
 
 
-def available_marketplace(root, evidence):
+def available_marketplace(root, evidence, *, ctx):
     """The marketplace checkout named by the ignored local.json when it is present and carries the configured identity."""
-    previous = flow.plugin_local_association(root)
+    previous = flow.plugin_local_association(root, ctx=ctx)
     if not previous:
         return None
     candidate = flow.checkout_path(root, previous)
@@ -85,7 +79,7 @@ def available_marketplace(root, evidence):
     return candidate if flow.market_identity(candidate)['name'] == evidence['marketplace']['name'] else None
 
 
-def modify_plugin(root, evidence, name, display_name, description, plugin, dry_run=False, *, ctx):
+def modify_plugin(root, evidence, name, display_name, description, language, dry_run=False, *, ctx):
     verifier = flow.module(ctx.scripts / 'verify/__init__.py', 'trusted_verify')
     flow.check_distribution(root)
     verifier.plugin(root, ctx=ctx)
@@ -107,16 +101,16 @@ def modify_plugin(root, evidence, name, display_name, description, plugin, dry_r
     if new['name'] != manifest['name']:
         updated = dict(evidence)
         updated['artifact'] = new['name']
-        files[root / flow.EVIDENCE_FILE.format(plugin=plugin)] = flow.encode(updated)
-    market = available_marketplace(root, evidence)
+        files[root / flow.evidence_path(ctx)] = flow.encode(updated)
+    market = available_marketplace(root, evidence, ctx=ctx)
     if market is not None:
         files.update(catalog_update(root, market, manifest, new, ctx=ctx))
     changed, pending = write(files, dry_run)
-    notes = [DOCS_NOTE, PUBLISH_NOTE] if pending else []
+    words = ctx.texts.section('modify', language)
+    notes = [words['docs_note'].format(plugin=ctx.plugin), words['publish_note']] if pending else []
     remains = market is None and values_changed
     if remains:
-        notes.insert(0, 'The marketplace checkout is not available: change the catalog entry of the plugin there (name, displayName, '
-                        'description), then regenerate its catalogs.')
+        notes.insert(0, words['catalog_remains'])
     return {'action': 'modify', 'kind': 'plugin', 'dry_run': dry_run, 'changed': changed, 'would_change': pending, 'published': False,
             'from': {'name': manifest['name'], 'displayName': display_name_of(manifest), 'description': manifest['description']},
             'to': {'name': new['name'], 'displayName': display_name_of(new), 'description': new['description']},
@@ -141,7 +135,7 @@ def catalog_update(root, market, old, new, *, ctx):
             raise flow.failure('name_taken', detail='The name ' + new['name'] + ' is already registered in the marketplace for another plugin', name=new['name'])
         entries.append(entry)
     if not found:
-        raise flow.failure('not_listed', detail='The marketplace does not list this plugin (name and repository); associate it first (/plugin-manager:setup, in Codex: $plugin-manager:setup)', path=market)
+        raise flow.failure('not_listed', detail='The marketplace does not list this plugin (name and repository)', path=market)
     config['plugins'] = entries
     local = flow.read(market / '.local/marketplace.json', {})
     sources = local.get('sources', {})
@@ -158,7 +152,7 @@ def catalog_update(root, market, old, new, *, ctx):
     return files
 
 
-def modify_marketplace(root, evidence, name, display_name, description, plugin, dry_run=False, *, ctx):
+def modify_marketplace(root, evidence, name, display_name, description, language, dry_run=False, *, ctx):
     if description is not None:
         raise flow.failure('description_marketplace', detail='A marketplace has no description; change its name or display name')
     verifier = flow.module(ctx.scripts / 'verify/__init__.py', 'trusted_verify')
@@ -176,16 +170,16 @@ def modify_marketplace(root, evidence, name, display_name, description, plugin, 
     if new['name'] != config['name']:
         updated = dict(evidence)
         updated['artifact'] = new['name']
-        files[root / flow.EVIDENCE_FILE.format(plugin=plugin)] = flow.encode(updated)
+        files[root / flow.evidence_path(ctx)] = flow.encode(updated)
     sources = flow.read(root / '.local/marketplace.json', {}).get('sources', {})
     affected = [{'name': key, 'path': value} for key, value in sorted(sources.items())] if new['name'] != config['name'] else []
     changed, pending = write(files, dry_run)
+    words = ctx.texts.section('modify', language)
     notes = []
     if affected:
-        notes.append('Plugin repositories keep the old marketplace name in their configuration; in each, run /plugin-manager:setup (in Codex: $plugin-manager:setup) '
-                     '(association) so associate takes the new name. They were not changed.')
+        notes.append(words['plugins_keep_name'].format(plugin=ctx.plugin))
     if pending:
-        notes += [DOCS_NOTE, PUBLISH_NOTE]
+        notes += [words['docs_note'].format(plugin=ctx.plugin), words['publish_note']]
     return {'action': 'modify', 'kind': 'marketplace', 'dry_run': dry_run, 'changed': changed, 'would_change': pending, 'published': False,
             'from': {'name': config['name'], 'displayName': config.get('displayName', config['name'])},
             'to': {'name': new['name'], 'displayName': new.get('displayName', new['name'])},
@@ -197,7 +191,6 @@ def add_arguments(parser):
     parser.add_argument('--name', help='New technical name (lowercase kebab-case)')
     parser.add_argument('--display-name', help='New display name')
     parser.add_argument('--description', help='New description (plugin only)')
-    parser.add_argument('--plugin', default=flow.OWNER, help='Running plugin that owns the workpackage evidence')
     parser.add_argument('--dry-run', action='store_true', help='Write nothing; list the files that would change')
 
 
@@ -205,7 +198,7 @@ def operate(args, language, out, *, ctx):
     if args.name is None and args.display_name is None and args.description is None:
         raise flow.failure('ARGS_INVALID')  # nothing to change
     out.write(json.dumps(modify(args.root, name=args.name, display_name=args.display_name, description=args.description,
-                                plugin=args.plugin, dry_run=args.dry_run, message_language=language, ctx=ctx), ensure_ascii=False, indent=2) + '\n')
+                                dry_run=args.dry_run, message_language=language, ctx=ctx), ensure_ascii=False, indent=2) + '\n')
 
 
 def main(argv, ctx):

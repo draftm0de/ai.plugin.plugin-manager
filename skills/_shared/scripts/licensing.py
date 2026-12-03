@@ -61,25 +61,26 @@ def document(stage, decision, *, ctx):
     (stage/'docs/license.md').write_text(record(decision, ctx=ctx), encoding='utf-8')
 
 
-def check(root, decision, *, ctx):
+def check(root, decision, language=None, *, ctx):
     import json
+    words = ctx.texts.section('licensing', language or 'en')
     errors = []
     for name in ('plugin.json', '.claude-plugin/plugin.json'):
         if json.loads((root/name).read_text()).get('license') != decision['identifier']:
-            errors.append(name + ': license metadata differs')
+            errors.append(words['metadata_differs'].format(file=name))
     if decision['file']:
         target = root/decision['file']
         if not target.is_file() or target.is_symlink() or target.read_bytes() != decision['content']:
-            errors.append('Selected license file missing or changed')
+            errors.append(words['file_changed'])
     elif any((root/name).exists() for name in ('LICENSE', 'LICENSE.md', 'LICENSE.txt')):
-        errors.append('Deferred decision conflicts with an existing license file')
+        errors.append(words['deferred_conflict'])
     page = root/'docs/license.md'
     if not page.is_file() or page.is_symlink():
-        errors.append('Persistent licensing decision missing')
+        errors.append(words['decision_missing'])
     else:
         text = page.read_text(encoding='utf-8')
         expected = record(decision, ctx=ctx).split('\n\n')[1].strip()  # the paragraph that states the decision
         if expected not in text:
-            errors.append('Persistent licensing decision differs')
+            errors.append(words['decision_differs'])
     return {'status': decision['status'], 'identifier': decision['identifier'],
             'file': decision['file'], 'valid': not errors, 'errors': errors}

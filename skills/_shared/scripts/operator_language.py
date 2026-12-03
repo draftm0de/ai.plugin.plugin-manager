@@ -1,5 +1,4 @@
 """Project-scoped operator preference; no global state or language inference."""
-import argparse
 import json
 import os
 from pathlib import Path
@@ -59,22 +58,34 @@ def validate_language(value):
         raise OperatorLanguageError('LANGUAGE_TAG_INVALID')
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--root', required=True)
-    parser.add_argument('--set', dest='language', help='Only an explicitly selected operator language')
-    parser.add_argument('--skill', help='The skill that calls this helper; named in a failure message')
-    parser.add_argument('--message-language', help='Language of a failure message (the language of the person\'s text); default English')
-    args = parser.parse_args()
-    try:
-        print(json.dumps(preference(args.root, args.language)))
-    except (ValueError, OSError) as exc:
-        sys.path.insert(0, str(Path(__file__).resolve().parent))  # the entry file locates its own scripts folder
-        from messages_base import Texts, plugin_name_from, render_failure
-        code, facts = (exc.code, exc.facts) if isinstance(exc, OperatorLanguageError) else ('UNKNOWN', {})
-        here = Path(__file__).resolve()
-        parser.exit(1, render_failure(Texts(here.parents[1] / 'messages'), code, args.message_language, plugin_name_from(here), args.skill, **facts) + '\n')
+def skill_in(argv):
+    """The skill named by --skill in an argument list, before the arguments are parsed."""
+    for index, item in enumerate(argv[:-1]):
+        if item == '--skill':
+            return argv[index + 1]
+    return None
+
+
+def main(argv=None):
+    here = Path(__file__).resolve()  # the entry file locates its own texts and the plugin it belongs to
+    sys.path.insert(0, str(here.parent))
+    import messages_base
+    argv = sys.argv[1:] if argv is None else argv
+
+    def configure(parser):
+        parser.add_argument('--root', required=True)
+        parser.add_argument('--set', dest='language', help='Only an explicitly selected operator language')
+        parser.add_argument('--skill', help='The skill that calls this helper; named in a failure message')
+
+    def operate(args, language, out):
+        try:
+            out.write(json.dumps(preference(args.root, args.language)) + '\n')
+        except OperatorLanguageError as exc:
+            raise messages_base.Failure(exc.code, **exc.facts) from None
+
+    return messages_base.run(skill_in(argv), argv, messages_base.plugin_name_from(here), sys.stdout, sys.stderr, configure, operate,
+                             messages_base.Texts(here.parents[1] / 'messages'))
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

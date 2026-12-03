@@ -66,7 +66,7 @@ The operation of `skills/setup/flows/associate.md`; there is no separate configu
 
 ```sh
 python3 /path/to/installed/skills/_shared/scripts/workflows.py associate \
-  --root /work/existing-plugin --plugin plugin-manager --marketplace /work/catalog [--drop-missing-old]
+  --root /work/existing-plugin --marketplace /work/catalog [--drop-missing-old]
 ```
 
 A plugin belongs to exactly one marketplace. Requires the configuration evidence (`.project/plugins/plugin-manager/config.json`, schema_version 2) of the kind plugin and a valid plugin. Validate manifest identity against origin and the target as a marketplace, register or update the external catalog entry, derive the host catalogs and store the identity `marketplace: {name}` in `config.json` (committed) and the path of the checkout in the Git-ignored `.project/plugins/plugin-manager/local.json`. The marketplace's ignored `.local/marketplace.json` maps `sources.<plugin-name>` to a checkout. Paths are relative to the containing repository. Changing the marketplace removes the entry, the `sources` mapping and the host catalog line from the previous marketplace and writes everything in one transaction with rollback; if the previous checkout is gone, `--drop-missing-old` releases only the local reference (`old_catalog_entry_remains: true`). The former plugin-side `.local/marketplace.json` and a `marketplaces` list are not read and not migrated. Conflicting identities or checkout mappings require review; there is no silent reassignment or repair. Nothing is committed or published.

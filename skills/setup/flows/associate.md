@@ -25,7 +25,7 @@ There is no second association, no list of named associations and no fallback to
 4. Run the helper. First run the same call with `--plan` added: it writes nothing and answers with `write_request`. Ask before writing (R50), with no text before the question. The whole `write_request`, every file line included and unchanged, is the question: with the host's question tool it goes into the question text itself, because the person may see only that dialog (never ask only its last line or point to a list shown elsewhere); without such a tool send it as one message. The choices are "Yes" and "No" in the operator language. Only an explicit yes runs the call without `--plan`; on no, or when the question is cancelled or unanswered, write nothing, write `write_declined` unchanged and end. A `write_request` of null means nothing would change: run the call without asking. Write the `result_message` of the run unchanged in the final answer. (`<shared>` is the shared directory `../../_shared`, resolved from this file):
 
    ```sh
-   python3 -B "<shared>/scripts/workflows.py" associate --root "<folder>" --plugin plugin-manager \
+   python3 -B "<shared>/scripts/workflows.py" associate --root "<folder>" \
      --marketplace "<path of the target checkout>"
    ```
 

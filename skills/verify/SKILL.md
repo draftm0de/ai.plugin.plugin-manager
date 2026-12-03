@@ -37,6 +37,8 @@ Run each check with `--source TARGET` and report every result, also after a fail
 
 A repository runs the same checks with `make verify`, in its CI and (plugin) before each commit.
 
+A check that finds problems answers with its result and exit 1. A wrong call or an unforeseen failure ends with the finished message on stderr (`../_shared/references/messages.md`, `ARGS_INVALID` for a wrong call): write it unchanged.
+
 ### Report
 
 - Report `structure_valid` independently from `local_development.complete`. Missing local checkout mappings on a fresh clone mean local checks are unavailable; they do not invalidate the published structure. Installation requires those checkouts, but verification never installs them.

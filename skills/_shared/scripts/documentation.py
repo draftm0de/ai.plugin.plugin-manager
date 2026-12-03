@@ -84,10 +84,10 @@ def local_json(path):
     return data if isinstance(data, dict) else {}
 
 
-def installation_facts(root, recorded=None, marketplace=None):
+def installation_facts(root, recorded=None, marketplace=None, *, ctx):
     """What the installation page states (R35): marketplace address and name, plugin id and label; None where unknown.
     The address is the recorded one, else the origin of the marketplace checkout (a plugin: the associated or given one;
-    a marketplace: its own). Nothing is invented."""
+    a marketplace: its own). Only the configuration evidence of the running plugin (`ctx.plugin`) counts. Nothing is invented."""
     root = Path(root)
     facts = {'url': repository_address(recorded), 'market': None, 'id': None, 'label': None}
     if kind_of(root) == 'marketplace':
@@ -100,12 +100,12 @@ def installation_facts(root, recorded=None, marketplace=None):
     name = manifest.get('name')
     interface = manifest.get('extensions', {}).get('com.openai', {}) if isinstance(manifest.get('extensions'), dict) else {}
     facts['label'] = (interface.get('interface') or {}).get('displayName') or name
-    for config in sorted((root / '.project/plugins').glob('*/config.json')):
-        identity = local_json(config).get('marketplace')
-        if isinstance(identity, dict) and identity.get('name'):
-            facts['market'] = identity['name']
-            checkout = local_json(config.parent / 'local.json').get('marketplace_path')
-            marketplace = marketplace or (root / checkout if checkout else None)
+    folder = root / '.project/plugins' / ctx.plugin
+    identity = local_json(folder / 'config.json').get('marketplace')
+    if isinstance(identity, dict) and identity.get('name'):
+        facts['market'] = identity['name']
+        checkout = local_json(folder / 'local.json').get('marketplace_path')
+        marketplace = marketplace or (root / checkout if checkout else None)
     if marketplace:
         facts['market'] = facts['market'] or local_json(Path(marketplace) / 'marketplace.json').get('name')
         facts['url'] = facts['url'] or origin_of(marketplace)
@@ -201,7 +201,7 @@ def write_generated_pages(output, policy=None, facts=None, unknown=False, skills
     root = Path(output).expanduser().resolve()
     policy = policy or language_policy(root)
     kind = kind_of(root)
-    facts = facts or installation_facts(root, (read_manifest(root) or {}).get('marketplace_url'))
+    facts = facts or installation_facts(root, (read_manifest(root) or {}).get('marketplace_url'), ctx=ctx)
     if skills is None:
         skills = [name for name, _ in skills_info(sorted(p.parent for p in (root / 'skills').glob('*/SKILL.md')))] if kind == 'plugin' else []
     written = []
@@ -309,7 +309,7 @@ def inspect(source):
     return {'skills': [str(skill) for skill in skills], 'name': name, 'evidence_files': evidence, 'source_executed': False}
 
 
-def scaffold(source, output, title=None, languages=None, default_language=None, *, ctx):
+def scaffold(source, output, title=None, languages=None, default_language=None, message_language=None, *, ctx):
     root = Path(output).expanduser().resolve()
     source_root = Path(source).expanduser().resolve()
     kind = kind_of(source_root)
@@ -331,12 +331,15 @@ def scaffold(source, output, title=None, languages=None, default_language=None, 
     manifest_path = safe_target(root, 'docs/documentation.json')
     manifest = read_manifest(root)
     policy = language_policy(root, languages, default_language)
-    facts = installation_facts(source_root, (manifest or {}).get('marketplace_url'))
+    facts = installation_facts(source_root, (manifest or {}).get('marketplace_url'), ctx=ctx)
+    recorded = None  # the address is recorded once, in a new and in an existing manifest alike (R35)
     if not manifest:
         manifest = {'schema_version': 1, 'extra_sources': [], 'open_questions': [], 'documentation': policy}
         if facts['url']:
             manifest['marketplace_url'] = facts['url']
         plans.append((manifest_path, (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode()))
+    elif facts['url'] and 'marketplace_url' not in manifest:
+        recorded = dict(manifest, marketplace_url=facts['url'])
     for name, (template, _, language) in page_layout(policy, kind).items():
         target = safe_target(root, name)
         if target.exists() and not target.is_file():
@@ -353,11 +356,13 @@ def scaffold(source, output, title=None, languages=None, default_language=None, 
         target.parent.mkdir(parents=True, exist_ok=True)
         with target.open('xb') as handle:
             handle.write(content)
+    if recorded is not None:
+        manifest_path.write_text(json.dumps(recorded, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     generated = write_generated_pages(root, policy, facts, unknown=True, skills=[name for name, _ in skills], ctx=ctx)
     return {'created': [str(p.relative_to(root)) for p, _ in plans] + generated,
             'existing_pages_preserved': True,
             'missing_facts': sorted(key for key in ('url', 'market', 'id') if not facts.get(key)),
-            'next': 'Run validate and report what it names together with missing_facts as warnings. The texts are written by the person.'}
+            'next': ctx.texts.section('docs_notes', operator_language(root, message_language))['next']}
 
 
 # the warnings of the check are English (they also show in CI); the answer of docs speaks the language of the person
@@ -409,7 +414,7 @@ def run(source, output, title=None, languages=None, default_language=None, messa
     """What the docs skill does in one call: generate and create, check, and say it in one finished message."""
     root = Path(output).expanduser().resolve()
     before = {path.relative_to(root).as_posix() for path in [*root.glob('*.md'), *(root / 'docs').rglob('*.md')]}
-    result = scaffold(source, output, title, languages, default_language, ctx=ctx)
+    result = scaffold(source, output, title, languages, default_language, message_language, ctx=ctx)
     pages = [name for name in result['created'] if name.endswith('.md')]
     warnings = validate(root)
     facts = result['missing_facts'] if kind_of(root) == 'plugin' else [fact for fact in result['missing_facts'] if fact != 'id']
@@ -438,7 +443,7 @@ def operate(args, language, out, *, ctx):
         return 0
     errors = validate(args.output)
     out.write(json.dumps({'valid': not errors, 'errors': errors,
-                          'scope': 'Structure, branding and local links only; content and host claims require review.'}, ensure_ascii=False, indent=2) + '\n')
+                          'scope': ctx.texts.section('docs_notes', operator_language(args.output, language))['scope']}, ensure_ascii=False, indent=2) + '\n')
     return int(bool(errors))
 
 
