@@ -55,6 +55,10 @@
       "cause": "die Nummer {finding} zweimal vergeben ist",
       "fix": "Bitte gib jedem Befund eine eigene Nummer und speichere den Bericht erneut"
     },
+    "review_finding_number_taken": {
+      "cause": "die Nummer {finding} im früheren Bericht {path} schon zu einem anderen Befund gehört",
+      "fix": "Bitte gib dem Befund eine freie Nummer, oder Nummer und Titel des früheren Befunds, wenn es derselbe ist, und speichere den Bericht erneut"
+    },
     "review_finding_value": {
       "cause": "der Befund {finding} einen Wert hat, der nicht erlaubt ist",
       "fix": "Bitte korrigiere den Befund und speichere den Bericht erneut"

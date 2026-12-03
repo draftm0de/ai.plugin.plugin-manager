@@ -19,6 +19,14 @@ def draft(**changes):
     return report
 
 
+def found_used(root):
+    return rr.carried(root)['used']
+
+
+def finding(identity, title, **changes):
+    return dict(draft()['findings'][0], id=identity, title=title, **changes)
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.box = tempfile.TemporaryDirectory()
@@ -134,8 +142,8 @@ class ReadingTests(Base):
         self.assertEqual(['1.1'], [f['id'] for f in rr.show(self.root, first, 'confirmed')['findings']])
         self.assertEqual('review_report_missing', self.code(rr.show, self.root, '20000101T000000Z.json', None))
 
-    def test_carried_lists_open_and_confirmed_findings_of_the_newest_report_only(self):
-        self.assertEqual({'report': None, 'carried': []}, rr.carried(self.root))
+    def test_carried_lists_open_and_confirmed_findings_but_not_fixed_or_refuted_ones(self):
+        self.assertEqual({'report': None, 'carried': [], 'used': []}, rr.carried(self.root))
         two = dict(draft()['findings'][0], id='1.2', verdict='confirmed')
         three = dict(draft()['findings'][0], id='1.3', verdict='refuted', reason='no')
         name = rr.save(self.root, draft(findings=[draft()['findings'][0], two, three]))['report']
@@ -144,6 +152,8 @@ class ReadingTests(Base):
         self.assertEqual((name, ['1.1']), (found['report'], [f['id'] for f in found['carried']]))
         (self.root / 'docs/a.md').write_text('changed\n')
         self.assertEqual([True], [f['stale'] for f in rr.carried(self.root)['carried']])
+        self.assertEqual([('1.1', 'open', True), ('1.2', 'fixed', True), ('1.3', 'refuted', True)],
+                         [(u['id'], u['status'], u['stale']) for u in found_used(self.root)])
 
     def test_a_report_in_another_format_is_refused(self):
         name = self.saved()
@@ -195,3 +205,74 @@ class WriteTests(Base):
         self.assertEqual(3, len(names))
         self.assertEqual(sorted(names), rr.reports(self.root))
         self.assertEqual('mine', (self.root / rr.FOLDER / 'notes.txt').read_text())
+
+
+class AcrossReportsTests(Base):
+    def stored(self, name, identity):
+        return next(f for f in rr.load(self.root / rr.FOLDER / name)['findings'] if f['id'] == identity)
+
+    def test_a_second_save_keeps_the_status_of_a_finding_listed_again(self):
+        first = rr.save(self.root, draft(findings=[finding('1.1', 'Alpha'), finding('1.2', 'Beta'), finding('1.3', 'Gamma')]))['report']
+        rr.set_status(self.root, first, '1.1', 'confirmed', '')
+        rr.set_status(self.root, first, '1.2', 'decided', 'by the person')
+        rr.set_status(self.root, first, '1.3', 'refuted', 'wrong')
+        again = [finding('1.1', 'alpha'), finding('1.2', 'Beta', verdict='confirmed'), finding('1.3', 'Gamma  ', verdict='confirmed', reason='')]
+        second = rr.save(self.root, draft(findings=again))['report']
+        self.assertEqual(('confirmed', 'confirmed'), tuple(self.stored(second, '1.1')[k] for k in ('status', 'verdict')))
+        self.assertEqual(('decided', 'by the person'), tuple(self.stored(second, '1.2')[k] for k in ('status', 'reason')))
+        self.assertEqual(('refuted', 'wrong'), tuple(self.stored(second, '1.3')[k] for k in ('status', 'reason')))
+
+    def test_a_stale_refuted_or_an_open_finding_is_judged_again_by_the_draft(self):
+        first = rr.save(self.root, draft(findings=[finding('1.1', 'Alpha'), finding('1.2', 'Beta')]))['report']
+        rr.set_status(self.root, first, '1.1', 'refuted', 'wrong')
+        (self.root / 'docs/a.md').write_text('changed\n')
+        second = rr.save(self.root, draft(findings=[finding('1.1', 'Alpha', verdict='confirmed'),
+                                                   finding('1.2', 'Beta', verdict='refuted', reason='no')]))['report']
+        self.assertEqual(['confirmed', 'refuted'], [self.stored(second, i)['status'] for i in ('1.1', '1.2')])
+
+    def test_a_number_of_an_earlier_report_for_another_finding_is_refused_and_nothing_is_written(self):
+        self.saved(findings=[finding('1.1', 'Alpha')])
+        before = rr.reports(self.root)
+        item = finding('1.1', 'Something else')
+        self.assertEqual('review_finding_number_taken', self.code(rr.save, self.root, draft(findings=[item])))
+        self.assertEqual(before, rr.reports(self.root))
+        self.assertEqual('review_finding_number_taken', self.code(rr.check_draft, draft(findings=[finding('2.1', 'New'), item]), self.root))
+
+    def test_a_number_given_up_by_a_later_report_stays_taken(self):
+        self.saved(findings=[finding('1.1', 'Alpha'), finding('1.2', 'Beta')])
+        self.saved(findings=[finding('1.1', 'Alpha')])
+        self.assertEqual('review_finding_number_taken', self.code(rr.save, self.root, draft(findings=[finding('1.2', 'Other')])))
+
+    def test_an_open_finding_of_an_older_report_is_carried_when_the_newest_report_lacks_it(self):
+        first = self.saved(findings=[finding('1.1', 'Alpha'), finding('1.2', 'Beta', verdict='confirmed')])
+        second = self.saved(groups=[{'id': 'G1', 'title': 'First'}, {'id': 'G2', 'title': 'Second'}],
+                            findings=[finding('2.1', 'Gamma', group='G2')])
+        found = rr.carried(self.root)
+        self.assertEqual(second, found['report'])
+        self.assertEqual([('1.1', first), ('1.2', first), ('2.1', second)], [(f['id'], f['report']) for f in found['carried']])
+        self.assertEqual(['1.1', '1.2', '2.1'], [u['id'] for u in found['used']])
+
+    def test_the_newest_state_of_a_number_wins_in_carried_and_refuted(self):
+        first = self.saved(findings=[finding('1.1', 'Alpha'), finding('1.2', 'Beta', verdict='refuted', reason='no')])
+        (self.root / 'docs/a.md').write_text('changed\n')
+        second = self.saved(findings=[finding('1.1', 'Alpha', verdict='refuted', reason='no'), finding('1.2', 'Beta', verdict='confirmed')])
+        self.assertEqual([('1.2', second)], [(f['id'], f['report']) for f in rr.carried(self.root)['carried']])
+        self.assertEqual([('1.1', second)], [(f['id'], f['report']) for f in rr.refuted(self.root)['refuted']])
+        self.assertLess(first, second)
+
+    def test_decided_fixed_and_refuted_findings_of_older_reports_are_not_carried(self):
+        first = self.saved(findings=[finding('1.1', 'Alpha'), finding('1.2', 'Beta', verdict='confirmed'),
+                                     finding('1.3', 'Gamma', verdict='refuted', reason='no'), finding('1.4', 'Delta')])
+        rr.set_status(self.root, first, '1.1', 'decided', 'chosen')
+        rr.set_status(self.root, first, '1.2', 'fixed', 'done')
+        self.saved(findings=[finding('2.1', 'Epsilon')])
+        self.assertEqual(['1.4', '2.1'], [f['id'] for f in rr.carried(self.root)['carried']])
+        self.assertEqual(['decided', 'fixed', 'refuted', 'open', 'open'], [u['status'] for u in rr.carried(self.root)['used']])
+
+    def test_set_status_without_a_report_changes_the_newest_report_that_holds_the_finding(self):
+        first = self.saved(findings=[finding('1.1', 'Alpha'), finding('1.2', 'Beta')])
+        second = self.saved(findings=[finding('2.1', 'Gamma')])
+        self.assertEqual(first, rr.set_status(self.root, None, '1.2', 'confirmed', '')['report'])
+        self.assertEqual(second, rr.set_status(self.root, None, '2.1', 'confirmed', '')['report'])
+        self.assertEqual('review_finding_unknown', self.code(rr.set_status, self.root, None, '9.9', 'confirmed', ''))
+        self.assertEqual(['2.1'], [f['id'] for f in rr.carried(self.root)['carried'] if f['status'] == 'confirmed' and f['report'] == second])

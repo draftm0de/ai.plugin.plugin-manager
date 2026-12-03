@@ -25,11 +25,20 @@ class ReviewReportTexts(unittest.TestCase):
         self.assertNotIn('Check of the stored report', SKILL)
         check = ' '.join(REFERENCE.split('## Independent check', 1)[1].split('\n## ', 1)[0].split())
         for needle in ('`review_cost` once', 'one checker per group (never one per finding)', 'never receives the title',
-                       'same independence', 'leave out a refuted finding', 'a fixed one is not listed'):
+                       'same independence', 'leave out a refuted finding', 'a fixed or decided one is not listed'):
             self.assertIn(needle, check, needle)
         self.assertIn('review_cost', SKILL)
         self.assertIn('Report only confirmed and unclear findings', SKILL)
         self.assertIn('carried', SKILL)
+
+    def test_skill_and_reference_describe_the_carrying_over_of_a_finding_the_same_way(self):
+        for text in (SKILL, REFERENCE):
+            flat = ' '.join(text.split())
+            for needle in ('read all earlier reports' if text is SKILL else 'what all earlier reports know',
+                           'under its number and title unchanged', 'a number that `used` does not name'):
+                self.assertIn(needle, flat, needle)
+        self.assertIn('is never reused, not even in a later report', ' '.join(REFERENCE.split()))
+        self.assertIn('a decided, fixed or refuted one is never lowered', ' '.join(REFERENCE.split()))
 
     def test_no_text_says_that_no_report_is_stored_any_more(self):
         self.assertNotIn('No state of earlier reviews is stored', REFERENCE)

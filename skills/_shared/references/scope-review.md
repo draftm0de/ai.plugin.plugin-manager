@@ -89,10 +89,12 @@ agents, judge one after another and keep the same independence.
   finding names. It never receives the title, the observed behavior, the proposal or the conclusion of the comparison.
 - Its result per finding is `confirmed`, `refuted` or `unclear`, with a reason that names file and line. A refuted or
   unclear result needs the reason. Count each result.
-- Before judging, read what earlier reports know (`review_report.py refuted --target TARGET` and `carried --target TARGET`):
-  leave out a refuted finding whose cited files are unchanged (`stale` is false) and count it as known refuted; list an
-  earlier open or confirmed finding with `stale` false again and judge it again; judge a `stale` one anew; a fixed one is
-  not listed.
+- Before judging, read what all earlier reports know (`review_report.py refuted --target TARGET` and `carried --target TARGET`;
+  each number counts with its newest state in any report): leave out a refuted finding whose cited files are unchanged
+  (`stale` is false) and count it as known refuted; list an earlier open or confirmed finding with `stale` false again,
+  under its number and title unchanged, and judge it again; judge a `stale` one anew; a fixed or decided one is
+  not listed and not reported again; give a new finding a number that `used` does not name (`used` in the answer of `carried`
+  names every number already given).
 
 ## Report
 
@@ -101,7 +103,8 @@ For each material finding include its size (S, M, L), the requirement ID (a find
 file and line evidence, why it matters, a specific proposed change and the missing or
 relevant test. Distinguish observed contradiction from absent evidence. End with a suggested order. Include the
 reviewed source hashes of the files the findings cite (not of every file), unreviewed dependencies, tests not run and host/remote limits.
-Give every finding a fixed number `<group>.<n>` (1.1, 4.4); the number never changes and is never reused. Show only the
+Give every finding a fixed number `<group>.<n>` (1.1, 4.4); the number never changes and is never reused, not even in a later report:
+a finding that is listed again keeps its number and title unchanged, a new one takes a number that `used` does not name. Show only the
 confirmed and unclear findings, with their verdict, and state the number of refuted ones in the header. On a repository the
 gate reports as ready, save the report with all findings, refuted ones with their reason ("Stored report"). Never describe a skeleton or
 an automated evidence check as a functioning or accepted product.
@@ -120,7 +123,9 @@ The draft holds `commit` (or null), `completeness` (`checked`, `total`, `uncheck
 the sorting of "Resolution", test gap included), `managed` (true for a file below `skills/_shared/templates/*/sync/`, a
 managed standard or a script the review may not edit), `verdict` (`confirmed`, `refuted` or `unclear`) and `reason`. The
 script computes the hashes of the cited files, sets the status from the verdict (confirmed, refuted, or open for unclear)
-and writes one file `.project/review/<UTC time>.json`, only where `.gitignore` holds `/.project/review/` (otherwise it
+and refuses a number that an earlier report gives to another finding. A finding listed again under its number and title
+keeps its status: without a verdict it stays as stored, a decided, fixed or refuted one is never lowered (a refuted one is
+judged anew only when `stale`). It writes one file `.project/review/<UTC time>.json`, only where `.gitignore` holds `/.project/review/` (otherwise it
 stops and points to `setup`). It never writes anywhere else. `review_report.py render --target "<folder>" [--report <name>]`
 makes the Markdown view, `show [--status <status>]` the data with `stale` (a cited file changed since the report). The
 statuses are `open`, `confirmed`, `refuted`, `fixed` and `decided` (decided by the person); record later changes with

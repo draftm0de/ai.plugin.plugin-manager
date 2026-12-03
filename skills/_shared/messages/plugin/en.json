@@ -55,6 +55,10 @@
       "cause": "the number {finding} is used by two findings",
       "fix": "Please give every finding its own number and save the report again"
     },
+    "review_finding_number_taken": {
+      "cause": "the number {finding} already belongs to another finding in the earlier report {path}",
+      "fix": "Please give the finding a free number, or the number and title of the earlier finding if it is the same one, and save the report again"
+    },
     "review_finding_value": {
       "cause": "finding {finding} has a value that is not allowed",
       "fix": "Please correct the finding and save the report again"

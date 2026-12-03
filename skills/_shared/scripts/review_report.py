@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Stored reports of the review skill (R65): save a report below `.project/review/` of the reviewed repository, show it,
-change the status of a finding, list the refuted findings that are still valid and render it as Markdown.
+change the status of a finding, list the refuted findings that are still valid and the findings to carry over, and render it
+as Markdown. A finding number belongs to one finding in all reports of the folder and is never given to another one.
 
 Writes only into `<target>/.project/review/`, only where the ignore rule `/.project/review/` stands in `.gitignore`, and
 checks the whole report before the first write. One file per report (`<UTC time>.json`), the one source of the facts; the
@@ -102,9 +103,37 @@ def check_text(value, finding):
         raise Failure('review_finding_incomplete', finding=finding)
 
 
+def same_title(first, second):
+    """Two findings are the same finding when their titles agree apart from case and white space."""
+    return ' '.join(first.casefold().split()) == ' '.join(second.casefold().split())
+
+
+def history(root):
+    """The newest state of every finding number over all stored reports: number -> (report name, finding)."""
+    state = {}
+    for name in reports(root):
+        for finding in load(Path(root) / FOLDER / name)['findings']:
+            state[finding['id']] = (name, finding)
+    return state
+
+
+def decide(root, prior, verdict, reason, moment):
+    """Status, verdict, reason and time of a finding of the draft: from the verdict of the draft when it is new or judged
+    again, from the stored finding when it is carried over without a verdict, and never lowered when it is decided, fixed
+    or refuted with its cited files unchanged."""
+    fresh = ({'confirmed': 'confirmed', 'refuted': 'refuted'}.get(verdict, 'open'), verdict, reason, moment)
+    if prior is None:
+        return fresh
+    kept = (prior['status'], prior['verdict'], prior['reason'], prior['updated_at'])
+    if prior['status'] in ('decided', 'fixed') or (prior['status'] == 'refuted' and not with_stale(root, prior)['stale']):
+        return kept
+    return kept if verdict is None else fresh
+
+
 def check_draft(draft, root):
-    """The finished report from the draft a skill hands over: every part checked and the hashes of the cited files
-    computed now. Raises before anything is written."""
+    """The finished report from the draft a skill hands over: every part checked, the hashes of the cited files computed
+    now and the numbers compared with all stored reports. Raises before anything is written."""
+    known = history(root)
     if not isinstance(draft, dict) or not isinstance(draft.get('findings'), list) or not draft['findings']:
         raise Failure('review_report_incomplete')
     groups = draft.get('groups')
@@ -139,6 +168,10 @@ def check_draft(draft, root):
         seen.add(identity)
         for key in FINDING_TEXTS:
             check_text(item.get(key), identity)
+        prior = known.get(identity)
+        if prior is not None and not same_title(prior[1]['title'], item['title']):
+            raise Failure('review_finding_number_taken', finding=identity, path=Path(root) / FOLDER / prior[0])
+        prior = prior[1] if prior is not None else None
         requirements = item.get('requirements', [])
         if not isinstance(requirements, list) or not all(isinstance(entry, str) for entry in requirements):
             raise Failure('review_finding_incomplete', finding=identity)
@@ -158,11 +191,11 @@ def check_draft(draft, root):
                     or isinstance(place['line'], bool) or place['line'] < 1):
                 raise Failure('review_finding_incomplete', finding=identity)
             cited.append({'path': place['path'], 'line': place['line'], 'sha256': sha256(read_evidence(root, place['path']))})
+        status, verdict, reason, updated = decide(root, prior, verdict, reason, moment)
         findings.append({'id': identity, 'group': item['group'], 'size': item['size'], 'requirements': requirements,
                          'title': item['title'], 'expected': item['expected'], 'observed': item['observed'], 'evidence': cited,
                          'proposal': item['proposal'], 'test': item['test'], 'class': item['class'], 'managed': item['managed'],
-                         'status': {'confirmed': 'confirmed', 'refuted': 'refuted'}.get(verdict, 'open'), 'verdict': verdict,
-                         'reason': reason, 'updated_at': moment})
+                         'status': status, 'verdict': verdict, 'reason': reason, 'updated_at': updated})
     return {'schema_version': SCHEMA_VERSION, 'created_at': moment, 'commit': commit, 'completeness': done,
             'groups': groups, 'findings': findings, 'not_read': not_read}
 
@@ -243,8 +276,17 @@ def show(root, name, status):
             'completeness': data['completeness'], 'groups': data['groups'], 'findings': findings, 'not_read': data.get('not_read', [])}
 
 
+def locate(root, name, identity):
+    """The named report, else the newest one that holds the finding (the newest report when none does)."""
+    if name is None:
+        for candidate in reversed(reports(root)):
+            if any(finding['id'] == identity for finding in load(Path(root) / FOLDER / candidate)['findings']):
+                return Path(root) / FOLDER / candidate
+    return path_of(root, name)
+
+
 def set_status(root, name, identity, status, reason):
-    path = path_of(root, name)
+    path = locate(root, name, identity)
     data = load(path)
     for finding in data['findings']:
         if finding['id'] != identity:
@@ -263,24 +305,24 @@ def set_status(root, name, identity, status, reason):
 
 
 def refuted(root):
-    """Every refuted finding of every stored report with its reason and whether a cited file changed since: a later review
-    leaves out those that are not stale."""
-    found = []
-    for name in reports(root):
-        for finding in load(Path(root) / FOLDER / name)['findings']:
-            if finding['status'] == 'refuted':
-                found.append(dict(with_stale(root, finding), report=name))
-    return {'refuted': found}
+    """Every finding whose newest state in any stored report is refuted, with its reason and whether a cited file changed
+    since: a later review leaves out those that are not stale."""
+    return {'refuted': [dict(with_stale(root, finding), report=name) for name, finding in history(root).values()
+                        if finding['status'] == 'refuted']}
 
 
 def carried(root):
-    """The findings of the newest report that are still open or confirmed, with `stale`: a new review lists those with
-    `stale` false again and examines the others anew; fixed, decided and refuted findings are not carried."""
+    """The findings whose newest state in any stored report is open or confirmed, with `stale` and the report that holds
+    that state: a new review lists those with `stale` false again and examines the others anew; fixed, decided and refuted
+    findings are not carried. `used` names every number ever stored with title, status and `stale`, so that a new finding
+    gets a free number and a decided, fixed or refuted one is not reported again as new."""
     names = reports(root)
-    if not names:
-        return {'report': None, 'carried': []}
-    data = load(Path(root) / FOLDER / names[-1])
-    return {'report': names[-1], 'carried': [with_stale(root, f) for f in data['findings'] if f['status'] in ('open', 'confirmed')]}
+    state = sorted(history(root).values(), key=lambda entry: [int(part) for part in entry[1]['id'].split('.')])
+    checked = [(name, with_stale(root, finding)) for name, finding in state]
+    return {'report': names[-1] if names else None,
+            'carried': [dict(finding, report=name) for name, finding in checked if finding['status'] in ('open', 'confirmed')],
+            'used': [{'id': finding['id'], 'title': finding['title'], 'status': finding['status'], 'stale': finding['stale'],
+                      'report': name} for name, finding in checked]}
 
 
 def render(root, name, texts, language):
