@@ -6,16 +6,16 @@
       "local_hash": "7bc523f89ddeb1ecd59971ef549e36b155c6dce08dbbaa042a8d5c9af6c99c8f"
     },
     "AGENTS.md": {
-      "source_hash": "3fbaca251f68f74a5144b016972228dd24115cc799d0b4a238f017b750ac586a",
-      "local_hash": "3fbaca251f68f74a5144b016972228dd24115cc799d0b4a238f017b750ac586a"
+      "source_hash": "539398d26a99033f45e0b368e894b81c2b194f3d524feb2ebad610b449b2ce56",
+      "local_hash": "539398d26a99033f45e0b368e894b81c2b194f3d524feb2ebad610b449b2ce56"
     },
     "CLAUDE.md": {
       "source_hash": "d50241a8f54f9b9dc16bcc0c741754b2f3b9017c0dd4e9358068c74f6a31a638",
       "local_hash": "d50241a8f54f9b9dc16bcc0c741754b2f3b9017c0dd4e9358068c74f6a31a638"
     },
     "Makefile": {
-      "source_hash": "dee3ce6eff4714ea44762ba74b3510309975693cb59f6c348cf35e88093806e1",
-      "local_hash": "dee3ce6eff4714ea44762ba74b3510309975693cb59f6c348cf35e88093806e1"
+      "source_hash": "2329448aa2176a869808cbadadf157f4c5311f5ea585b0bf002c08ba36aac188",
+      "local_hash": "2329448aa2176a869808cbadadf157f4c5311f5ea585b0bf002c08ba36aac188"
     },
     "docs/de/concepts.md": {
       "source_hash": "47a2919cb1990832fca32401aba6f0ac94af198fd7d67370188401d1242953a4",
@@ -54,12 +54,16 @@
       "local_hash": "77c10b9e615f6f0939dc89b2e6aeddb7bbcbab197c93dc8298e4fecbc03ad93b"
     },
     "docs/standards/testing.md": {
-      "source_hash": "be35724ebfde76351cd7f966bb8448ca04585c3aadd194fff8b3ee1290122e46",
-      "local_hash": "be35724ebfde76351cd7f966bb8448ca04585c3aadd194fff8b3ee1290122e46"
+      "source_hash": "01135d3c274d8a85b36b2a43abefe47767cf5da3cb26d478ccbaca9bd7ca0da6",
+      "local_hash": "01135d3c274d8a85b36b2a43abefe47767cf5da3cb26d478ccbaca9bd7ca0da6"
     },
     "githooks/pre-commit": {
       "source_hash": "45875e9c31c1e032da2aa7e5de513518418cd264aa665820b61d8b5509bd8ce2",
       "local_hash": "45875e9c31c1e032da2aa7e5de513518418cd264aa665820b61d8b5509bd8ce2"
+    },
+    "githooks/pre-push": {
+      "source_hash": "d24dbc0da8f3d9a8e6efb36a28fd55857a542815674e48d35da10ff9de85dc58",
+      "local_hash": "d24dbc0da8f3d9a8e6efb36a28fd55857a542815674e48d35da10ff9de85dc58"
     },
     "scripts/build_hashes.py": {
       "source_hash": "3c7b9c8b4aa000d319473e5224524100db0e51706c1f23ad1ccd1f2989404775",
@@ -68,6 +72,10 @@
     "scripts/plugin.py": {
       "source_hash": "b05895d138665131e744bdf33a358d3c5c4976ff7035db54c5a324a1736dead7",
       "local_hash": "b05895d138665131e744bdf33a358d3c5c4976ff7035db54c5a324a1736dead7"
+    },
+    "scripts/push_gate.py": {
+      "source_hash": "0852c04680e964a3087760f67f7e4ed52ded7830f481ab19e9bfb2a420655c92",
+      "local_hash": "0852c04680e964a3087760f67f7e4ed52ded7830f481ab19e9bfb2a420655c92"
     },
     "scripts/run_tests.py": {
       "source_hash": "c4d9ad54c388e0714d40218581186cccaf0bfc5df0b748100dc111b5a1acc804",
@@ -102,12 +110,12 @@
       "local_hash": "3ae81da4484ef2a4031e02346f4e55fab1e39aedc2e93756f41cc8fbb537d1f8"
     },
     "skills/_shared/messages/base/de.json": {
-      "source_hash": "d848a595aeaa18af44d1c23cb6f044475fc4d6dff9e54438ae33432ac2123904",
-      "local_hash": "d848a595aeaa18af44d1c23cb6f044475fc4d6dff9e54438ae33432ac2123904"
+      "source_hash": "5bc62952924769e5a486e6db0031667f03031b57f46e0ed0f963b22fd58292b5",
+      "local_hash": "5bc62952924769e5a486e6db0031667f03031b57f46e0ed0f963b22fd58292b5"
     },
     "skills/_shared/messages/base/en.json": {
-      "source_hash": "f8fcfdd065bf6089116d6e7cf203793895c8d081ddb493a546613f9e5bcbc79e",
-      "local_hash": "f8fcfdd065bf6089116d6e7cf203793895c8d081ddb493a546613f9e5bcbc79e"
+      "source_hash": "1547bba9ea5dc57268dad36089859b63a5bdffb516cfd8065f3e72b5f227fbee",
+      "local_hash": "1547bba9ea5dc57268dad36089859b63a5bdffb516cfd8065f3e72b5f227fbee"
     },
     "skills/_shared/references/operator-language-helper.md": {
       "source_hash": "53bb1b1b5184bf241de6e0c7bacb64b2a32e3ad41b8f97a6f4b7be9585b75f27",
@@ -126,8 +134,8 @@
       "local_hash": "98685f9578565612f09555442e89981ea559a95bb52f117fce5354d537b87e8d"
     },
     "tests/README.md": {
-      "source_hash": "c468a7f5afec48c01b190e46b74706f0e4a747444d57d132d7b7c0f3f1d64b2c",
-      "local_hash": "c468a7f5afec48c01b190e46b74706f0e4a747444d57d132d7b7c0f3f1d64b2c"
+      "source_hash": "cfe04dd4ff7e33845f10002fdaccaae59dc82113695c67ae4e8faea4ebb64f14",
+      "local_hash": "cfe04dd4ff7e33845f10002fdaccaae59dc82113695c67ae4e8faea4ebb64f14"
     },
     "tests/behavior/model_call.py": {
       "source_hash": "742734beff63a14df0c7335f21abc3551be52ddb5e0bb400511bb88031ac2fc4",
