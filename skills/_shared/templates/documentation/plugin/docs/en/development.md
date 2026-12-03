@@ -65,7 +65,7 @@ All commands run in the root of the repository. `make help` lists them too.
 | `make quality-fix` | Apply `ruff check --fix` and `ruff format` | |
 | `make build-skeleton-hashes` | Rebuild the hash files of sync templates; without such templates nothing happens | |
 | `make test-behavior` | Optional model cases, may consume credits | `CLI=claude` or `codex` |
-| `make install-hooks` | Activate the check before every commit for this clone | |
+| `make install-hooks` | Activate the checks before every commit and before every push for this clone | |
 | `make help` | Show the commands | |
 
 Your own commands belong into `CUSTOM.mk`.

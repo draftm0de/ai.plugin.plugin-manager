@@ -14,7 +14,7 @@
       "executable": false
     },
     "Makefile": {
-      "sha256": "dee3ce6eff4714ea44762ba74b3510309975693cb59f6c348cf35e88093806e1",
+      "sha256": "2329448aa2176a869808cbadadf157f4c5311f5ea585b0bf002c08ba36aac188",
       "executable": false
     },
     "docs/prerequisites.md": {
@@ -45,12 +45,20 @@
       "sha256": "45875e9c31c1e032da2aa7e5de513518418cd264aa665820b61d8b5509bd8ce2",
       "executable": true
     },
+    "githooks/pre-push": {
+      "sha256": "d24dbc0da8f3d9a8e6efb36a28fd55857a542815674e48d35da10ff9de85dc58",
+      "executable": true
+    },
     "scripts/build_hashes.py": {
       "sha256": "3c7b9c8b4aa000d319473e5224524100db0e51706c1f23ad1ccd1f2989404775",
       "executable": false
     },
     "scripts/plugin.py": {
       "sha256": "b05895d138665131e744bdf33a358d3c5c4976ff7035db54c5a324a1736dead7",
+      "executable": false
+    },
+    "scripts/push_gate.py": {
+      "sha256": "0852c04680e964a3087760f67f7e4ed52ded7830f481ab19e9bfb2a420655c92",
       "executable": false
     },
     "scripts/run_tests.py": {
@@ -86,11 +94,11 @@
       "executable": false
     },
     "skills/_shared/messages/base/de.json": {
-      "sha256": "d848a595aeaa18af44d1c23cb6f044475fc4d6dff9e54438ae33432ac2123904",
+      "sha256": "5bc62952924769e5a486e6db0031667f03031b57f46e0ed0f963b22fd58292b5",
       "executable": false
     },
     "skills/_shared/messages/base/en.json": {
-      "sha256": "f8fcfdd065bf6089116d6e7cf203793895c8d081ddb493a546613f9e5bcbc79e",
+      "sha256": "1547bba9ea5dc57268dad36089859b63a5bdffb516cfd8065f3e72b5f227fbee",
       "executable": false
     },
     "skills/_shared/references/operator-language-helper.md": {

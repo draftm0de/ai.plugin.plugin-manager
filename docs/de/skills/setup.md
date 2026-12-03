@@ -22,7 +22,7 @@ Eine Datei, die du behalten hast, holst du zurück, indem du `setup` darum bitte
 
 Jedes Plugin gehört zu genau einem Marketplace. Willst du ihn wechseln oder liegt sein Ordner jetzt woanders, bitte `setup` darum.
 
-In Plugins liegt auch ein Git-Hook, der die Standards vor jedem Commit prüft. Er läuft erst, wenn du ihn einmal pro Klon aktivierst: `git config core.hooksPath githooks`.
+In Plugins liegen auch zwei Git-Hooks: einer prüft die Standards vor jedem Commit, der andere stoppt einen Push, den keine gespeicherte Prüfung abdeckt, der bestätigte Befunde in den gepushten Dateien hat oder der die Prüfungen nicht besteht. Sie laufen erst, wenn du sie einmal pro Klon aktivierst: `git config core.hooksPath githooks`.
 
 ### Fragen aus dem Ablauf
 

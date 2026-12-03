@@ -78,7 +78,8 @@ In einem Plugin sorgen die Sync-Dateien für gemeinsame Regeln, Prüfungen und C
 │   │   └── testing.md
 │   └── prerequisites.md
 ├── githooks/
-│   └── pre-commit
+│   ├── pre-commit
+│   └── pre-push
 ├── scripts/
 │   ├── verify/
 │   │   ├── common.py
@@ -90,6 +91,7 @@ In einem Plugin sorgen die Sync-Dateien für gemeinsame Regeln, Prüfungen und C
 │   │   └── structure.py
 │   ├── build_hashes.py
 │   ├── plugin.py
+│   ├── push_gate.py
 │   └── run_tests.py
 ├── skills/
 │   └── _shared/

@@ -18,7 +18,7 @@ help:
 	@echo 'quality-fix           Apply ruff check --fix and ruff format'
 	@echo 'build-skeleton-hashes Rebuild the hash files of sync templates; without such templates nothing happens'
 	@echo 'test-behavior         Optional model cases, CLI=claude|codex (may consume credits)'
-	@echo 'install-hooks         Activate the pre-commit check for this clone'
+	@echo 'install-hooks         Activate the pre-commit and pre-push checks for this clone'
 	@echo 'Local installation: run make install-local in the marketplace of this plugin.'
 sync:
 	$(PYTHON) scripts/plugin.py sync

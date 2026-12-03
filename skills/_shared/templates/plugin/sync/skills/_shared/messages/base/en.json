@@ -34,6 +34,48 @@
     "UNKNOWN": {
       "cause": "the cause is not known (an unexpected error)",
       "fix": "Please repeat the call"
+    },
+    "PUSH_REVIEW_MISSING": {
+      "cause": "there is no stored review of this repository yet (nothing in {path})",
+      "fix": "Please run /plugin-manager:review (in Codex: $plugin-manager:review) for this repository and resolve what it reports",
+      "after": "Then commit the result and push again."
+    },
+    "PUSH_REVIEW_NOT_COVERING": {
+      "cause": "the stored review does not cover the state that is pushed (commit {commit})",
+      "fix": "Please run /plugin-manager:review (in Codex: $plugin-manager:review) for this repository on a clean working copy, so that it checks this state",
+      "after": "Then push again."
+    },
+    "PUSH_FINDING_CONFIRMED": {
+      "cause": "the stored review has confirmed findings in files of this push ({findings})",
+      "fix": "Please resolve them with /plugin-manager:review (in Codex: $plugin-manager:review), or mark them there as decided",
+      "after": "Then commit the result and push again."
+    },
+    "PUSH_CHECKS_FAILED": {
+      "cause": "the checks of the repository report problems in the state that is pushed",
+      "fix": "Please run /plugin-manager:verify (in Codex: $plugin-manager:verify) for this repository and fix what it reports",
+      "after": "Then commit the fix and push again."
+    },
+    "PUSH_REPORT_UNSUPPORTED": {
+      "cause": "the stored review {path} has a format this version does not read",
+      "fix": "Please move that file away yourself (it is never converted or deleted) and run /plugin-manager:review (in Codex: $plugin-manager:review) again",
+      "after": "Then push again."
+    },
+    "PUSH_GIT_FAILED": {
+      "cause": "the state that is pushed cannot be read from Git",
+      "fix": "Please check that Git works in this repository",
+      "after": "Then push again."
+    },
+    "PUSH_INPUT_INVALID": {
+      "cause": "Git handed over an unreadable list of what is pushed",
+      "fix": "Please repeat the push"
+    },
+    "PUSH_EXPORT_ATTRIBUTES": {
+      "cause": "the file {path} sets rules for exporting files, so the state that would be checked could differ from the state that is pushed",
+      "fix": "Please remove the export-ignore and export-subst rules from that file",
+      "after": "Then commit the change and push again."
     }
+  },
+  "notices": {
+    "push_open": "The stored review has open findings in files of this push: {findings}. They do not stop the push."
   }
 }

@@ -714,3 +714,16 @@ Test: tests/integration/review/test_review_delta.py
 Test: tests/unit/review/test_review_report.py
 Test: tests/integration/review/test_review_report.py
 Test: tests/contracts/test_review_report_texts.py
+
+## R67: A push needs a covering review, no confirmed findings and passing checks
+
+Status: confirmed
+Acceptance: Every plugin receives the managed, executable hook `githooks/pre-push`, which the person activates like the hook of R33 with `make install-hooks`; a marketplace receives none. Before a push the hook examines the state that is pushed, exported from Git and not taken from the working copy, and stops the push with the finished message of R25 and R26 (a message code, in the language of R26) when one of these holds: the repository has no stored review (R65); no stored review covers the pushed commit, that is a full review of the same tree, or an unbroken chain of reviews of the changes (R66) down to a full review whose last member checked the same tree and the content of its changed files; the newest state of a finding of the stored reviews is confirmed and the finding cites a file of this push or no file; the checks of R51 and the metadata check of the plugin fail for the pushed state; a stored review has another format than the current one (R65), which the message names by its path; a `.gitattributes` of the pushed commit (or of the clone) sets `export-ignore` or `export-subst`, so that the checked state could differ from the pushed one, which the message names by its path; Git cannot deliver the pushed state. Open findings that cite a file of the push are named and never stop it. A push that only deletes refs, or that brings no new commit, passes. The hook starts no model and runs no tests (the tests run in CI, R44), writes nothing into the repository and never changes the working copy. `git push --no-verify` skips it; the CI workflow of R44 is the second line, and a review is no part of it.
+Source: skills/_shared/templates/plugin/sync/githooks/pre-push
+Source: skills/_shared/templates/plugin/sync/scripts/push_gate.py
+Source: skills/_shared/templates/plugin/sync/skills/_shared/messages/base/de.json
+Source: skills/_shared/templates/plugin/sync/skills/_shared/messages/base/en.json
+Source: skills/_shared/templates/plugin/sync/Makefile
+Test: tests/unit/push_gate/test_push_gate.py
+Test: tests/integration/push_gate/test_push_gate.py
+Test: tests/contracts/test_push_gate.py

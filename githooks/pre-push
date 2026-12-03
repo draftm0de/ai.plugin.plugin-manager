@@ -1,0 +1,4 @@
+#!/bin/sh
+# Managed by the plugin manager: stops a push that is not covered by a stored review, has confirmed findings in the pushed files or fails the checks.
+# Git runs it only after you activate it once per clone: make install-hooks
+exec python3 -B scripts/push_gate.py --remote="$1"

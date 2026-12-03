@@ -34,6 +34,48 @@
     "UNKNOWN": {
       "cause": "die Ursache nicht bekannt ist (ein unerwarteter Fehler)",
       "fix": "Bitte wiederhole den Aufruf"
+    },
+    "PUSH_REVIEW_MISSING": {
+      "cause": "dieses Repository noch keine gespeicherte Prüfung hat (nichts in {path})",
+      "fix": "Bitte rufe /plugin-manager:review (in Codex: $plugin-manager:review) für dieses Repository auf und löse, was es meldet",
+      "after": "Committe danach das Ergebnis und pushe erneut."
+    },
+    "PUSH_REVIEW_NOT_COVERING": {
+      "cause": "die gespeicherte Prüfung deckt den gepushten Stand nicht ab (Commit {commit})",
+      "fix": "Bitte rufe /plugin-manager:review (in Codex: $plugin-manager:review) für dieses Repository bei sauberer Arbeitskopie auf, damit es genau diesen Stand prüft",
+      "after": "Pushe danach erneut."
+    },
+    "PUSH_FINDING_CONFIRMED": {
+      "cause": "die gespeicherte Prüfung hat bestätigte Befunde in Dateien dieses Pushs ({findings})",
+      "fix": "Bitte löse sie mit /plugin-manager:review (in Codex: $plugin-manager:review) oder markiere sie dort als entschieden",
+      "after": "Committe danach das Ergebnis und pushe erneut."
+    },
+    "PUSH_CHECKS_FAILED": {
+      "cause": "die Prüfungen des Repositories melden Probleme im gepushten Stand",
+      "fix": "Bitte rufe /plugin-manager:verify (in Codex: $plugin-manager:verify) für dieses Repository auf und behebe, was es meldet",
+      "after": "Committe danach die Korrektur und pushe erneut."
+    },
+    "PUSH_REPORT_UNSUPPORTED": {
+      "cause": "die gespeicherte Prüfung {path} hat ein Format, das diese Version nicht liest",
+      "fix": "Bitte verschiebe diese Datei selbst (sie wird nie umgewandelt oder gelöscht) und rufe /plugin-manager:review (in Codex: $plugin-manager:review) erneut auf",
+      "after": "Pushe danach erneut."
+    },
+    "PUSH_GIT_FAILED": {
+      "cause": "der gepushte Stand lässt sich nicht aus Git lesen",
+      "fix": "Bitte prüfe, ob Git in diesem Repository funktioniert",
+      "after": "Pushe danach erneut."
+    },
+    "PUSH_INPUT_INVALID": {
+      "cause": "Git hat eine unlesbare Liste dessen übergeben, was gepusht wird",
+      "fix": "Bitte wiederhole den Push"
+    },
+    "PUSH_EXPORT_ATTRIBUTES": {
+      "cause": "die Datei {path} Regeln für das Exportieren von Dateien setzt, sodass der geprüfte Stand vom gepushten abweichen könnte",
+      "fix": "Bitte entferne die Regeln export-ignore und export-subst aus dieser Datei",
+      "after": "Committe danach die Änderung und pushe erneut."
     }
+  },
+  "notices": {
+    "push_open": "Die gespeicherte Prüfung hat offene Befunde in Dateien dieses Pushs: {findings}. Sie halten den Push nicht auf."
   }
 }

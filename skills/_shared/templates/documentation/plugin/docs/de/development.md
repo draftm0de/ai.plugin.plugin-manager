@@ -65,7 +65,7 @@ Alle Befehle laufen im Stamm des Repositorys. `make help` listet sie auch.
 | `make quality-fix` | `ruff check --fix` und `ruff format` anwenden | |
 | `make build-skeleton-hashes` | Hash-Dateien der Sync-Vorlagen neu erzeugen; ohne solche Vorlagen passiert nichts | |
 | `make test-behavior` | Optionale Modellfälle, kann Credits kosten | `CLI=claude` oder `codex` |
-| `make install-hooks` | Prüfung vor jedem Commit für diesen Klon aktivieren | |
+| `make install-hooks` | Prüfungen vor jedem Commit und vor jedem Push für diesen Klon aktivieren | |
 | `make help` | Befehle anzeigen | |
 
 Eigene Befehle stehen in `CUSTOM.mk`.

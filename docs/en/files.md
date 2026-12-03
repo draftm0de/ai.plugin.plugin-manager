@@ -78,7 +78,8 @@ In a plugin the synced files provide shared rules, checks and CI. `skills/_share
 │   │   └── testing.md
 │   └── prerequisites.md
 ├── githooks/
-│   └── pre-commit
+│   ├── pre-commit
+│   └── pre-push
 ├── scripts/
 │   ├── verify/
 │   │   ├── common.py
@@ -90,6 +91,7 @@ In a plugin the synced files provide shared rules, checks and CI. `skills/_share
 │   │   └── structure.py
 │   ├── build_hashes.py
 │   ├── plugin.py
+│   ├── push_gate.py
 │   └── run_tests.py
 ├── skills/
 │   └── _shared/
