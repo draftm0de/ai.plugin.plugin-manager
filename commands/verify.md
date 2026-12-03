@@ -1,5 +1,5 @@
 ---
-description: Detect the user-selected repository type and verify it read-only. Reject ambiguous roots; never default to the installed manager directory.
+description: Detect from the folder whether a repository is a plugin or a marketplace (never a call argument) and verify it read-only: report structural and production-readiness gaps, write nothing, and keep host acceptance marked as unverified. Reject ambiguous roots; never default to the installed manager directory.
 argument-hint: repository-path
 ---
 

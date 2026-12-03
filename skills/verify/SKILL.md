@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Detect plugin or marketplace structure and report production-readiness gaps. Distinguish automated structural checks from unverified host acceptance.
+description: Detect from the folder whether a repository is a plugin or a marketplace (never a call argument) and verify it read-only: report structural and production-readiness gaps, write nothing, and keep host acceptance marked as unverified.
 ---
 
 # verify (`/plugin-manager:verify`)
