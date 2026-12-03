@@ -1,7 +1,8 @@
-"""R63, R65: the texts of the review skill name the stored report, its folder, its helper and the independence of the check."""
+"""R63, R65, R66: the texts of the review skill name the stored report, its folder, its helpers and the independence of the check."""
 import json
 from pathlib import Path
 import re
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -9,6 +10,7 @@ SKILL = (ROOT / 'skills/review/SKILL.md').read_text()
 REFERENCE = (ROOT / 'skills/_shared/references/scope-review.md').read_text()
 MESSAGES = ROOT / 'skills/_shared/messages/plugin'
 HELPER = ROOT / 'skills/_shared/scripts/review_report.py'
+DELTA = ROOT / 'skills/_shared/scripts/review_delta.py'
 
 
 class ReviewReportTexts(unittest.TestCase):
@@ -52,7 +54,7 @@ class ReviewReportTexts(unittest.TestCase):
             self.assertEqual({'clear', 'open', 'test'}, set(words[lang]['class']))
 
     def test_every_code_the_helper_raises_is_worded_in_both_languages_with_the_same_placeholders(self):
-        codes = set(re.findall(r"Failure\('(review_[a-z_]+)'", HELPER.read_text()))
+        codes = set(re.findall(r"Failure\('(review_[a-z_]+)'", HELPER.read_text() + DELTA.read_text()))
         self.assertTrue(codes)
         for lang in ('en', 'de'):
             failures = json.loads((MESSAGES / (lang + '.json')).read_text())['failures']
@@ -65,3 +67,29 @@ class ReviewReportTexts(unittest.TestCase):
         lines = (ROOT / 'skills/_shared/templates/plugin/seed/gitignore.txt').read_text().splitlines()
         self.assertIn('/.project/review/', lines)
         self.assertNotIn('.project/', lines)
+
+    def test_skill_and_reference_have_the_script_of_the_changes_and_take_its_answer_unchanged(self):  # R66
+        self.assertTrue(DELTA.is_file())
+        for text in (SKILL, REFERENCE):
+            flat = ' '.join(text.split())
+            for needle in ('review_delta.py', '--full', 'The changes or everything' if text is SKILL else '## The changes or everything'):
+                self.assertIn(needle, flat, needle)
+        flat = ' '.join(REFERENCE.split())
+        for needle in ('never widen or narrow the set', 'is never called complete', 'no call argument and no further question selects the mode',
+                       '`mode` is `full`', '`mode` is `delta`', 'delta.standards_only', 'the `head` of `review_delta.py`, unchanged'):
+            self.assertIn(needle, flat, needle)
+
+    def test_every_reason_for_a_full_check_has_words_in_both_languages(self):  # R66
+        sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
+        try:
+            import review_delta
+        finally:
+            sys.path.pop(0)
+        for lang in ('en', 'de'):
+            words = json.loads((MESSAGES / (lang + '.json')).read_text())['review_report']
+            self.assertEqual(set(review_delta.REASONS), set(words['reasons']), lang)
+            for key in ('depth_delta', 'escalated', 'refuted_hidden'):
+                self.assertIn(key, words, lang)
+        source = DELTA.read_text()
+        for code in review_delta.REASONS:
+            self.assertGreaterEqual(source.count("'" + code + "'"), 2, code)  # the list and the place that gives the reason

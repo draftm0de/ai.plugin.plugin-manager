@@ -8,7 +8,7 @@ import unittest
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
 SCRIPT = ROOT / 'skills/_shared/scripts/review_report.py'
-DRAFT = {'commit': 'c0ffee', 'completeness': {'checked': 2, 'total': 2, 'unchecked': []}, 'groups': [{'id': 'G1', 'title': 'First'}],
+DRAFT = {'commit': 'c0ffee', 'mode': 'full', 'base': None, 'full_base': 'c0ffee', 'delta': None, 'escalation': ['no_report'], 'completeness': {'checked': 2, 'total': 2, 'unchecked': []}, 'groups': [{'id': 'G1', 'title': 'First'}],
          'findings': [{'id': '1.1', 'group': 'G1', 'size': 'M', 'requirements': ['R9'], 'title': 'A title', 'expected': 'E',
                        'observed': 'O', 'evidence': [{'path': 'src/a.txt', 'line': 1}], 'proposal': 'P', 'test': 'T',
                        'class': 'open', 'managed': True}], 'not_read': []}

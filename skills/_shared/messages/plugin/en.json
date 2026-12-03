@@ -83,6 +83,10 @@
       "cause": "the stored report {path} has a format this version does not read",
       "fix": "Please move the file away or review again; it is neither read nor changed"
     },
+    "review_delta_target_invalid": {
+      "cause": "{path} is not a folder",
+      "fix": "Please name the folder of the repository to review"
+    },
     "review_write_failed": {
       "cause": "the report could not be written to {path}",
       "fix": "Please check the access rights and the free space of the folder"
@@ -497,6 +501,20 @@
   "review_report": {
     "title": "Review report {report} ({created})",
     "depth": "Checked {checked} of {total} confirmed requirements; not checked: {unchecked}",
+    "depth_delta": "Check of the changes since {base} (the last full check was at {full_base}): checked {checked} of {total} requirements of the changes; not checked: {unchecked}. This is not a complete review.",
+    "escalated": "The whole repository was checked, because: {reasons}.",
+    "refuted_hidden": "Refuted findings not shown: {count}.",
+    "reasons": {
+      "full_requested": "a full check was asked for",
+      "no_git": "there is no Git answer for the folder",
+      "no_report": "there is no stored report yet",
+      "base_missing": "the newest report names no base state",
+      "base_unreachable": "the base state of the newest report is not available in this repository",
+      "standards_changed": "a standard changed",
+      "agents_changed": "the agent rules changed",
+      "managed_changed": "a synced file changed",
+      "review_rules_changed": "the rules of the review changed"
+    },
     "none": "none",
     "status": {
       "open": "open",

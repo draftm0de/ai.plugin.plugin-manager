@@ -625,7 +625,7 @@ It reads `status` first, reports a pending setup or sync and continues. It runs 
 4. Skill, flow, reference and command texts against the scripts they describe.
 5. User and developer documentation (`README.md`, `docs/`) against `SCOPE.md` and source.
 6. Defects seen in the read source that no requirement covers, reported separately and never as a contradiction of the target.
-The comparison covers all public texts, pages, sources and tests and every further public file except `SCOPE.md`, not only the `Source:` and `Test:` lines; private and ignored files stay excluded.
+A full check covers all public texts, pages, sources and tests and every further public file except `SCOPE.md`, not only the `Source:` and `Test:` lines; private and ignored files stay excluded. A check of only the changes is R66.
 Source: skills/review/SKILL.md
 Source: skills/_shared/references/scope-review.md
 Source: skills/_shared/scripts/verify/scope.py
@@ -650,7 +650,7 @@ Test: tests/unit/messages/test_messages_base.py
 ## R62: The review report states its depth and its findings
 
 Status: confirmed
-Acceptance: The report states its depth: how many of the confirmed requirements were checked against source and tests, with the unchecked ones named; only a run that checked all of them is called complete, and a partial run without findings says that it found none among the checked parts. A large repository is reviewed in parts (groups of requirements by skill or topic): the person may name the groups, otherwise the review works through all of them one after another without asking in between, keeps the result and counts of each part and reports once at the end, with one list of the clear findings of all groups before the open ones are asked. Each finding names expected and observed behavior, file and line, a proposed change and its size (S, M, L); the report ends with a suggested order and with what was not read.
+Acceptance: The report states its depth: how many of the confirmed requirements were checked against source and tests, with the unchecked ones named; only a run that checked all of them is called complete, and a partial run without findings says that it found none among the checked parts. A check of the changes names its base state and is never called complete (R66). A large repository is reviewed in parts (groups of requirements by skill or topic): the person may name the groups, otherwise the review works through all of them one after another without asking in between, keeps the result and counts of each part and reports once at the end, with one list of the clear findings of all groups before the open ones are asked. Each finding names expected and observed behavior, file and line, a proposed change and its size (S, M, L); the report ends with a suggested order and with what was not read.
 Source: skills/review/SKILL.md
 Source: skills/_shared/references/scope-review.md
 Source: skills/_shared/scripts/review_report.py
@@ -684,9 +684,33 @@ Test: tests/unit/behavior/test_review_cases.py
 ## R65: The review stores its report outside Git and carries findings over
 
 Status: confirmed
-Acceptance: Where the ignore rule of R10 is effective, the skill saves the report in the folder `.project/review/` of the reviewed repository, never in a committed file; otherwise it stops and names `setup`. The report is only ever written into `.project/review/`; other files are never touched by it. Every finding keeps a status (open, confirmed, refuted, fixed, decided by the person), and refuted findings are stored with their reason. Its number belongs to this one finding in all reports of the folder and is never given to another finding. A later review does not report a refuted finding again while its cited files are unchanged, lists an earlier confirmed or open finding again under its number while its cited files are unchanged, and does not list a fixed or decided one. A finding listed again keeps its status; a fixed, decided or unchanged refuted finding is never lowered. A draft that gives a stored number to another finding is refused with a message code.
+Acceptance: Where the ignore rule of R10 is effective, the skill saves the report in the folder `.project/review/` of the reviewed repository, never in a committed file; otherwise it stops and names `setup`. The report is only ever written into `.project/review/`; other files are never touched by it. Every finding keeps a status (open, confirmed, refuted, fixed, decided by the person), and refuted findings are stored with their reason. Its number belongs to this one finding in all reports of the folder and is never given to another finding. A report of another format than the current one is refused with its path and never read, migrated or overwritten. A later review does not report a refuted finding again while its cited files are unchanged, lists an earlier confirmed or open finding again under its number while its cited files are unchanged, and does not list a fixed or decided one. A finding listed again keeps its status; a fixed, decided or unchanged refuted finding is never lowered. A draft that gives a stored number to another finding is refused with a message code.
 Source: skills/_shared/scripts/review_report.py
 Source: skills/_shared/references/scope-review.md
+Test: tests/unit/review/test_review_report.py
+Test: tests/integration/review/test_review_report.py
+Test: tests/contracts/test_review_report_texts.py
+
+## R66: The review checks only the changes unless everything is asked for
+
+Status: confirmed
+Acceptance: `/plugin-manager:review` checks either only what changed since a base state or the whole repository. The person says which in words ("check everything", "only the changes"); without such a statement it checks only the changes as soon as a usable base state exists, and everything otherwise. No call argument and no further fixed question selects it (R23, R55).
+
+The base state is the commit that the newest stored report names (R65), together with every uncommitted change of the working tree. Without a stored report, with a report that names no commit, with a commit that is not available in the local repository, or without Git, the whole repository is checked.
+
+A check of the changes covers the files that changed since the base state, the requirements whose `Source:` or `Test:` lines name one of them or whose section changed, the files those requirements name, and the files cited by findings that are stale (R65). A changed file that no requirement names is compared only with the managed standards. The set is derived without a model, is stated in the report and is taken over unchanged.
+
+The whole repository is checked when a managed standard, `AGENTS.md`, a synced file or a rule of the review itself has changed, when the base state is not usable or when the person asks for it, in particular before a publication. The report names the reason.
+
+The report of a check of the changes names its base state and the full check it continues, counts the checked and the not checked requirements of the changed set, is never called complete and, without findings, says that none were found among the changes. Findings of earlier reports stay listed under their numbers (R65). The stored report names its mode, its base state, the files and requirements of the changed set, the hashes of those files and the reasons of a full check, so that a later check and a hook can read it. A report of another format than the current one is refused with its path and never read, migrated or overwritten.
+Source: skills/review/SKILL.md
+Source: skills/_shared/references/scope-review.md
+Source: skills/_shared/scripts/review_delta.py
+Source: skills/_shared/scripts/review_report.py
+Source: skills/_shared/messages/plugin/de.json
+Source: skills/_shared/messages/plugin/en.json
+Test: tests/unit/review/test_review_delta.py
+Test: tests/integration/review/test_review_delta.py
 Test: tests/unit/review/test_review_report.py
 Test: tests/integration/review/test_review_report.py
 Test: tests/contracts/test_review_report_texts.py

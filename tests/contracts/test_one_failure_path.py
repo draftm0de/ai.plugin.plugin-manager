@@ -6,7 +6,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 SKILLS = ROOT / 'skills'
 ENTRY_FILES = ('_shared/scripts/workflows.py', '_shared/scripts/documentation.py', '_shared/scripts/plugin_audit.py',
-               '_shared/scripts/standards_check.py', '_shared/scripts/review_report.py', 'modify/scripts/modify.py', 'setup/scripts/prerequisites.py',
+               '_shared/scripts/standards_check.py', '_shared/scripts/review_report.py', '_shared/scripts/review_delta.py', 'modify/scripts/modify.py', 'setup/scripts/prerequisites.py',
                'setup/scripts/state/cli.py')
 REMOVED = ('report_failure', 'CONFLICT_CODES', 'parser.error', 'def explain', 'messages.explain', 'messages.classify', 'WriteFailure',
            'class Conflict', 'Technical details')

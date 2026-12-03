@@ -5,7 +5,8 @@ as Markdown. A finding number belongs to one finding in all reports of the folde
 
 Writes only into `<target>/.project/review/`, only where the ignore rule `/.project/review/` stands in `.gitignore`, and
 checks the whole report before the first write. One file per report (`<UTC time>.json`), the one source of the facts; the
-Markdown view is made on demand and never stored. Only the current format (schema_version 1) is read.
+Markdown view is made on demand and never stored. Only the current format (schema_version 2) is read; a report of another
+format is refused with its path and never read, migrated or overwritten.
 Usage: python3 -B review_report.py save|show|set-status|refuted|carried|render --target <repository> ..."""
 import hashlib
 import json
@@ -20,7 +21,9 @@ import messages_base  # noqa: E402
 from messages_base import Failure  # noqa: E402
 from runtime_context import resolve  # noqa: E402
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+MODES = ('full', 'delta')
+HEX = re.compile(r'^[0-9a-f]{64}$')
 FOLDER = '.project/review'
 IGNORE_RULE = '/.project/review/'
 STATUSES = ('open', 'confirmed', 'refuted', 'fixed', 'decided')
@@ -130,6 +133,31 @@ def decide(root, prior, verdict, reason, moment):
     return kept if verdict is None else fresh
 
 
+def text_list(value):
+    return isinstance(value, list) and all(isinstance(item, str) and item for item in value)
+
+
+def check_mode(draft, commit):
+    """The parts that say what a report covers: `mode`, `base`, `full_base`, `delta` and `escalation`. A full report has no
+    base and no delta and is its own full base; a report of the changes names its base, the full report it continues, the
+    files, requirements and texts of the changes with the hashes of the files, and has no reason for a full check."""
+    mode = draft.get('mode')
+    if mode not in MODES or not text_list(draft.get('escalation')):
+        raise Failure('review_report_incomplete')
+    if mode == 'full':
+        if draft.get('base') is not None or draft.get('delta') is not None or draft.get('full_base') != commit:
+            raise Failure('review_report_incomplete')
+        return mode
+    delta = draft.get('delta')
+    if (not all(isinstance(draft.get(key), str) and draft[key] for key in ('base', 'full_base')) or not isinstance(commit, str)
+            or not commit or draft['escalation'] or not isinstance(delta, dict) or set(delta) != {'files', 'requirements', 'standards_only', 'hashes'}
+            or not all(text_list(delta[key]) for key in ('files', 'requirements', 'standards_only'))
+            or not isinstance(delta['hashes'], dict)
+            or not all(isinstance(name, str) and isinstance(digest, str) and HEX.match(digest) for name, digest in delta['hashes'].items())):
+        raise Failure('review_report_incomplete')
+    return mode
+
+
 def check_draft(draft, root):
     """The finished report from the draft a skill hands over: every part checked, the hashes of the cited files computed
     now and the numbers compared with all stored reports. Raises before anything is written."""
@@ -157,6 +185,7 @@ def check_draft(draft, root):
     commit = draft.get('commit')
     if commit is not None and not isinstance(commit, str):
         raise Failure('review_report_incomplete')
+    check_mode(draft, commit)
     moment = iso(now())
     findings, seen = [], set()
     for item in draft['findings']:
@@ -196,7 +225,8 @@ def check_draft(draft, root):
                          'title': item['title'], 'expected': item['expected'], 'observed': item['observed'], 'evidence': cited,
                          'proposal': item['proposal'], 'test': item['test'], 'class': item['class'], 'managed': item['managed'],
                          'status': status, 'verdict': verdict, 'reason': reason, 'updated_at': updated})
-    return {'schema_version': SCHEMA_VERSION, 'created_at': moment, 'commit': commit, 'completeness': done,
+    return {'schema_version': SCHEMA_VERSION, 'created_at': moment, 'commit': commit, 'mode': draft['mode'], 'base': draft['base'],
+            'full_base': draft['full_base'], 'delta': draft['delta'], 'escalation': draft['escalation'], 'completeness': done,
             'groups': groups, 'findings': findings, 'not_read': not_read}
 
 
@@ -207,7 +237,7 @@ def load(path):
     except (OSError, ValueError) as exc:
         raise Failure('review_report_unsupported', path=path) from exc
     if (not isinstance(data, dict) or data.get('schema_version') != SCHEMA_VERSION or not isinstance(data.get('findings'), list)
-            or not isinstance(data.get('groups'), list)):
+            or not isinstance(data.get('groups'), list) or data.get('mode') not in MODES):
         raise Failure('review_report_unsupported', path=path)
     return data
 
@@ -272,8 +302,10 @@ def show(root, name, status):
     path = path_of(root, name)
     data = load(path)
     findings = [with_stale(root, finding) for finding in data['findings'] if status is None or finding['status'] == status]
-    return {'report': path.name, 'created_at': data['created_at'], 'commit': data.get('commit'),
-            'completeness': data['completeness'], 'groups': data['groups'], 'findings': findings, 'not_read': data.get('not_read', [])}
+    return {'report': path.name, 'created_at': data['created_at'], 'commit': data.get('commit'), 'mode': data['mode'],
+            'base': data.get('base'), 'full_base': data.get('full_base'), 'delta': data.get('delta'),
+            'escalation': data.get('escalation', []), 'completeness': data['completeness'], 'groups': data['groups'],
+            'findings': findings, 'not_read': data.get('not_read', [])}
 
 
 def locate(root, name, identity):
@@ -330,12 +362,19 @@ def render(root, name, texts, language):
     words = texts.section('review_report', language)
     data = show(root, name, None)
     done = data['completeness']
-    lines = ['# ' + words['title'].format(report=data['report'], created=data['created_at']), '',
-             words['depth'].format(checked=done['checked'], total=done['total'],
-                                   unchecked=', '.join(done['unchecked']) or words['none']), '']
+    counts = dict(checked=done['checked'], total=done['total'], unchecked=', '.join(done['unchecked']) or words['none'])
+    if data['mode'] == 'delta':
+        depth = words['depth_delta'].format(base=data['base'], full_base=data['full_base'], **counts)
+    else:
+        depth = words['depth'].format(**counts)
+        if data['escalation']:
+            depth += ' ' + words['escalated'].format(reasons=', '.join(words['reasons'].get(code, code) for code in data['escalation']))
+    shown = [f for f in data['findings'] if f['status'] != 'refuted']
+    lines = ['# ' + words['title'].format(report=data['report'], created=data['created_at']), '', depth,
+             words['refuted_hidden'].format(count=len(data['findings']) - len(shown)), '']
     for group in data['groups']:
         lines += ['## ' + group['id'] + ' ' + group['title'], '']
-        for finding in (f for f in data['findings'] if f['group'] == group['id']):
+        for finding in (f for f in shown if f['group'] == group['id']):
             places = ', '.join('`%s:%d`' % (place['path'], place['line']) for place in finding['evidence']) or words['none']
             lines += ['### %s %s' % (finding['id'], finding['title']),
                       '- ' + ' | '.join([words['status'][finding['status']], words['class'][finding['class']], finding['size'],

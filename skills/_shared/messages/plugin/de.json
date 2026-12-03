@@ -83,6 +83,10 @@
       "cause": "der gespeicherte Bericht {path} ein Format hat, das diese Version nicht liest",
       "fix": "Bitte verschiebe die Datei oder prüfe neu; sie wird weder gelesen noch geändert"
     },
+    "review_delta_target_invalid": {
+      "cause": "{path} kein Ordner ist",
+      "fix": "Bitte nenne den Ordner des Repositories, das geprüft werden soll"
+    },
     "review_write_failed": {
       "cause": "der Bericht nicht nach {path} geschrieben werden konnte",
       "fix": "Bitte prüfe die Zugriffsrechte und den freien Platz des Ordners"
@@ -596,6 +600,20 @@
   "review_report": {
     "title": "Review-Bericht {report} ({created})",
     "depth": "{checked} von {total} bestätigten Anforderungen geprüft; nicht geprüft: {unchecked}",
+    "depth_delta": "Prüfung der Änderungen seit {base} (die letzte vollständige Prüfung war bei {full_base}): {checked} von {total} Anforderungen der Änderungen geprüft; nicht geprüft: {unchecked}. Das ist keine vollständige Prüfung.",
+    "escalated": "Das ganze Repository wurde geprüft, weil: {reasons}.",
+    "refuted_hidden": "Nicht gezeigte widerlegte Befunde: {count}.",
+    "reasons": {
+      "full_requested": "eine vollständige Prüfung gewünscht war",
+      "no_git": "es für den Ordner keine Git-Auskunft gibt",
+      "no_report": "es noch keinen gespeicherten Bericht gibt",
+      "base_missing": "der neueste Bericht keinen Basisstand nennt",
+      "base_unreachable": "der Basisstand des neuesten Berichts in diesem Repository nicht vorhanden ist",
+      "standards_changed": "sich ein Standard geändert hat",
+      "agents_changed": "sich die Regeln für den Agenten geändert haben",
+      "managed_changed": "sich eine synchronisierte Datei geändert hat",
+      "review_rules_changed": "sich die Regeln des Reviews geändert haben"
+    },
     "none": "keine",
     "status": {
       "open": "offen",

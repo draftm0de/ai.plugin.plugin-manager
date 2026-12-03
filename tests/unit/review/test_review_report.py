@@ -9,11 +9,14 @@ from tests.support import bound  # noqa: F401  (puts the shared scripts on the p
 import review_report as rr
 from messages_base import Failure, Texts
 
+ROOT = Path(__file__).resolve().parents[3]
+
 
 def draft(**changes):
     finding = {'id': '1.1', 'group': 'G1', 'size': 'S', 'requirements': ['R9'], 'title': 'A title', 'expected': 'E', 'observed': 'O',
                'evidence': [{'path': 'docs/a.md', 'line': 3}], 'proposal': 'P', 'test': 'T', 'class': 'clear', 'managed': False}
-    report = {'commit': None, 'completeness': {'checked': 1, 'total': 2, 'unchecked': ['R2']},
+    report = {'commit': None, 'mode': 'full', 'base': None, 'full_base': None, 'delta': None, 'escalation': ['no_report'],
+              'completeness': {'checked': 1, 'total': 2, 'unchecked': ['R2']},
               'groups': [{'id': 'G1', 'title': 'First'}], 'findings': [finding], 'not_read': ['x.py']}
     report.update(changes)
     return report
@@ -48,7 +51,7 @@ class Base(unittest.TestCase):
 class DraftTests(Base):
     def test_a_valid_draft_becomes_a_report_with_hashes_of_the_cited_files(self):
         report = rr.check_draft(draft(), self.root)
-        self.assertEqual((1, 'open', None, ''), (report['schema_version'], report['findings'][0]['status'],
+        self.assertEqual((2, 'open', None, ''), (report['schema_version'], report['findings'][0]['status'],
                                                  report['findings'][0]['verdict'], report['findings'][0]['reason']))
         self.assertEqual(rr.sha256(b'one\ntwo\nthree\n'), report['findings'][0]['evidence'][0]['sha256'])
 
@@ -159,7 +162,7 @@ class ReadingTests(Base):
         name = self.saved()
         path = self.root / rr.FOLDER / name
         data = json.loads(path.read_text())
-        data['schema_version'] = 2
+        data['schema_version'] = 1
         path.write_text(json.dumps(data))
         self.assertEqual('review_report_unsupported', self.code(rr.show, self.root, name, None))
 
@@ -169,14 +172,17 @@ class ReadingTests(Base):
         words = {'title': 'T {report} {created}', 'depth': 'D {checked}/{total} {unchecked}', 'none': 'NONE',
                  'status': {s: 'st-' + s for s in rr.STATUSES}, 'class': {'clear': 'c-clear', 'open': 'c-open', 'test': 'c-test'},
                  'managed': 'MANAGED', 'stale': 'STALE', 'expected': 'EXP', 'observed': 'OBS', 'evidence': 'EVI',
-                 'proposal': 'PRO', 'test': 'TST', 'reason': 'WHY', 'not_read': 'NR'}
+                 'proposal': 'PRO', 'test': 'TST', 'reason': 'WHY', 'not_read': 'NR', 'depth_delta': 'DD {base} {full_base} {checked}/{total} {unchecked}',
+                 'escalated': 'ESC {reasons}', 'refuted_hidden': 'HIDDEN {count}', 'reasons': {'no_report': 'no report'}}
         (folder / 'plugin/en.json').write_text(json.dumps({'review_report': words}))
-        name = self.saved()
-        rr.set_status(self.root, name, '1.1', 'refuted', 'because')
+        gone = dict(draft()['findings'][0], id='1.2', title='Gone', verdict='refuted', reason='no')
+        name = self.saved(findings=[draft()['findings'][0], gone])
+        rr.set_status(self.root, name, '1.1', 'confirmed', 'because')
         text = rr.render(self.root, name, Texts(folder), 'en')
-        for part in ('D 1/2 R2', '## G1 First', '### 1.1 A title', '- st-refuted | c-clear | S | R9', 'EXP: E', 'EVI: `docs/a.md:3`', 'WHY: because', '## NR', '- x.py'):
+        for part in ('D 1/2 R2', 'ESC no report', 'HIDDEN 1', '## G1 First', '### 1.1 A title', '- st-confirmed | c-clear | S | R9', 'EXP: E', 'EVI: `docs/a.md:3`', 'WHY: because', '## NR', '- x.py'):
             self.assertIn(part, text)
-        self.assertNotIn('STALE', text)
+        for part in ('STALE', 'Gone', 'st-refuted'):
+            self.assertNotIn(part, text)
 
 
 class WriteTests(Base):
@@ -276,3 +282,58 @@ class AcrossReportsTests(Base):
         self.assertEqual(second, rr.set_status(self.root, None, '2.1', 'confirmed', '')['report'])
         self.assertEqual('review_finding_unknown', self.code(rr.set_status, self.root, None, '9.9', 'confirmed', ''))
         self.assertEqual(['2.1'], [f['id'] for f in rr.carried(self.root)['carried'] if f['status'] == 'confirmed' and f['report'] == second])
+
+
+def delta_draft(**changes):
+    mode = {'commit': 'a' * 40, 'mode': 'delta', 'base': 'a' * 40, 'full_base': 'b' * 40, 'escalation': [],
+            'delta': {'files': ['docs/a.md'], 'requirements': ['R9'], 'standards_only': [], 'hashes': {'docs/a.md': 'c' * 64}}}
+    mode.update(changes)
+    return draft(**mode)
+
+
+class ModeTests(Base):
+    """R66: what a report covers is stored with it, and only the current format is read."""
+
+    def test_a_report_of_the_changes_is_stored_with_its_base_and_its_changed_set(self):
+        name = self.saved(**{k: v for k, v in delta_draft().items() if k in ('commit', 'mode', 'base', 'full_base', 'delta', 'escalation')})
+        shown = rr.show(self.root, name, None)
+        self.assertEqual(('delta', 'a' * 40, 'b' * 40, ['docs/a.md'], []), (shown['mode'], shown['base'], shown['full_base'],
+                                                                        shown['delta']['files'], shown['escalation']))
+        self.assertEqual({'docs/a.md': 'c' * 64}, shown['delta']['hashes'])
+
+    def test_a_full_report_has_no_base_no_delta_and_is_its_own_full_base(self):
+        ok = self.saved(commit='d' * 40, full_base='d' * 40)
+        self.assertEqual(('full', None, 'd' * 40, None), tuple(rr.show(self.root, ok, None)[k] for k in ('mode', 'base', 'full_base', 'delta')))
+        for changes in ({'base': 'a' * 40}, {'delta': delta_draft()['delta']}, {'full_base': 'e' * 40}, {'full_base': None}, {'escalation': 'no_report'}, {'escalation': ['']}):
+            self.assertEqual('review_report_incomplete', self.code(rr.check_draft, draft(**dict({'commit': 'd' * 40, 'full_base': 'd' * 40}, **changes)), self.root), changes)
+
+    def test_a_report_of_the_changes_needs_every_part_and_names_no_reason_for_a_full_check(self):
+        self.assertEqual('delta', rr.check_draft(delta_draft(), self.root)['mode'])
+        broken = [{'base': None}, {'full_base': None}, {'commit': None}, {'escalation': ['no_report']}, {'delta': None}, {'mode': 'other'},
+                  {'delta': dict(delta_draft()['delta'], files='docs/a.md')}, {'delta': {k: v for k, v in delta_draft()['delta'].items() if k != 'hashes'}},
+                  {'delta': dict(delta_draft()['delta'], hashes={'docs/a.md': 'xyz'})}, {'delta': dict(delta_draft()['delta'], extra=[])}]
+        for changes in broken:
+            self.assertEqual('review_report_incomplete', self.code(rr.check_draft, delta_draft(**changes), self.root), changes)
+
+    def test_a_report_of_the_format_before_is_refused_with_its_path_and_never_changed_or_overwritten(self):
+        folder = self.root / rr.FOLDER
+        folder.mkdir(parents=True)
+        old = folder / '20260101T000000Z.json'
+        old.write_text(json.dumps({'schema_version': 1, 'findings': [], 'groups': [], 'commit': None}))
+        before = old.read_bytes()
+        for call in (lambda: rr.save(self.root, draft()), lambda: rr.show(self.root, None, None), lambda: rr.carried(self.root), lambda: rr.refuted(self.root)):
+            with self.assertRaises(Failure) as caught:
+                call()
+            self.assertEqual(('review_report_unsupported', str(old)), (caught.exception.code, str(caught.exception.facts['path'])))
+        self.assertEqual(before, old.read_bytes())
+        self.assertEqual([old.name], sorted(os.listdir(folder)))
+
+    def test_render_words_a_check_of_the_changes_and_a_forced_full_check_and_never_says_complete(self):
+        texts = Texts(ROOT / 'skills/_shared/messages')
+        name = self.saved(**{k: v for k, v in delta_draft().items() if k in ('commit', 'mode', 'base', 'full_base', 'delta', 'escalation')})
+        view = rr.render(self.root, name, texts, 'en')
+        self.assertIn('Check of the changes since ' + 'a' * 40 + ' (the last full check was at ' + 'b' * 40 + ')', view)
+        self.assertIn('This is not a complete review.', view)
+        full = self.saved(commit='d' * 40, full_base='d' * 40, escalation=['standards_changed', 'full_requested'])
+        german = rr.render(self.root, full, texts, 'de')
+        self.assertIn('Das ganze Repository wurde geprüft, weil: sich ein Standard geändert hat, eine vollständige Prüfung gewünscht war.', german)

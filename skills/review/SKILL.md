@@ -24,11 +24,12 @@ Finds contradictions between target, code and texts, then resolves them with the
 ### Comparison (writes nothing)
 
 0. Ask `review_cost` once, with the wording of `python3 -B "../setup/scripts/setup_state.py" questions --target "<folder>"` unchanged. A yes allows one helper agent per group for the independent check; any other answer, or a host without agents, means checking one after another.
-1. Run each structural check with `--source TARGET`: `../_shared/scripts/verify/structure.py`, `../_shared/scripts/standards_check.py`, `../_shared/scripts/verify/docs.py` and for a plugin also `../_shared/scripts/verify/conventions.py` and `../_shared/scripts/verify/hashes.py`.
-2. Run `../_shared/scripts/verify/scope.py --source TARGET`. Its `inventory` names every public text, page, source and test and, as `other`, every further public file (message texts, templates, manifests, root configuration); the pointers of `SCOPE.md` are not the limit.
-3. A helper that exits 1 with findings has reported a result, not failed. Put an output too large to read at once into a file outside TARGET (the host's temp folder) and read it in parts.
-4. Compare and report as `scope-review.md` says, with its depth and parts ("Depth and parts"), but hold the report back until step 5: a partial run states how many requirements it checked and never reports "no findings" alone. With no group named it works through all groups one after another, writes nothing and reports once at the end.
-5. Check every finding independently as `scope-review.md` ("Independent check") says, in every case before anything is shown: read all earlier reports first (`python3 -B "../_shared/scripts/review_report.py" refuted --target "<folder>"` and `carried`, both empty when nothing is stored; list a carried finding again under its number and title unchanged, give a new one a number that `used` does not name), then judge each finding from the cited places and the requirement or standard alone, never from the title, observation, proposal or conclusion. One helper agent per group only after the yes to `review_cost`; otherwise in sequence with the same independence. Report only confirmed and unclear findings and give the number of refuted ones in the header.
+1. Run `python3 -B "../_shared/scripts/review_delta.py" delta --target "<folder>"` as `scope-review.md` ("The changes or everything") says: with `--full` only when the person asked in words to check everything. Its answer says whether to compare only the changes or everything, and why; the set it names is taken unchanged.
+2. Run each structural check with `--source TARGET`: `../_shared/scripts/verify/structure.py`, `../_shared/scripts/standards_check.py`, `../_shared/scripts/verify/docs.py` and for a plugin also `../_shared/scripts/verify/conventions.py` and `../_shared/scripts/verify/hashes.py`.
+3. Run `../_shared/scripts/verify/scope.py --source TARGET`. Its `inventory` names every public text, page, source and test and, as `other`, every further public file (message texts, templates, manifests, root configuration); the pointers of `SCOPE.md` are not the limit.
+4. A helper that exits 1 with findings has reported a result, not failed. Put an output too large to read at once into a file outside TARGET (the host's temp folder) and read it in parts.
+5. Compare and report as `scope-review.md` says, with its depth and parts ("Depth and parts"), but hold the report back until step 6: a partial run states how many requirements it checked and never reports "no findings" alone. With no group named it works through all groups one after another, writes nothing and reports once at the end.
+6. Check every finding independently as `scope-review.md` ("Independent check") says, in every case before anything is shown: read all earlier reports first (`python3 -B "../_shared/scripts/review_report.py" refuted --target "<folder>"` and `carried`, both empty when nothing is stored; list a carried finding again under its number and title unchanged, give a new one a number that `used` does not name), then judge each finding from the cited places and the requirement or standard alone, never from the title, observation, proposal or conclusion. One helper agent per group only after the yes to `review_cost`; otherwise in sequence with the same independence. Report only confirmed and unclear findings and give the number of refuted ones in the header.
 
 ### Resolution (writes after a yes or an answer)
 
@@ -44,7 +45,7 @@ Finds contradictions between target, code and texts, then resolves them with the
 - No code or test of the target is run. Tests run only on the person's separate yes; without a run, changed code is reported as not tested.
 - Never commit, push, publish or install.
 - The only write besides the approved changes is the stored report below `.project/review/` of TARGET, through `review_report.py`.
-- Never edit a managed file, and in this plugin's own repository never the managed sources below `skills/_shared/templates/*/sync/` either; name the change for the person to make.
+- Edit a managed file, and in this plugin's own repository the managed sources below `skills/_shared/templates/*/sync/`, only on the person's explicit development order for it; otherwise name the change for the person to make.
 - A review is no product acceptance.
 
 ## Messages
