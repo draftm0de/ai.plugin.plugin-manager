@@ -34,6 +34,13 @@ class SyncFileTests(unittest.TestCase):
         (self.box.sync_dir / 'alpha.md').unlink()
         self.blocked('alpha.md', 'missing')
 
+    def test_a_manager_copy_with_a_missing_template_file_ends_in_template_base(self):  # R44
+        (self.box.sync_dir / 'tools/deep/gamma.sh').unlink()
+        before = tree(self.p)
+        code, data, _ = self.box.call('status')
+        self.assertEqual((1, 'template_base'), (code, data['conflicts'][0].get('code')))
+        self.assertEqual(before, tree(self.p))
+
     def test_unlisted_file_in_sync_folder_is_a_conflict(self):
         (self.box.sync_dir / 'extra.md').write_text('not listed')
         self.blocked('extra.md', 'Unlisted')

@@ -2,6 +2,7 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -266,17 +267,22 @@ class DocumentationTests(unittest.TestCase):
     def test_the_concepts_page_is_the_same_text_for_both_kinds_and_only_the_navigation_differs(self):  # R36
         plugin = self.installation_repo()
         market = self.marketplace_repo()
-        for repo in (plugin, market):
-            doc.scaffold(repo, repo, languages=['en'])
+        for language in ('en', 'de'):
+            for repo in (plugin, market):
+                doc.scaffold(repo, repo, languages=[language])
 
-        def body(repo):
-            lines = (repo / 'docs/en/concepts.md').read_text().splitlines()
-            return [line for line in lines if not line.startswith('[Home]')], next(line for line in lines if line.startswith('[Home]'))
-        (plugin_body, plugin_nav), (market_body, market_nav) = body(plugin), body(market)
-        self.assertEqual(plugin_body, market_body)
-        for link in ('skills.md', 'files.md'):
-            self.assertIn('(' + link + ')', plugin_nav)
-            self.assertNotIn('(' + link + ')', market_nav)
+            def body(repo):
+                lines = (repo / 'docs' / language / 'concepts.md').read_text().splitlines()
+                navigation = [line for line in lines if line.startswith(('[Home]', '[Start'))]
+                return [line for line in lines if line not in navigation], navigation[0]
+            with self.subTest(language=language):
+                (plugin_body, plugin_nav), (market_body, market_nav) = body(plugin), body(market)
+                self.assertEqual(plugin_body, market_body)
+                for link in ('skills.md', 'files.md'):
+                    self.assertIn('(' + link + ')', plugin_nav)
+                    self.assertNotIn('(' + link + ')', market_nav)
+            for repo in (plugin, market):  # the next language starts from a fresh layout
+                shutil.rmtree(repo / 'docs')
 
     def test_the_development_page_is_one_text_per_kind_and_linked_from_every_page(self):  # R42
         for kind, make in (('plugin', self.installation_repo), ('marketplace', self.marketplace_repo)):
@@ -302,6 +308,45 @@ class DocumentationTests(unittest.TestCase):
                     with self.subTest(kind=kind, language=language, page=page.name):
                         navigation = next(line for line in page.read_text().splitlines() if line.startswith('[Home]') or line.startswith('[Start'))
                         self.assertEqual(linked, '(files.md)' in navigation)
+
+    def test_the_shared_files_page_is_linked_from_the_readmes_and_every_subpage_of_a_plugin_only(self):  # R46
+        for kind, make, linked in (('plugin', self.installation_repo, True), ('marketplace', self.marketplace_repo, False)):
+            repo = make()
+            doc.scaffold(repo, repo, languages=['en', 'de'])
+            pages = sorted([*repo.glob('README*.md'), *(repo / 'docs').rglob('*.md')])
+            self.assertIn('README.md', [page.name for page in pages])
+            self.assertIn('one.md' if kind == 'plugin' else 'concepts.md', [page.name for page in pages])
+            for page in pages:
+                if page.name == 'files.md':
+                    continue
+                with self.subTest(kind=kind, page=str(page.relative_to(repo))):
+                    self.assertEqual(linked, 'files.md' in page.read_text())
+
+    def written_plugin(self):
+        """A plugin with one skill and a completely written English documentation."""
+        repo = self.installation_repo()
+        doc.scaffold(repo, repo, languages=['en'])
+        for path in [repo / 'README.md', *(repo / 'docs').rglob('*.md')]:
+            path.write_text(re.sub(r'\{\{[^}]+\}\}', 'Verified fictional example.', path.read_text()))
+        return repo
+
+    def test_the_skills_page_must_list_every_skill_with_its_link_and_the_subpages_must_match(self):  # R37
+        repo = self.written_plugin()
+        skills = repo / 'docs/en/skills.md'
+        original = skills.read_text()
+        skills.write_text(original.replace('### one', ''))  # the skill is missing from the page
+        self.assertIn('docs/en/skills.md: the headings must be exactly those of the generated page', '\n'.join(doc.validate(repo)))
+        skills.write_text(original.replace('](skills/one.md)', ']()'))  # the entry has no link to its page
+        self.assertIn('docs/en/skills.md: one is not linked to its page skills/one.md', doc.validate(repo))
+        skills.write_text(original)
+        subpage = repo / 'docs/en/skills/one.md'
+        subpage.write_text(subpage.read_text() + '\n## Invented section\n\nText.\n')
+        self.assertIn('docs/en/skills/one.md: level-two headings must match outline order', doc.validate(repo))
+
+    def test_a_skill_subpage_without_a_skill_of_the_plugin_is_reported(self):  # R37
+        repo = self.written_plugin()
+        (repo / 'docs/en/skills/ghost.md').write_text('# Ghost\n')
+        self.assertIn('docs/en/skills/ghost.md: no skill of the plugin has this name', doc.validate(repo))
 
     def other_repo(self, kind):
         """A second repository of the kind with different names."""

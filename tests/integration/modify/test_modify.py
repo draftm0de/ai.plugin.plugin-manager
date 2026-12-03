@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 
 from tests.support.bound import Bound
 from tests.support.workflow_fixture import WorkflowFixture, flow, ROOT
@@ -94,6 +95,27 @@ class PluginModifyTests(ModifyBase):
         before = snapshot(self.plugin, self.market)
         result = self.modify.modify(self.plugin, description='Fictional acceptance capability', display_name='Fictional Plugin')
         self.assertEqual(([], False), (result['changed'], result['catalog_entry_remains']))
+        self.assertEqual(before, snapshot(self.plugin, self.market))
+
+    def test_a_dry_run_with_unchanged_values_asks_for_nothing_and_writes_nothing(self):  # R24
+        before = snapshot(self.plugin, self.market)
+        result = self.modify.modify(self.plugin, description='Fictional acceptance capability', dry_run=True)
+        self.assertEqual(([], []), (result['changed'], result['would_change']))
+        self.assertIsNone(result['write_request'])
+        self.assertEqual(before, snapshot(self.plugin, self.market))
+
+    def test_a_failing_second_write_of_a_rename_leaves_both_repositories_unchanged(self):  # R24
+        before = snapshot(self.plugin, self.market)
+        real, calls = os.replace, {'n': 0}
+
+        def failing(source, destination):
+            calls['n'] += 1
+            if calls['n'] == 2:
+                raise OSError('forced failure')
+            return real(source, destination)
+        with patch.object(flow.os, 'replace', side_effect=failing), self.assertRaises(OSError):
+            self.modify.modify(self.plugin, name='renamed-plugin')
+        self.assertGreaterEqual(calls['n'], 2)
         self.assertEqual(before, snapshot(self.plugin, self.market))
 
     def test_unavailable_marketplace_reports_the_remaining_catalog_entry_and_leaves_it_alone(self):

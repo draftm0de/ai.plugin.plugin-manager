@@ -138,6 +138,14 @@ class CopyAndIdempotenceTests(SyncBase):
         for name, data in extras.items():
             self.assertEqual(data, (self.p / name).read_bytes())
 
+    def test_a_foreign_workflow_file_stays_byte_identical_and_is_not_locked(self):  # R44
+        workflow = self.p / '.github/workflows/validate.yml'
+        workflow.parent.mkdir(parents=True)
+        workflow.write_bytes(b'name: my own validation\n')
+        self.setup_all()
+        self.assertEqual(b'name: my own validation\n', workflow.read_bytes())
+        self.assertNotIn('.github/workflows/validate.yml', self.lock()['files'])
+
     def test_unmanaged_file_is_not_touched_or_locked(self):
         (self.p / 'CUSTOM.AGENTS.md').write_text('mine')  # the plugin's own instructions (R28): never managed
         self.setup_all()

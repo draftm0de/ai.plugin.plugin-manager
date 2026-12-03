@@ -291,6 +291,11 @@ class ConflictTests(Base):
             (self.p / 'plugin.json').write_text('{"name": "demo-plugin"}')
         code, data, _ = self.box.call('setup', target=self.box.manager)
         self.assertEqual(1, code)
+        code, data, _ = self.box.call('status', target=self.box.manager)  # R61: the rejection names its message code
+        self.assertEqual((1, 'conflict', ['manager_target']), (code, data['state'], [c['code'] for c in data['conflicts']]))
+        code, out, err = self.box.fails('setup', '--language', 'de', '--message-language', 'de', target=self.box.manager)
+        self.assertEqual((1, ''), (code, out))
+        self.assertIn('die Installation des laufenden Plugin Managers ist', err)
         empty = self.box.base / 'empty'; empty.mkdir()
         self.assertEqual(0, self.box.call('status', target=empty)[0])  # unconfigured but initializable, see test_fresh
         self.assertEqual(1, self.box.call('status', target=self.box.base / 'nope')[0])

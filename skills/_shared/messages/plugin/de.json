@@ -384,7 +384,7 @@
       "choices": []
     },
     "documentation_languages": {
-      "question": "Welche Doku-Sprachen?",
+      "question": "Welche Dokumentationssprachen?",
       "choices": [
         "Deutsch und Englisch (Standard Deutsch)",
         "Deutsch und Englisch (Standard Englisch)",

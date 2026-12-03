@@ -153,6 +153,28 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
         self.assertTrue(verify.verify(destination)['valid'])
         self.assertEqual('https://github.com/example/cloned.git',subprocess.check_output(['git','-C',str(destination),'remote','get-url','origin'],text=True).strip())
 
+    def test_a_license_file_of_the_cloned_remote_conflicts_before_any_write(self):
+        remote=self.root/'licensed.git'
+        seed=self.root/'seed'
+        subprocess.run(['git','init','--bare','-q',str(remote)],check=True)
+        subprocess.run(['git','init','-q',str(seed)],check=True)
+        (seed/'LICENSE').write_text('Fictional license text\n')
+        git=['git','-C',str(seed),'-c','user.name=Fixture','-c','user.email=fixture@example.invalid']
+        subprocess.run(git+['add','LICENSE'],check=True)
+        subprocess.run(git+['commit','-q','-m','license'],check=True)
+        subprocess.run(['git','-C',str(seed),'push','-q',str(remote),'HEAD:refs/heads/main'],check=True)
+        subprocess.run(['git','-C',str(remote),'symbolic-ref','HEAD','refs/heads/main'],check=True)
+        destination=self.root/'licensed'
+        market_before={p.name:p.read_bytes() for p in self.market.iterdir() if p.is_file()}
+        env={'GIT_CONFIG_COUNT':'2','GIT_CONFIG_KEY_0':'url.'+remote.as_uri()+'.insteadOf',
+             'GIT_CONFIG_VALUE_0':'https://github.com/example/licensed.git',
+             'GIT_CONFIG_KEY_1':'protocol.file.allow','GIT_CONFIG_VALUE_1':'always'}
+        with patch.dict(os.environ,env):
+            with self.assertRaises(Exception) as caught:
+                flow.create_plugin(destination,self.market,skeleton=True,name='licensed',display_name='Fictional',description='Fixture',repository='https://github.com/example/licensed',author='Fixture',languages=['en'], license='deferred')
+        self.assertEqual('license_conflict',caught.exception.code)
+        self.assertFalse((destination/'plugin.json').exists())
+        self.assertEqual(market_before,{p.name:p.read_bytes() for p in self.market.iterdir() if p.is_file()})
 
     def test_create_preserves_symlinks_and_missing_facts_fail(self):
         (self.plugin/'scripts').symlink_to(self.source,target_is_directory=True)

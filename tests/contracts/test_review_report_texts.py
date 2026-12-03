@@ -42,6 +42,11 @@ class ReviewReportTexts(unittest.TestCase):
         self.assertIn('is never reused, not even in a later report', ' '.join(REFERENCE.split()))
         self.assertIn('a decided, fixed or refuted one is never lowered', ' '.join(REFERENCE.split()))
 
+    def test_a_partial_run_and_the_closing_order_are_worded_in_the_reference(self):  # R62
+        flat = ' '.join(REFERENCE.split())
+        for needle in ('no findings among the checked parts', 'End with a suggested order'):
+            self.assertIn(needle, flat, needle)
+
     def test_no_text_says_that_no_report_is_stored_any_more(self):
         self.assertNotIn('No state of earlier reviews is stored', REFERENCE)
         self.assertNotIn('no state of earlier reviews is stored', (ROOT / 'SCOPE.md').read_text())

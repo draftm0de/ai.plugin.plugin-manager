@@ -105,12 +105,12 @@ Fehlt eine Angabe, zum Beispiel die Adresse des Marketplace, steht auf der Seite
 
 ## Ablauf
 
-1. Prüft, ob das Repository eingerichtet ist, und klärt beim ersten Mal die Doku-Sprachen.
+1. Prüft, ob das Repository eingerichtet ist, und klärt beim ersten Mal die Dokumentationssprachen.
 2. Schreibt die automatisch erstellten Seiten neu und legt fehlende Seiten an.
 3. Prüft Struktur und Links.
 4. Berichtet kurz, was geschrieben wurde und was noch offen ist. Texte schreibt es nicht.
 
-Gefragt wirst du nur, wenn die Einrichtung fehlt („Soll ich /plugin-manager:setup (in Codex: $plugin-manager:setup) jetzt ausführen?“) oder beim ersten Mal nach den Doku-Sprachen („Welche Doku-Sprachen?“).
+Gefragt wirst du nur, wenn die Einrichtung fehlt („Soll ich /plugin-manager:setup (in Codex: $plugin-manager:setup) jetzt ausführen?“) oder beim ersten Mal nach den Dokumentationssprachen („Welche Dokumentationssprachen?“).
 
 ## Beispiel
 

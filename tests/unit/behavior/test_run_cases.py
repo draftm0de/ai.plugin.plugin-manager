@@ -1,11 +1,14 @@
 """R31: the managed model-case runner of every plugin grades deterministically and never needs a model for its own tests."""
+import contextlib
 import importlib.util
+import io
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[3]
 RUNNER = ROOT / 'skills/_shared/templates/plugin/sync/tests/behavior/run_cases.py'
@@ -62,6 +65,71 @@ class GradingTests(unittest.TestCase):
             result = subprocess.run([sys.executable, '-B', str(copy), '--list'], capture_output=True, text=True)
             self.assertEqual(('x', 0), (result.stdout.strip(), result.returncode))
             self.assertEqual(2, subprocess.run([sys.executable, '-B', str(copy)], capture_output=True, text=True).returncode)  # --cli required
+
+
+def envelope(report, **extra):
+    return json.dumps(dict({'structured_output': report}, **extra))
+
+
+GOOD = answer('This is the message text, not changed.')
+
+
+class RunCaseTests(unittest.TestCase):
+    """run_case and main with the one model call patched: no model, no process."""
+
+    def run_case(self, cli, done):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'skills/a').mkdir(parents=True)
+            (root / 'skills/a/SKILL.md').write_text('SKILL BODY')
+            with mock.patch.object(runner, 'ROOT', root), mock.patch.object(runner.model_call, 'ask', return_value=done) as ask:
+                original = runner.build_prompt
+                with mock.patch.object(runner, 'build_prompt', lambda case, root_=root: original(case, root_)):
+                    result = runner.run_case(cli, CASE, root / 'out', 5)
+            self.assertEqual(1, ask.call_count)
+            self.assertEqual(cli, ask.call_args.args[0])
+            self.assertTrue((root / 'out/result.json').is_file())
+            return result
+
+    def test_claude_passes_with_a_good_structured_answer(self):
+        result = self.run_case('claude', {'code': 0, 'stdout': envelope(GOOD), 'stderr': '', 'response': ''})
+        self.assertEqual((True, []), (result['passed'], result['errors']))
+
+    def test_codex_passes_with_a_good_last_message(self):
+        result = self.run_case('codex', {'code': 0, 'stdout': '', 'stderr': '', 'response': json.dumps(GOOD)})
+        self.assertEqual((True, []), (result['passed'], result['errors']))
+
+    def test_a_malformed_answer_fails_with_a_reason_for_both_clis(self):
+        for cli, done in (('claude', {'code': 0, 'stdout': 'not json', 'stderr': '', 'response': ''}),
+                          ('codex', {'code': 0, 'stdout': '', 'stderr': '', 'response': '{broken'})):
+            with self.subTest(cli=cli):
+                result = self.run_case(cli, done)
+                self.assertFalse(result['passed'])
+                self.assertIn('Invalid or missing model answer', ' '.join(result['errors']))
+
+    def test_a_nonzero_exit_fails_even_with_a_good_answer(self):
+        for cli, done in (('claude', {'code': 3, 'stdout': envelope(GOOD), 'stderr': '', 'response': ''}),
+                          ('codex', {'code': 3, 'stdout': '', 'stderr': '', 'response': json.dumps(GOOD)})):
+            with self.subTest(cli=cli):
+                result = self.run_case(cli, done)
+                self.assertFalse(result['passed'])
+                self.assertIn('CLI exit code 3', result['errors'])
+
+    def test_a_claude_error_flag_fails(self):
+        result = self.run_case('claude', {'code': 0, 'stdout': envelope(GOOD, is_error=True), 'stderr': '', 'response': ''})
+        self.assertIn('Claude reported an error', result['errors'])
+
+    def test_main_without_a_cases_file_reports_not_run_and_never_asks_a_model(self):
+        with tempfile.TemporaryDirectory() as directory:
+            missing = Path(directory) / 'cases.json'
+            for cli in ('claude', 'codex'):
+                with self.subTest(cli=cli):
+                    out = io.StringIO()
+                    with mock.patch.object(runner, 'CASES', missing), mock.patch.object(runner.model_call, 'ask') as ask, \
+                            contextlib.redirect_stdout(out):
+                        code = runner.main(['--cli', cli])
+                    self.assertEqual((0, True), (code, 'NOT RUN' in out.getvalue()))
+                    ask.assert_not_called()
 
 
 if __name__ == '__main__':

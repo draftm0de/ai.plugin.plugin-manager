@@ -633,6 +633,8 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
         url = repository_url(repository)
         root.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(['git', '-c', 'core.hooksPath=/dev/null', '-c', 'init.templateDir=', 'clone', '--', url + '.git', str(root)], check=True)
+        # A license file that came with the clone counts like one in an existing folder: decide again before any write.
+        license_decision = license_plan(root, license, license_file, copyright_year, copyright_holder, ctx=ctx)
     origin = git_repository(root, repository)
     if (root/'plugin.json').exists() or (root/'marketplace.json').exists():
         raise failure('product_exists', detail='Product already exists; an existing plugin is not created again (associate changes its marketplace)', path=root)

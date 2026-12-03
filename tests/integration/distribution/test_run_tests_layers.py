@@ -45,6 +45,22 @@ class PluginRunnerLayers(unittest.TestCase):
         self.assertEqual(['NOT RUN: no tests configured for ' + layer for layer in ('unit', 'integration', 'contracts')], result.stdout.splitlines())
         self.assertEqual(1, self.run_tests('--group', 'unknown').returncode)
 
+    def test_a_default_run_never_executes_the_native_layer(self):  # R57
+        self.add('unit')
+        native = self.root / 'tests/native'
+        native.mkdir()
+        (native / '__init__.py').touch()
+        marker = self.root / 'native-ran.txt'
+        (native / 'test_marker.py').write_text(
+            'from pathlib import Path\nimport unittest\nclass Marker(unittest.TestCase):\n    def test_marker(self):\n'
+            '        Path(%r).write_text("ran")\n' % str(marker))
+        for arguments in ((), ('--kind', 'deterministic')):
+            with self.subTest(arguments=arguments):
+                result = self.run_tests(*arguments)
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertFalse(marker.exists())
+                self.assertIn('Ran 1 test', result.stderr)
+
     def test_the_managed_copies_of_the_runner_are_identical(self):
         self.assertEqual(RUNNER.read_bytes(), (ROOT / 'scripts/run_tests.py').read_bytes())
         self.assertEqual(RUNNER.read_bytes(), (ROOT / 'skills/_shared/templates/marketplace/sync/scripts/run_tests.py').read_bytes())

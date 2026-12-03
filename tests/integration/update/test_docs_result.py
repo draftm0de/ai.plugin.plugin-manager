@@ -48,6 +48,10 @@ class DocsResult(unittest.TestCase):
                 text = ''.join(part.value if isinstance(part, ast.Constant) else '3' for part in node.values)
                 if text.startswith('3: ') or (text.startswith('docs/') and ': ' in text):
                     samples.append(text)
+            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == 'append'
+                    and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)):
+                samples.append(node.args[0].value)  # a plain warning without placeholders
+        self.assertIn('assets/icon.png is missing (the single icon of the plugin)', samples)
         self.assertGreater(len(samples), 20)
         for sample in samples:
             with self.subTest(sample=sample):
