@@ -95,7 +95,7 @@ def prepare(root, target):
 
 def install_local(target, dry_run=False, root=ROOT):
     if target not in ('claude', 'codex'):
-        raise ValueError('Local development supports claude or codex')
+        raise Failure('ARGS_INVALID')
     root = Path(root).resolve()
     marketplace, catalog_key, catalog, snapshots = prepare(root, target)
     output = root/'dist/local-development'

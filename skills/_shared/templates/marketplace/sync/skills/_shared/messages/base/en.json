@@ -232,6 +232,11 @@
     "DOCS_SETTINGS_POINTER": {
       "cause": "{path} points to {pointer}, which is missing or outside the repository",
       "fix": "Please correct or remove that pointer"
+    },
+    "PLUGIN_README_LINK_MISSING": {
+      "cause": "the entry for the plugin {name} in {path} has no repository address, so no link to its README can be made",
+      "fix": "Please add the GitHub address of the plugin as repository to that entry",
+      "after": "Then run the command again."
     }
   }
 }

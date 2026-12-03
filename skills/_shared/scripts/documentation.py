@@ -14,7 +14,7 @@ import messages_base  # noqa: E402
 from messages_base import LANGUAGES  # noqa: E402
 from runtime_context import resolve  # noqa: E402
 from verify.docs import (FORMER_PAGES, KINDS, SECTION_LABELS, anchors, check_policy, kind_of,  # noqa: E402,F401
-                        language_policy, outline, page_layout, read_manifest, repository_address, safe_target, slug, strict_json, validate)
+                        language_policy, outline, page_layout, read_manifest, readme_link, repository_address, safe_target, slug, strict_json, validate)
 
 
 def failure(code, **facts):
@@ -42,13 +42,11 @@ def skills_info(skills):
 
 def plugins_info(root):
     """[(name, description, link)] of the plugins a marketplace lists."""
-    data = strict_json((Path(root) / 'marketplace.json').read_text(encoding='utf-8'), str(Path(root) / 'marketplace.json'))
+    path = Path(root) / 'marketplace.json'
+    data = strict_json(path.read_text(encoding='utf-8'), str(path))
     result = []
     for entry in data.get('plugins', []):
-        link = entry.get('repository') or entry.get('homepage') or ''
-        if not link and isinstance(entry.get('source'), dict):
-            link = entry['source'].get('url', '')
-        result.append((entry.get('displayName') or entry.get('name', ''), entry.get('description', ''), link))
+        result.append((entry.get('displayName') or entry.get('name', ''), entry.get('description', ''), readme_link(entry, path)))
     return result
 
 
@@ -466,10 +464,11 @@ def run(source, output, title=None, languages=None, default_language=None, messa
     before = {path.relative_to(root).as_posix() for path in [*root.glob('*.md'), *(root / 'docs').rglob('*.md')]}
     result = scaffold(source, output, title, languages, default_language, message_language, ctx=ctx)
     pages = [name for name in result['created'] if name.endswith('.md')]
-    warnings = validate(root)
+    language = operator_language(root, message_language)
+    warnings = validate(root, language)
     facts = result['missing_facts'] if kind_of(root) == 'plugin' else [fact for fact in result['missing_facts'] if fact != 'id']
     message = result_message(root, [name for name in pages if name not in before], [name for name in pages if name in before],
-                             warnings, facts, operator_language(root, message_language), ctx=ctx)
+                             warnings, facts, language, ctx=ctx)
     return dict(result, warnings=warnings, result_message=message)
 
 
@@ -491,9 +490,10 @@ def operate(args, language, out, *, ctx):
         result = run(args.source, args.output, args.title, args.languages, args.default_language, language, ctx=ctx)
         out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
         return 0
-    errors = validate(args.output)
+    language = operator_language(args.output, language)
+    errors = validate(args.output, language)
     out.write(json.dumps({'valid': not errors, 'errors': errors,
-                          'scope': ctx.texts.section('docs_notes', operator_language(args.output, language))['scope']}, ensure_ascii=False, indent=2) + '\n')
+                          'scope': ctx.texts.section('docs_notes', language)['scope']}, ensure_ascii=False, indent=2) + '\n')
     return int(bool(errors))
 
 

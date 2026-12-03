@@ -273,10 +273,10 @@ def template_files(kind, root, *, ctx):
 
 def marketplace_start_page(language, filename, title, plugins, *, ctx):
     """The start page a new marketplace receives, in the expected structure; its texts then belong to the person."""
-    from documentation import fill_listings
+    from documentation import fill_listings, readme_link
     text = (ctx.templates/'documentation/marketplace'/filename).read_text(encoding='utf-8')
     summary = ctx.texts.section('files', language)['marketplace_summary']
-    listed = [(entry.get('displayName') or entry['name'], entry.get('description', ''), entry.get('repository', '')) for entry in plugins]
+    listed = [(entry.get('displayName') or entry['name'], entry.get('description', ''), readme_link(entry, 'marketplace.json')) for entry in plugins]
     text = text.replace('{{TITLE}}', title).replace('{{SUMMARY}}', summary)
     return fill_listings(text, language, plugins=listed, ctx=ctx).rstrip('\n') + '\n'
 
@@ -588,6 +588,7 @@ def creation_checks(root, market, license_decision=None, message_language=None, 
     """Read actual output using trusted helpers, without executing target code."""
     from documentation import validate
     from verify import verify
+    language = state_helper(ctx).messages.language_for(root, message_language)
     checks = {}
     for label, target in (('plugin', root), ('marketplace', market)):
         try:
@@ -595,13 +596,12 @@ def creation_checks(root, market, license_decision=None, message_language=None, 
         except (ValueError, OSError, KeyError, TypeError) as exc:
             checks[label] = {'structure_valid': False, 'error': str(exc)}
     try:
-        errors = validate(root)
+        errors = validate(root, language)
     except (ValueError, OSError, KeyError, TypeError) as exc:
         errors = [str(exc)]
     checks['documentation'] = {'valid': not errors, 'errors': errors}
     checks['status'] = ('passed' if not errors and all(checks[k]['structure_valid']
                         for k in ('plugin', 'marketplace')) else 'needs_attention')
-    language = state_helper(ctx).messages.language_for(root, message_language)
     checks['licensing'] = ctx.texts.section('generator', language)['licensing_not_assessed']
     if license_decision is not None:
         from licensing import check

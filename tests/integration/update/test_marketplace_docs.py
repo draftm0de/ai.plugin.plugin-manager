@@ -1,6 +1,7 @@
 """R54: the documentation of a marketplace (fictional data)."""
 import json
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 import unittest
@@ -52,6 +53,39 @@ class MarketplaceDocs(unittest.TestCase):
         for language, name in (('de', 'README.md'), ('en', 'README.en.md')):
             (self.root / name).write_text(workflows.marketplace_start_page(language, name, 'Fictional', []))
         self.assertEqual([], [w for w in documentation.validate(self.root) if w.startswith('README') and 'lacks the entry' not in w])
+
+    def test_the_link_to_a_readme_comes_from_the_repository_field_alone_and_a_missing_one_is_a_coded_failure(self):  # R54, R37
+        entry = {'name': 'demo', 'repository': 'https://github.com/example/demo.git'}
+        self.assertEqual('https://github.com/example/demo', documentation.readme_link(entry, 'marketplace.json'))
+        for other in ({'name': 'demo', 'homepage': 'https://example.test/demo'}, {'name': 'demo', 'source': {'url': 'https://github.com/example/demo.git'}},
+                      {'name': 'demo', 'repository': ' '}, {'name': 'demo', 'repository': 5}):  # no fallback to another field
+            with self.assertRaises(ValueError) as caught:
+                documentation.readme_link(other, 'marketplace.json')
+            self.assertEqual(('PLUGIN_README_LINK_MISSING', 'demo', 'marketplace.json'),
+                             (caught.exception.code, caught.exception.facts['name'], caught.exception.facts['path']))
+
+    def test_creating_and_checking_use_the_same_link_and_a_missing_repository_stops_both(self):  # R54, R37
+        from tests.support.bound import workflows
+        entries = json.loads((self.root / 'marketplace.json').read_text())['plugins']
+        for language, name in (('de', 'README.md'), ('en', 'README.en.md')):
+            (self.root / name).write_text(workflows.marketplace_start_page(language, name, 'Fictional', entries))
+        self.assertEqual([], [w for w in documentation.validate(self.root) if 'needs a link' in w or 'lacks the entry' in w])
+        self.assertEqual('https://github.com/example/demo', documentation.plugins_info(self.root)[0][2])
+        data = json.loads((self.root / 'marketplace.json').read_text())
+        data['plugins'][0].pop('repository')
+        data['plugins'][0]['homepage'] = 'https://github.com/example/demo'
+        (self.root / 'marketplace.json').write_text(json.dumps(data))
+        with self.assertRaises(ValueError) as caught:
+            documentation.plugins_info(self.root)
+        self.assertEqual('PLUGIN_README_LINK_MISSING', caught.exception.code)
+        with self.assertRaises(ValueError) as caught:
+            workflows.marketplace_start_page('de', 'README.md', 'Fictional', data['plugins'])
+        self.assertEqual('PLUGIN_README_LINK_MISSING', caught.exception.code)
+        shutil.copytree(ROOT / 'skills/_shared/messages', self.root / 'skills/_shared/messages')  # the check words its findings from the texts of the checked repository
+        for language, marker in (('en', 'no repository address'), ('de', 'keine Repository-Adresse')):
+            found = ' '.join(documentation.validate(self.root, language))
+            self.assertIn(marker, found)
+            self.assertNotIn('PLUGIN_README_LINK_MISSING', found)
 
 
 if __name__ == '__main__':

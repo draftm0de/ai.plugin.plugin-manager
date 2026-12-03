@@ -34,13 +34,18 @@ FREE_TEXT_RAISE = re.compile(r"""raise\s+(?:ValueError|RuntimeError|OSError|Exce
 CAUGHT_HERE = '# caught here'
 
 
+CHECK_SCRIPTS = ('scripts', 'verify')  # consecutive path parts of a check script
+
+
 def free_text_raises(root, texts):
     """The raises of a free text in runtime code: a person reaches a failure only with a code (coding.md, Failures). A
     raise that the same script catches and turns into a coded failure says so with `# caught here` on its line. The
-    checks under verify/ report findings to developers and templates are files of other repositories; neither is looked at."""
+    check scripts under scripts/verify/ (also their copies in the templates) report findings to developers and are not looked at;
+    test code (a `tests` folder, also inside the templates) is no runtime code; the other shipped scripts, templates included, are."""
     found = []
     for path, text in texts.items():
-        if {'verify', 'templates'} & set(path.relative_to(root).parts):
+        parts = path.relative_to(root).parts
+        if CHECK_SCRIPTS in zip(parts, parts[1:]) or 'tests' in parts:
             continue
         for number, line in enumerate(text.splitlines(), 1):
             if FREE_TEXT_RAISE.search(line) and CAUGHT_HERE not in line:
@@ -124,7 +129,7 @@ def add_arguments(parser):
     parser.add_argument('--source', type=Path, default=Path.cwd(), help='Project repository root')
 
 
-def operate(args, out):
+def operate(args, language, out):
     result = outcome('conventions', args.source, conventions)
     out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     return not result['valid']

@@ -46,7 +46,16 @@ class ScopeEvidenceTests(unittest.TestCase):
                           'documentation': ['README.md', 'docs/en/skills.md'],
                           'sources': ['skills/example/scripts/run.py'],
                           'tests': ['tests/unit/test_run.py'],
-                          'other': ['AGENTS.md', 'Makefile', 'skills/_shared/messages/plugin/en.json']}, found)
+                          'other': ['.gitignore', 'AGENTS.md', 'Makefile', 'skills/_shared/messages/plugin/en.json']}, found)
+
+    def test_inventory_admits_only_the_closed_list_of_dot_entries(self):  # R60
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.repository(directory)
+            for name in ('.github/workflows/x.yml', '.gitattributes', '.idea/a.xml', '.claude/worktrees/w/f.md', '.project/review/r.json', 'skills/.hidden/x.md', 'docs/.gitignore'):
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text('fictional\n')
+            found = helper().inventory(root)
+        self.assertEqual(['.gitattributes', '.github/workflows/x.yml', '.gitignore', 'AGENTS.md', 'Makefile', 'skills/_shared/messages/plugin/en.json'], found['other'])
 
     def test_without_git_there_is_no_inventory_and_nothing_is_written(self):
         with tempfile.TemporaryDirectory() as directory:

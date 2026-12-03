@@ -26,7 +26,7 @@
       "executable": false
     },
     "scripts/local_plugins.py": {
-      "sha256": "da1979a1e753038f6f5f4ea0e18c37e1c532aedace655b05f93e60d1951f907e",
+      "sha256": "a0d50bd6e418d8018ee54d9563fd42d0d20911a3759c2ef3dc21590d8b404a8d",
       "executable": false
     },
     "scripts/marketplace.py": {
@@ -42,31 +42,31 @@
       "executable": false
     },
     "scripts/verify/common.py": {
-      "sha256": "62a7ea714008a7c680b69b2935e982543f4d07372e7adddd1954fa0ac8b76a03",
+      "sha256": "b56a8e0b830839250059acf399c02e8af80e25f0a4967921a9e9459b0cfb370c",
       "executable": false
     },
     "scripts/verify/docs.py": {
-      "sha256": "6a1a79a6f8b80d2d1b484eab0a7cc8fb36e4d31e087f0aaccf047b501136cbf4",
+      "sha256": "179b1cb2063751b6b25c9b1c10c5534ea96cd006fd3da28594c6488246a79e2f",
       "executable": false
     },
     "scripts/verify/scope.py": {
-      "sha256": "e0510a7ea4fe5c21aa462541901d034b0781a0c531930707adcdecb73ce3f0b0",
+      "sha256": "5266e387d1e0fd5d86161b048c87b5bd02f1dbac4b943455ff67a9f2925c07c8",
       "executable": false
     },
     "scripts/verify/standards.py": {
-      "sha256": "85444aee1ad35a7400d51ac60921b3dff23a03d64d5ceecf20727f8583265498",
+      "sha256": "09d246e0d14e8e6f860853df440fa61fe83d216f10cf322cccca0b0f45eb154f",
       "executable": false
     },
     "scripts/verify/structure.py": {
-      "sha256": "3ae81da4484ef2a4031e02346f4e55fab1e39aedc2e93756f41cc8fbb537d1f8",
+      "sha256": "3ef4e571299075452a1342093bfdcddd212a00a8842c340ce2a8874dc79a31a5",
       "executable": false
     },
     "skills/_shared/messages/base/de.json": {
-      "sha256": "23ca30208d1e2f757e47dc4d1568ccdedaf24ac3294e943671160535a55924a3",
+      "sha256": "3508d3bc5151228d61324ea4d7bb82b1c18cff195c3e5929d5c8cb0be3d99f82",
       "executable": false
     },
     "skills/_shared/messages/base/en.json": {
-      "sha256": "7f0bdf159541125f2d8124990801f8cf87702a273749750a8131f16b6ce10385",
+      "sha256": "3aabbffa908838e431aef6bac0fea9b0f44ec54a0d1fff2fcfa402e7dd2d39c3",
       "executable": false
     },
     "skills/_shared/scripts/messages_base.py": {

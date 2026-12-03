@@ -42,6 +42,20 @@ class DocumentationCheck(unittest.TestCase):
         self.assertIn('"Example" is still to be written: one fictional example',
                       ' '.join(docs.open_sections('docs/en/skills/x.md', '## Example\n\n{{SKILL_1_3}}\n', 'en')))
 
+    def test_a_failure_of_the_settings_is_worded_in_the_message_language_of_the_call(self):  # R26, R37
+        shutil.copytree(R / 'skills/_shared/messages', self.root / 'skills/_shared/messages')  # the texts of the checked repository
+        (self.root / 'docs').mkdir()
+        (self.root / 'docs/documentation.json').write_text(json.dumps({'schema_version': 1, 'documentation': {'languages': ['fr'], 'default_language': 'fr'}}))
+        english, german = (docs.check(self.root, language)['warnings'] for language in ('en', 'de'))
+        self.assertIn('could not be completed, because the documentation languages are not valid', ' '.join(english))
+        self.assertIn('konnte nicht abgeschlossen werden, weil', ' '.join(german))
+        self.assertEqual(english, docs.check(self.root)['warnings'])  # English without a language
+        for language, marker in (('de', 'konnte nicht abgeschlossen werden'), ('en', 'could not be completed'), (None, 'could not be completed')):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(0, docs.main(['--source', str(self.root)] + (['--message-language', language] if language else [])))
+            self.assertIn(marker, output.getvalue())
+
     def test_the_copy_in_a_repository_runs_without_the_manager_and_writes_nothing(self):
         shutil.copytree(R / 'scripts/verify', self.root / 'scripts/verify', ignore=shutil.ignore_patterns('__pycache__'))
         for relative in ('skills/_shared/scripts/messages_base.py', 'skills/_shared/messages/base/de.json', 'skills/_shared/messages/base/en.json'):

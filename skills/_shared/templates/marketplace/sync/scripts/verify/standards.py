@@ -74,7 +74,7 @@ def add_arguments(parser):
     parser.add_argument('--kind', choices=['auto', 'plugin', 'marketplace'], default='auto')
 
 
-def operate(args, out):
+def operate(args, language, out):
     result = outcome('standards', args.source, lambda root: standards(root, kind_of(root, args.kind)))
     out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     return not result['valid']

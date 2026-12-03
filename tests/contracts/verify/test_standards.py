@@ -171,6 +171,18 @@ class StandardsTests(unittest.TestCase):
         checks.parent.mkdir(parents=True, exist_ok=True)
         checks.write_text("raise ValueError('A finding')\n")
         self.assertNotIn('raised as free text', self.errors())
+        checks.unlink()
+        for shipped in ('skills/verify/scripts/run.py', 'skills/_shared/templates/marketplace/sync/scripts/tool.py'):  # only scripts/verify/ is exempt
+            script = self.plugin / shipped
+            script.parent.mkdir(parents=True, exist_ok=True)
+            script.write_text("raise ValueError('The file is broken')\n")
+            self.assertIn(shipped + ':1', self.errors())
+            script.unlink()
+        for exempt in ('skills/_shared/templates/plugin/sync/scripts/verify/check.py', 'skills/_shared/templates/plugin/sync/tests/unit/test_x.py'):
+            script = self.plugin / exempt
+            script.parent.mkdir(parents=True, exist_ok=True)
+            script.write_text("raise ValueError('A finding')\n")
+            self.assertNotIn('raised as free text', self.errors())
 
     def test_every_failure_code_used_in_the_scripts_needs_a_wording_in_every_language(self):  # R32
         scripts = self.plugin / 'skills/_shared/scripts'

@@ -105,7 +105,7 @@ def add_arguments(parser):
     parser.add_argument('--source', type=Path, default=Path.cwd(), help='Plugin repository root')
 
 
-def operate(args, out):
+def operate(args, language, out):
     root = args.source.resolve()
     problems = check(root)
     for problem in problems:

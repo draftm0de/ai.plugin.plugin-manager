@@ -22,13 +22,13 @@ def failure(code, **facts):
     return _CODED[0](code, **facts)
 
 
-def finding_of(root, error):
-    """A finding of the check for an error: a coded failure as its finished message in English (the warnings of the check are English, they
-    also show in CI), from the texts of the checked repository; anything else as it is."""
+def finding_of(root, error, language='en'):
+    """A finding of the check for an error: a coded failure as its finished message in the message language (English unless the call
+    names another), from the texts of the checked repository; anything else as it is."""
     import messages_base
     if not isinstance(error, messages_base.Failure):
         return str(error)
-    return messages_base.render_failure(messages_base.Texts(Path(root) / 'skills/_shared/messages'), error.code, 'en', None, 'docs', **error.facts)
+    return messages_base.render_failure(messages_base.Texts(Path(root) / 'skills/_shared/messages'), error.code, language, None, 'docs', **error.facts)
 
 
 def strict_json(text, path):
@@ -138,6 +138,15 @@ def repository_address(url):
     """https://github.com/<owner>/<name> for a GitHub address in any common form, else None."""
     match = re.fullmatch(r'(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?', str(url or '').strip())
     return 'https://github.com/' + match.group(1) + '/' + match.group(2) if match else None
+
+
+def readme_link(entry, path):
+    """The address of the README of a plugin that a marketplace lists: its `repository` without `.git`, and nothing else
+    (no fallback to another field). An entry without a repository is a coded failure; `path` names the file that lists it."""
+    repository = entry.get('repository') if isinstance(entry, dict) else None
+    if not isinstance(repository, str) or not repository.strip():
+        raise failure('PLUGIN_README_LINK_MISSING', name=str(entry.get('displayName') or entry.get('name') or '') if isinstance(entry, dict) else '', path=str(path))
+    return re.sub(r'\.git$', '', repository.strip())
 
 
 def read_manifest(root):
@@ -273,30 +282,36 @@ def open_sections(name, prose, language):
     return result
 
 
-def plugin_entry_errors(name, prose, plugins):
+def plugin_entry_errors(name, prose, plugins, root, language):
     """The start page of a marketplace: one `### <plugin>` entry per listed plugin under Plugins, linking its README."""
     section = re.split(r'^## (?:[^\w\n]+ )?Plugins$', prose, flags=re.MULTILINE)
     if len(section) != 2:
         return []  # a missing section is already reported by the heading order
     parts = re.split(r'^### (.+)$', re.split(r'^## ', section[1], flags=re.MULTILINE)[0], flags=re.MULTILINE)
     entries = dict(zip((title.strip() for title in parts[1::2]), parts[2::2]))
-    titles = {plugin.get('displayName') or plugin.get('name'): plugin.get('repository') or '' for plugin in plugins}
-    errors = [f'{name}: Plugins lacks the entry ### {title}' for title in titles if title not in entries]
+    titles, errors = {}, []
+    for plugin in plugins:
+        title = plugin.get('displayName') or plugin.get('name')
+        try:
+            titles[title] = readme_link(plugin, Path(root) / 'marketplace.json')
+        except ValueError as exc:  # a coded failure: the entry has no repository
+            titles[title] = None
+            errors.append(finding_of(root, exc, language))
+    errors += [f'{name}: Plugins lacks the entry ### {title}' for title in titles if title not in entries]
     errors += [f'{name}: Plugins names {title}, which marketplace.json does not list' for title in entries if title not in titles]
-    for title, repository in titles.items():
-        address = re.sub(r'\.git$', '', repository)
+    for title, address in titles.items():
         if title in entries and address and f']({address}' not in entries[title]:
             errors.append(f'{name}: the entry {title} needs a link to the README of the plugin ({address})')
     return errors
 
 
-def validate(output):
+def validate(output, language='en'):
     root = Path(output).expanduser().resolve()
     errors = []
     try:
         policy = language_policy(root)
     except (OSError, ValueError) as exc:
-        return [finding_of(root, exc)]
+        return [finding_of(root, exc, language)]
     kind = kind_of(root)
     pages = page_layout(policy, kind)
     skills = [skill_name(p) for p in sorted((root / 'skills').glob('*/SKILL.md'))] if kind == 'plugin' else []
@@ -341,7 +356,7 @@ def validate(output):
         if name.startswith('README') and kind == 'plugin' and listed:
             errors += feature_errors(name, prose, skills, language)
         if name.startswith('README') and kind == 'marketplace':
-            errors += plugin_entry_errors(name, prose, strict_json((root / 'marketplace.json').read_text(encoding='utf-8'), str(root / 'marketplace.json')).get('plugins', []))
+            errors += plugin_entry_errors(name, prose, strict_json((root / 'marketplace.json').read_text(encoding='utf-8'), str(root / 'marketplace.json')).get('plugins', []), root, language)
         if len(re.findall(r'^# ', prose, re.MULTILINE)) != 1:
             errors.append(f'{name}: expected exactly one page title')
         if re.search(r'(?:/Users/|/home/[^/\s]+/|[A-Za-z]:\\Users\\)', text):
@@ -381,7 +396,7 @@ def validate(output):
     return errors
 
 
-def check(source):
+def check(source, language='en'):
     """R37: findings are warnings, never a failure: whether the documentation is written is the developer's decision.
     Without docs/documentation.json no language is selected yet: nothing is checked, and the result says so."""
     root = Path(source).expanduser().resolve()
@@ -389,9 +404,9 @@ def check(source):
     if not manifest.exists() and not manifest.is_symlink():
         return {'valid': True, 'check': 'docs', 'documentation': 'not_created', 'warnings': []}
     try:
-        warnings = validate(root)
+        warnings = validate(root, language)
     except (OSError, ValueError) as exc:
-        warnings = [finding_of(root, exc)]
+        warnings = [finding_of(root, exc, language)]
     result = {'valid': True, 'check': 'docs', 'documentation': 'checked', 'warnings': warnings}
     if warnings:
         result['next'] = 'Run /plugin-manager:docs (in Codex: $plugin-manager:docs) to create the missing pages; write the texts yourself.'
@@ -402,8 +417,8 @@ def add_arguments(parser):
     parser.add_argument('--source', type=Path, default=Path.cwd(), help='Project repository root')
 
 
-def operate(args, out):
-    result = check(args.source)
+def operate(args, language, out):
+    result = check(args.source, language)
     out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     if os.environ.get('GITHUB_ACTIONS') == 'true':  # shown on the run in GitHub without failing it
         for warning in result['warnings']:

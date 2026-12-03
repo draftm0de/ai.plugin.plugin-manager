@@ -240,7 +240,7 @@ def add_arguments(parser):
     parser.add_argument('--kind', choices=['auto', 'plugin', 'marketplace'], default='auto')
 
 
-def operate(args, out):
+def operate(args, language, out):
     result = verify(args.source, args.kind)
     out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     return not result['valid']

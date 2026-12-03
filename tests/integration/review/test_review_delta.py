@@ -217,6 +217,28 @@ class ChangedSetTests(Base):
         _, out, _ = self.call()
         self.assertEqual((['src/b.py'], ['R2']), (out['delta']['files'], out['delta']['requirements']))
 
+    def refuted(self, path, sha256):
+        return {'id': '1.1', 'group': 'G1', 'size': 'S', 'requirements': ['R2'], 'title': 'Old', 'expected': 'e', 'observed': 'o',
+                'evidence': [{'path': path, 'line': 1, 'sha256': sha256}], 'proposal': 'p', 'test': 't', 'class': 'clear',
+                'managed': False, 'status': 'refuted', 'verdict': 'refuted', 'reason': 'not a defect', 'updated_at': '2026-01-01T00:00:00Z'}
+
+    def test_the_file_of_a_refuted_finding_that_became_stale_by_a_change_since_the_base_is_in_the_set(self):  # R66, review finding 7.6
+        self.write('src/b.py', 'b\n')
+        self.report(findings=[self.refuted('src/b.py', digest('b\n'))])
+        self.write('src/b.py', 'changed\n')  # the cited file changes after the report: stale, and a change since the base
+        _, out, _ = self.call()
+        self.assertEqual((['src/b.py'], ['R2']), (out['delta']['files'], out['delta']['requirements']))
+
+    def test_the_file_of_a_refuted_finding_that_is_stale_without_a_change_since_the_base_is_in_the_set(self):  # R66, review finding 7.6
+        self.report(findings=[self.refuted('src/b.py', digest('state at the time of the report\n'))])  # reset or changed before the base
+        _, out, _ = self.call()
+        self.assertEqual((['src/b.py'], ['R2']), (out['delta']['files'], out['delta']['requirements']))
+
+    def test_the_file_of_a_refuted_finding_with_an_unchanged_file_is_not_in_the_set(self):
+        self.report(findings=[self.refuted('src/b.py', digest('b\n'))])
+        _, out, _ = self.call()
+        self.assertEqual(([], []), (out['delta']['files'], out['delta']['requirements']))
+
 
 class CommandLineTests(Base):
     def test_the_call_writes_nothing(self):

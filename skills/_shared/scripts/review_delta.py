@@ -182,7 +182,7 @@ def delta(root, forced):
     if reasons:
         return answer('full', head, None, None, None, reasons)
     now, before = scope_at(root, base)
-    stale = [finding for finding in review_report.carried(root)['carried'] if finding['stale']]
+    stale = [finding for finding in review_report.carried(root)['carried'] + review_report.refuted(root)['refuted'] if finding['stale']]
     for finding in stale:  # a finding whose cited file changed since its report is judged anew
         files.update(place['path'] for place in finding['evidence'] if public(place['path']))
     ids = set()

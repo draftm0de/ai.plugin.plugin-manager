@@ -12,6 +12,7 @@ TEXT_SUFFIXES = ('.md',)
 CODE_SUFFIXES = ('.py', '.sh', '.js', '.ts')
 EXCLUDED_PARTS = ('fixtures', 'candidate', 'jobs', 'runs', 'node_modules', '__pycache__')
 EXCLUDED_NAMES = ('state.md', 'profile.md')
+PUBLIC_DOT_ROOTS = ('.github', '.gitignore', '.gitattributes')  # the only root entries with a leading dot that belong to the inventory
 
 
 def inventory(root):
@@ -28,7 +29,8 @@ def inventory(root):
     for name in names:
         parts = Path(name).parts
         suffix = Path(name).suffix
-        if (any(p.startswith('.') or p in EXCLUDED_PARTS for p in parts) or parts[-1] in EXCLUDED_NAMES):
+        below = parts[1:] if parts[0] in PUBLIC_DOT_ROOTS else parts  # every other part with a leading dot (.git, .project, .idea, .claude) stays out
+        if (any(p.startswith('.') or p in EXCLUDED_PARTS for p in below) or parts[-1] in EXCLUDED_NAMES):
             continue
         try:
             if not safe(root, name).is_file():
@@ -185,7 +187,7 @@ def add_arguments(parser):
     parser.add_argument('--source', type=Path, default=Path.cwd(), help='Project repository root')
 
 
-def operate(args, out):
+def operate(args, language, out):
     result = scope_review(args.source)
     out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     return result['status'] != 'ready_for_source_review'
