@@ -7,7 +7,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from tests.support.bound import Bound
+from tests.support.bound import Bound, said
 from tests.support.workflow_fixture import WorkflowFixture, flow, ROOT
 
 MODIFY = ROOT / 'skills/modify/scripts/modify.py'
@@ -136,6 +136,34 @@ class PluginModifyTests(ModifyBase):
             with self.subTest(values=values), self.assertRaises(ValueError):
                 self.modify.modify(self.plugin, **values)
             self.assertEqual(before, snapshot(self.plugin, self.market))
+
+    def test_a_name_listed_for_another_repository_is_refused_with_the_code_name_taken_and_its_message(self):  # R24
+        taken = data(self.market / 'marketplace.json')
+        taken['plugins'].append({'name': 'taken-name', 'displayName': 'Taken', 'description': 'Another plugin',
+                                 'repository': 'https://github.com/example/another.git'})
+        (self.market / 'marketplace.json').write_text(json.dumps(taken, indent=2) + '\n')
+        subprocess.run([sys.executable, '-B', 'scripts/marketplace.py', 'sync'], cwd=self.market, check=True, capture_output=True)  # catalogs follow the entry
+        before = snapshot(self.plugin, self.market)
+        with self.assertRaises(ValueError) as caught:
+            self.modify.modify(self.plugin, name='taken-name')
+        self.assertEqual(('name_taken', 'taken-name'), (caught.exception.code, caught.exception.facts['name']))
+        self.assertEqual(before, snapshot(self.plugin, self.market))
+        self.assertIn('because the name taken-name is already listed in the marketplace for another repository', said(caught.exception, 'en'))
+        self.assertIn('Please choose another name', said(caught.exception, 'en'))
+
+    def test_a_repository_that_fails_its_structure_check_is_refused_with_the_code_structure_invalid_and_its_message(self):  # R24
+        config = data(self.market / 'marketplace.json')
+        config['plugins'].append({'name': 'unlisted', 'displayName': 'Unlisted', 'description': 'Not in the catalogs',
+                                 'repository': 'https://github.com/example/unlisted.git'})
+        (self.market / 'marketplace.json').write_text(json.dumps(config, indent=2) + '\n')  # the catalogs are not regenerated
+        before = snapshot(self.plugin, self.market)
+        with self.assertRaises(ValueError) as caught:
+            self.modify.modify(self.plugin, description='Changed')
+        self.assertEqual(('structure_invalid', self.market.resolve()), (caught.exception.code, Path(caught.exception.facts['path']).resolve()))
+        self.assertEqual(before, snapshot(self.plugin, self.market))
+        self.assertIn('because the files of the repository %s are not in the state the checks expect.' % caught.exception.facts['path'], said(caught.exception, 'en'))
+        self.assertNotIn('drift', said(caught.exception, 'en'))
+        self.assertIn('Bitte rufe /plugin-manager:verify (in Codex: $plugin-manager:verify) für diesen Ordner auf', said(caught.exception, 'de'))
 
     def test_an_unconfigured_workpackage_is_refused(self):
         other = self.repo('other-plugin')

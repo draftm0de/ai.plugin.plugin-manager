@@ -175,6 +175,10 @@
       "cause": "der Name {name} im Marketplace schon für ein anderes Repository eingetragen ist",
       "fix": "Bitte wähle einen anderen Namen"
     },
+    "structure_invalid": {
+      "cause": "die Dateien des Repositorys {path} nicht in dem Zustand sind, den die Prüfungen erwarten",
+      "fix": "Bitte rufe /plugin-manager:verify (in Codex: $plugin-manager:verify) für diesen Ordner auf und korrigiere, was gemeldet wird"
+    },
     "repository_listed": {
       "cause": "dieses Repository im Marketplace schon unter einem anderen Namen steht",
       "fix": "Bitte verwende diesen Namen oder entferne den alten Eintrag"

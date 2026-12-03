@@ -213,6 +213,22 @@
       "cause": "die Dokumentationssprachen nicht gültig sind",
       "fix": "Bitte wähle eindeutige Sprachen aus de und en und eine Standardsprache darunter"
     },
+    "REPOSITORY_FOLDER_MISSING": {
+      "cause": "der Repository-Ordner {path} nicht existiert",
+      "fix": "Bitte gib den Ordner eines bestehenden Plugin- oder Marketplace-Repositorys an"
+    },
+    "KIND_NOT_CLEAR": {
+      "cause": "der Ordner {path} entweder beide oder keine der Dateien eines Plugins und eines Marketplace enthält, sodass nicht klar ist, welche Art von Repository er ist",
+      "fix": "Bitte gib den genauen Ordner eines einzelnen Plugin- oder Marketplace-Repositorys an und sage dazu, welche Art es ist"
+    },
+    "KIND_NOT_PLUGIN": {
+      "cause": "der Ordner {path} keine Plugin-Datei enthält, obwohl ein Plugin-Repository verlangt wurde",
+      "fix": "Bitte gib den Ordner eines Plugin-Repositorys an oder verlange ein Marketplace-Repository"
+    },
+    "KIND_NOT_MARKETPLACE": {
+      "cause": "der Ordner {path} keine Marketplace-Datei enthält, obwohl ein Marketplace-Repository verlangt wurde",
+      "fix": "Bitte gib den Ordner eines Marketplace-Repositorys an oder verlange ein Plugin-Repository"
+    },
     "DOCS_LANGUAGES_UNSET": {
       "cause": "für dieses Repository keine Dokumentationssprachen gewählt sind",
       "fix": "Bitte nenne die Sprachen im Aufruf oder trage sie in {path} ein"

@@ -252,6 +252,22 @@
       "cause": "the documentation languages are not valid",
       "fix": "Please select unique languages from de and en and a default language among them"
     },
+    "REPOSITORY_FOLDER_MISSING": {
+      "cause": "the repository folder {path} does not exist",
+      "fix": "Please name the folder of an existing plugin or marketplace repository"
+    },
+    "KIND_NOT_CLEAR": {
+      "cause": "the folder {path} holds either both or neither of a plugin file and a marketplace file, so it is not clear which kind of repository it is",
+      "fix": "Please name the exact folder of one plugin repository or one marketplace repository and say which kind it is"
+    },
+    "KIND_NOT_PLUGIN": {
+      "cause": "the folder {path} holds no plugin file, but a plugin repository was requested",
+      "fix": "Please name the folder of a plugin repository or ask for the marketplace kind"
+    },
+    "KIND_NOT_MARKETPLACE": {
+      "cause": "the folder {path} holds no marketplace file, but a marketplace repository was requested",
+      "fix": "Please name the folder of a marketplace repository or ask for the plugin kind"
+    },
     "DOCS_LANGUAGES_UNSET": {
       "cause": "no documentation languages are chosen for this repository",
       "fix": "Please name the languages in the call or record them in {path}"

@@ -79,10 +79,20 @@ def available_marketplace(root, evidence, *, ctx):
     return candidate if flow.market_identity(candidate)['name'] == evidence['marketplace']['name'] else None
 
 
+def structure_checked(check, root):
+    """Runs a structure check of the repository; what it reports as a free text becomes the coded failure `structure_invalid`."""
+    try:
+        check()
+    except ValueError as exc:
+        if hasattr(exc, 'code'):
+            raise
+        raise flow.failure('structure_invalid', path=root) from exc
+
+
 def modify_plugin(root, evidence, name, display_name, description, language, dry_run=False, *, ctx):
     verifier = flow.module(ctx.scripts / 'verify/__init__.py', 'trusted_verify')
     flow.check_distribution(root)
-    verifier.plugin(root, ctx=ctx)
+    structure_checked(lambda: verifier.plugin(root, ctx=ctx), root)
     manifest = flow.read(root / 'plugin.json')
     if manifest['name'] != evidence['artifact']:
         raise flow.failure('identity_differs', detail='plugin.json carries another name than the configuration evidence (' + evidence['artifact'] + ')', path=root / 'plugin.json')
@@ -120,7 +130,7 @@ def modify_plugin(root, evidence, name, display_name, description, language, dry
 def catalog_update(root, market, old, new, *, ctx):
     """Files that carry the changed identity into the catalog entry of the plugin and the local checkout mapping."""
     verifier = flow.module(ctx.scripts / 'verify/__init__.py', 'trusted_verify')
-    verifier.marketplace(market)
+    structure_checked(lambda: verifier.marketplace(market), market)
     if flow.git_tracked(market, '.local'):
         raise flow.failure('private_file_tracked', detail='Local configuration is tracked; review before writing private checkout mappings', path=market / '.local')
     url = flow.repository_url(new['repository'])
@@ -156,7 +166,7 @@ def modify_marketplace(root, evidence, name, display_name, description, language
     if description is not None:
         raise flow.failure('description_marketplace', detail='A marketplace has no description; change its name or display name')
     verifier = flow.module(ctx.scripts / 'verify/__init__.py', 'trusted_verify')
-    verifier.marketplace(root)
+    structure_checked(lambda: verifier.marketplace(root), root)
     config = flow.read(root / 'marketplace.json')
     if config['name'] != evidence['artifact']:
         raise flow.failure('identity_differs', detail='marketplace.json carries another name than the configuration evidence (' + evidence['artifact'] + ')', path=root / 'marketplace.json')

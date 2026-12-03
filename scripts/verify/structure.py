@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 import sys
-from common import NAME, kind_of, read, run_command, safe, skeleton_marker
+from common import NAME, finding, kind_of, read, run_command, safe, skeleton_marker
 
 
 def plugin(root):
@@ -219,7 +219,7 @@ def local_configuration(root, kind):
         return {'status': 'unavailable', 'complete': False, 'findings': [str(exc)]}
 
 
-def verify(source, kind='auto', also=()):
+def verify(source, kind='auto', also=(), *, texts, language='en'):
     """The structure of the repository; `also` are further checks `(root, kind)` whose findings fail the same result."""
     root = Path(source).expanduser().resolve()
     selected = kind
@@ -232,7 +232,7 @@ def verify(source, kind='auto', also=()):
                     local_development=local_configuration(root, selected), target_code_executed=False,
                     limitations=['Structural verification only; host acceptance and remote repository contents require separate checks.'])
     except (ValueError, OSError, KeyError, TypeError, AttributeError, IndexError) as exc:
-        return {'valid': False, 'structure_valid': False, 'kind': selected, 'source': str(root), 'errors': [str(exc)], 'target_code_executed': False}
+        return {'valid': False, 'structure_valid': False, 'kind': selected, 'source': str(root), 'errors': [finding(exc, texts, language)], 'target_code_executed': False}
 
 
 def add_arguments(parser):
@@ -241,7 +241,7 @@ def add_arguments(parser):
 
 
 def operate(args, language, out):
-    result = verify(args.source, args.kind)
+    result = verify(args.source, args.kind, texts=args.texts, language=language)
     out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     return not result['valid']
 

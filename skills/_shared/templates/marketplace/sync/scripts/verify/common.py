@@ -73,30 +73,47 @@ def skeleton_marker(text, python=False):
     return None
 
 
+def failure(code, **facts):
+    """A failure with a message code (messages.md); still a ValueError for callers that catch one. messages_base is on sys.path
+    when this runs: the importing script or run_command put it there."""
+    import messages_base
+    return type('Failure', (messages_base.Failure, ValueError), {})(code, **facts)
+
+
 def kind_of(root, kind='auto'):
-    """The checked kind of the repository root; ambiguous or mismatching roots are refused."""
+    """The checked kind of the repository root; ambiguous or mismatching roots are refused with a coded failure, which
+    the command frame prints as the finished message: call it before a check that turns errors into findings."""
     if not root.is_dir():
-        raise ValueError('Repository directory does not exist')
+        raise failure('REPOSITORY_FOLDER_MISSING', path=str(root))
     has_plugin = (root/'plugin.json').is_file()
     has_marketplace = (root/'marketplace.json').is_file()
     if kind == 'auto':
         if has_plugin == has_marketplace:
-            raise ValueError('Cannot infer repository type; select --kind plugin or --kind marketplace and the exact repository root')
+            raise failure('KIND_NOT_CLEAR', path=str(root))
         return 'plugin' if has_plugin else 'marketplace'
     if kind == 'plugin' and not has_plugin:
-        raise ValueError('--kind plugin requires a plugin repository root containing plugin.json')
+        raise failure('KIND_NOT_PLUGIN', path=str(root))
     if kind == 'marketplace' and not has_marketplace:
-        raise ValueError('--kind marketplace requires a marketplace repository root containing marketplace.json')
+        raise failure('KIND_NOT_MARKETPLACE', path=str(root))
     return kind
 
 
-def outcome(check, source, run):
+def finding(error, texts, language='en'):
+    """The finding of a check for an error: a coded failure as its finished message in the message language when the texts
+    are given (the command frame gives them), anything else as it is."""
+    if texts is None or not hasattr(error, 'code'):
+        return str(error)
+    import messages_base
+    return messages_base.failure_message(texts, error, language, None, 'verify')
+
+
+def outcome(check, source, run, texts, language='en'):
     """One check as a result: what `run(root)` returns, or its findings."""
     root = Path(source).expanduser().resolve()
     try:
         return dict(run(root) or {}, valid=True, check=check, source=str(root), target_code_executed=False)
     except (ValueError, OSError, KeyError, TypeError, AttributeError, IndexError) as exc:
-        return {'valid': False, 'check': check, 'source': str(root), 'errors': [str(exc)], 'target_code_executed': False}
+        return {'valid': False, 'check': check, 'source': str(root), 'errors': [finding(exc, texts, language)], 'target_code_executed': False}
 
 
 def run_command(entry_file, argv, configure, operate):
@@ -112,5 +129,10 @@ def run_command(entry_file, argv, configure, operate):
         sys.path.insert(0, str(scripts))
     import messages_base
     plugin = messages_base.plugin_name_from(entry_file) if own else None
+    texts = messages_base.Texts(scripts.parent / 'messages')
+
+    def body(args, language, out):
+        args.texts = texts  # the checks word a coded failure of the call as a finding
+        return operate(args, language, out)
     return messages_base.run('verify', sys.argv[1:] if argv is None else argv, plugin, sys.stdout, sys.stderr, configure,
-                             operate, messages_base.Texts(scripts.parent / 'messages'))
+                             body, texts)

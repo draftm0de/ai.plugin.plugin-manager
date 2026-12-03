@@ -175,6 +175,10 @@
       "cause": "the name {name} is already listed in the marketplace for another repository",
       "fix": "Please choose another name"
     },
+    "structure_invalid": {
+      "cause": "the files of the repository {path} are not in the state the checks expect",
+      "fix": "Please run /plugin-manager:verify (in Codex: $plugin-manager:verify) on that folder and correct what it reports"
+    },
     "repository_listed": {
       "cause": "this repository is already listed in the marketplace under another name",
       "fix": "Please use that name or remove the old entry"

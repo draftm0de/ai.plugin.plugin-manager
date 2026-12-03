@@ -33,4 +33,4 @@ def verify(source, kind='auto', *, ctx):
         standards(root, selected, managed_files(selected, ctx=ctx))
         if selected == 'plugin':
             conventions(root)
-    return structure.verify(source, kind, also=(further,))
+    return structure.verify(source, kind, also=(further,), texts=ctx.texts)

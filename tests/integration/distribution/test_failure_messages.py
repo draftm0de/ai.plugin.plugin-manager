@@ -98,6 +98,37 @@ class DeliveredFailureMessageTests(unittest.TestCase):
                              'The install-local action could not be completed, because the call is incomplete or contains an unknown option. Nothing was changed.',
                              'Please repeat the call as the skill describes it.')
 
+    def assert_finding(self, result, message):
+        """A check of a wrong or unclear repository stays a result (exit 1) whose finding is the finished message."""
+        self.assertEqual((1, ''), (result.returncode, result.stderr))
+        report = json.loads(result.stdout)
+        self.assertFalse(report['valid'])
+        self.assertEqual([message], report['errors'])
+
+    def test_a_repository_kind_that_is_missing_unclear_or_wrong_is_a_finding_with_its_finished_message_in_every_check(self):  # verify/structure.py, verify/standards.py
+        for kind in ('plugin', 'marketplace'):
+            root = self.folder(kind)
+            both, none, missing = root / 'both', root / 'none', root / 'missing'
+            both.mkdir()
+            (both / 'plugin.json').write_text('{}')
+            (both / 'marketplace.json').write_text('{}')
+            none.mkdir()
+            for script in ('verify/structure.py', 'verify/standards.py'):
+                with self.subTest(kind=kind, script=script):
+                    self.assert_finding(run(root, script, '--source', str(missing)),
+                                        'The verify action could not be completed, because the repository folder %s does not exist. Nothing was changed.\n\n'
+                                        'Please name the folder of an existing plugin or marketplace repository.' % missing)
+                    for folder in (both, none):
+                        self.assert_finding(run(root, script, '--source', str(folder)),
+                                            'The verify action could not be completed, because the folder %s holds either both or neither of a plugin file and a marketplace file, so it is not clear which kind of repository it is. Nothing was changed.\n\n'
+                                            'Please name the exact folder of one plugin repository or one marketplace repository and say which kind it is.' % folder)
+                    self.assert_finding(run(root, script, '--source', str(none), '--kind', 'plugin'),
+                                        'The verify action could not be completed, because the folder %s holds no plugin file, but a plugin repository was requested. Nothing was changed.\n\n'
+                                        'Please name the folder of a plugin repository or ask for the marketplace kind.' % none)
+                    self.assert_finding(run(root, script, '--source', str(none), '--kind', 'marketplace', '--message-language', 'de'),
+                                        'Die Aktion verify konnte nicht abgeschlossen werden, weil der Ordner %s keine Marketplace-Datei enthält, obwohl ein Marketplace-Repository verlangt wurde. Es wurde nichts geändert.\n\n'
+                                        'Bitte gib den Ordner eines Marketplace-Repositorys an oder verlange ein Plugin-Repository.' % none)
+
 
 if __name__ == '__main__':
     unittest.main()

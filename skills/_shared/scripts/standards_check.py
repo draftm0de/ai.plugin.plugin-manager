@@ -23,7 +23,7 @@ def operate(args, language, out, *, ctx):
     def check(root):
         kind = kind_of(root, args.kind)
         verify.standards(root, kind, verify.managed_files(kind, ctx=ctx))
-    result = outcome('standards', args.source, check)
+    result = outcome('standards', args.source, check, ctx.texts, language)
     out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     return not result['valid']
 

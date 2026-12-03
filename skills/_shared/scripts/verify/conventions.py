@@ -130,7 +130,7 @@ def add_arguments(parser):
 
 
 def operate(args, language, out):
-    result = outcome('conventions', args.source, conventions)
+    result = outcome('conventions', args.source, conventions, args.texts, language)
     out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     return not result['valid']
 
