@@ -56,7 +56,7 @@ class SkillSetTests(unittest.TestCase):
                 self.assertIn('writes nothing', skill)
         self.assertTrue((ROOT / 'skills/_shared/flows/gate.md').is_file())
         gate = text('skills/_shared/flows/gate.md')
-        for needle in ('setup_state.py', 'gate --target', '`ready`', '/plugin-manager:setup', 'writes nothing', 'else English', '--message-language', 'never guess a language', '--action', 'finished text', 'Do not translate, shorten or reword it', 'Yes, run it', 'No, stop', 'Ja, ausführen', 'hand over to the skill `setup`'):
+        for needle in ('setup_state.py', 'gate --target', '`ready`', '/plugin-manager:setup', 'writes nothing', 'else English', '--message-language', 'never guess a language', '--action', 'finished text', 'Do not translate, shorten or reword it', '`run_setup`', 'setup_state.py" questions --target', 'hand over to the skill `setup`'):
             self.assertIn(needle, gate)
 
     def test_verify_stays_read_only_and_reports_pending_setup_as_finding(self):

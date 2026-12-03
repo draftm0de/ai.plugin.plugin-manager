@@ -32,7 +32,7 @@ In Plugins liegen auch zwei Git-Hooks: einer prüft die Standards vor jedem Comm
 
 | Frage | Was ist das? | Worauf achten |
 | --- | --- | --- |
-| Welche Bediensprache soll ich verwenden? | In welcher Sprache der Plugin Manager mit dir spricht | Nur für dich, wird nicht committet. Die Dokumentationssprachen sind davon unabhängig. |
+| Welche Bediensprache soll ich verwenden? Ich speichere sie in .project/operator.json und ergänze dafür .gitignore. | In welcher Sprache der Plugin Manager mit dir spricht | Nur für dich, wird nicht committet. Die Dokumentationssprachen sind davon unabhängig. |
 | Meldung: Git-Repository oder GitHub-Adresse (`origin`) fehlt | Dein Ordner braucht beides | Führe die gezeigten Befehle aus und rufe `setup` erneut auf. Auf GitHub muss das Repository noch nicht existieren. |
 | Plugin oder Marketplace? | Ein Plugin ist das Paket mit Skills, ein Marketplace das Verzeichnis, aus dem man installiert | Lege zuerst den Marketplace an, dann die Plugins. |
 

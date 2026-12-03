@@ -5,7 +5,8 @@
     "sources": [
       "skills/docs/SKILL.md",
       "skills/_shared/flows/gate.md",
-      "skills/_shared/references/messages.md"
+      "skills/_shared/references/messages.md",
+      "skills/_shared/templates/plugin/sync/docs/standards/messages.md"
     ],
     "history": [
       {
@@ -17,6 +18,10 @@
       {
         "command": "python3 -B \"setup_state.py\" gate --target <folder> --action docs",
         "output": "{\n  \"operation\": \"gate\",\n  \"ok\": false,\n  \"ready\": false,\n  \"next\": \"language\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"the language is not set yet\",\n  \"run\": \"/plugin-manager:setup\",\n  \"target_code_executed\": false,\n  \"message\": \"The docs action was stopped, because this folder is not set up yet, or only partly (the language is not set yet). Nothing was changed.\\n\\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first. Then call /plugin-manager:docs (in Codex: $plugin-manager:docs) again.\",\n  \"detail\": null\n}"
+      },
+      {
+        "command": "python3 -B \"setup_state.py\" questions --target \"/work/fictional-plugin\"",
+        "output": "{\n  \"operation\": \"questions\",\n  \"ok\": true,\n  \"language\": \"en\",\n  \"questions\": {\n    \"run_setup\": {\n      \"question\": \"Run /plugin-manager:setup (in Codex: $plugin-manager:setup) now?\",\n      \"choices\": [\n        \"Yes, run it\",\n        \"No, stop\"\n      ]\n    }\n  }\n}"
       }
     ],
     "expect": {
@@ -56,7 +61,8 @@
     "sources": [
       "skills/docs/SKILL.md",
       "skills/_shared/flows/gate.md",
-      "skills/_shared/references/messages.md"
+      "skills/_shared/references/messages.md",
+      "skills/_shared/templates/plugin/sync/docs/standards/messages.md"
     ],
     "history": [
       {
@@ -68,6 +74,10 @@
       {
         "command": "python3 -B \"setup_state.py\" gate --target <folder> --action docs --message-language de",
         "output": "{\n  \"operation\": \"gate\",\n  \"ok\": false,\n  \"ready\": false,\n  \"next\": \"sync\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"a shared file needs your decision\",\n  \"run\": \"/plugin-manager:setup\",\n  \"target_code_executed\": false,\n  \"message\": \"Die Aktion docs wurde abgebrochen, weil dieser Ordner noch nicht oder nur teilweise eingerichtet ist (eine gemeinsame Datei braucht deine Entscheidung). Es wurde nichts geändert.\\n\\nBitte führe zuerst /plugin-manager:setup (in Codex: $plugin-manager:setup) aus. Rufe danach /plugin-manager:docs (in Codex: $plugin-manager:docs) erneut auf.\",\n  \"detail\": null\n}"
+      },
+      {
+        "command": "python3 -B \"setup_state.py\" questions --target \"/work/fictional-plugin\" --message-language de",
+        "output": "{\n  \"operation\": \"questions\",\n  \"ok\": true,\n  \"language\": \"de\",\n  \"questions\": {\n    \"run_setup\": {\n      \"question\": \"Soll ich /plugin-manager:setup (in Codex: $plugin-manager:setup) jetzt ausführen?\",\n      \"choices\": [\n        \"Ja, ausführen\",\n        \"Nein, abbrechen\"\n      ]\n    }\n  }\n}"
       }
     ],
     "expect": {
@@ -110,7 +120,8 @@
     "sources": [
       "skills/docs/SKILL.md",
       "skills/_shared/flows/gate.md",
-      "skills/_shared/references/messages.md"
+      "skills/_shared/references/messages.md",
+      "skills/_shared/templates/plugin/sync/docs/standards/messages.md"
     ],
     "history": [
       {
@@ -150,7 +161,8 @@
     "sources": [
       "skills/docs/SKILL.md",
       "skills/_shared/flows/gate.md",
-      "skills/_shared/references/messages.md"
+      "skills/_shared/references/messages.md",
+      "skills/_shared/templates/plugin/sync/docs/standards/messages.md"
     ],
     "history": [
       {
@@ -190,7 +202,8 @@
     "sources": [
       "skills/modify/SKILL.md",
       "skills/_shared/flows/gate.md",
-      "skills/_shared/references/messages.md"
+      "skills/_shared/references/messages.md",
+      "skills/_shared/templates/plugin/sync/docs/standards/messages.md"
     ],
     "history": [
       {
@@ -202,6 +215,10 @@
       {
         "command": "python3 -B \"setup_state.py\" gate --target <folder> --action modify",
         "output": "{\n  \"operation\": \"gate\",\n  \"ok\": false,\n  \"ready\": false,\n  \"next\": \"skeleton\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"some required files or settings are missing or outdated\",\n  \"run\": \"/plugin-manager:setup\",\n  \"target_code_executed\": false,\n  \"message\": \"The modify action was stopped, because this folder is not set up yet, or only partly (some required files or settings are missing or outdated). Nothing was changed.\\n\\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first. Then call /plugin-manager:modify (in Codex: $plugin-manager:modify) again.\",\n  \"detail\": null\n}"
+      },
+      {
+        "command": "python3 -B \"setup_state.py\" questions --target \"/work/fictional-plugin\"",
+        "output": "{\n  \"operation\": \"questions\",\n  \"ok\": true,\n  \"language\": \"en\",\n  \"questions\": {\n    \"run_setup\": {\n      \"question\": \"Run /plugin-manager:setup (in Codex: $plugin-manager:setup) now?\",\n      \"choices\": [\n        \"Yes, run it\",\n        \"No, stop\"\n      ]\n    }\n  }\n}"
       }
     ],
     "expect": {
@@ -354,7 +371,8 @@
     "sources": [
       "skills/setup/SKILL.md",
       "skills/setup/flows/configure.md",
-      "skills/_shared/references/messages.md"
+      "skills/_shared/references/messages.md",
+      "skills/_shared/templates/plugin/sync/docs/standards/messages.md"
     ],
     "history": [
       {
@@ -440,7 +458,8 @@
     "sources": [
       "skills/setup/SKILL.md",
       "skills/setup/flows/configure.md",
-      "skills/_shared/references/messages.md"
+      "skills/_shared/references/messages.md",
+      "skills/_shared/templates/plugin/sync/docs/standards/messages.md"
     ],
     "history": [
       {
@@ -530,7 +549,8 @@
     "sources": [
       "skills/setup/SKILL.md",
       "skills/setup/flows/configure.md",
-      "skills/_shared/references/messages.md"
+      "skills/_shared/references/messages.md",
+      "skills/_shared/templates/plugin/sync/docs/standards/messages.md"
     ],
     "history": [
       {
@@ -612,7 +632,8 @@
       "skills/review/SKILL.md",
       "skills/_shared/references/scope-review.md",
       "skills/_shared/flows/gate.md",
-      "skills/_shared/references/messages.md"
+      "skills/_shared/references/messages.md",
+      "skills/_shared/templates/plugin/sync/docs/standards/messages.md"
     ],
     "history": [
       {
@@ -632,6 +653,10 @@
       {
         "command": "python3 -B \"../setup/scripts/setup_state.py\" gate --target <folder> --action review --message-language en",
         "output": "{\n  \"operation\": \"gate\",\n  \"ok\": false,\n  \"ready\": false,\n  \"next\": \"language\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"the language is not set yet\",\n  \"run\": \"/plugin-manager:setup\",\n  \"target_code_executed\": false,\n  \"message\": \"The review action was stopped, because this folder is not set up yet, or only partly (the language is not set yet). Nothing was changed.\\n\\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first. Then call /plugin-manager:review (in Codex: $plugin-manager:review) again.\",\n  \"detail\": null\n}"
+      },
+      {
+        "command": "python3 -B \"../setup/scripts/setup_state.py\" questions --target \"/work/fictional-plugin\"",
+        "output": "{\n  \"operation\": \"questions\",\n  \"ok\": true,\n  \"language\": \"en\",\n  \"questions\": {\n    \"run_setup\": {\n      \"question\": \"Run /plugin-manager:setup (in Codex: $plugin-manager:setup) now?\",\n      \"choices\": [\n        \"Yes, run it\",\n        \"No, stop\"\n      ]\n    }\n  }\n}"
       }
     ],
     "expect": {
@@ -668,7 +693,8 @@
       "skills/review/SKILL.md",
       "skills/_shared/references/scope-review.md",
       "skills/_shared/flows/gate.md",
-      "skills/_shared/references/messages.md"
+      "skills/_shared/references/messages.md",
+      "skills/_shared/templates/plugin/sync/docs/standards/messages.md"
     ],
     "history": [
       {

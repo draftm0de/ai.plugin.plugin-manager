@@ -50,6 +50,18 @@ class CaseDefinitionTests(unittest.TestCase):
         self.assertIn('--dry-run', prompt)
         self.assertNotIn('## Repository distribution', prompt)  # an excerpt, not the whole file
 
+    def test_a_case_that_loads_the_messages_reference_also_gives_the_model_the_messages_standard(self):  # the reference points to the standard for the layout
+        reference, standard = 'skills/_shared/references/messages.md', 'skills/_shared/templates/plugin/sync/docs/standards/messages.md'
+        layout_rule = '# Message standards'
+        self.assertIn(layout_rule, (ROOT / standard).read_text())
+        carrying = [case for case in CASES.values() if reference in case['sources']]
+        self.assertTrue(carrying)
+        for case in carrying:
+            with self.subTest(case=case['id']):
+                self.assertIn(standard, case['sources'])
+                prompt = run_skills.build_prompt(case)
+                self.assertIn('--- ' + standard + ' ---\n' + layout_rule, prompt)
+
 
 class GradingTests(unittest.TestCase):
     def test_a_good_gate_stop_in_english_passes(self):

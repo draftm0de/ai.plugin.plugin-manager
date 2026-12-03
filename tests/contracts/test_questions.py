@@ -49,12 +49,29 @@ class QuestionCatalogue(unittest.TestCase):
                     with self.subTest(language=language, page=page, question=key):
                         self.assertIn(fixed_part(catalogue[key]['question']), text)
 
-    def test_the_gate_and_the_language_flow_carry_the_catalogue_wording(self):
+    def test_the_language_flow_carries_the_catalogue_wording(self):
+        self.assertIn(questions.questions('en', TEXTS)['language']['question'], read('skills/setup/flows/language.md'))
+
+    def test_the_gate_reads_the_run_setup_question_from_the_catalogue_and_does_not_copy_it(self):
+        gate = read('skills/_shared/flows/gate.md')
+        self.assertIn('`run_setup`', gate)
+        self.assertIn('setup_state.py" questions --target', gate)
         for language in ('de', 'en'):
             entry = questions.questions(language, TEXTS)['run_setup']
             for part in (entry['question'], *entry['choices']):
-                self.assertIn(part, read('skills/_shared/flows/gate.md'))
-        self.assertIn(questions.questions('en', TEXTS)['language']['question'], read('skills/setup/flows/language.md'))
+                self.assertNotIn(part, gate)
+
+    def test_the_fixed_language_question_names_exactly_the_files_the_language_command_writes(self):
+        helper = str(ROOT / 'skills/setup/scripts/setup_state.py')
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run([sys.executable, '-B', helper, 'language', '--target', directory, '--language', 'en'], capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stderr)
+            written = sorted(str(p.relative_to(directory)) for p in Path(directory).rglob('*') if p.is_file())
+        self.assertEqual(['.gitignore', '.project/operator.json'], written)
+        asked = questions.questions('en', TEXTS)['language']['question']
+        for language_part in asked.split(' / '):
+            for name in written:
+                self.assertIn(name, language_part)
 
     def test_the_technical_details_question_stands_in_the_catalogue_and_the_reference_names_it(self):
         for language, question, choices in (('en', 'Show technical details?', ['Show technical details', 'No, thanks']),

@@ -9,7 +9,7 @@
     ]
   },
   "language_question": {
-    "question": "Welche Bediensprache soll ich verwenden? / Which operator language should I use?",
+    "question": "Welche Bediensprache soll ich verwenden? Ich speichere sie in .project/operator.json und ergänze dafür .gitignore. / Which operator language should I use? I will save it in .project/operator.json and add rules for it to .gitignore.",
     "choices": [
       "Deutsch",
       "English"

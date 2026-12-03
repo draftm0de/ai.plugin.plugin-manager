@@ -32,7 +32,7 @@ Plugins also get two Git hooks: one checks the standards before every commit, th
 
 | Question | What is it? | Mind |
 | --- | --- | --- |
-| Which operator language should I use? | The language the Plugin Manager talks to you in | Only for you, never committed. The documentation languages are independent of it. |
+| Which operator language should I use? I will save it in .project/operator.json and add rules for it to .gitignore. | The language the Plugin Manager talks to you in | Only for you, never committed. The documentation languages are independent of it. |
 | Message: Git repository or GitHub address (`origin`) is missing | Your folder needs both | Run the commands shown and call `setup` again. The repository need not exist on GitHub yet. |
 | Plugin or marketplace? | A plugin is the package of skills, a marketplace the directory people install from | Create the marketplace first, then the plugins. |
 
