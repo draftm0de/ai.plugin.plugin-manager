@@ -29,4 +29,4 @@ No texts of its own, no questions about missing facts, no failing on findings; i
 
 ## Messages
 
-The result is the helper's `result_message`, a complete text shown unchanged and not retold under the message layout. Failures and stops follow `../_shared/references/messages.md`: two short paragraphs of running text (what could not be done, because of what, what was changed; then the request with the exact way and the call to repeat), no labels, no technical terms.
+The result is the helper's `result_message`, a complete text shown unchanged and not retold under the message layout. Failures and stops follow `../_shared/references/messages.md` and the standard it names.

@@ -50,4 +50,4 @@ Finds contradictions between target, code and texts, then resolves them with the
 
 ## Messages
 
-Failures and stops follow `../_shared/references/messages.md`: two short paragraphs of running text, shell commands in a code block, (what could not be done, because of what, what was changed; then the request with the exact way and the call to repeat), no labels, no technical terms. The report, the lists and the questions of this skill are not such messages: they take the form of `scope-review.md`, may use headings, lists and tables and name files and lines.
+Failures and stops follow `../_shared/references/messages.md` and the standard it names. The report, the lists and the questions of this skill are not such messages: they take the form of `scope-review.md`, may use headings, lists and tables and name files and lines.

@@ -39,4 +39,4 @@ Keine Altformat-Unterstützung oder stillen Migrationen. Nicht unterstützte Dat
 
 ## Call forms
 
-Claude calls a skill as `/plugin-manager:<skill>`, Codex as `$plugin-manager:<skill>`. When you name a call form to the person, name both.
+Messages and answers name the call forms as `templates/plugin/sync/docs/standards/messages.md` states.

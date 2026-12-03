@@ -88,8 +88,18 @@ class SkillSetTests(unittest.TestCase):
 
     def test_every_skill_and_failure_flow_follows_the_plain_message_rules(self):  # R25
         rules = text('skills/_shared/references/messages.md')
-        for needle in ('Mandatory structure', 'because', 'Please', 'Führe', 'No labels', 'raw error text', 'git init', '../messages/', 'The wording is not yours', 'Unknown causes', 'Never invent a cause', '`technical_details`', '## Address', 'German uses "du"'):
+        for needle in ('../templates/plugin/sync/docs/standards/messages.md', 'docs/standards/messages.md', '../messages/', 'The wording is not yours', 'Unknown causes',
+                       'Never invent a cause', '`technical_details`', 'messages_base.py', '--message-language', 'unchanged'):
             self.assertIn(needle, rules)
+        self.assertTrue((ROOT / 'skills/_shared/templates/plugin/sync/docs/standards/messages.md').is_file())
+        # the layout stays in the standard: neither the reference, a skill, a flow nor WORKFLOWS.md repeats it (skills.md)
+        repeated = ('Mandatory structure', 'No labels', 'no list letters', 'could not be completed, because', 'Führe aus', 'German uses "du"',
+                    'no raw error text', 'two short paragraphs', 'no technical terms', 'name both')
+        for path in ['skills/_shared/references/messages.md', 'skills/_shared/WORKFLOWS.md', 'skills/_shared/flows/gate.md'] + \
+                ['skills/%s/SKILL.md' % n for n in SKILLS] + ['skills/setup/flows/%s.md' % f for f in ('language', 'skeleton', 'sync', 'configure', 'marketplace', 'associate', 'entry')]:
+            body = text(path)
+            for phrase in repeated:
+                self.assertNotIn(phrase, body, (path, phrase))
         for name in SKILLS:
             self.assertIn('../_shared/references/messages.md', text('skills/%s/SKILL.md' % name), name)
         for flow in ('language', 'skeleton', 'sync', 'configure', 'marketplace', 'associate', 'entry'):
