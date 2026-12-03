@@ -74,6 +74,14 @@ class EntryTextTests(unittest.TestCase):
         for needle in ('do not run the generator again', 'then run `record` again', 'stopped at `record`', 'marketplace.json without `repository`'):
             self.assertIn(needle, text)
 
+    def test_an_existing_plugin_json_stops_the_plugin_branch_unless_an_earlier_run_is_confirmed(self):  # R17
+        text = ' '.join(self.flow('configure').split())
+        for needle in ('A root plugin.json or marketplace.json that already exists is only named as a fact',
+                       'name the path and stop',
+                       'The one exception is the recovery of step 7',
+                       'the person confirms explicitly that this plugin.json comes from an earlier run of this flow that stopped at `record`'):
+            self.assertIn(needle, text)
+
     def test_marketplace_selection_tool_errors_and_generator_timing(self):
         text = self.flow('configure')
         for needle in ('suggestion is never a selection',
