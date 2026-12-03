@@ -149,9 +149,10 @@ class ChangedSetTests(Base):
         code, out, err = self.call()
         self.assertEqual((0, ''), (code, err))
         self.assertEqual(('delta', head, head, head, []), (out['mode'], out['head'], out['base'], out['full_base'], out['escalation']))
-        self.assertEqual((['notes/free.md', 'src/a.py'], ['R1'], ['notes/free.md']),
+        self.assertEqual((['notes/free.md', 'src/a.py', 'tests/test_a.py'], ['R1'], ['notes/free.md']),  # the test file R1 names joins the set
                          (out['delta']['files'], out['delta']['requirements'], out['delta']['standards_only']))
-        self.assertEqual({'notes/free.md': digest('changed\n'), 'src/a.py': digest('changed\n')}, out['delta']['hashes'])
+        self.assertEqual({'notes/free.md': digest('changed\n'), 'src/a.py': digest('changed\n'), 'tests/test_a.py': digest('t\n')},
+                         out['delta']['hashes'])
 
     def test_a_test_file_counts_like_a_source_file_and_nothing_changed_gives_an_empty_set(self):
         self.report()
@@ -159,7 +160,16 @@ class ChangedSetTests(Base):
         self.assertEqual({'files': [], 'requirements': [], 'standards_only': [], 'hashes': {}}, out['delta'])
         self.write('tests/test_a.py', 'changed\n')
         _, out, _ = self.call()
-        self.assertEqual((['tests/test_a.py'], ['R1'], []), (out['delta']['files'], out['delta']['requirements'], out['delta']['standards_only']))
+        self.assertEqual((['src/a.py', 'tests/test_a.py'], ['R1'], []),  # the source file R1 names joins the set
+                         (out['delta']['files'], out['delta']['requirements'], out['delta']['standards_only']))
+
+    def test_the_files_an_included_requirement_names_join_the_set_only_when_they_exist(self):  # R66
+        self.report()
+        self.write('SCOPE.md', SCOPE.replace('Source: src/b.py', 'Source: src/b.py\nSource: src/missing.py\nSource: .idea/x.xml'))
+        self.write('.idea/x.xml', 'x')
+        _, out, _ = self.call()
+        self.assertEqual(['R2'], out['delta']['requirements'])
+        self.assertEqual(['SCOPE.md', 'src/b.py'], out['delta']['files'])
 
     def test_committed_untracked_and_uncommitted_changes_all_count_and_private_places_do_not(self):
         self.report()
@@ -170,7 +180,7 @@ class ChangedSetTests(Base):
         self.write('.project/review/foreign.json', '{}')
         self.write('.idea/x.xml', 'x')
         _, out, _ = self.call()
-        self.assertEqual(['src/a.py', 'src/b.py', 'src/new.py'], out['delta']['files'])
+        self.assertEqual(['src/a.py', 'src/b.py', 'src/new.py', 'tests/test_a.py'], out['delta']['files'])
         self.assertEqual(['R1', 'R2'], out['delta']['requirements'])
         self.assertEqual(['src/new.py'], out['delta']['standards_only'])
 
@@ -179,15 +189,16 @@ class ChangedSetTests(Base):
         self.git('mv', 'src/a.py', 'src/c.py')
         (self.root / 'src/b.py').unlink()
         _, out, _ = self.call()
-        self.assertEqual(['src/a.py', 'src/b.py', 'src/c.py'], out['delta']['files'])
-        self.assertEqual(['src/c.py'], list(out['delta']['hashes']))
+        self.assertEqual(['src/a.py', 'src/b.py', 'src/c.py', 'tests/test_a.py'], out['delta']['files'])
+        self.assertEqual(['src/c.py', 'tests/test_a.py'], list(out['delta']['hashes']))
         self.assertEqual(['R1', 'R2'], out['delta']['requirements'])
 
     def test_a_changed_requirement_is_in_the_set_without_any_changed_source_and_scope_is_never_standards_only(self):
         self.report()
         self.write('SCOPE.md', SCOPE.replace('Acceptance: second', 'Acceptance: second, now different'))
         _, out, _ = self.call()
-        self.assertEqual((['SCOPE.md'], ['R2'], []), (out['delta']['files'], out['delta']['requirements'], out['delta']['standards_only']))
+        self.assertEqual((['SCOPE.md', 'src/b.py'], ['R2'], []),
+                         (out['delta']['files'], out['delta']['requirements'], out['delta']['standards_only']))
         self.write('SCOPE.md', SCOPE + '\n## R3: Third\n\nStatus: draft\nAcceptance: third\nSource: src/c.py\n')
         _, out, _ = self.call()
         self.assertEqual(['R3'], out['delta']['requirements'])

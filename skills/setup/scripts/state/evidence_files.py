@@ -1,4 +1,6 @@
 """Configuration evidence (config.json) and the local marketplace path (local.json)."""
+import os
+
 from . import fsafe
 from .constants import failure, EVIDENCE_KEYS, EVIDENCE_PATH, EVIDENCE_VERSION, LOCAL_KEYS, LOCAL_PATH, NAME, TIMESTAMP
 
@@ -8,18 +10,19 @@ def read_evidence(ctx, root):
     path = EVIDENCE_PATH.format(plugin=ctx.plugin)
     if fsafe.check_chain(root, path, 'file') == 'missing':
         return None
+    full = os.path.join(str(root), path)
     try:
         data = fsafe.strict_json(fsafe.read_regular(root, path).decode('utf-8'))
     except (ValueError, UnicodeDecodeError) as exc:
-        raise failure('unsupported_format', root, 'Invalid configuration evidence: ' + str(exc) + ' (' + path + ')') from exc
+        raise failure('unsupported_format', full, 'Invalid configuration evidence: ' + str(exc) + ' (' + path + ')') from exc
     if not (isinstance(data, dict) and set(data) == EVIDENCE_KEYS and type(data['schema_version']) is int
             and data['schema_version'] == EVIDENCE_VERSION and data['plugin'] == ctx.plugin and isinstance(data['kind'], str)
             and isinstance(data['artifact'], str) and NAME.fullmatch(data['artifact'])
             and isinstance(data['configured_at'], str) and TIMESTAMP.fullmatch(data['configured_at'])):
-        raise failure('unsupported_format', root, 'Unsupported configuration evidence (schema_version ' + str(EVIDENCE_VERSION) + ' with plugin, kind, artifact, '
+        raise failure('unsupported_format', full, 'Unsupported configuration evidence (schema_version ' + str(EVIDENCE_VERSION) + ' with plugin, kind, artifact, '
                    'UTC configured_at and marketplace); existing data preserved, no migration (' + path + ')')
     if data['kind'] not in ctx.kinds:
-        raise failure('template_base', detail='Template base is missing for kind ' + repr(data['kind']) + ' (no manifests/<kind>.json) (' + path + ')')
+        raise failure('evidence_kind_unknown', full, 'Unknown kind ' + repr(data['kind']) + ' (no manifests/<kind>.json) (' + path + ')')
     identity = data['marketplace']
     if ctx.kinds[data['kind']]['requires_marketplace']:
         valid = isinstance(identity, dict) and set(identity) == {'name'} and isinstance(identity['name'], str) and NAME.fullmatch(identity['name'])
@@ -27,7 +30,7 @@ def read_evidence(ctx, root):
     else:
         valid, message = identity is None, 'marketplace must be null for kind ' + data['kind']
     if not valid:
-        raise failure('unsupported_format', root, 'Unsupported configuration evidence: ' + message + '; existing data preserved, no migration (' + path + ')')
+        raise failure('unsupported_format', full, 'Unsupported configuration evidence: ' + message + '; existing data preserved, no migration (' + path + ')')
     return data
 
 

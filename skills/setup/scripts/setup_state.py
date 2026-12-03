@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check and set up the workpackage of a selected folder for one running plugin (--plugin).
+"""Check and set up the workpackage of a selected folder for the running plugin (its name comes from plugin.json).
 
 Configuration evidence (.project/plugins/<plugin>/config.json) and skeleton ownership evidence
 (.project/plugins/<plugin>/skeleton.json) are kept per running plugin. Existing regular files are never

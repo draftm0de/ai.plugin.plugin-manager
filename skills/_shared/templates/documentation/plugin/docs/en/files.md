@@ -4,7 +4,7 @@
 
 [Home](../../README.en.md) · [Installation](installation.md) · [Skills](skills.md) · [Concepts](concepts.md) · [Development](development.md) · [Shared files](files.md)
 
-When `setup` sets up your repository, it puts files into it. So that all plugins and marketplaces work the same way, not all of them are yours. There are two kinds.
+When `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) sets up your repository, it puts files into it. So that all plugins and marketplaces work the same way, not all of them are yours. There are two kinds.
 
 ## Synced files
 
@@ -16,16 +16,16 @@ Which files are synced in your repository is listed in `.project/plugins/plugin-
 
 ## Seed files
 
-Seed files are a starting point, for example the `SCOPE.md` of a plugin or `CUSTOM.mk`. `setup` creates them once, when your repository is newly set up. After that they are yours. You fill them, change them or delete them, and nobody overwrites them. A new template does not reach you.
+Seed files are a starting point, for example the `SCOPE.md` of a plugin or `CUSTOM.mk`. `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) creates them once, when your repository is newly set up. After that they are yours. You fill them, change them or delete them, and nobody overwrites them. A new template does not reach you.
 
 ## Who is responsible for what
 
 | | Synced file | Seed file |
 | --- | --- | --- |
 | Who decides the content? | Plugin Manager | you |
-| Who brings it into your repository? | you, with `setup` | `setup`, once during the setup |
-| You changed it | `setup` asks at its next run | nothing happens |
-| You deleted it | `setup` wants to create it again | it stays away |
+| Who brings it into your repository? | you, with `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) | `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`), once during the setup |
+| You changed it | `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) asks at its next run | nothing happens |
+| You deleted it | `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) wants to create it again | it stays away |
 
 ## Changing a synced file
 
@@ -35,28 +35,28 @@ Mostly you do not need to, because there is a file of your own for your own thin
 - You want commands of your own: write them into `CUSTOM.mk`, not into the `Makefile`.
 - You want steps of your own in CI: add another file under `.github/workflows/`, not into `dm-verify.yml`.
 
-If you change a synced file anyway, nothing happens at first. At the next `setup` it notices that your version differs from the template and asks you about each such file:
+If you change a synced file anyway, nothing happens at first. At the next `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) it notices that your version differs from the template and asks you about each such file:
 
 1. **Keep local file:** your version stays. It asks again only when you change it again or a new template arrives.
 2. **Adopt template:** your version is replaced. Save what you want to keep first, for example with a commit.
 
-`setup` does not show the difference; look at it with Git beforehand.
+`/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) does not show the difference; look at it with Git beforehand.
 
-**Keeping is not always without consequences.** `AGENTS.md`, in plugins the standards under `docs/standards/` and in marketplaces `SCOPE.md` are binding. When one of them differs, `verify` and CI fail, even if you chose to keep it.
+**Keeping is not always without consequences.** `AGENTS.md`, in plugins the standards under `docs/standards/` and in marketplaces `SCOPE.md` are binding. When one of them differs, `/plugin-manager:verify` (in Codex: `$plugin-manager:verify`) and CI fail, even if you chose to keep it.
 
 ## Back into the sync
 
-You kept a file and now want the template after all? `setup` does not ask about it by itself anymore, you have to tell it:
+You kept a file and now want the template after all? `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) does not ask about it by itself anymore, you have to tell it:
 
-1. Call `setup` and ask for it, for example: "Take the Makefile back into the sync."
+1. Call `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) and ask for it, for example: "Take the Makefile back into the sync."
 2. It names the file and asks whether it should adopt the template.
 3. After your yes the template replaces your version. From then on the file is like all other synced files again.
 
-It also works without asking: delete the file and call `setup`, then it wants to create it anew.
+It also works without asking: delete the file and call `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`), then it wants to create it anew.
 
 ## When a template is removed
 
-Sometimes Plugin Manager no longer needs a file. If you never changed it, `setup` removes it after naming it and getting your yes. If you changed it, you decide: keep or delete.
+Sometimes Plugin Manager no longer needs a file. If you never changed it, `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) removes it after naming it and getting your yes. If you changed it, you decide: keep or delete.
 
 ## Files and folders of a plugin
 

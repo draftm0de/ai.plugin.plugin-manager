@@ -55,7 +55,7 @@ Test: tests/behavior/operator_language_acceptance.md
 ## R10: Manager copy and delivery of the operator-language building block
 
 Status: confirmed
-Acceptance: The generator template remains the canonical source of the operator-language helper and reference; the Manager ships byte-identical standalone copies under skills/_shared/ as a delivery requirement. The plugin generator template ignores exactly /.project/operator.json and /.project/review/ (no blanket .project/ rule, no duplicates); a newly created plugin repository receives them with that template. In every repository it configures, a marketplace or a plugin created earlier included, `setup` adds these two rules when one is missing, before it stores the language (R11); the rest of the .gitignore stays unchanged. `create --kind plugin` ships helper and reference, never runs the helper and stores no preference. The helper does not edit .gitignore. Their delivery by skeleton sync is R16; their use by skills follows the skill standard.
+Acceptance: The generator template remains the canonical source of the operator-language helper and reference; the Manager ships byte-identical standalone copies under skills/_shared/ as a delivery requirement. The plugin generator template ignores exactly /.project/operator.json and /.project/review/ (no blanket .project/ rule, no duplicates); a newly created plugin repository receives them with that template. The setup side of these rules, adding them to an existing repository, is R11. `create --kind plugin` ships helper and reference, never runs the helper and stores no preference. The helper does not edit .gitignore. Their delivery by skeleton sync is R16; their use by skills follows the skill standard.
 Source: skills/_shared/scripts/operator_language.py
 Source: skills/_shared/references/operator-language.md
 Source: skills/_shared/scripts/workflows.py
@@ -66,7 +66,7 @@ Test: tests/integration/plugin_create/test_operator_language_delivery.py
 ## R11: The setup skill sets up operator language and missing shared development files
 
 Status: confirmed
-Acceptance: The setup skill (/plugin-manager:setup), for an explicitly selected folder (never the installation of the running Manager; the Manager's own repository is a normal plugin), checks operator language and the closed list of managed files of the configured kind (R16) without writes, stops on technical conflicts before any write, asks for a missing language, then adds only missing files/folders from the generator template, ensures the exact ignore rules /.project/operator.json and /.project/review/ before the first language write, stores the language through operator_language.py and records the verified files in the skeleton lock (R16). The skeleton setup never changes the bytes of an existing file; changing and removing existing files is governed only by R12. The only other files setup may modify are .gitignore (adding the exact rules) and .project/operator.json. Technical errors (symlink, wrong type, unreadable, filesystem errors) are reported as such, never as content deviations, and stop further writes while actual partial changes stay listed. Concrete read-only requests only run the status. The state helper runs no Git; setup installs nothing, uses no network and runs no target code, and its only Git use before a generator is the read-only check of R12. Other plugins and host activation by slash command are not part of this requirement.
+Acceptance: The setup skill (/plugin-manager:setup), for an explicitly selected folder (never the installation of the running Manager; the Manager's own repository is a normal plugin), checks operator language and the closed list of managed files of the configured kind (R16) without writes, stops on technical conflicts before any write, asks for a missing language, then adds only missing files/folders from the generator template, ensures the exact ignore rules /.project/operator.json and /.project/review/ before the first language write (a marketplace or a plugin created earlier included; the rest of the .gitignore stays unchanged), stores the language through operator_language.py and records the verified files in the skeleton lock (R16). The skeleton setup never changes the bytes of an existing file; changing and removing existing files is governed only by R12. The only other files setup may modify are .gitignore (adding the exact rules) and .project/operator.json. Technical errors (symlink, wrong type, unreadable, filesystem errors) are reported as such, never as content deviations, and stop further writes while actual partial changes stay listed. Concrete read-only requests only run the status. The state helper runs no Git; setup installs nothing, uses no network and runs no target code, and its only Git use before a generator is the read-only check of R12. Other plugins and host activation by slash command are not part of this requirement.
 Source: skills/setup/scripts/setup_state.py
 Source: skills/setup/SKILL.md
 Test: tests/integration/project_setup/test_setup.py
@@ -136,7 +136,7 @@ Test: tests/unit/skeleton_hashes/test_skeleton_hashes.py
 ## R17: Dispatch order and kind selection
 
 Status: confirmed
-Acceptance: The status priority is: technical conflict (stop), operator language missing (language), workpackage not configured for the running plugin (configure), skeleton additions or evidence missing (skeleton), managed file needing a decision (sync), otherwise ready. The configure flow first asks "plugin or marketplace?" (explicit answer, no preselection); plugin starts the plugin setup flow, marketplace the marketplace flow (R20); an existing root plugin.json is named and stops the plugin branch. A marketplace.json in the root is no conflict once the kind is marketplace. The generator creates only product files and never touches, judges or fails on existing managed skeleton files; skeleton differences are resolved by the skeleton and sync flows after the configuration evidence exists. Flow success is re-checked by status; after configuration both the evidence of R15 and the skeleton files of the chosen kind exist.
+Acceptance: The status priority is: technical conflict (stop), operator language missing (language), workpackage not configured for the running plugin (configure), skeleton additions or evidence missing (skeleton), managed file needing a decision (sync), otherwise ready. The configure flow first asks "plugin or marketplace?" (explicit answer, no preselection); plugin starts the plugin setup flow, marketplace the marketplace flow (R20); an existing root plugin.json is named and stops the plugin branch. A marketplace.json in the root is no conflict once the kind is marketplace. The generator creates the managed skeleton files that are missing and never replaces, judges or fails on a synchronized one that already exists (an existing seed file that differs from the generator's content stops it before any write, R20); the skeleton flow only records the evidence for a file that is already there and identical, without reporting it as foreign or as a conflict, and skeleton differences are resolved by the skeleton and sync flows after the configuration evidence exists. Flow success is re-checked by status; after configuration both the evidence of R15 and the skeleton files of the chosen kind exist.
 Source: skills/setup/scripts/setup_state.py
 Source: skills/setup/SKILL.md
 Source: skills/setup/flows/configure.md
@@ -180,7 +180,7 @@ Test: tests/contracts/test_skill_entrypoints.py
 ## R22: Uniform generator operations
 
 Status: confirmed
-Acceptance: The generator CLI skills/_shared/scripts/workflows.py has exactly the operations `create --kind marketplace|plugin` and `associate`. Any other subcommand is an invalid call (its finished message and exit 1 as in R26, no alias, nothing written). `create` requires a known `--kind`; arguments of the other kind (kind marketplace: --marketplace, --skeleton, --description, --author, --languages, --default-language, --license, --license-file, --copyright-year, --copyright-holder; kind plugin: --owner, and --marketplace is required) are invalid calls before any write (same message and exit 1). The answers name their operation in `action`: create-marketplace, create-plugin, associate.
+Acceptance: The generator CLI skills/_shared/scripts/workflows.py has exactly the operations `create --kind marketplace|plugin` and `associate`. Any other subcommand is an invalid call (its finished message and exit 1 as in R26, no alias, nothing written). `create` requires a known `--kind`; arguments of the other kind (kind marketplace: --marketplace, --repository, --skeleton, --description, --author, --languages, --default-language, --license, --license-file, --copyright-year, --copyright-holder; kind plugin: --owner, and --marketplace is required) are invalid calls before any write (same message and exit 1). The answers name their operation in `action`: create-marketplace, create-plugin, associate.
 Source: skills/_shared/scripts/workflows.py
 Source: skills/setup/flows/configure.md
 Source: skills/setup/flows/marketplace.md
@@ -189,7 +189,7 @@ Test: tests/integration/plugin_create/test_create_cli.py
 ## R23: Skill set of the Manager: setup, docs, modify, verify, review
 
 Status: confirmed
-Acceptance: The Manager offers exactly five public skills, each invoked as `/plugin-manager:<skill>`; the call selects the instructions, no first-argument routing exists. A skill never performs the task of another one. No skill commits, pushes or publishes: the person does that. The kind (plugin or marketplace) is never a call argument: `setup` asks it once (R17), `docs` and `modify` read it from the configuration evidence (R15), `verify` and `review` detect it (`--kind auto`, ambiguous roots are rejected) and pass no `--kind` themselves; only the check scripts `structure.py` and `standards.py` accept an explicit `--kind` as a development option.
+Acceptance: The Manager offers exactly five public skills, each invoked as `/plugin-manager:<skill>`; the call selects the instructions, no first-argument routing exists. A skill never performs the task of another one. No skill commits, pushes or publishes: the person does that. The kind (plugin or marketplace) is never a call argument: `setup` asks it once (R17), `docs` and `modify` read it from the configuration evidence (R15), `verify` and `review` detect it (`--kind auto`, ambiguous roots are rejected) and pass no `--kind` themselves; only the check scripts `structure.py`, `standards.py` and `standards_check.py` accept an explicit `--kind` as a development option.
 - `setup`: the state-guided skill (R11, R12, R17, R18, R21). It is the only skill that brings a repository into the configured state: operator language, configuration, skeleton, template sync, marketplace association. It may be called repeatedly; on a configured and synchronous repository it only prints the ready line (R18).
 - `docs`: creates the documentation structure in the repository-selected languages, writes the generated pages anew and reports what is still open; it writes no texts of a person (R53), invents no capabilities or test results and generates no screenshots.
 - `modify`: changes name, display name and description of a plugin or marketplace (R24).
@@ -292,7 +292,7 @@ Test: tests/integration/project_setup/test_sync.py
 ## R30: Shared failure messages for plugins
 
 Status: confirmed
-Acceptance: Every plugin receives, as managed files, the module `skills/_shared/scripts/messages_base.py`, the base texts `skills/_shared/messages/base/de.json` and `en.json` and a language helper whose failures carry codes. Where texts stand and where the layout is built is stated in `docs/standards/messages.md`; only that format is read, a catalogue in code is not supported. The base texts hold the layout sentences and the failures every plugin has (the failures of the language helper: invalid tag, missing project folder, a link in the path, a path that is no folder, an unsupported saved setting; invalid call arguments; the "not known" failure). `messages_base.py` also holds the failure class, the texts as an explicit context (their folder is required; there is no default context, R61), the language choice (anything but German or English falls back to English), the name of the running plugin read from its `plugin.json` and the command frame `run` that every script of a skill uses, the Manager's included (option `--message-language`; it takes the texts as a required parameter, parses the call, turns a bad call into `ARGS_INVALID`, prints a failure as its finished message and reports anything else as not known, never raw text or a traceback). `operator_language.py` raises failures with codes of the base texts and its command line prints the finished message (options `--skill` and `--message-language`), never raw error text or a traceback; its other behavior is unchanged. The Manager ships byte-identical copies of the two scripts and the base texts. Whether a plugin follows the standards beyond what `verify` can read is a task of `review`.
+Acceptance: Every plugin receives, as managed files, the module `skills/_shared/scripts/messages_base.py`, the base texts `skills/_shared/messages/base/de.json` and `en.json` and a language helper whose failures carry codes. Where texts stand and where the layout is built is stated in `docs/standards/messages.md`; only that format is read, a catalogue in code is not supported. The base texts hold the layout sentences and the failures every plugin has (the failures of the language helper: invalid tag, missing project folder, a link in the path, a path that is no folder, an unsupported saved setting; invalid call arguments; the "not known" failure; the failures of the push gate, `PUSH_*`) and the notices a command prints beside its result. `messages_base.py` also holds the failure class, the texts as an explicit context (their folder is required; there is no default context, R61), the language choice (anything but German or English falls back to English), the name of the running plugin read from its `plugin.json` and the command frame `run` that every script of a skill uses, the Manager's included (option `--message-language`; it takes the texts as a required parameter, parses the call, turns a bad call into `ARGS_INVALID`, prints a failure as its finished message and reports anything else as not known, never raw text or a traceback). `operator_language.py` raises failures with codes of the base texts and its command line prints the finished message (options `--skill` and `--message-language`), never raw error text or a traceback; its other behavior is unchanged. The Manager ships byte-identical copies of the two scripts and the base texts. Whether a plugin follows the standards beyond what `verify` can read is a task of `review`.
 Source: skills/_shared/templates/plugin/sync/skills/_shared/scripts/messages_base.py
 Source: skills/_shared/templates/plugin/sync/skills/_shared/messages/base/de.json
 Source: skills/_shared/templates/plugin/sync/skills/_shared/messages/base/en.json
@@ -322,7 +322,7 @@ Test: tests/integration/project_setup/test_manifest.py
 ## R32: verify checks the mechanical rules of the standards
 
 Status: confirmed
-Acceptance: Besides the managed files (R27, R28), `verify` reads a plugin repository and reports as a structural error, without running anything, what the standards fix mechanically: a missing `commands/<skill>.md` with several skills; a failure layout outside `messages_base.py`; a failure code used in a script (`Failure`, `failure`, `OperatorLanguageError`) that is not worded in both language files below `skills/_shared/messages/` (base or own), languages of a folder that differ in codes or placeholders, and own files that carry a layout; and test folders other than those of `testing.md`, or a missing `__init__.py` on the way to a test file. All problems are listed in one answer with the path. What cannot be read mechanically stays with `review`. The checks apply to plugin repositories only.
+Acceptance: Besides the managed files (R27, R28), `verify` reads a plugin repository and reports as a structural error, without running anything, what the standards fix mechanically: a missing `commands/<skill>.md` with several skills; a failure layout outside `messages_base.py`; a failure code used in a script (`Failure`, `failure`, `OperatorLanguageError`) that is not worded in both language files below `skills/_shared/messages/` (base or own), an error raised with a free text instead of a code unless the place is marked as caught there, languages of a folder that differ in codes or placeholders, and own files that carry a layout; and test folders other than those of `testing.md`, or a missing `__init__.py` on the way to a test file. All problems are listed in one answer with the path. What cannot be read mechanically stays with `review`. The checks apply to plugin repositories only.
 Source: skills/_shared/scripts/verify/conventions.py
 Source: skills/_shared/templates/plugin/sync/docs/standards/skills.md
 Source: skills/_shared/templates/plugin/sync/docs/standards/testing.md
@@ -353,7 +353,7 @@ Acceptance: The user documentation of a repository has this structure in each se
 | `docs/<lang>/skills.md` | yes | no | `# 🛠 Skills`, `## 📖 Skills`, one `### <skill>` per skill (generated) |
 | `docs/<lang>/skills/<skill>.md` | yes | no | Description; Workflow; Example; Reads and writes / Beschreibung; Ablauf; Beispiel; Liest und schreibt (level two, free level-three headings below) |
 | `docs/<lang>/concepts.md` | yes | yes | Marketplace; Plugin; Skill |
-| `docs/<lang>/development.md` | yes | yes | Requirements / Voraussetzungen; Set up / Einrichten; Test locally / Lokal testen; Publish / Veröffentlichen (R42) |
+| `docs/<lang>/development.md` | yes | yes | Requirements / Voraussetzungen; Set up / Einrichten; Test locally / Lokal testen; Commands / Befehle; CI; Shared files / Gemeinsame Dateien (plugin only); Publish / Veröffentlichen (R42, R48) |
 | `docs/<lang>/files.md` | yes | no | `# Shared files` / `# Gemeinsame Dateien`; the further headings are fixed by the check (R46) |
 
 A newly created start page begins with the language switch and the links to the pages; its text is the person's (R53).
@@ -379,7 +379,7 @@ Acceptance: `docs/<lang>/concepts.md` (German and English) explains marketplace,
 Source: skills/_shared/scripts/documentation.py
 Source: skills/_shared/templates/documentation/plugin/docs/en/concepts.md
 Source: skills/_shared/templates/documentation/marketplace/docs/en/concepts.md
-Test: tests/contracts/shared_files/test_shared_files_page.py
+Test: tests/integration/update/test_documentation.py
 
 ## R37: verify checks the documentation structure
 
@@ -387,16 +387,17 @@ Status: confirmed
 Acceptance: The documentation check reads, without executing anything, that the pages of R34 for the kind exist in every selected language with their required headings, that `skills.md` has exactly one entry per skill linking its subpage and every subpage has the required headings (marketplace: the start page has one entry per listed plugin under Plugins that links its README), that no unresolved placeholder remains and that local links resolve. Pages of the former structure are reported. Whether the prose is good is not checked. It is its own script (R51) and so part of `make verify`, the CI and the verify skill. Everything it finds is a warning: it never fails `make verify`, the CI or the pre-commit hook (in GitHub Actions it is shown as a warning annotation); whether the documentation is written is the developer's decision. An empty section of a hand-written page is named with what belongs there. Without `docs/documentation.json` no language is selected yet; nothing is checked and the result says `documentation: not_created`.
 Source: skills/_shared/scripts/verify/docs.py
 Test: tests/contracts/verify/test_ci_checks.py
+Test: tests/integration/update/test_documentation.py
 Test: tests/contracts/verify/test_standards.py
 
 ## R38: Writing styles of a plugin
 
 Status: confirmed
 Acceptance: The two optional style files of `skills.md` (`docs/style.md` for the documentation, `skills/_shared/references/style.md` for how the plugin talks with its user) belong to the repository; the Manager never changes or overwrites them. A new plugin or marketplace receives `docs/style.md` as a seed.
-Source: skills/setup/scripts/state/reporting.py
 Source: skills/_shared/templates/plugin/seed/docs/style.md
 Source: skills/_shared/templates/plugin/sync/docs/standards/skills.md
-Test: tests/contracts/verify/test_standards.py
+Test: tests/integration/project_setup/test_manifest.py
+Test: tests/integration/project_setup/test_setup.py
 
 ## R39: The Manager is a separate plugin in its own repository
 
@@ -406,6 +407,7 @@ Source: skills/setup/scripts/state/detection.py
 Source: skills/_shared/scripts/verify/structure.py
 Source: skills/_shared/templates/marketplace/sync/scripts/marketplace.py
 Test: tests/integration/project_setup/test_setup.py
+Test: tests/contracts/verify/test_marketplace_standard.py
 
 ## R40: The tests of the marketplace scripts are delivered with them
 
@@ -440,7 +442,7 @@ Acceptance: `docs/<lang>/development.md` (German and English, one text per kind,
 Source: skills/_shared/scripts/documentation.py
 Source: skills/_shared/templates/documentation/plugin/docs/en/development.md
 Source: skills/_shared/templates/documentation/marketplace/docs/en/development.md
-Test: tests/contracts/shared_files/test_shared_files_page.py
+Test: tests/integration/update/test_documentation.py
 
 ## R43: Managed Makefiles; local installation only in the marketplace
 
@@ -521,7 +523,7 @@ Test: tests/integration/plugin_create/test_generator_question.py
 ## R51: One script per check, called alike by make, CI and pre-commit
 
 Status: confirmed
-Acceptance: The checks of a repository are separate scripts in `scripts/verify/`: `structure.py`, `standards.py`, `docs.py` and for a plugin also `conventions.py` and `hashes.py`; `scope.py` collects the review evidence (`REVIEW=1`). Each runs alone, writes nothing and reports its own result. `make verify`, `dm-verify.yml` and (plugin) the pre-commit hook call exactly the same scripts, which a test compares; the verify skill runs the same ones. The former `scripts/verify.py` and `scripts/docs_rules.py` are listed as removed, so setup deletes untouched copies.
+Acceptance: The checks of a repository are separate scripts in `scripts/verify/`: `structure.py`, `standards.py`, `docs.py` and for a plugin also `conventions.py` and `hashes.py`; `scope.py` collects the review evidence (`REVIEW=1`). Each runs alone, writes nothing and reports its own result. `make verify`, `dm-verify.yml` and (plugin) the pre-commit hook call exactly the same scripts, which a test compares; the verify skill runs the same ones. Untouched copies of the former single check scripts are deleted by setup.
 Source: skills/_shared/scripts/verify/structure.py
 Source: skills/_shared/templates/plugin/sync/Makefile
 Source: skills/_shared/templates/plugin/sync/githooks/pre-commit
@@ -719,7 +721,6 @@ Test: tests/contracts/test_review_report_texts.py
 
 Status: confirmed
 Acceptance: Every plugin receives the managed, executable hook `githooks/pre-push`, which the person activates like the hook of R33 with `make install-hooks`; a marketplace receives none. Before a push the hook examines the state that is pushed, exported from Git and not taken from the working copy, and stops the push with the finished message of R25 and R26 (a message code, in the language of R26) when one of these holds: the repository has no stored review (R65); no stored review covers the pushed commit, that is a full review of the same tree, or an unbroken chain of reviews of the changes (R66) down to a full review whose last member checked the same tree and the content of its changed files; the newest state of a finding of the stored reviews is confirmed and the finding cites a file of this push or no file; the checks of R51 and the metadata check of the plugin fail for the pushed state; a stored review has another format than the current one (R65), which the message names by its path; a `.gitattributes` of the pushed commit (or of the clone) sets `export-ignore` or `export-subst`, so that the checked state could differ from the pushed one, which the message names by its path; Git cannot deliver the pushed state. Open findings that cite a file of the push are named and never stop it. A push that only deletes refs, or that brings no new commit, passes. The hook starts no model and runs no tests (the tests run in CI, R44), writes nothing into the repository and never changes the working copy. `git push --no-verify` skips it; the CI workflow of R44 is the second line, and a review is no part of it.
-Source: skills/_shared/templates/plugin/sync/githooks/pre-push
 Source: skills/_shared/templates/plugin/sync/scripts/push_gate.py
 Source: skills/_shared/templates/plugin/sync/skills/_shared/messages/base/de.json
 Source: skills/_shared/templates/plugin/sync/skills/_shared/messages/base/en.json

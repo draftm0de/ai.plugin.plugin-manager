@@ -4,7 +4,7 @@
 
 [Start](../../README.md) · [Installation](installation.md) · [Skills](skills.md) · [Begriffe](concepts.md) · [Entwicklung](development.md) · [Gemeinsame Dateien](files.md)
 
-Wenn `setup` dein Repository einrichtet, legt er Dateien hinein. Damit alle Plugins und Marketplaces gleich funktionieren, gehören nicht alle davon dir. Es gibt zwei Arten.
+Wenn `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) dein Repository einrichtet, legt er Dateien hinein. Damit alle Plugins und Marketplaces gleich funktionieren, gehören nicht alle davon dir. Es gibt zwei Arten.
 
 ## Sync-Dateien
 
@@ -16,16 +16,16 @@ Welche Dateien bei dir Sync-Dateien sind, steht in `.project/plugins/plugin-mana
 
 ## Seed-Dateien
 
-Seed-Dateien sind ein Startpunkt: zum Beispiel `SCOPE.md` eines Plugins oder `CUSTOM.mk`. `setup` legt sie einmal an, wenn dein Repository neu eingerichtet wird. Danach gehören sie dir. Du füllst sie, änderst sie oder löschst sie, und niemand überschreibt sie. Eine neue Vorlage kommt bei dir nicht an.
+Seed-Dateien sind ein Startpunkt: zum Beispiel `SCOPE.md` eines Plugins oder `CUSTOM.mk`. `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) legt sie einmal an, wenn dein Repository neu eingerichtet wird. Danach gehören sie dir. Du füllst sie, änderst sie oder löschst sie, und niemand überschreibt sie. Eine neue Vorlage kommt bei dir nicht an.
 
 ## Wer ist wofür zuständig
 
 | | Sync-Datei | Seed-Datei |
 | --- | --- | --- |
 | Wer bestimmt den Inhalt? | Plugin Manager | du |
-| Wer bringt ihn in dein Repository? | du, mit `setup` | `setup`, einmal beim Einrichten |
-| Du hast sie geändert | `setup` fragt beim nächsten Lauf | nichts passiert |
-| Du hast sie gelöscht | `setup` will sie wieder anlegen | sie bleibt weg |
+| Wer bringt ihn in dein Repository? | du, mit `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) | `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`), einmal beim Einrichten |
+| Du hast sie geändert | `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) fragt beim nächsten Lauf | nichts passiert |
+| Du hast sie gelöscht | `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) will sie wieder anlegen | sie bleibt weg |
 
 ## Eine Sync-Datei ändern
 
@@ -35,28 +35,28 @@ Meistens musst du das nicht, weil es für Eigenes eine eigene Datei gibt:
 - Du willst eigene Befehle: schreib sie in `CUSTOM.mk`, nicht ins `Makefile`.
 - Du willst eigene Schritte in der CI: lege eine weitere Datei unter `.github/workflows/` an, nicht in `dm-verify.yml`.
 
-Änderst du eine Sync-Datei trotzdem, passiert zunächst nichts. Beim nächsten `setup` merkt er, dass deine Fassung von der Vorlage abweicht, und fragt dich für jede solche Datei einzeln:
+Änderst du eine Sync-Datei trotzdem, passiert zunächst nichts. Beim nächsten `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) merkt er, dass deine Fassung von der Vorlage abweicht, und fragt dich für jede solche Datei einzeln:
 
 1. **Lokal behalten:** Deine Fassung bleibt. Er fragt erst wieder, wenn du sie erneut änderst oder eine neue Vorlage kommt.
 2. **Vorlage übernehmen:** Deine Fassung wird ersetzt. Was du behalten willst, sicherst du vorher, zum Beispiel mit einem Commit.
 
-Den Unterschied zeigt `setup` nicht an; sieh ihn dir vorher mit Git an.
+Den Unterschied zeigt `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) nicht an; sieh ihn dir vorher mit Git an.
 
-**Behalten geht nicht überall folgenlos.** `AGENTS.md`, bei Plugins die Standards unter `docs/standards/` und bei Marketplaces `SCOPE.md` sind verbindlich. Weicht eine davon ab, schlagen `verify` und die CI fehl, auch wenn du „behalten“ gewählt hast.
+**Behalten geht nicht überall folgenlos.** `AGENTS.md`, bei Plugins die Standards unter `docs/standards/` und bei Marketplaces `SCOPE.md` sind verbindlich. Weicht eine davon ab, schlagen `/plugin-manager:verify` (in Codex: `$plugin-manager:verify`) und die CI fehl, auch wenn du „behalten“ gewählt hast.
 
 ## Zurück in den Sync
 
-Du hast eine Datei behalten und willst nun doch wieder die Vorlage? `setup` fragt von sich aus nicht mehr danach, du musst es ihm sagen:
+Du hast eine Datei behalten und willst nun doch wieder die Vorlage? `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) fragt von sich aus nicht mehr danach, du musst es ihm sagen:
 
-1. Ruf `setup` auf und bitte darum, zum Beispiel: „Nimm das Makefile wieder in den Sync.“
+1. Ruf `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) auf und bitte darum, zum Beispiel: „Nimm das Makefile wieder in den Sync.“
 2. Er nennt die Datei und fragt, ob er die Vorlage übernehmen soll.
 3. Nach deinem Ja ersetzt die Vorlage deine Fassung. Ab dann ist die Datei wieder wie alle anderen Sync-Dateien.
 
-Es geht auch ohne diese Bitte: Lösche die Datei und rufe `setup` auf, dann will er sie neu anlegen.
+Es geht auch ohne diese Bitte: Lösche die Datei und rufe `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) auf, dann will er sie neu anlegen.
 
 ## Wenn eine Vorlage entfällt
 
-Manchmal braucht der Plugin Manager eine Datei nicht mehr. Hast du sie nie geändert, entfernt `setup` sie, nachdem er sie genannt hat und du zugestimmt hast. Hast du sie geändert, entscheidest du: behalten oder löschen.
+Manchmal braucht der Plugin Manager eine Datei nicht mehr. Hast du sie nie geändert, entfernt `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) sie, nachdem er sie genannt hat und du zugestimmt hast. Hast du sie geändert, entscheidest du: behalten oder löschen.
 
 ## Dateien und Ordner eines Plugins
 

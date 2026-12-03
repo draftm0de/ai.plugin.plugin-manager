@@ -38,7 +38,7 @@ class GateTests(SyncBase):
     def test_review_never_resolves_in_the_installation_of_the_running_manager(self):  # R60
         root = Path(__file__).resolve().parents[3]
         done = subprocess.run([sys.executable, '-B', str(root / 'skills/setup/scripts/setup_state.py'), 'gate', '--target', str(root),
-                               '--plugin', 'plugin-manager', '--action', 'review'], capture_output=True, text=True)
+                               '--action', 'review'], capture_output=True, text=True)
         data = json.loads(done.stdout)
         self.assertEqual((1, False, 'stop'), (done.returncode, data['ready'], data['next']))
         self.assertIn('installation of the running Plugin Manager', data['detail'])

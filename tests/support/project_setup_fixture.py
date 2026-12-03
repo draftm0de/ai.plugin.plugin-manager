@@ -104,11 +104,10 @@ class Sandbox:
     def template(self, relative):
         return (self.manager / 'skills/_shared/templates/plugin/sync' / relative).read_bytes()
 
-    def run(self, operation, *args, target=None, real=False):
+    def run(self, operation, *args, target=None, real=False, plugin=PLUGIN):
         """The real command line (isolated mode) with this sandbox as context; real=True uses the real parent data."""
-        args = args if '--plugin' in args else (*args, '--plugin', PLUGIN)
         source, manager = ('-', '-') if real else (str(self.source_root), str(self.manager))
-        command = [sys.executable, '-B', '-I', str(DRIVER), str(SETUP_SCRIPTS), source, manager, operation, '--target',
+        command = [sys.executable, '-B', '-I', str(DRIVER), str(SETUP_SCRIPTS), source, manager, plugin, operation, '--target',
                    str(target or self.project), *args]
         return subprocess.run(command, capture_output=True, text=True, cwd=self.base, env={'PATH': ''})
 

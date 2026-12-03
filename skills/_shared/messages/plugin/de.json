@@ -317,6 +317,10 @@
       "cause": "der installierte Plugin Manager unvollständig oder beschädigt ist: Seine Vorlagen passen nicht zusammen",
       "fix": "Bitte aktualisiere oder installiere den Plugin Manager neu und öffne eine neue Sitzung"
     },
+    "evidence_kind_unknown": {
+      "cause": "die Konfigurationsdatei {path} eine Art von Repository nennt, die diese Version nicht kennt",
+      "fix": "Bitte verschiebe die Datei oder benenne sie um (der Manager wandelt sie nie um und löscht sie nie)"
+    },
     "no_decision": {
       "cause": "es zur Datei {path} keine offene Entscheidung gibt",
       "fix": "Bitte rufe /{plugin}:setup (in Codex: ${plugin}:setup) auf und nenne die behaltene Datei, die du zurückhaben willst"
@@ -340,7 +344,7 @@
   "write": {
     "ask": "Ich möchte Datei(en) ändern:",
     "may": "Darf ich schreiben?",
-    "declined": "Es wurde nichts geändert. Rufe /{plugin}:setup (in Codex: ${plugin}:setup) erneut auf, wenn ich schreiben darf.",
+    "declined": "Es wurde nichts geändert. Rufe /{plugin}:{skill} (in Codex: ${plugin}:{skill}) erneut auf, wenn ich schreiben darf.",
     "create": "anlegen",
     "change": "ändern",
     "delete": "löschen",
@@ -446,6 +450,10 @@
     "review_tests": {
       "question": "Sollen die Tests laufen?",
       "choices": ["Ja, Tests laufen lassen", "Nein, noch nicht"]
+    },
+    "technical_details": {
+      "question": "Technische Details anzeigen?",
+      "choices": ["Technische Details anzeigen", "Nein, danke"]
     },
     "run_setup": {
       "question": "Soll ich /plugin-manager:setup (in Codex: $plugin-manager:setup) jetzt ausführen?",
@@ -611,7 +619,7 @@
       "base_unreachable": "der Basisstand des neuesten Berichts in diesem Repository nicht vorhanden ist",
       "standards_changed": "sich ein Standard geändert hat",
       "agents_changed": "sich die Regeln für den Agenten geändert haben",
-      "managed_changed": "sich eine synchronisierte Datei geändert hat",
+      "managed_changed": "sich eine gemeinsame Datei geändert hat",
       "review_rules_changed": "sich die Regeln des Reviews geändert haben"
     },
     "none": "keine",
@@ -627,7 +635,7 @@
       "open": "offene Frage",
       "test": "Testlücke"
     },
-    "managed": "verwaltete Datei",
+    "managed": "gemeinsame Datei",
     "stale": "zitierte Datei seit dem Bericht geändert",
     "expected": "Erwartet",
     "observed": "Beobachtet",

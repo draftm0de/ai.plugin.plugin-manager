@@ -14,7 +14,7 @@ class Context:
 
     def __init__(self, shared, plugin):
         if not isinstance(plugin, str) or not NAME.fullmatch(plugin):
-            raise failure('ARGS_INVALID', detail='The running plugin needs a valid name (--plugin)')
+            raise failure('ARGS_INVALID', detail='The running plugin needs a valid name (plugin.json)')
         self.shared = shared
         self.plugin = plugin
         self.lock_path = SKELETON_PATH.format(plugin=plugin)

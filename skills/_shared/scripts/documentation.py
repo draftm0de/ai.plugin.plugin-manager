@@ -196,9 +196,56 @@ def generated_page(policy, language, kind, name, facts=None, unknown=False, root
     return page
 
 
-def write_generated_pages(output, policy=None, facts=None, unknown=False, skills=None, *, ctx):
-    """Create or refresh the generated pages in every selected language; returns the files written."""
-    root = Path(output).expanduser().resolve()
+class Journal:
+    """What a write phase touches: a failure puts every file and folder back as it was (nothing is half written)."""
+
+    def __init__(self):
+        self.files = {}
+        self.folders = []
+
+    def make_folder(self, folder):
+        missing = []
+        while not folder.exists():
+            missing.append(folder)
+            folder = folder.parent
+        self.folders.extend(missing)
+        missing_first = list(reversed(missing))
+        for path in missing_first:
+            path.mkdir()
+
+    def write(self, target, content):
+        if target not in self.files:
+            self.files[target] = target.read_bytes() if target.is_file() else None
+        self.make_folder(target.parent)
+        target.write_bytes(content)
+
+    def undo(self):
+        for target, before in reversed(list(self.files.items())):
+            if before is None:
+                target.unlink(missing_ok=True)
+            else:
+                target.write_bytes(before)
+        for folder in self.folders:
+            try:
+                folder.rmdir()
+            except OSError:
+                pass
+
+
+def write_generated_pages(output, policy=None, facts=None, unknown=False, skills=None, journal=None, *, ctx):
+    """Create or refresh the generated pages in every selected language; returns the files written. A failure puts back
+    everything written so far (with a journal handed in, the caller does)."""
+    owned = journal is None
+    journal = Journal() if owned else journal
+    try:
+        return write_pages(Path(output).expanduser().resolve(), policy, facts, unknown, skills, journal, ctx=ctx)
+    except Exception:
+        if owned:
+            journal.undo()
+        raise
+
+
+def write_pages(root, policy, facts, unknown, skills, journal, *, ctx):
     policy = policy or language_policy(root)
     kind = kind_of(root)
     facts = facts or installation_facts(root, (read_manifest(root) or {}).get('marketplace_url'), ctx=ctx)
@@ -209,15 +256,13 @@ def write_generated_pages(output, policy=None, facts=None, unknown=False, skills
         for number, skill in enumerate(skills, 1):  # a missing page of a skill is created once and then belongs to the person
             target = safe_target(root, f'docs/{language}/skills/{skill}.md')
             if not target.exists():
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text(skill_page(skill, number, policy, language, ctx=ctx), encoding='utf-8')
+                journal.write(target, skill_page(skill, number, policy, language, ctx=ctx).encode('utf-8'))
                 written.append(str(target.relative_to(root)))
         for name in GENERATED_PAGES[kind]:
             target = safe_target(root, f'docs/{language}/{name}')
             content = generated_page(policy, language, kind, name, facts, unknown, root, skills, ctx=ctx).encode('utf-8')
             if not target.is_file() or target.read_bytes() != content:
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(content)
+                journal.write(target, content)
                 written.append(str(target.relative_to(root)))
     return written
 
@@ -352,13 +397,18 @@ def scaffold(source, output, title=None, languages=None, default_language=None, 
             if name.endswith('/installation.md'):
                 text = fill_installation(text, facts, language, ctx=ctx)
             plans.append((target, text.encode('utf-8')))
-    for target, content in plans:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with target.open('xb') as handle:
-            handle.write(content)
-    if recorded is not None:
-        manifest_path.write_text(json.dumps(recorded, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    generated = write_generated_pages(root, policy, facts, unknown=True, skills=[name for name, _ in skills], ctx=ctx)
+    journal = Journal()
+    try:
+        for target, content in plans:
+            if target.exists():  # a page that appeared meanwhile is a foreign file: never overwritten
+                raise failure('existing_differs', path=target)
+            journal.write(target, content)
+        if recorded is not None:
+            journal.write(manifest_path, (json.dumps(recorded, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
+        generated = write_generated_pages(root, policy, facts, unknown=True, skills=[name for name, _ in skills], journal=journal, ctx=ctx)
+    except Exception:
+        journal.undo()
+        raise
     return {'created': [str(p.relative_to(root)) for p, _ in plans] + generated,
             'existing_pages_preserved': True,
             'missing_facts': sorted(key for key in ('url', 'market', 'id') if not facts.get(key)),

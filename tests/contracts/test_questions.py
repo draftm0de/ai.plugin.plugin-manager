@@ -56,6 +56,13 @@ class QuestionCatalogue(unittest.TestCase):
                 self.assertIn(part, read('skills/_shared/flows/gate.md'))
         self.assertIn(questions.questions('en', TEXTS)['language']['question'], read('skills/setup/flows/language.md'))
 
+    def test_the_technical_details_question_stands_in_the_catalogue_and_the_reference_names_it(self):
+        for language, question, choices in (('en', 'Show technical details?', ['Show technical details', 'No, thanks']),
+                                            ('de', 'Technische Details anzeigen?', ['Technische Details anzeigen', 'Nein, danke'])):
+            found = questions.questions(language, TEXTS)['technical_details']
+            self.assertEqual((question, choices), (found['question'], found['choices']))
+        self.assertIn('`technical_details`', read('skills/_shared/references/messages.md'))
+
     def test_the_command_answers_in_the_saved_language_and_writes_nothing(self):
         helper = str(ROOT / 'skills/setup/scripts/setup_state.py')
         with tempfile.TemporaryDirectory() as directory:

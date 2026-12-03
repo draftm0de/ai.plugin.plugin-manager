@@ -10,7 +10,7 @@
 
 ## Ablauf
 
-1. Prüft Struktur und Belege und meldet eine noch offene Einrichtung.
+1. Prüft Struktur und Belege und meldet eine noch offene Einrichtung. Wenn du nicht in Worten alles verlangst („prüfe alles“), vergleicht es nur, was sich seit dem letzten gespeicherten Bericht geändert hat; ohne brauchbaren Bericht prüft es das ganze Repository und sagt, welches von beiden gilt.
 2. Vergleicht Anforderungen, Code, Skill-Texte und Dokumentation in Teilen.
 3. Prüft jeden Befund erneut unabhängig, allein anhand der zitierten Stellen und der Anforderung. Widerlegte Befunde erscheinen nur als Zahl.
 4. Berichtet die bestätigten und unklaren Befunde mit Stelle, Vorschlag und Aufwand und speichert den Bericht im ignorierten Ordner `.project/review/`.
@@ -35,4 +35,4 @@
 
 ## Liest und schreibt
 
-Liest die öffentlichen Dateien des Repositorys. Schreibt nur, was du bestätigt oder beantwortet hast, nie verwaltete Dateien. Committet, pusht und veröffentlicht nichts.
+Liest die öffentlichen Dateien des Repositorys. Schreibt den Bericht ohne Rückfrage in den ignorierten Ordner `.project/review/` und sonst nur, was du bestätigt oder beantwortet hast; verwaltete Dateien nur auf deine ausdrückliche Entwicklungsanweisung. Committet, pusht und veröffentlicht nichts.

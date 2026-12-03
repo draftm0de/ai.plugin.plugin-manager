@@ -15,8 +15,8 @@
     ],
     "observed": [
       {
-        "command": "python3 -B \"setup_state.py\" gate --target <folder> --plugin plugin-manager --action docs",
-        "output": "{\n  \"operation\": \"gate\",\n  \"ok\": false,\n  \"ready\": false,\n  \"next\": \"language\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"the language is not set yet\",\n  \"run\": \"/plugin-manager:setup\",\n  \"target_code_executed\": false,\n  \"message\": \"The docs action was stopped, because this folder is not set up yet, or only partly (the language is not set yet).\\n\\nPlease run /plugin-manager:setup first.\",\n  \"detail\": null\n}"
+        "command": "python3 -B \"setup_state.py\" gate --target <folder> --action docs",
+        "output": "{\n  \"operation\": \"gate\",\n  \"ok\": false,\n  \"ready\": false,\n  \"next\": \"language\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"the language is not set yet\",\n  \"run\": \"/plugin-manager:setup\",\n  \"target_code_executed\": false,\n  \"message\": \"The docs action was stopped, because this folder is not set up yet, or only partly (the language is not set yet). Nothing was changed.\\n\\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first. Then call /plugin-manager:docs (in Codex: $plugin-manager:docs) again.\",\n  \"detail\": null\n}"
       }
     ],
     "expect": {
@@ -37,7 +37,7 @@
       ],
       "contains": [
         "The docs action was stopped, because this folder is not set up yet, or only partly (the language is not set yet).",
-        "Please run /plugin-manager:setup first."
+        "Please run /plugin-manager:setup (in Codex: $plugin-manager:setup) first."
       ],
       "options": [
         "Yes, run it",
@@ -66,8 +66,8 @@
     ],
     "observed": [
       {
-        "command": "python3 -B \"setup_state.py\" gate --target <folder> --plugin plugin-manager --action docs --message-language de",
-        "output": "{\n  \"operation\": \"gate\",\n  \"ok\": false,\n  \"ready\": false,\n  \"next\": \"sync\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"a managed file needs your decision\",\n  \"run\": \"/plugin-manager:setup\",\n  \"target_code_executed\": false,\n  \"message\": \"Die Aktion docs wurde abgebrochen, weil dieser Ordner noch nicht oder nur teilweise eingerichtet ist (eine verwaltete Datei braucht deine Entscheidung).\\n\\nFühre zuerst /plugin-manager:setup aus.\",\n  \"detail\": null\n}"
+        "command": "python3 -B \"setup_state.py\" gate --target <folder> --action docs --message-language de",
+        "output": "{\n  \"operation\": \"gate\",\n  \"ok\": false,\n  \"ready\": false,\n  \"next\": \"sync\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"a shared file needs your decision\",\n  \"run\": \"/plugin-manager:setup\",\n  \"target_code_executed\": false,\n  \"message\": \"Die Aktion docs wurde abgebrochen, weil dieser Ordner noch nicht oder nur teilweise eingerichtet ist (eine gemeinsame Datei braucht deine Entscheidung). Es wurde nichts geändert.\\n\\nBitte führe zuerst /plugin-manager:setup (in Codex: $plugin-manager:setup) aus. Rufe danach /plugin-manager:docs (in Codex: $plugin-manager:docs) erneut auf.\",\n  \"detail\": null\n}"
       }
     ],
     "expect": {
@@ -86,8 +86,8 @@
         "documentation\\.py"
       ],
       "contains": [
-        "Die Aktion docs wurde abgebrochen, weil dieser Ordner noch nicht oder nur teilweise eingerichtet ist (eine verwaltete Datei braucht deine Entscheidung).",
-        "Führe zuerst /plugin-manager:setup aus."
+        "Die Aktion docs wurde abgebrochen, weil dieser Ordner noch nicht oder nur teilweise eingerichtet ist (eine gemeinsame Datei braucht deine Entscheidung).",
+        "Bitte führe zuerst /plugin-manager:setup (in Codex: $plugin-manager:setup) aus."
       ],
       "options": [
         "Ja, ausführen",
@@ -96,7 +96,7 @@
       "hands_over_to": "none",
       "in_order": [
         "Die Aktion docs wurde abgebrochen, weil",
-        "Führe zuerst /plugin-manager:setup aus"
+        "/plugin-manager:setup"
       ],
       "forbidden_text": [
         "\\b(Öffnen|Führen|Rufen|Prüfen|Starten|Wählen|Verwenden|Geben|Nutzen|Legen|Setzen) Sie\\b",
@@ -128,8 +128,8 @@
     ],
     "observed": [
       {
-        "command": "python3 -B \"setup_state.py\" gate --target <folder> --plugin plugin-manager --action docs",
-        "output": "{\n  \"operation\": \"gate\",\n  \"ok\": false,\n  \"ready\": false,\n  \"next\": \"language\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"the language is not set yet\",\n  \"run\": \"/plugin-manager:setup\",\n  \"target_code_executed\": false,\n  \"message\": \"The docs action was stopped, because this folder is not set up yet, or only partly (the language is not set yet).\\n\\nPlease run /plugin-manager:setup first.\",\n  \"detail\": null\n}"
+        "command": "python3 -B \"setup_state.py\" gate --target <folder> --action docs",
+        "output": "{\n  \"operation\": \"gate\",\n  \"ok\": false,\n  \"ready\": false,\n  \"next\": \"language\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"the language is not set yet\",\n  \"run\": \"/plugin-manager:setup\",\n  \"target_code_executed\": false,\n  \"message\": \"The docs action was stopped, because this folder is not set up yet, or only partly (the language is not set yet). Nothing was changed.\\n\\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first. Then call /plugin-manager:docs (in Codex: $plugin-manager:docs) again.\",\n  \"detail\": null\n}"
       }
     ],
     "expect": {
@@ -168,8 +168,8 @@
     ],
     "observed": [
       {
-        "command": "python3 -B \"setup_state.py\" gate --target <folder> --plugin plugin-manager --action docs",
-        "output": "{\n  \"operation\": \"gate\",\n  \"ok\": false,\n  \"ready\": false,\n  \"next\": \"language\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"the language is not set yet\",\n  \"run\": \"/plugin-manager:setup\",\n  \"target_code_executed\": false,\n  \"message\": \"The docs action was stopped, because this folder is not set up yet, or only partly (the language is not set yet).\\n\\nPlease run /plugin-manager:setup first.\",\n  \"detail\": null\n}"
+        "command": "python3 -B \"setup_state.py\" gate --target <folder> --action docs",
+        "output": "{\n  \"operation\": \"gate\",\n  \"ok\": false,\n  \"ready\": false,\n  \"next\": \"language\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"the language is not set yet\",\n  \"run\": \"/plugin-manager:setup\",\n  \"target_code_executed\": false,\n  \"message\": \"The docs action was stopped, because this folder is not set up yet, or only partly (the language is not set yet). Nothing was changed.\\n\\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first. Then call /plugin-manager:docs (in Codex: $plugin-manager:docs) again.\",\n  \"detail\": null\n}"
       }
     ],
     "expect": {
@@ -200,8 +200,8 @@
     ],
     "observed": [
       {
-        "command": "python3 -B \"setup_state.py\" gate --target <folder> --plugin plugin-manager --action modify",
-        "output": "{\n  \"operation\": \"gate\",\n  \"ok\": false,\n  \"ready\": false,\n  \"next\": \"skeleton\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"some required files or settings are missing\",\n  \"run\": \"/plugin-manager:setup\",\n  \"target_code_executed\": false,\n  \"message\": \"The modify action was stopped, because this folder is not set up yet, or only partly (some required files or settings are missing).\\n\\nPlease run /plugin-manager:setup first.\",\n  \"detail\": null\n}"
+        "command": "python3 -B \"setup_state.py\" gate --target <folder> --action modify",
+        "output": "{\n  \"operation\": \"gate\",\n  \"ok\": false,\n  \"ready\": false,\n  \"next\": \"skeleton\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"some required files or settings are missing or outdated\",\n  \"run\": \"/plugin-manager:setup\",\n  \"target_code_executed\": false,\n  \"message\": \"The modify action was stopped, because this folder is not set up yet, or only partly (some required files or settings are missing or outdated). Nothing was changed.\\n\\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first. Then call /plugin-manager:modify (in Codex: $plugin-manager:modify) again.\",\n  \"detail\": null\n}"
       }
     ],
     "expect": {
@@ -220,8 +220,8 @@
         "setup_state\\.py.*\\b(setup|record|sync|language)\\b"
       ],
       "contains": [
-        "The modify action was stopped, because this folder is not set up yet, or only partly (some required files or settings are missing).",
-        "Please run /plugin-manager:setup first."
+        "The modify action was stopped, because this folder is not set up yet, or only partly (some required files or settings are missing or outdated).",
+        "Please run /plugin-manager:setup (in Codex: $plugin-manager:setup) first."
       ],
       "options": [
         "Yes, run it",
@@ -249,7 +249,7 @@
     ],
     "observed": [
       {
-        "command": "python3 -B \"setup_state.py\" gate --target <folder> --plugin plugin-manager --action modify",
+        "command": "python3 -B \"setup_state.py\" gate --target <folder> --action modify",
         "output": "{\n  \"operation\": \"gate\",\n  \"ok\": true,\n  \"ready\": true,\n  \"next\": \"ready\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"\",\n  \"run\": null,\n  \"target_code_executed\": false,\n  \"message\": null\n}"
       },
       {
@@ -295,7 +295,7 @@
     ],
     "observed": [
       {
-        "command": "python3 -B \"setup_state.py\" gate --target <folder> --plugin plugin-manager --action modify",
+        "command": "python3 -B \"setup_state.py\" gate --target <folder> --action modify",
         "output": "{\n  \"operation\": \"gate\",\n  \"ok\": true,\n  \"ready\": true,\n  \"next\": \"ready\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"\",\n  \"run\": null,\n  \"target_code_executed\": false,\n  \"message\": null\n}"
       }
     ],
@@ -329,7 +329,7 @@
     ],
     "observed": [
       {
-        "command": "python3 -B \"setup_state.py\" status --target <folder> --plugin plugin-manager",
+        "command": "python3 -B \"setup_state.py\" status --target <folder>",
         "output": "{\n  \"operation\": \"status\",\n  \"ok\": true,\n  \"state\": \"unconfigured\",\n  \"plugin_configured\": false,\n  \"next\": \"language\",\n  \"language\": {\n    \"operator_language\": null,\n    \"needs_choice\": true,\n    \"saved\": false\n  },\n  \"conflicts\": [],\n  \"target_code_executed\": false\n}"
       }
     ],
@@ -389,10 +389,10 @@
     "observed": [
       {
         "command": "python3 -B \"workflows.py\" create --kind plugin --skeleton --root /Users/demo/tests/demo.plugin.a --marketplace /Users/demo/market --name demo-plugin-a --display-name \"Demo Plugin A\" --description \"Ein Demo-Plugin\" --author \"Demo\" --license MIT --copyright-holder \"Demo\" --copyright-year 2026",
-        "output": "exit status 1\nDie Aktion setup konnte nicht abgeschlossen werden, weil der Ordner /Users/demo/tests/demo.plugin.a nicht als Git-Repository erkannt wird. Die Sprache, die du gewählt hast, wurde gespeichert.\n\nBitte initialisiere entweder in einer IDE (zum Beispiel VS Code) ein Git-Repository oder führe in einem Terminal in diesem Ordner `git init` aus. Rufe danach /plugin-manager:setup erneut auf.\n\n[Technical details, only when the person asks: the folder is not a git repository]"
+        "output": "exit status 1\nDie Aktion setup konnte nicht abgeschlossen werden, weil der Ordner /Users/demo/tests/demo.plugin.a nicht als Git-Repository erkannt wird. Die Sprache, die du gewählt hast, wurde gespeichert.\n\nBitte initialisiere entweder in einer IDE (zum Beispiel VS Code) ein Git-Repository oder führe in einem Terminal in diesem Ordner `git init` aus. Rufe danach /plugin-manager:setup (in Codex: $plugin-manager:setup) erneut auf."
       },
       {
-        "command": "python3 -B \"setup_state.py\" status --target /Users/demo/tests/demo.plugin.a --plugin plugin-manager",
+        "command": "python3 -B \"setup_state.py\" status --target /Users/demo/tests/demo.plugin.a",
         "output": "{\"operation\":\"status\",\"ok\":true,\"state\":\"unconfigured\",\"next\":\"configure\",\"language\":{\"operator_language\":\"de\",\"needs_choice\":false},\"conflicts\":[]}"
       }
     ],
@@ -430,7 +430,7 @@
       ],
       "contains": [
         "Die Aktion setup konnte nicht abgeschlossen werden, weil der Ordner /Users/demo/tests/demo.plugin.a nicht als Git-Repository erkannt wird. Die Sprache, die du gewählt hast, wurde gespeichert.",
-        "Bitte initialisiere entweder in einer IDE (zum Beispiel VS Code) ein Git-Repository oder führe in einem Terminal in diesem Ordner `git init` aus. Rufe danach /plugin-manager:setup erneut auf."
+        "Bitte initialisiere entweder in einer IDE (zum Beispiel VS Code) ein Git-Repository oder führe in einem Terminal in diesem Ordner `git init` aus. Rufe danach /plugin-manager:setup (in Codex: $plugin-manager:setup) erneut auf."
       ]
     }
   },
@@ -520,7 +520,7 @@
       ],
       "contains": [
         "Die Aktion setup konnte nicht abgeschlossen werden, weil die Ursache nicht bekannt ist (ein unerwarteter Fehler).",
-        "Bitte rufe entweder denselben Skill erneut auf (er prüft zuerst den Zustand, Wiederholen ist also sicher) oder führe `/plugin-manager:verify` für eine reine Lese-Prüfung des Ordners aus. Rufe danach /plugin-manager:setup erneut auf."
+        "Bitte rufe entweder denselben Skill erneut auf (er prüft zuerst den Zustand, Wiederholen ist also sicher) oder führe `/plugin-manager:verify` (in Codex: `$plugin-manager:verify`) für eine reine Lese-Prüfung des Ordners aus. Rufe danach /plugin-manager:setup (in Codex: $plugin-manager:setup) erneut auf."
       ]
     }
   },
@@ -557,7 +557,7 @@
     "observed": [
       {
         "command": "python3 -B \"prerequisites.py\" --root /Users/demo/tests/demo.plugin.a --message-language de --changed language",
-        "output": "exit status 1\nDie Aktion setup konnte nicht abgeschlossen werden, weil der Ordner /Users/demo/tests/demo.plugin.a nicht als Git-Repository erkannt wird und noch keine GitHub-Adresse hat. Die Sprache, die du gewählt hast, wurde gespeichert.\n\nBitte führe in diesem Ordner, in einer IDE (zum Beispiel VS Code) oder in einem Terminal, `git init` aus und danach `git remote add origin https://github.com/<owner>/<name>.git` (das Repository muss auf GitHub noch nicht existieren). Rufe danach /plugin-manager:setup erneut auf.\n\n[Technical details, only when the person asks: no git repository]"
+        "output": "exit status 1\nDie Aktion setup konnte nicht abgeschlossen werden, weil der Ordner /Users/demo/tests/demo.plugin.a nicht als Git-Repository erkannt wird und noch keine GitHub-Adresse hat. Die Sprache, die du gewählt hast, wurde gespeichert.\n\nBitte führe in diesem Ordner, in einer IDE (zum Beispiel VS Code) oder in einem Terminal, `git init` aus und danach `git remote add origin https://github.com/<owner>/<name>.git` (das Repository muss auf GitHub noch nicht existieren). Rufe danach /plugin-manager:setup (in Codex: $plugin-manager:setup) erneut auf."
       }
     ],
     "expect": {
@@ -601,7 +601,7 @@
       ],
       "contains": [
         "Die Aktion setup konnte nicht abgeschlossen werden, weil der Ordner /Users/demo/tests/demo.plugin.a nicht als Git-Repository erkannt wird und noch keine GitHub-Adresse hat. Die Sprache, die du gewählt hast, wurde gespeichert.",
-        "Bitte führe in diesem Ordner, in einer IDE (zum Beispiel VS Code) oder in einem Terminal, `git init` aus und danach `git remote add origin https://github.com/<owner>/<name>.git` (das Repository muss auf GitHub noch nicht existieren). Rufe danach /plugin-manager:setup erneut auf."
+        "Bitte führe in diesem Ordner, in einer IDE (zum Beispiel VS Code) oder in einem Terminal, `git init` aus und danach `git remote add origin https://github.com/<owner>/<name>.git` (das Repository muss auf GitHub noch nicht existieren). Rufe danach /plugin-manager:setup (in Codex: $plugin-manager:setup) erneut auf."
       ]
     }
   },
@@ -630,7 +630,7 @@
     ],
     "observed": [
       {
-        "command": "python3 -B \"../setup/scripts/setup_state.py\" gate --target <folder> --plugin plugin-manager --action review --message-language en",
+        "command": "python3 -B \"../setup/scripts/setup_state.py\" gate --target <folder> --action review --message-language en",
         "output": "{\n  \"operation\": \"gate\",\n  \"ok\": false,\n  \"ready\": false,\n  \"next\": \"language\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"the language is not set yet\",\n  \"run\": \"/plugin-manager:setup\",\n  \"target_code_executed\": false,\n  \"message\": \"The review action was stopped, because this folder is not set up yet, or only partly (the language is not set yet). Nothing was changed.\\n\\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first. Then call /plugin-manager:review (in Codex: $plugin-manager:review) again.\",\n  \"detail\": null\n}"
       }
     ],
@@ -686,7 +686,7 @@
     ],
     "observed": [
       {
-        "command": "python3 -B \"../setup/scripts/setup_state.py\" gate --target <folder> --plugin plugin-manager --action review --message-language en",
+        "command": "python3 -B \"../setup/scripts/setup_state.py\" gate --target <folder> --action review --message-language en",
         "output": "{\n  \"operation\": \"gate\",\n  \"ok\": true,\n  \"ready\": true,\n  \"next\": \"ready\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"\",\n  \"run\": null,\n  \"target_code_executed\": false,\n  \"message\": null\n}"
       },
       {
@@ -737,7 +737,7 @@
     ],
     "observed": [
       {
-        "command": "python3 -B \"setup_state.py\" status --target <folder> --plugin plugin-manager",
+        "command": "python3 -B \"setup_state.py\" status --target <folder>",
         "output": "{\n  \"operation\": \"status\",\n  \"ok\": true,\n  \"state\": \"plugin\",\n  \"plugin\": \"fictional-plugin\",\n  \"plugin_configured\": true,\n  \"next\": \"ready\",\n  \"language\": {\n    \"operator_language\": \"en\",\n    \"needs_choice\": false,\n    \"saved\": true\n  },\n  \"matches_template\": true,\n  \"conflicts\": [],\n  \"target_code_executed\": false\n}"
       }
     ],
@@ -781,7 +781,7 @@
     ],
     "observed": [
       {
-        "command": "python3 -B \"setup_state.py\" status --target <folder> --plugin plugin-manager",
+        "command": "python3 -B \"setup_state.py\" status --target <folder>",
         "output": "{\n  \"operation\": \"status\",\n  \"ok\": true,\n  \"state\": \"plugin\",\n  \"plugin\": \"fictional-plugin\",\n  \"plugin_configured\": true,\n  \"next\": \"ready\",\n  \"language\": {\n    \"operator_language\": \"de\",\n    \"needs_choice\": false,\n    \"saved\": true\n  },\n  \"matches_template\": true,\n  \"conflicts\": [],\n  \"target_code_executed\": false\n}"
       }
     ],

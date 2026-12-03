@@ -61,15 +61,21 @@ class ShippedCommandLineTests(unittest.TestCase):
 
     def test_status_and_gate_run_in_isolated_mode_from_the_real_entry_file(self):
         with tempfile.TemporaryDirectory() as folder:
-            status = self.run_entry('status', '--target', folder, '--plugin', 'plugin-manager')
-            gate = self.run_entry('gate', '--action', 'docs', '--target', folder, '--plugin', 'plugin-manager')
+            status = self.run_entry('status', '--target', folder)
+            gate = self.run_entry('gate', '--action', 'docs', '--target', folder)
         self.assertEqual((0, 'language'), (status.returncode, json.loads(status.stdout)['next']), status.stderr)
         self.assertEqual((1, False), (gate.returncode, json.loads(gate.stdout)['ready']), gate.stderr)
 
     def test_there_is_no_option_for_the_data_root(self):
         with tempfile.TemporaryDirectory() as folder:
-            result = self.run_entry('status', '--target', folder, '--plugin', 'plugin-manager', '--source-root', folder)
+            result = self.run_entry('status', '--target', folder, '--source-root', folder)
         self.assertEqual(1, result.returncode)  # unknown option: the finished message of an invalid call, before any work
+        self.assertIn('the call is incomplete or contains an unknown option', result.stderr)
+
+    def test_there_is_no_option_for_the_name_of_the_running_plugin(self):  # R61
+        with tempfile.TemporaryDirectory() as folder:
+            result = self.run_entry('status', '--target', folder, '--plugin', 'plugin-manager')
+        self.assertEqual(1, result.returncode)
         self.assertIn('the call is incomplete or contains an unknown option', result.stderr)
 
 

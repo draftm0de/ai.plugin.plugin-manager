@@ -194,6 +194,9 @@ def delta(root, forced):
     ids.update(requirement for finding in stale for requirement in finding['requirements'] if requirement in now)
     pointed = set().union(*[entry[1] for entry in list(now.values()) + list(before.values())]) if now or before else set()
     unlisted = sorted(name for name in files if name != 'SCOPE.md' and name not in pointed)
+    for identifier in ids:  # the files an included requirement names belong to the set as well
+        files.update(name for name in now.get(identifier, (None, set()))[1]
+                     if public(name) and (root / name).is_file() and not (root / name).is_symlink())
     hashes = {name: digest for name in sorted(files) for digest in [file_hash(root, name)] if digest is not None}
     return answer('delta', head, base, full_base,
                   {'files': sorted(files), 'requirements': sorted(ids, key=lambda value: int(value[1:])),

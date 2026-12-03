@@ -10,7 +10,7 @@
 
 ## Workflow
 
-1. Checks structure and evidence and reports a setup that is still open.
+1. Checks structure and evidence and reports a setup that is still open. Unless you ask for everything in words ("check everything"), it compares only what changed since the last stored report; without a usable report it checks the whole repository, and it says which.
 2. Compares requirements, code, skill texts and documentation in parts.
 3. Checks every finding again independently, from the cited places and the requirement alone. Refuted findings appear only as a count.
 4. Reports the confirmed and unclear findings with their place, a proposal and their size, and saves the report in the ignored folder `.project/review/`.
@@ -35,4 +35,4 @@
 
 ## Reads and writes
 
-Reads the public files of the repository. Writes only what you confirmed or answered, never managed files. Commits, pushes and publishes nothing.
+Reads the public files of the repository. Writes the report into the ignored folder `.project/review/` without asking, and otherwise only what you confirmed or answered; managed files only on your explicit development order. Commits, pushes and publishes nothing.

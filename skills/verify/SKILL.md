@@ -14,7 +14,7 @@ Detect plugin or marketplace structure and report production-readiness gaps. Dis
 
 ## Start
 
-No gate: when `setup_state.py status` shows a pending setup or sync, report it as a finding and continue; verify never runs setup.
+No gate: first run `python3 -B "../setup/scripts/setup_state.py" status --target "<folder>"`. A pending setup or sync, also `next` = `stop`, is reported as a finding and the checks continue; verify never runs setup.
 
 Ask for paths only if they cannot be determined.
 

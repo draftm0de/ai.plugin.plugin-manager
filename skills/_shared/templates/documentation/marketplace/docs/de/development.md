@@ -17,7 +17,7 @@ Für alle, die an diesem Marketplace arbeiten. Zum Benutzen brauchst du diese Se
 
 In Codex rufst du Skills mit `$` statt `/` auf, also `$plugin-manager:setup`.
 
-Hast du den Ordner eines Repositorys nicht geklont, führe darin `git init` und `git remote add origin <Adresse>` aus; `setup` nennt dir die Befehle.
+Hast du den Ordner eines Repositorys nicht geklont, führe darin `git init` und `git remote add origin <Adresse>` aus; `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) nennt dir die Befehle.
 
 ### Marketplace
 
@@ -33,7 +33,7 @@ Gibt es das Plugin schon, öffne seinen Ordner, rufe `/plugin-manager:setup` (in
 
 ## Lokal testen
 
-Der Marketplace ist der Ort, aus dem Claude und Codex installieren; die Plugins selbst liegen in eigenen Repositorys. Zum Testen baut er aus den Ordnern auf deinem Rechner einen eigenen Entwicklungs-Marketplace `<name>-dev` und installiert daraus. Wo die Plugins liegen, steht in der lokalen Zuordnung, die `:setup` anlegt. Fehlt der Ordner eines gelisteten Plugins, bricht er ab, bevor er etwas installiert.
+Der Marketplace ist der Ort, aus dem Claude und Codex installieren; die Plugins selbst liegen in eigenen Repositorys. Zum Testen baut er aus den Ordnern auf deinem Rechner einen eigenen Entwicklungs-Marketplace `<name>-dev` und installiert daraus. Wo die Plugins liegen, steht in der lokalen Zuordnung, die `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) anlegt. Fehlt der Ordner eines gelisteten Plugins, bricht er ab, bevor er etwas installiert.
 
 Du brauchst nur einen Befehl, im Ordner des Marketplace:
 

@@ -17,11 +17,11 @@ For people who work on this plugin. You do not need this page to use it.
 
 In Codex you call skills with `$` instead of `/`, so `$plugin-manager:setup`.
 
-If you did not clone the folder of a repository, run `git init` and `git remote add origin <address>` in it; `setup` names the commands for you.
+If you did not clone the folder of a repository, run `git init` and `git remote add origin <address>` in it; `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) names the commands for you.
 
 ### Marketplace
 
-To develop a plugin, `:setup` asks you to associate it with a marketplace. So you need a repository that has been set up as a marketplace with `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`).
+To develop a plugin, `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) asks you to associate it with a marketplace. So you need a repository that has been set up as a marketplace with `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`).
 
 If you do not have one yet, create an empty repository on GitHub, clone it and open the folder. Call `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) there and choose "Marketplace". Among other things it asks for the name and the publisher. You set up a marketplace only once; it can hold many plugins.
 
@@ -37,7 +37,7 @@ First record in `SCOPE.md` what your plugin should and should not do. Then build
 
 ## Test locally
 
-A plugin cannot be installed on its own: Claude and Codex always install from a marketplace. For testing, your marketplace therefore builds a separate development marketplace `<name>-dev` from the folders on your machine and installs from it. It knows where your plugin lies from the local association that `:setup` created. It takes all listed plugins; if the folder of one of them is missing, it stops before it installs anything.
+A plugin cannot be installed on its own: Claude and Codex always install from a marketplace. For testing, your marketplace therefore builds a separate development marketplace `<name>-dev` from the folders on your machine and installs from it. It knows where your plugin lies from the local association that `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) created. It takes all listed plugins; if the folder of one of them is missing, it stops before it installs anything.
 
 You need just one command for that, in the folder of your plugin:
 

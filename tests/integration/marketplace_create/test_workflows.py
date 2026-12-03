@@ -49,7 +49,7 @@ class MarketplaceFlowAcceptanceTests(unittest.TestCase):
 
     def call(self, operation, *args):
         result = subprocess.run([sys.executable, '-B', '-I', str(self.helper), operation, '--target', str(self.market),
-                                 '--plugin', 'plugin-manager', *args], capture_output=True, text=True, env={'PATH': ''})
+                                 *args], capture_output=True, text=True, env={'PATH': ''})
         return result.returncode, json.loads(result.stdout)
 
     def create(self):
@@ -80,6 +80,33 @@ class MarketplaceFlowAcceptanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'identity conflicts'):
             flow.create_marketplace(self.market, 'other-market', 'Fictional Market', 'Fictional Publisher')
         self.assertEqual(before, (self.market/'marketplace.json').read_bytes())
+
+    def test_missing_or_invalid_facts_stop_before_any_write_and_the_git_author_is_never_the_owner(self):  # R20
+        subprocess.run(['git', '-C', str(self.market), 'config', 'user.name', 'Fictional Git Author'], check=True)
+        for arguments, text in ((('fictional-market', 'Fictional Market', None), 'owner is required'),
+                                (('Not Kebab', 'Fictional Market', 'Fictional Publisher'), 'lowercase kebab-case'),
+                                ((None, 'Fictional Market', 'Fictional Publisher'), 'lowercase kebab-case'),
+                                (('fictional-market', '  ', 'Fictional Publisher'), 'Display name is required')):
+            with self.subTest(arguments=arguments):
+                with self.assertRaisesRegex(ValueError, text):
+                    flow.create_marketplace(self.market, *arguments)
+                self.assertEqual([], [path.name for path in self.market.iterdir() if path.name != '.git'])
+
+    def test_an_existing_marketplace_json_supplies_the_missing_values(self):  # R20
+        existing = {'name': 'fictional-market', 'displayName': 'Fictional Market', 'owner': {'name': 'Fictional Publisher'}, 'plugins': []}
+        (self.market/'marketplace.json').write_bytes(flow.encode(existing))
+        flow.create_marketplace(self.market)
+        self.assertEqual(existing, json.loads((self.market/'marketplace.json').read_text()))
+
+    def test_an_incomplete_existing_marketplace_json_is_refused_with_a_code_and_nothing_is_written(self):  # R1, R20
+        for content in ({'name': 'fictional-market', 'owner': 'Fictional Publisher'}, {'name': 'fictional-market', 'displayName': 'Fictional Market', 'owner': {'name': 'x'}}):
+            with self.subTest(content=content):
+                (self.market/'marketplace.json').write_text(json.dumps(content))
+                with self.assertRaises(ValueError) as caught:
+                    flow.create_marketplace(self.market, 'fictional-market', 'Fictional Market', 'Fictional Publisher')
+                self.assertEqual('unsupported_format', caught.exception.code)
+                self.assertEqual(content, json.loads((self.market/'marketplace.json').read_text()))
+                self.assertEqual(['marketplace.json'], sorted(path.name for path in self.market.iterdir() if path.name != '.git'))
 
     def test_plugin_repository_is_no_marketplace(self):
         (self.market/'plugin.json').write_text('{"name": "demo-plugin"}')

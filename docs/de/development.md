@@ -17,11 +17,11 @@ Für alle, die an diesem Plugin arbeiten. Zum Benutzen brauchst du diese Seite n
 
 In Codex rufst du Skills mit `$` statt `/` auf, also `$plugin-manager:setup`.
 
-Hast du den Ordner eines Repositorys nicht geklont, führe darin `git init` und `git remote add origin <Adresse>` aus; `setup` nennt dir die Befehle.
+Hast du den Ordner eines Repositorys nicht geklont, führe darin `git init` und `git remote add origin <Adresse>` aus; `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) nennt dir die Befehle.
 
 ### Marketplace
 
-Damit du ein Plugin entwickeln kannst, fordert dich `:setup` auf, es einem Marketplace zuzuordnen. Du brauchst also ein Repository, das über `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) als Marketplace eingerichtet wurde.
+Damit du ein Plugin entwickeln kannst, fordert dich `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) auf, es einem Marketplace zuzuordnen. Du brauchst also ein Repository, das über `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) als Marketplace eingerichtet wurde.
 
 Hast du noch keinen, lege auf GitHub ein leeres Repository an, klone es und öffne den Ordner. Rufe dort `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) auf und wähle „Marketplace“. Er fragt dich unter anderem nach Name und Herausgeber. Einen Marketplace richtest du nur einmal ein; er kann viele Plugins aufnehmen.
 
@@ -37,7 +37,7 @@ Halte zuerst in `SCOPE.md` fest, was dein Plugin können soll und was nicht. Dan
 
 ## Lokal testen
 
-Ein Plugin lässt sich nicht für sich allein installieren: Claude und Codex installieren immer aus einem Marketplace. Zum Testen baut dein Marketplace deshalb aus den Ordnern auf deinem Rechner einen eigenen Entwicklungs-Marketplace `<name>-dev` und installiert daraus. Wo dein Plugin liegt, weiß er aus der lokalen Zuordnung, die `:setup` angelegt hat. Er nimmt alle gelisteten Plugins mit; fehlt der Ordner eines davon, bricht er ab, bevor er etwas installiert.
+Ein Plugin lässt sich nicht für sich allein installieren: Claude und Codex installieren immer aus einem Marketplace. Zum Testen baut dein Marketplace deshalb aus den Ordnern auf deinem Rechner einen eigenen Entwicklungs-Marketplace `<name>-dev` und installiert daraus. Wo dein Plugin liegt, weiß er aus der lokalen Zuordnung, die `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) angelegt hat. Er nimmt alle gelisteten Plugins mit; fehlt der Ordner eines davon, bricht er ab, bevor er etwas installiert.
 
 Du brauchst dafür nur einen Befehl, im Ordner deines Plugins:
 

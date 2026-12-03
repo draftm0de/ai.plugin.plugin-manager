@@ -315,6 +315,9 @@ def create_marketplace(root, name=None, display_name=None, owner=None, plan=Fals
     if (root/'plugin.json').exists():
         raise failure('plugin_not_marketplace', detail='A plugin repository cannot become a marketplace', path=root)
     existing = read(root/'marketplace.json', {})
+    if existing and not (isinstance(existing.get('name'), str) and isinstance(existing.get('displayName'), str)
+                         and isinstance(existing.get('owner'), dict) and isinstance(existing.get('plugins'), list)):
+        raise failure('unsupported_format', path=root/'marketplace.json', detail='Unsupported marketplace.json: name, displayName, owner and plugins are required')
     name = name or existing.get('name')
     display_name = display_name or existing.get('displayName')
     identity(name, display_name)

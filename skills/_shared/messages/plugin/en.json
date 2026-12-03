@@ -317,6 +317,10 @@
       "cause": "the installed Plugin Manager is incomplete or damaged: its templates do not fit together",
       "fix": "Please update or reinstall the Plugin Manager and open a new session"
     },
+    "evidence_kind_unknown": {
+      "cause": "the configuration file {path} names a kind of repository this version does not know",
+      "fix": "Please move or rename the file (the Manager never converts or deletes it)"
+    },
     "no_decision": {
       "cause": "there is no open question for the file {path}",
       "fix": "Please call /{plugin}:setup (in Codex: ${plugin}:setup) and say which kept file you want to take back"
@@ -340,7 +344,7 @@
   "write": {
     "ask": "I would like to change file(s):",
     "may": "May I write?",
-    "declined": "Nothing was changed. Call /{plugin}:setup (in Codex: ${plugin}:setup) again when I may write.",
+    "declined": "Nothing was changed. Call /{plugin}:{skill} (in Codex: ${plugin}:{skill}) again when I may write.",
     "create": "create",
     "change": "change",
     "delete": "delete",
@@ -447,6 +451,10 @@
       "question": "Shall the tests run?",
       "choices": ["Yes, run the tests", "No, not yet"]
     },
+    "technical_details": {
+      "question": "Show technical details?",
+      "choices": ["Show technical details", "No, thanks"]
+    },
     "run_setup": {
       "question": "Run /plugin-manager:setup (in Codex: $plugin-manager:setup) now?",
       "choices": [
@@ -512,7 +520,7 @@
       "base_unreachable": "the base state of the newest report is not available in this repository",
       "standards_changed": "a standard changed",
       "agents_changed": "the agent rules changed",
-      "managed_changed": "a synced file changed",
+      "managed_changed": "a shared file changed",
       "review_rules_changed": "the rules of the review changed"
     },
     "none": "none",
@@ -528,7 +536,7 @@
       "open": "open question",
       "test": "test gap"
     },
-    "managed": "managed file",
+    "managed": "shared file",
     "stale": "cited file changed since the report",
     "expected": "Expected",
     "observed": "Observed",

@@ -16,7 +16,7 @@ class WorkpackageBase(unittest.TestCase):
         self.p = self.box.project
 
     def status(self, plugin=PLUGIN):
-        code, data, result = self.box.call('status', '--plugin', plugin)
+        code, data, result = self.box.call('status', plugin=plugin)
         return code, data, result
 
     def language(self, tag='de'):
@@ -191,13 +191,13 @@ class SkeletonEvidenceTests(WorkpackageBase):
         code, data, _ = self.status()
         self.assertEqual((1, 'stop'), (code, data['next']))
         self.assertTrue(data['conflicts'][0]['path'].endswith(OLD_LOCK))
-        code, data, _ = self.box.call('setup', '--plugin', PLUGIN)
+        code, data, _ = self.box.call('setup')
         self.assertEqual(1, code)
         self.assertEqual(before, tree(self.p))
 
     def test_setup_records_skeleton_evidence_per_plugin(self):
         self.language(); self.evidence()
-        code, data, result = self.box.call('setup', '--plugin', PLUGIN)
+        code, data, result = self.box.call('setup')
         self.assertEqual((0, True), (code, data['ok']), result.stderr + result.stdout)
         self.assertTrue((self.p / SKELETON).is_file())
         self.assertFalse((self.p / OLD_LOCK).exists())
@@ -214,7 +214,7 @@ class SkeletonEvidenceTests(WorkpackageBase):
     def test_configured_and_in_sync_is_ready(self):
         self.language(); self.evidence()
         (self.p / 'docs').mkdir(exist_ok=True)
-        self.box.call('setup', '--plugin', PLUGIN)
+        self.box.call('setup')
         _, data, _ = self.status()
         self.assertEqual('ready', data['next'])
 

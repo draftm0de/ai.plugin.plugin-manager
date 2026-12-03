@@ -35,7 +35,7 @@ def modify(root, *, name=None, display_name=None, description=None, dry_run=Fals
     paths = planned['would_change']
     if dry_run:
         entries = [(os.path.relpath(path, flow.safe_path(root)), 'change' if Path(path).exists() else 'create') for path in paths]
-        return dict(planned, write_request=messages.write_request(entries, language, context=ctx), write_declined=messages.write_declined(language, context=ctx))
+        return dict(planned, write_request=messages.write_request(entries, language, context=ctx), write_declined=messages.write_declined(language, context=ctx, skill='modify'))
     existing = {path for path in paths if Path(path).exists()}
     done = change(root, dry_run=False, **values)
     return dict(done, result_message=flow.written(flow.safe_path(root), done['changed'], existing, language, ctx=ctx))

@@ -76,8 +76,8 @@ A failure without a message code gets the "cause not known" message from the sam
 - When a command ends without a finished message (an error of the host: a command is missing or cannot start), run
   `python3 -B "../scripts/messages_base.py" --skill <skill> --message-language <language>`
   and write the text it prints unchanged. It says the cause is not known and offers `verify` and a repeat.
-- Only for such a failure of the host, when the host offers a structured question tool, ask one question: "Show technical details?" with the answers
-  "Show technical details" and "No, thanks" (German: "Technische Details anzeigen" and "Nein, danke"). On yes,
+- Only for such a failure of the host, when the host offers a structured question tool, ask the question `technical_details` with the wording of
+  `python3 -B "../../setup/scripts/setup_state.py" questions --target "<folder>"` unchanged. On yes,
   show the raw error text once in a code block under the heading "Technical details"; on no, end.
 - Never invent a cause, never run a repair command, never retry silently.
 

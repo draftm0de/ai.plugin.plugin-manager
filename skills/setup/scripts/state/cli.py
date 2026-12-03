@@ -33,7 +33,6 @@ def add_arguments(parser):
     decide.add_argument('--local-hash', required=True, help='local_hash shown by status for this decision')
     for sub in (read, closed, add, only, decide, mark):
         sub.add_argument('--target', required=True, help='Explicitly selected folder')
-        sub.add_argument('--plugin', required=True, help='Name of the running plugin that owns the evidence (for example plugin-manager)')
     add.add_argument('--language', help='Explicitly selected operator language tag (de, en, pt-BR)')
 
 
@@ -44,9 +43,9 @@ def operate(args, language, out, *, shared):
         out.write(json.dumps({'operation': 'questions', 'ok': True, 'language': language, 'questions': questions.questions(language, shared.texts)}, indent=2, ensure_ascii=False) + '\n')
         return 0
     if args.operation == 'status':
-        result = reporting.read_status(shared, args.plugin, args.target, language)
+        result = reporting.read_status(shared, shared.plugin, args.target, language)
     else:
-        ctx = Context(shared, args.plugin)
+        ctx = Context(shared, shared.plugin)
         result = {'gate': lambda: reporting.gate(ctx, args.target, args.action, language), 'record': lambda: recording.record(ctx, args.target, args.kind, args.artifact),
                   'setup': lambda: skeleton.setup(ctx, args.target, args.language), 'language': lambda: preferences.language_only(ctx, args.target, args.language),
                   'sync': lambda: syncing.sync(ctx, args.target, args.decision, args.path, args.source_hash, args.local_hash)}[args.operation]()

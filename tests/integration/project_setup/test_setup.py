@@ -112,6 +112,18 @@ class SupplementTests(Base):
         self.assertEqual(pair(template('scripts/verify/structure.py')), self.box.lock()['scripts/verify/structure.py'])
         self.assertEqual(raw_pair('a' * 64), self.box.lock()['other/x.txt'])
 
+    def test_files_already_created_without_lock_only_get_evidence_and_no_conflict(self):  # R17: generator-created skeleton files
+        for relative in FILES:
+            path = self.p / relative; path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(template(relative))
+        stamps = {relative: (self.p / relative).stat().st_mtime_ns for relative in FILES}
+        self.assertFalse((self.p / LOCK).exists())
+        data = self.setup_ok()
+        self.assertEqual(([], []), (data['different'], [r for r in data['created']['files'] if r in FILES]))
+        self.assertEqual(stamps, {relative: (self.p / relative).stat().st_mtime_ns for relative in FILES})
+        for relative in FILES:
+            self.assertEqual(template(relative), (self.p / relative).read_bytes(), relative)
+            self.assertEqual(pair(template(relative)), self.box.lock()[relative], relative)
+
     def test_different_files_are_kept_with_old_lock_and_others_supplemented(self):
         (self.p / 'AGENTS.md').write_bytes(b'mine')
         (self.p / '.project').mkdir(exist_ok=True)
@@ -615,7 +627,7 @@ class TechnicalErrorTests(Base):
             import io, contextlib
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
-                code = ps.main(['status', '--target', str(self.p), '--plugin', fx.PLUGIN])
+                code = ps.main(['status', '--target', str(self.p)])
         self.assertEqual(1, code)
         answer = json.loads(out.getvalue())  # a read that cannot read answers with the conflict and the finished message
         self.assertEqual(('conflict', 'UNKNOWN'), (answer['state'], answer['conflicts'][0]['code']))

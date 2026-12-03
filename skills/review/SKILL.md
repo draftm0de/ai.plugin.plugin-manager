@@ -17,7 +17,7 @@ Finds contradictions between target, code and texts, then resolves them with the
 
 - TARGET comes from the user or the current project root, never from this plugin installation (the installed copy under the host's plugin folder). The working copy of this plugin's own repository can be compared like any project; resolving in it works only when the installed Manager runs (the gate refuses the Manager that runs from that folder). Reject ambiguous roots. Ask for a path only if it cannot be determined.
 - The kind is detected by the helpers (`--kind auto`) and never an argument of the call; this skill passes no `--kind` to any helper. Ambiguous roots are rejected.
-- No gate before the comparison: run `python3 -B "../setup/scripts/setup_state.py" status --target "<folder>" --plugin plugin-manager`. A pending setup or sync, also `next` = `stop`, is reported as a finding and the comparison continues.
+- No gate before the comparison: run `python3 -B "../setup/scripts/setup_state.py" status --target "<folder>"`. A pending setup or sync, also `next` = `stop`, is reported as a finding and the comparison continues.
 
 ## Steps
 
@@ -34,7 +34,7 @@ Finds contradictions between target, code and texts, then resolves them with the
 ### Resolution (writes after a yes or an answer)
 
 1. With no finding, say so and end.
-2. Run `python3 -B "../setup/scripts/setup_state.py" gate --target "<folder>" --plugin plugin-manager --action review --message-language <language of the person's text>`. When it is closed, follow `../_shared/flows/gate.md`, which for this skill leaves the report in place: this skill writes nothing and points to `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`).
+2. Run `python3 -B "../setup/scripts/setup_state.py" gate --target "<folder>" --action review --message-language <language of the person's text>`. When it is closed, follow `../_shared/flows/gate.md`, which for this skill leaves the report in place: this skill writes nothing and points to `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`).
 3. With the gate open, save the report with every finding, refuted ones with their reason, as `scope-review.md` ("Stored report") says: `python3 -B "../_shared/scripts/review_report.py" save --target "<folder>" --input "<draft outside TARGET>" --message-language <language of the person's text>`. It writes only below `.project/review/`; a failure is shown as the helper printed it.
 4. Read `git status` of TARGET and name the files that already have uncommitted changes. Preserve those changes.
 5. Sort every confirmed finding into **clear** or **open** (the report does not sort) and lead the person through them as `scope-review.md` says: first show the list of clear changes with their files and ask for one yes for it, then, at the end, one question at a time for each open finding. Managed files, scripts of the Manager and `SCOPE.md` are only named, unless the person's order or answer says otherwise. The fixed questions use the fixed wording of `python3 -B "../setup/scripts/setup_state.py" questions --target "<folder>"` (R55; question and choices unchanged): `review_start` ends the report, `review_apply` asks for the list of clear changes, `review_tests` asks to run tests. The question per open finding is worded from the finding. Change nothing the person has not approved.

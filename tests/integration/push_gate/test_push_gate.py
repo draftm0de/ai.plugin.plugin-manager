@@ -256,6 +256,37 @@ class PushGate(Repository):
         self.write('.gitattributes', 'a.txt export-ignore\n')  # uncommitted
         self.assertEqual(0, self.push(self.line(head)).returncode)
 
+    def test_a_rule_for_exporting_files_in_the_clone_stops_the_push_too(self):
+        head = self.attributes('* -text\n')
+        (self.repo / '.git/info').mkdir(exist_ok=True)
+        (self.repo / '.git/info/attributes').write_text('a.txt export-ignore\n', encoding='utf-8')
+        done = self.push(self.line(head))
+        self.assertEqual((1, ''), (done.returncode, done.stdout))
+        self.assertIn('The push action was stopped, because the file ', done.stderr)
+        self.assertIn('.git/info/attributes sets rules for exporting files', done.stderr)
+        self.assertIn('Nothing was changed.', done.stderr)
+
+    def test_a_clean_attributes_file_of_the_clone_does_not_stop_the_push(self):
+        head = self.attributes('* -text\n')
+        (self.repo / '.git/info').mkdir(exist_ok=True)
+        (self.repo / '.git/info/attributes').write_text('*.txt eol=lf\n', encoding='utf-8')
+        self.assertEqual(0, self.push(self.line(head)).returncode)
+
+    def test_a_state_that_git_cannot_deliver_stops_the_push_with_the_finished_message(self):
+        self.write('a.txt', 'a')
+        head = self.commit('second')
+        self.report('20260101T000001Z', head)
+        tree = self.git(self.repo, 'rev-parse', head + '^{tree}')
+        loose = self.repo / '.git/objects' / tree[:2] / tree[2:]
+        self.assertTrue(loose.is_file())
+        loose.chmod(0o600)
+        loose.unlink()
+        done = self.push(self.line(head))
+        self.assertEqual((1, ''), (done.returncode, done.stdout))
+        self.assertTrue(done.stderr.startswith('The push action was stopped, because the state that is pushed cannot be read from Git'), done.stderr)
+        self.assertIn('Then push again.', done.stderr)
+        self.assertNotIn('Traceback', done.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -17,7 +17,7 @@ For people who work on this marketplace. You do not need this page to use it.
 
 In Codex you call skills with `$` instead of `/`, so `$plugin-manager:setup`.
 
-If you did not clone the folder of a repository, run `git init` and `git remote add origin <address>` in it; `setup` names the commands for you.
+If you did not clone the folder of a repository, run `git init` and `git remote add origin <address>` in it; `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) names the commands for you.
 
 ### Marketplace
 
@@ -33,7 +33,7 @@ If the plugin already exists, open its folder, call `/plugin-manager:setup` (in 
 
 ## Test locally
 
-The marketplace is the place Claude and Codex install from; the plugins themselves live in repositories of their own. For testing it builds a separate development marketplace `<name>-dev` from the folders on your machine and installs from it. Where the plugins lie is recorded in the local association that `:setup` creates. If the folder of a listed plugin is missing, it stops before it installs anything.
+The marketplace is the place Claude and Codex install from; the plugins themselves live in repositories of their own. For testing it builds a separate development marketplace `<name>-dev` from the folders on your machine and installs from it. Where the plugins lie is recorded in the local association that `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) creates. If the folder of a listed plugin is missing, it stops before it installs anything.
 
 You need just one command, in the folder of the marketplace:
 

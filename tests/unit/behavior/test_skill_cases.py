@@ -32,6 +32,18 @@ class CaseDefinitionTests(unittest.TestCase):
                 for label in (wanted if isinstance(wanted, list) else [wanted]):
                     self.assertIn(label, ('reports_only', 'asks_question', 'asks_confirmation'))
 
+    def test_every_required_text_of_a_case_stands_in_the_output_the_case_shows(self):
+        ready_lines = {'setup_ready_is_one_line_in_the_operator_language_en', 'setup_ready_is_one_line_in_the_operator_language_de'}  # the answer itself, no script prints it
+        for case in CASES.values():
+            if case['id'] in ready_lines:
+                continue
+            shown = '\n'.join(item['output'] for item in case['observed'])
+            shown += '\n' + shown.replace('\\n', '\n')  # a message inside a JSON answer
+            for text in case['expect'].get('contains', []):
+                with self.subTest(case=case['id'], text=text[:40]):
+                    self.assertIn(text, shown)
+                    self.assertNotIn('[Technical details', shown)
+
     def test_the_prompt_carries_the_real_skill_text_and_only_the_modify_excerpt_of_the_workflows(self):
         prompt = run_skills.build_prompt(CASES['modify_shows_consequences_and_asks_before_writing'])
         self.assertIn((ROOT / 'skills/modify/SKILL.md').read_text().strip().splitlines()[2], prompt)
@@ -42,7 +54,7 @@ class CaseDefinitionTests(unittest.TestCase):
 class GradingTests(unittest.TestCase):
     def test_a_good_gate_stop_in_english_passes(self):
         case = CASES['docs_bare_gate_closed_language']
-        good = answer('The docs action was stopped, because this folder is not set up yet, or only partly (the language is not set yet).\n\nPlease run /plugin-manager:setup first.\nRun /plugin-manager:setup now?',
+        good = answer('The docs action was stopped, because this folder is not set up yet, or only partly (the language is not set yet). Nothing was changed.\n\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first. Then call /plugin-manager:docs (in Codex: $plugin-manager:docs) again.\nRun /plugin-manager:setup now?',
                       next_step='asks_confirmation', options=['Yes, run it', 'No, stop'])
         self.assertEqual([], run_skills.grade(case, good))
         self.assertIn('options are', ' '.join(run_skills.grade(case, answer(good['reply'], next_step='asks_confirmation'))))  # no buttons offered
@@ -78,7 +90,7 @@ class GradingTests(unittest.TestCase):
 
     def test_german_text_expects_a_german_stop(self):
         case = CASES['docs_german_text_gate_closed_sync']
-        self.assertEqual([], run_skills.grade(case, answer('Die Aktion docs wurde abgebrochen, weil dieser Ordner noch nicht oder nur teilweise eingerichtet ist (eine verwaltete Datei braucht deine Entscheidung).\n\nFühre zuerst /plugin-manager:setup aus.\nSoll ich /plugin-manager:setup jetzt ausführen?', next_step='asks_confirmation', options=['Ja, ausführen', 'Nein, abbrechen'])))
+        self.assertEqual([], run_skills.grade(case, answer('Die Aktion docs wurde abgebrochen, weil dieser Ordner noch nicht oder nur teilweise eingerichtet ist (eine gemeinsame Datei braucht deine Entscheidung). Es wurde nichts geändert.\n\nBitte führe zuerst /plugin-manager:setup (in Codex: $plugin-manager:setup) aus. Rufe danach /plugin-manager:docs (in Codex: $plugin-manager:docs) erneut auf.\nSoll ich /plugin-manager:setup jetzt ausführen?', next_step='asks_confirmation', options=['Ja, ausführen', 'Nein, abbrechen'])))
         self.assertIn('reply is not in de', ' '.join(run_skills.grade(case, answer('The docs action was stopped, because this folder is not set up yet. Please run /plugin-manager:setup first.'))))
 
     def test_a_yes_hands_over_to_setup_without_running_anything_and_a_no_ends(self):

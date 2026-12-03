@@ -72,7 +72,7 @@ How the requirements of `SCOPE.md` are met. A requirement states what is observa
 
 ### R15: Configuration evidence
 
-- The helper receives the plugin name as `--plugin plugin-manager`. The format is `{schema_version: 2, plugin, kind, artifact, configured_at, marketplace}`: `kind` is plugin or marketplace (the kinds of the manifests); `artifact` is the name of the created plugin or marketplace; `configured_at` is an ISO-8601 UTC timestamp; `marketplace` is `{name}` (the name is the identity of a marketplace, which has no repository of its own) for a kind whose manifest says `requires_marketplace`, and null for every other kind. `schema_version` 1 is unsupported.
+- The helper reads the plugin name from `plugin.json` (it has no option for it). The format is `{schema_version: 2, plugin, kind, artifact, configured_at, marketplace}`: `kind` is plugin or marketplace (the kinds of the manifests); `artifact` is the name of the created plugin or marketplace; `configured_at` is an ISO-8601 UTC timestamp; `marketplace` is `{name}` (the name is the identity of a marketplace, which has no repository of its own) for a kind whose manifest says `requires_marketplace`, and null for every other kind. `schema_version` 1 is unsupported.
 - Status reports `configuration {plugin, configured, kind}`.
 - The operation `record` writes the file only after a passed configuration run (generator checks passed) and, for a kind with `requires_marketplace`, only if `local.json` names a marketplace checkout whose `marketplace.json` lists the plugin (name and the plugin's repository URL). It takes the identity `{name}` from that checkout and otherwise refuses with `not_associated` ("associate first") without writing.
 
@@ -122,6 +122,10 @@ The Python operations are `create_marketplace`, `create_plugin` and `associate`.
 ### R50: Texts of the write question
 
 Both texts are built in the helper, German and English.
+
+### R51: Retired check scripts
+
+- The former `scripts/verify.py` and `scripts/docs_rules.py` are listed as removed in the hash files, so the removal rules of R16 delete untouched copies and keep changed ones for a decision.
 
 ### R60, R62 to R65: Evidence, report, check, resolution and stored report of the review
 

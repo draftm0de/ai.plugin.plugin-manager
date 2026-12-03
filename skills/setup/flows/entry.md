@@ -1,6 +1,6 @@
 # setup (state loop)
 
-`<plugin>` is the name of the running plugin (`plugin-manager`) and is passed to every helper call as `--plugin`. This file, `language.md`, `skeleton.md`, `sync.md` and the helper `../scripts/setup_state.py` belong to the skill `setup` (`../../setup/SKILL.md`, `../../setup/flows/configure.md`).
+`<plugin>` is the name of the running plugin (`plugin-manager`) and the helper reads it from `plugin.json`; no call passes it. This file, `language.md`, `skeleton.md`, `sync.md` and the helper `../scripts/setup_state.py` belong to the skill `setup` (`../../setup/SKILL.md`, `../../setup/flows/configure.md`).
 
 Specialised actions stay in their own skills. Helper: `../scripts/setup_state.py`; language rules: `../../_shared/references/operator-language.md`, which applies only where it does not conflict with this entry. Precedence: this entry's read-only rule and flow order win. In particular its direct `--set` before continuing does not apply here. The reference still governs the tag format, never guessing a language, reuse of the saved language and independence of content languages. Resolve paths from this loaded file; never search host caches.
 
@@ -9,7 +9,7 @@ Specialised actions stay in their own skills. Helper: `../scripts/setup_state.py
 Run every helper command exactly as written: one plain command, without redirection, pipes, variables or extra code; read its answer directly.
 
 1. Determine the explicitly selected folder (user input or current project). Ask only which one if several are possible. Never the installed plugin directory or unrelated projects.
-2. Run `python3 -B "<helper>" status --target "<folder>" --plugin <plugin>` (JSON, writes nothing, needs no Git, origin or marketplace; `--plugin` is the name of this running plugin and is passed to every helper call below). Configuration of the workpackage for this plugin is proven only by `.project/plugins/<plugin>/config.json`; a root plugin.json or marketplace.json is a product, never evidence. Read `next`:
+2. Run `python3 -B "<helper>" status --target "<folder>"` (JSON, writes nothing, needs no Git, origin or marketplace). Configuration of the workpackage for this plugin is proven only by `.project/plugins/<plugin>/config.json`; a root plugin.json or marketplace.json is a product, never evidence. Read `next`:
 
 | `next` | Meaning | Action |
 | --- | --- | --- |

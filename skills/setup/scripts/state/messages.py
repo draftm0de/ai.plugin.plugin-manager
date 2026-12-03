@@ -24,8 +24,8 @@ def write_request(entries, language=None, *, context):
     return '\n\n'.join((words['ask'], '\n'.join(lines), words['may']))
 
 
-def write_declined(language=None, *, context):
-    return context.texts.section('write', pick(language))['declined'].format(plugin=context.plugin)
+def write_declined(language=None, *, context, skill='setup'):
+    return context.texts.section('write', pick(language))['declined'].format(plugin=context.plugin, skill=skill)
 
 
 def write_result(updated=(), created=(), removed=(), language=None, *, context):

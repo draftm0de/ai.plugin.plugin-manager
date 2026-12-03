@@ -12,7 +12,7 @@ ENTRY_FILES = {'skills/setup/scripts/setup_state.py', 'skills/setup/scripts/prer
                'skills/_shared/scripts/review_report.py', 'skills/_shared/scripts/review_delta.py',
                *('skills/_shared/scripts/verify/%s.py' % name for name in ('structure', 'standards', 'docs', 'conventions', 'hashes', 'scope'))}
 CONTEXT_NAMES = {'ctx', 'context', 'shared', 'locations', 'texts', 'source_root', 'manager_root', 'scripts_root'}
-OPTIONS = ('context', 'locations', 'source-root', 'manager-root', 'texts')
+OPTIONS = ('context', 'locations', 'source-root', 'manager-root', 'texts', '--plugin')
 
 
 def tree(path):

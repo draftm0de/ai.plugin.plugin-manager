@@ -206,7 +206,7 @@ class EntryTextTests(unittest.TestCase):
             self.assertIn(needle, self.text)
 
     def test_configuration_evidence_per_plugin_and_kind_question_first(self):  # R15, R17
-        for needle in ('--plugin plugin-manager', '.project/plugins/plugin-manager/config.json', 'never evidence',
+        for needle in ('.project/plugins/plugin-manager/config.json', 'never evidence',
                        'language, configuration, skeleton, sync, ready'):
             self.assertIn(needle, self.text)
         text = self.flow('configure')
