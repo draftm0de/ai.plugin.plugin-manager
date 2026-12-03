@@ -21,13 +21,13 @@ Hast du den Ordner eines Repositorys nicht geklont, führe darin `git init` und 
 
 ### Marketplace
 
-Damit du ein Plugin entwickeln kannst, fordert dich `:setup` auf, es einem Marketplace zuzuordnen. Du brauchst also ein Repository, das über `/plugin-manager:setup` als Marketplace eingerichtet wurde.
+Damit du ein Plugin entwickeln kannst, fordert dich `:setup` auf, es einem Marketplace zuzuordnen. Du brauchst also ein Repository, das über `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) als Marketplace eingerichtet wurde.
 
-Hast du noch keinen, lege auf GitHub ein leeres Repository an, klone es und öffne den Ordner. Rufe dort `/plugin-manager:setup` auf und wähle „Marketplace“. Er fragt dich unter anderem nach Name und Herausgeber. Einen Marketplace richtest du nur einmal ein; er kann viele Plugins aufnehmen.
+Hast du noch keinen, lege auf GitHub ein leeres Repository an, klone es und öffne den Ordner. Rufe dort `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) auf und wähle „Marketplace“. Er fragt dich unter anderem nach Name und Herausgeber. Einen Marketplace richtest du nur einmal ein; er kann viele Plugins aufnehmen.
 
 ### Plugin
 
-Auch jedes Plugin bekommt sein eigenes Repository. Lege es auf GitHub an, klone es, öffne den Ordner und rufe `/plugin-manager:setup` auf. Wähle „Plugin“ und nenne den Ordner deines Marketplace.
+Auch jedes Plugin bekommt sein eigenes Repository. Lege es auf GitHub an, klone es, öffne den Ordner und rufe `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) auf. Wähle „Plugin“ und nenne den Ordner deines Marketplace.
 
 Der Skill fragt dich Schritt für Schritt nach dem, was er braucht, zum Beispiel Name, Beschreibung und Lizenz. Danach liegen die gemeinsamen Dateien in deinem Repository, und das Plugin ist im Marketplace eingetragen. Committen und pushen machst du selbst, in beiden Repositorys.
 
@@ -88,7 +88,7 @@ Eigene Schritte stehen in einer weiteren Datei unter `.github/workflows/`. Lokal
 
 ## Gemeinsame Dateien
 
-Plugin Manager hält einen Teil der Dateien aktuell (Sync), andere legt er nur einmal an (Seed). `.project/plugins/plugin-manager/skeleton.json` listet die Sync-Dateien. Ändere sie nicht: Eigene Regeln gehören in `CUSTOM.AGENTS.md`, eigene Befehle in `CUSTOM.mk`, eigene CI-Schritte in eine weitere Datei unter `.github/workflows/`. Änderst du eine Sync-Datei doch, fragt `/plugin-manager:setup`, ob du sie behältst oder die Vorlage übernimmst. Behältst du `AGENTS.md`, `SCOPE.md` eines Marketplace oder einen Standard unter `docs/standards/`, schlägt `verify` fehl.
+Plugin Manager hält einen Teil der Dateien aktuell (Sync), andere legt er nur einmal an (Seed). `.project/plugins/plugin-manager/skeleton.json` listet die Sync-Dateien. Ändere sie nicht: Eigene Regeln gehören in `CUSTOM.AGENTS.md`, eigene Befehle in `CUSTOM.mk`, eigene CI-Schritte in eine weitere Datei unter `.github/workflows/`. Änderst du eine Sync-Datei doch, fragt `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`), ob du sie behältst oder die Vorlage übernimmst. Behältst du `AGENTS.md`, `SCOPE.md` eines Marketplace oder einen Standard unter `docs/standards/`, schlägt `verify` fehl.
 
 ## Veröffentlichen
 
@@ -106,4 +106,4 @@ Committen und auf den Standard-Branch pushen; installiert wird, was dort liegt. 
 
 <hr>
 
-Diese Seite wird automatisch über `/plugin-manager:docs` erstellt. Ändere sie nicht von Hand.
+Diese Seite wird automatisch über `/plugin-manager:docs` (in Codex: `$plugin-manager:docs`) erstellt. Ändere sie nicht von Hand.

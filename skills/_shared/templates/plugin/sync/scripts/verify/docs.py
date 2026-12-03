@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Documentation check (R34, R37): pages, headings and local links; findings are warnings. Read-only.
 Usage: python3 -B scripts/verify/docs.py --source <repository>. Managed by the plugin manager: do not edit."""
-import argparse
 import json
 import os
 from pathlib import Path
 import re
 import sys
 from urllib.parse import unquote, urlsplit
+
+from common import run_command
 
 
 def strict_json(text):
@@ -377,16 +378,21 @@ def check(source):
     return result
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+def add_arguments(parser):
     parser.add_argument('--source', type=Path, default=Path.cwd(), help='Project repository root')
-    args = parser.parse_args(argv)
+
+
+def operate(args, out):
     result = check(args.source)
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     if os.environ.get('GITHUB_ACTIONS') == 'true':  # shown on the run in GitHub without failing it
         for warning in result['warnings']:
-            print('::warning::' + warning.replace('%', '%25').replace('\n', ' '))
-    return 0
+            out.write('::warning::' + warning.replace('%', '%25').replace('\n', ' ') + '\n')
+    return False  # findings are warnings, never a failure
+
+
+def main(argv=None):
+    return run_command(__file__, argv, add_arguments, operate)
 
 
 if __name__ == '__main__':

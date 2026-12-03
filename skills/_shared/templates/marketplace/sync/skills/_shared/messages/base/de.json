@@ -1,0 +1,39 @@
+{
+  "layout": {
+    "failed": "Die Aktion {action} konnte nicht abgeschlossen werden, weil {cause}. {changed}",
+    "stopped": "Die Aktion {action} wurde abgebrochen, weil {cause}. {changed}",
+    "then": "Rufe danach /{plugin}:{skill} (in Codex: ${plugin}:{skill}) erneut auf.",
+    "nothing": "Es wurde nichts geändert.",
+    "unsure": "Ob etwas geändert wurde, ist nicht bekannt."
+  },
+  "failures": {
+    "LANGUAGE_TAG_INVALID": {
+      "cause": "das Sprachkürzel nicht gültig ist",
+      "fix": "Bitte verwende ein Kürzel wie de, en oder pt-BR"
+    },
+    "LANGUAGE_PROJECT_MISSING": {
+      "cause": "der Projektordner nicht existiert",
+      "fix": "Bitte nenne einen vorhandenen Projektordner"
+    },
+    "LANGUAGE_PATH_UNSAFE": {
+      "cause": "der Pfad {path} einen Link enthält",
+      "fix": "Bitte verwende einen Projektordner, in dem .project ein normaler Ordner ohne Links ist"
+    },
+    "LANGUAGE_PATH_CONFLICT": {
+      "cause": "{path} existiert, aber kein Ordner ist",
+      "fix": "Bitte verschiebe diesen Eintrag selbst"
+    },
+    "LANGUAGE_FORMAT_UNSUPPORTED": {
+      "cause": "die gespeicherte Spracheinstellung {path} ein Format hat, das diese Version nicht liest",
+      "fix": "Bitte verschiebe oder benenne diese Datei um (sie wird nie umgewandelt oder gelöscht)"
+    },
+    "ARGS_INVALID": {
+      "cause": "der Aufruf unvollständig ist oder eine unbekannte Option enthält",
+      "fix": "Bitte wiederhole den Aufruf, wie es im Skill beschrieben ist"
+    },
+    "UNKNOWN": {
+      "cause": "die Ursache nicht bekannt ist (ein unerwarteter Fehler)",
+      "fix": "Bitte wiederhole den Aufruf"
+    }
+  }
+}

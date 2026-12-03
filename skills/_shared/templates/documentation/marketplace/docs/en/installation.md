@@ -85,4 +85,4 @@ In the desktop apps you remove the marketplace in the plugin settings.
 
 <hr>
 
-This page is created automatically by `/plugin-manager:docs`. Do not edit it by hand.
+This page is created automatically by `/plugin-manager:docs` (in Codex: `$plugin-manager:docs`). Do not edit it by hand.

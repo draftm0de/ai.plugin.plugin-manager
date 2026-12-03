@@ -16,4 +16,4 @@ Er beschreibt, wie der KI-Assistent eine bestimmte Aufgabe erledigen soll, welch
 
 <hr>
 
-Diese Seite wird automatisch über `/plugin-manager:docs` erstellt. Ändere sie nicht von Hand.
+Diese Seite wird automatisch über `/plugin-manager:docs` (in Codex: `$plugin-manager:docs`) erstellt. Ändere sie nicht von Hand.

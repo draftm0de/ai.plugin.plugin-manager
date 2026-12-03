@@ -21,15 +21,15 @@ Hast du den Ordner eines Repositorys nicht geklont, führe darin `git init` und 
 
 ### Marketplace
 
-Ein Marketplace ist ein eigenes Repository. Lege es auf GitHub an, klone es und öffne den Ordner. Rufe dort `/plugin-manager:setup` auf und wähle „Marketplace“. Er fragt dich unter anderem nach Name und Herausgeber. Danach liegen der Katalog `marketplace.json` und die gemeinsamen Dateien in deinem Repository.
+Ein Marketplace ist ein eigenes Repository. Lege es auf GitHub an, klone es und öffne den Ordner. Rufe dort `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) auf und wähle „Marketplace“. Er fragt dich unter anderem nach Name und Herausgeber. Danach liegen der Katalog `marketplace.json` und die gemeinsamen Dateien in deinem Repository.
 
 ### Plugins aufnehmen
 
-Jedes Plugin bekommt sein eigenes Repository. Lege es an, klone es, öffne den Ordner und rufe `/plugin-manager:setup` auf. Wähle „Plugin“ und nenne den Ordner dieses Marketplace.
+Jedes Plugin bekommt sein eigenes Repository. Lege es an, klone es, öffne den Ordner und rufe `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) auf. Wähle „Plugin“ und nenne den Ordner dieses Marketplace.
 
 Dabei entstehen der Eintrag in `marketplace.json` und die lokale Zuordnung, mit der du die Plugins später auf deinem Rechner testest. Committen und pushen machst du selbst, in beiden Repositorys.
 
-Gibt es das Plugin schon, öffne seinen Ordner, rufe `/plugin-manager:setup` auf und bitte darum, es mit diesem Marketplace zu verbinden. Ein Plugin gehört immer zu genau einem Marketplace.
+Gibt es das Plugin schon, öffne seinen Ordner, rufe `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) auf und bitte darum, es mit diesem Marketplace zu verbinden. Ein Plugin gehört immer zu genau einem Marketplace.
 
 ## Lokal testen
 
@@ -94,4 +94,4 @@ Installiert wird, was auf dem Standard-Branch liegt. Es gibt keine Versionen, Ta
 
 <hr>
 
-Diese Seite wird automatisch über `/plugin-manager:docs` erstellt. Ändere sie nicht von Hand.
+Diese Seite wird automatisch über `/plugin-manager:docs` (in Codex: `$plugin-manager:docs`) erstellt. Ändere sie nicht von Hand.

@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Standards check: the managed standards and AGENTS.md are present, unchanged and not copied (R27, R28, R41). Read-only.
 Usage: python3 -B scripts/verify/standards.py --source <repository>. Managed by the plugin manager: do not edit."""
-import argparse
 import hashlib
 import json
 from pathlib import Path
 import sys
-from common import kind_of, outcome, strict_json
+from common import kind_of, outcome, run_command, strict_json
 
 
 # The managed standard files of each kind, what the managed AGENTS.md must name, and the files that never copy them.
@@ -70,14 +69,19 @@ def standards(root, kind='plugin', managed=None):
                          + '. A standard is never edited in a repository; run /plugin-manager:setup (in Codex: $plugin-manager:setup) to bring the managed files back.')
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+def add_arguments(parser):
     parser.add_argument('--source', type=Path, default=Path.cwd(), help='Project repository root')
     parser.add_argument('--kind', choices=['auto', 'plugin', 'marketplace'], default='auto')
-    args = parser.parse_args(argv)
+
+
+def operate(args, out):
     result = outcome('standards', args.source, lambda root: standards(root, kind_of(root, args.kind)))
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result['valid'] else 1
+    out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+    return not result['valid']
+
+
+def main(argv=None):
+    return run_command(__file__, argv, add_arguments, operate)
 
 
 if __name__ == '__main__':

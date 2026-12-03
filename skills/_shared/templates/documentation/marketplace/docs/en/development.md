@@ -21,15 +21,15 @@ If you did not clone the folder of a repository, run `git init` and `git remote 
 
 ### Marketplace
 
-A marketplace is a repository of its own. Create it on GitHub, clone it and open the folder. Call `/plugin-manager:setup` there and choose "Marketplace". Among other things it asks for the name and the publisher. After that the catalog `marketplace.json` and the shared files are in your repository.
+A marketplace is a repository of its own. Create it on GitHub, clone it and open the folder. Call `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) there and choose "Marketplace". Among other things it asks for the name and the publisher. After that the catalog `marketplace.json` and the shared files are in your repository.
 
 ### Adding plugins
 
-Every plugin gets its own repository. Create it, clone it, open the folder and call `/plugin-manager:setup`. Choose "Plugin" and name the folder of this marketplace.
+Every plugin gets its own repository. Create it, clone it, open the folder and call `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`). Choose "Plugin" and name the folder of this marketplace.
 
 This writes the entry in `marketplace.json` and the local association with which you test the plugins on your machine later. You commit and push yourself, in both repositories.
 
-If the plugin already exists, open its folder, call `/plugin-manager:setup` and ask to connect it with this marketplace. A plugin always belongs to exactly one marketplace.
+If the plugin already exists, open its folder, call `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) and ask to connect it with this marketplace. A plugin always belongs to exactly one marketplace.
 
 ## Test locally
 
@@ -94,4 +94,4 @@ Hosts install what lies on the default branch. There are no versions, tags or re
 
 <hr>
 
-This page is created automatically by `/plugin-manager:docs`. Do not edit it by hand.
+This page is created automatically by `/plugin-manager:docs` (in Codex: `$plugin-manager:docs`). Do not edit it by hand.

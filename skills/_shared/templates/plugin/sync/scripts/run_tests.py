@@ -28,16 +28,17 @@ def main():
         path = ROOT/'tests'/layer
         if group:
             path /= group
-        if path.is_dir():
-            suite.addTests(loader.discover(str(path), pattern='test_*.py', top_level_dir=str(ROOT)))
+        found = loader.discover(str(path), pattern='test_*.py', top_level_dir=str(ROOT)) if path.is_dir() else unittest.TestSuite()
+        if not found.countTestCases():  # a missing layer is reported, never counted as passed
+            print('NOT RUN: no tests configured for ' + layer + ('/' + group if group else ''))
+        suite.addTests(found)
     if loader.errors:
         for error in loader.errors:
             print(error, file=sys.stderr)
         return 1
     count = suite.countTestCases()
     if not count:
-        print('NOT RUN: no tests configured for ' + args.kind + ('/' + group if group else ''))
-        return 1 if group else 0
+        return 1 if group else 0  # every layer has reported NOT RUN above
     if args.list:
         def identifiers(items):
             for item in items:

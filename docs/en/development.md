@@ -21,13 +21,13 @@ If you did not clone the folder of a repository, run `git init` and `git remote 
 
 ### Marketplace
 
-To develop a plugin, `:setup` asks you to associate it with a marketplace. So you need a repository that has been set up as a marketplace with `/plugin-manager:setup`.
+To develop a plugin, `:setup` asks you to associate it with a marketplace. So you need a repository that has been set up as a marketplace with `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`).
 
-If you do not have one yet, create an empty repository on GitHub, clone it and open the folder. Call `/plugin-manager:setup` there and choose "Marketplace". Among other things it asks for the name and the publisher. You set up a marketplace only once; it can hold many plugins.
+If you do not have one yet, create an empty repository on GitHub, clone it and open the folder. Call `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) there and choose "Marketplace". Among other things it asks for the name and the publisher. You set up a marketplace only once; it can hold many plugins.
 
 ### Plugin
 
-Every plugin gets its own repository too. Create it on GitHub, clone it, open the folder and call `/plugin-manager:setup`. Choose "Plugin" and name the folder of your marketplace.
+Every plugin gets its own repository too. Create it on GitHub, clone it, open the folder and call `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`). Choose "Plugin" and name the folder of your marketplace.
 
 The skill asks you step by step for what it needs, for example name, description and licence. After that the shared files are in your repository and the plugin is listed in the marketplace. You commit and push yourself, in both repositories.
 
@@ -88,7 +88,7 @@ Your own steps belong into another file under `.github/workflows/`. Locally you 
 
 ## Shared files
 
-Plugin Manager keeps some files up to date (synced) and creates others only once (seed). `.project/plugins/plugin-manager/skeleton.json` lists the synced files. Do not change them: your own rules belong into `CUSTOM.AGENTS.md`, your own commands into `CUSTOM.mk`, your own CI steps into another file under `.github/workflows/`. If you change a synced file anyway, `/plugin-manager:setup` asks whether to keep it or adopt the template. If you keep `AGENTS.md`, the `SCOPE.md` of a marketplace or a standard under `docs/standards/`, `verify` fails.
+Plugin Manager keeps some files up to date (synced) and creates others only once (seed). `.project/plugins/plugin-manager/skeleton.json` lists the synced files. Do not change them: your own rules belong into `CUSTOM.AGENTS.md`, your own commands into `CUSTOM.mk`, your own CI steps into another file under `.github/workflows/`. If you change a synced file anyway, `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) asks whether to keep it or adopt the template. If you keep `AGENTS.md`, the `SCOPE.md` of a marketplace or a standard under `docs/standards/`, `verify` fails.
 
 ## Publish
 
@@ -106,4 +106,4 @@ Commit and push to the default branch; hosts install what lies there. There are 
 
 <hr>
 
-This page is created automatically by `/plugin-manager:docs`. Do not edit it by hand.
+This page is created automatically by `/plugin-manager:docs` (in Codex: `$plugin-manager:docs`). Do not edit it by hand.

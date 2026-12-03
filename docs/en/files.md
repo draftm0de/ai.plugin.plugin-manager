@@ -10,7 +10,7 @@ When `setup` sets up your repository, it puts files into it. So that all plugins
 
 Synced files are identical in every repository of the same kind: the rules for the assistant, the check scripts, the `Makefile`, the CI. Their content comes from Plugin Manager, and that is where it is changed. You do not edit them.
 
-**How they reach you:** when there is a new version, you first update the installed Plugin Manager and then call `/plugin-manager:setup` in your repository. It names the files it wants to create, change or delete, and writes after your yes. Nothing in your repository changes by itself. You commit and push.
+**How they reach you:** when there is a new version, you first update the installed Plugin Manager and then call `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) in your repository. It names the files it wants to create, change or delete, and writes after your yes. Nothing in your repository changes by itself. You commit and push.
 
 Which files are synced in your repository is listed in `.project/plugins/plugin-manager/skeleton.json`.
 
@@ -159,6 +159,14 @@ In a marketplace the synced files provide catalog generation, local installation
 │   ├── marketplace.py
 │   ├── plugin_payload.py
 │   └── run_tests.py
+├── skills/
+│   └── _shared/
+│       ├── messages/
+│       │   └── base/
+│       │       ├── de.json
+│       │       └── en.json
+│       └── scripts/
+│           └── messages_base.py
 ├── tests/
 │   ├── contracts/
 │   │   ├── test_local_plugins.py
@@ -195,4 +203,4 @@ In a marketplace the synced files provide catalog generation, local installation
 
 <hr>
 
-This page is created automatically by `/plugin-manager:docs`. Do not edit it by hand.
+This page is created automatically by `/plugin-manager:docs` (in Codex: `$plugin-manager:docs`). Do not edit it by hand.

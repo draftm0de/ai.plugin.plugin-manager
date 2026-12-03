@@ -16,4 +16,4 @@ It describes how the AI assistant is to carry out a certain task, which rules ap
 
 <hr>
 
-This page is created automatically by `/plugin-manager:docs`. Do not edit it by hand.
+This page is created automatically by `/plugin-manager:docs` (in Codex: `$plugin-manager:docs`). Do not edit it by hand.

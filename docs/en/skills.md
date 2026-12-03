@@ -56,4 +56,4 @@ You start here. `setup` configures your cloned repository as a plugin or a marke
 
 <hr>
 
-This page is created automatically by `/plugin-manager:docs`. Do not edit it by hand.
+This page is created automatically by `/plugin-manager:docs` (in Codex: `$plugin-manager:docs`). Do not edit it by hand.

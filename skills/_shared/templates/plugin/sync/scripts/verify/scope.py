@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """Scope review (REVIEW=1): collects the evidence SCOPE.md names; never claims that a requirement is met. Read-only.
 Usage: python3 -B scripts/verify/scope.py --source <repository>. Managed by the plugin manager: do not edit."""
-import argparse
 import json
 from pathlib import Path
 import re
 import subprocess
 import sys
-from common import safe, skeleton_marker
+from common import run_command, safe, skeleton_marker
 
 TEXT_SUFFIXES = ('.md',)
 CODE_SUFFIXES = ('.py', '.sh', '.js', '.ts')
@@ -182,12 +181,18 @@ def scope_review(root):
                            'Only explicit public evidence files are inspected and hashed; the inventory only names further public files; private data, host acceptance and remote contents are excluded.']}
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+def add_arguments(parser):
     parser.add_argument('--source', type=Path, default=Path.cwd(), help='Project repository root')
-    result = scope_review(parser.parse_args(argv).source)
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result['status'] == 'ready_for_source_review' else 1
+
+
+def operate(args, out):
+    result = scope_review(args.source)
+    out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+    return result['status'] != 'ready_for_source_review'
+
+
+def main(argv=None):
+    return run_command(__file__, argv, add_arguments, operate)
 
 
 if __name__ == '__main__':

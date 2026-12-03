@@ -50,6 +50,15 @@ class RunTestsTests(unittest.TestCase):
         self.assertIn('NOT RUN', result.stdout)
         self.assertNotEqual(0, self.run_tests('--group', 'unknown').returncode)
 
+    def test_every_missing_layer_reports_not_run_while_the_present_one_runs(self):
+        self.add('unit', PASSING)
+        result = self.run_tests()
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn('NOT RUN: no tests configured for integration', result.stdout)
+        self.assertIn('NOT RUN: no tests configured for contracts', result.stdout)
+        self.assertNotIn('configured for unit', result.stdout)
+        self.assertIn('Ran 1 test', result.stderr)
+
     def test_import_and_assertion_failures_propagate(self):
         self.add('contracts', "raise ImportError('fictional import failure')\n")
         self.assertNotEqual(0, self.run_tests().returncode)

@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Structure check: manifests, catalogs, skill entry points and the local development mapping. Read-only.
 Usage: python3 -B scripts/verify/structure.py --source <repository>. Managed by the plugin manager: do not edit."""
-import argparse
 import json
 from pathlib import Path
 import re
 import sys
-from common import NAME, kind_of, read, safe, skeleton_marker
+from common import NAME, kind_of, read, run_command, safe, skeleton_marker
 
 
 def plugin(root):
@@ -236,14 +235,19 @@ def verify(source, kind='auto', also=()):
         return {'valid': False, 'structure_valid': False, 'kind': selected, 'source': str(root), 'errors': [str(exc)], 'target_code_executed': False}
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+def add_arguments(parser):
     parser.add_argument('--source', type=Path, default=Path.cwd(), help='Project repository root')
     parser.add_argument('--kind', choices=['auto', 'plugin', 'marketplace'], default='auto')
-    args = parser.parse_args(argv)
+
+
+def operate(args, out):
     result = verify(args.source, args.kind)
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result['valid'] else 1
+    out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+    return not result['valid']
+
+
+def main(argv=None):
+    return run_command(__file__, argv, add_arguments, operate)
 
 
 if __name__ == '__main__':

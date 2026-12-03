@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """What the checks in scripts/verify/ share: reading repository files without following symlinks or running code. Managed by the plugin manager: do not edit."""
-import argparse
 import json
 from pathlib import Path
 import re
@@ -98,3 +97,20 @@ def outcome(check, source, run):
         return dict(run(root) or {}, valid=True, check=check, source=str(root), target_code_executed=False)
     except (ValueError, OSError, KeyError, TypeError, AttributeError, IndexError) as exc:
         return {'valid': False, 'check': check, 'source': str(root), 'errors': [str(exc)], 'target_code_executed': False}
+
+
+def run_command(entry_file, argv, configure, operate):
+    """The command frame of a check script: a bad call or an unforeseen failure ends as the finished message of the standard
+    (messages_base.run, exit 1); a check that finds problems stays a result with exit 1. `entry_file` is the `__file__` of the
+    entry script, which is the only place that reads it. The shared scripts lie beside this folder in the Manager's own
+    runtime (then the plugin of the skill is named in the message) and below the repository root in a repository's copy
+    (scripts/verify, no skill to call). `operate(args, out)` returns true when the check found problems."""
+    folder = Path(entry_file).resolve().parent
+    own = (folder.parent / 'messages_base.py').is_file()
+    scripts = folder.parent if own else folder.parents[1] / 'skills/_shared/scripts'
+    if str(scripts) not in sys.path:
+        sys.path.insert(0, str(scripts))
+    import messages_base
+    plugin = messages_base.plugin_name_from(entry_file) if own else None
+    return messages_base.run('verify', sys.argv[1:] if argv is None else argv, plugin, sys.stdout, sys.stderr, configure,
+                             lambda args, language, out: operate(args, out), messages_base.Texts(scripts.parent / 'messages'))

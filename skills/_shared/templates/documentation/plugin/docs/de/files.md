@@ -10,7 +10,7 @@ Wenn `setup` dein Repository einrichtet, legt er Dateien hinein. Damit alle Plug
 
 Sync-Dateien sind in jedem Repository derselben Art gleich: die Regeln für den Assistenten, die Prüfskripte, das `Makefile`, die CI. Ihr Inhalt kommt vom Plugin Manager, und dort wird er auch geändert. Du bearbeitest sie nicht.
 
-**So kommen sie zu dir:** Wenn es eine neue Fassung gibt, aktualisierst du zuerst den installierten Plugin Manager und rufst dann in deinem Repository `/plugin-manager:setup` auf. Er nennt die Dateien, die er anlegen, ändern oder löschen will, und schreibt nach deinem Ja. Von selbst ändert sich in deinem Repository nichts. Committen und pushen machst du.
+**So kommen sie zu dir:** Wenn es eine neue Fassung gibt, aktualisierst du zuerst den installierten Plugin Manager und rufst dann in deinem Repository `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) auf. Er nennt die Dateien, die er anlegen, ändern oder löschen will, und schreibt nach deinem Ja. Von selbst ändert sich in deinem Repository nichts. Committen und pushen machst du.
 
 Welche Dateien bei dir Sync-Dateien sind, steht in `.project/plugins/plugin-manager/skeleton.json`.
 
@@ -86,4 +86,4 @@ In einem Marketplace sorgen die Sync-Dateien für die Katalog-Erzeugung, die lok
 
 <hr>
 
-Diese Seite wird automatisch über `/plugin-manager:docs` erstellt. Ändere sie nicht von Hand.
+Diese Seite wird automatisch über `/plugin-manager:docs` (in Codex: `$plugin-manager:docs`) erstellt. Ändere sie nicht von Hand.

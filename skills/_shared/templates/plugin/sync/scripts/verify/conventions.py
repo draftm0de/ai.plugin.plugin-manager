@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Conventions check of a plugin (R32): command files, one message layout, a wording per failure code in every language and test folders. Read-only.
 Usage: python3 -B scripts/verify/conventions.py --source <plugin>. Managed by the plugin manager: do not edit."""
-import argparse
 import json
 from pathlib import Path
 import re
 import sys
-from common import outcome
+from common import outcome, run_command
 
 
 LAYOUT_PHRASES = ('could not be completed' + ', because', 'was stopped' + ', because',  # written in two pieces: this file builds no message
@@ -120,13 +119,18 @@ def conventions(root):
         raise ValueError('The plugin does not follow the standards: ' + '; '.join(sorted(set(problems))) + '. See docs/standards/.')
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+def add_arguments(parser):
     parser.add_argument('--source', type=Path, default=Path.cwd(), help='Project repository root')
-    args = parser.parse_args(argv)
+
+
+def operate(args, out):
     result = outcome('conventions', args.source, conventions)
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result['valid'] else 1
+    out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+    return not result['valid']
+
+
+def main(argv=None):
+    return run_command(__file__, argv, add_arguments, operate)
 
 
 if __name__ == '__main__':

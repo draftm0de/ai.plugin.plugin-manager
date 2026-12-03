@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Hash check (R47): skills/<skill>/manifests/<kind>.sync.json names exactly the files of templates/<kind>/sync/. Read-only.
 A plugin without such templates has nothing to check. Usage: python3 -B scripts/verify/hashes.py --source <plugin>. Managed by the plugin manager: do not edit."""
-import argparse
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import sys
+
+from common import run_command
 
 SHA256 = re.compile(r'[0-9a-f]{64}')
 KEYS = {'schema_version', 'files', 'removed'}
@@ -100,18 +101,24 @@ def check(root):
     return problems
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+def add_arguments(parser):
     parser.add_argument('--source', type=Path, default=Path.cwd(), help='Plugin repository root')
-    root = parser.parse_args(argv).source.resolve()
+
+
+def operate(args, out):
+    root = args.source.resolve()
     problems = check(root)
     for problem in problems:
         print(problem, file=sys.stderr)
     if problems:
         print(f'skeleton hashes: {len(problems)} problem(s); run make build-skeleton-hashes', file=sys.stderr)
-        return 1
-    print('skeleton hashes: ok' if kinds(root) else 'skeleton hashes: no sync templates')
-    return 0
+        return True
+    out.write(('skeleton hashes: ok' if kinds(root) else 'skeleton hashes: no sync templates') + '\n')
+    return False
+
+
+def main(argv=None):
+    return run_command(__file__, argv, add_arguments, operate)
 
 
 if __name__ == '__main__':
