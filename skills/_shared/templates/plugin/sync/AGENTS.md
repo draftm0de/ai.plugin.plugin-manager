@@ -17,7 +17,7 @@ confirmed requirements. Generated structural tests do not establish product beha
 
 Use verify for read-only checks and review to compare scope, source, texts and
 documentation and to resolve contradictions. Do not execute target code as part of review. Run tests only as a separately
-authorized development step and report actual results. Do not change scope to hide
+authorized development step and report actual results. An instruction that includes running tests provides the required authorization within its scope; do not request that authorization again for the same instruction. Downloads, model access and desktop actions require explicit authorization for the respective action. If the existing instruction already provides that authorization, do not request it again. A general instruction to run tests is insufficient for those actions. The development loop and the final check are defined only in `docs/standards/testing.md`, section "Tests today". Do not change scope to hide
 implementation gaps. Never read private workspaces, credentials or ignored personal data.
 Do not install tools, commit, push or publish without the corresponding authorization.
 

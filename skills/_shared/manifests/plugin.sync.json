@@ -6,7 +6,7 @@
       "executable": false
     },
     "AGENTS.md": {
-      "sha256": "3fbaca251f68f74a5144b016972228dd24115cc799d0b4a238f017b750ac586a",
+      "sha256": "539398d26a99033f45e0b368e894b81c2b194f3d524feb2ebad610b449b2ce56",
       "executable": false
     },
     "CLAUDE.md": {
@@ -38,7 +38,7 @@
       "executable": false
     },
     "docs/standards/testing.md": {
-      "sha256": "be35724ebfde76351cd7f966bb8448ca04585c3aadd194fff8b3ee1290122e46",
+      "sha256": "01135d3c274d8a85b36b2a43abefe47767cf5da3cb26d478ccbaca9bd7ca0da6",
       "executable": false
     },
     "githooks/pre-commit": {
@@ -118,7 +118,7 @@
       "executable": false
     },
     "tests/README.md": {
-      "sha256": "c468a7f5afec48c01b190e46b74706f0e4a747444d57d132d7b7c0f3f1d64b2c",
+      "sha256": "cfe04dd4ff7e33845f10002fdaccaae59dc82113695c67ae4e8faea4ebb64f14",
       "executable": false
     },
     "tests/behavior/model_call.py": {
