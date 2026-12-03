@@ -63,6 +63,24 @@ class RealAnswers(unittest.TestCase):
         again = self.status()
         self.assertEqual(('ready', None), (again['next'], again['write_request']))
 
+    def test_an_existing_empty_gitignore_is_a_change_and_a_missing_one_is_a_creation(self):  # R50
+        ignore = self.box.project / '.gitignore'
+        for content, word in (('', 'change'), (None, 'create')):
+            with self.subTest(existing=content is not None):
+                ignore.unlink(missing_ok=True)
+                if content is not None:
+                    ignore.write_text(content)
+                self.assertIn('* .gitignore (%s)' % word, self.status()['write_request'])
+                code, data, _ = self.box.call('setup')
+                self.assertEqual(0, code)
+                heading = 'I updated:' if word == 'change' else 'I created:'
+                self.assertIn(heading + '\n- .gitignore', data['result_message'].replace('\n\n', '\n'))
+                self.box.close()
+                self.box = FictionalSandbox().make()
+                self.addCleanup(self.box.close)
+                self.assertEqual(0, self.box.call('language', '--language', 'en')[0])
+                ignore = self.box.project / '.gitignore'
+
     def test_a_changed_source_is_asked_as_change_and_listed_as_updated(self):
         self.assertEqual(0, self.box.call('setup')[0])
         self.box.set_template('alpha.md', ALPHA + b'more\n')

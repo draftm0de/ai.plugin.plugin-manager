@@ -292,7 +292,8 @@ class AcrossReportsTests(Base):
 
 def delta_draft(**changes):
     mode = {'commit': 'a' * 40, 'mode': 'delta', 'base': 'a' * 40, 'full_base': 'b' * 40, 'escalation': [],
-            'delta': {'files': ['docs/a.md'], 'requirements': ['R9'], 'standards_only': [], 'hashes': {'docs/a.md': 'c' * 64}}}
+            'delta': {'files': ['docs/a.md'], 'requirements': ['R9'], 'standards_only': [], 'hashes': {'docs/a.md': 'c' * 64}},
+            'completeness': {'checked': 1, 'total': 1, 'unchecked': []}}
     mode.update(changes)
     return draft(**mode)
 
@@ -301,7 +302,7 @@ class ModeTests(Base):
     """R66: what a report covers is stored with it, and only the current format is read."""
 
     def test_a_report_of_the_changes_is_stored_with_its_base_and_its_changed_set(self):
-        name = self.saved(**{k: v for k, v in delta_draft().items() if k in ('commit', 'mode', 'base', 'full_base', 'delta', 'escalation')})
+        name = self.saved(**{k: v for k, v in delta_draft().items() if k in ('commit', 'mode', 'base', 'full_base', 'delta', 'escalation', 'completeness')})
         shown = rr.show(self.root, name, None)
         self.assertEqual(('delta', 'a' * 40, 'b' * 40, ['docs/a.md'], []), (shown['mode'], shown['base'], shown['full_base'],
                                                                         shown['delta']['files'], shown['escalation']))
@@ -321,6 +322,15 @@ class ModeTests(Base):
         for changes in broken:
             self.assertEqual('review_report_incomplete', self.code(rr.check_draft, delta_draft(**changes), self.root), changes)
 
+    def test_the_counts_of_a_report_agree_with_each_other_and_with_the_changed_set(self):  # R62, R66
+        broken = [{'completeness': {'checked': 1, 'total': 2, 'unchecked': []}},  # one is unchecked but none is named
+                  {'completeness': {'checked': 0, 'total': 1, 'unchecked': ['R9', 'R8']}},
+                  {'completeness': {'checked': 2, 'total': 2, 'unchecked': []}}]  # the changed set holds one requirement, not two
+        for changes in broken:
+            self.assertEqual('review_report_incomplete', self.code(rr.check_draft, delta_draft(**changes), self.root), changes)
+        self.assertEqual('review_report_incomplete', self.code(rr.check_draft, draft(completeness={'checked': 1, 'total': 3, 'unchecked': ['R2']}), self.root))
+        self.assertEqual([], rr.check_draft(delta_draft(completeness={'checked': 0, 'total': 1, 'unchecked': ['R9']}), self.root)['completeness']['unchecked'][1:])
+
     def test_a_report_of_the_format_before_is_refused_with_its_path_and_never_changed_or_overwritten(self):
         folder = self.root / rr.FOLDER
         folder.mkdir(parents=True)
@@ -336,7 +346,7 @@ class ModeTests(Base):
 
     def test_render_words_a_check_of_the_changes_and_a_forced_full_check_and_never_says_complete(self):
         texts = Texts(ROOT / 'skills/_shared/messages')
-        name = self.saved(**{k: v for k, v in delta_draft().items() if k in ('commit', 'mode', 'base', 'full_base', 'delta', 'escalation')})
+        name = self.saved(**{k: v for k, v in delta_draft().items() if k in ('commit', 'mode', 'base', 'full_base', 'delta', 'escalation', 'completeness')})
         view = rr.render(self.root, name, texts, 'en')
         self.assertIn('Check of the changes since ' + 'a' * 40 + ' (the last full check was at ' + 'b' * 40 + ')', view)
         self.assertIn('This is not a complete review.', view)

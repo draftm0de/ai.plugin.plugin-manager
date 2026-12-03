@@ -28,9 +28,9 @@ def plugin(root, *, ctx):
     return result
 
 
-def verify(source, kind='auto', *, ctx):
+def verify(source, kind='auto', *, ctx, language='en'):
     def further(root, selected):
         standards(root, selected, managed_files(selected, ctx=ctx))
         if selected == 'plugin':
             conventions(root)
-    return structure.verify(source, kind, also=(further,), texts=ctx.texts)
+    return structure.verify(source, kind, also=(further,), texts=ctx.texts, language=language)

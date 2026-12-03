@@ -109,13 +109,13 @@ class MessagesBaseTests(unittest.TestCase):
         folder = self.own({'cause': {'en': 'x', 'de': 'y'}, 'fix': {'en': 'Please run', 'de': 'Bitte f\u00fchre aus'}}, ['git init'])
         (folder / 'plugin/neutral.json').write_text(json.dumps({'commands': {'OWN': ['git init'], 'METADATA_STALE': ['make sync-all']}}))
         texts = self.base.Texts(folder)
-        self.assertEqual({**SYNC_COMMANDS, 'METADATA_STALE': ['make sync-all'], 'CATALOG_STALE': ['make sync'], 'OWN': ['git init']}, texts.neutral('commands'))
+        self.assertEqual({**SYNC_COMMANDS, 'UNKNOWN': ['make verify'], 'METADATA_STALE': ['make sync-all'], 'CATALOG_STALE': ['make sync'], 'OWN': ['git init']}, texts.neutral('commands'))
         self.assertIn('```bash\nmake sync-all\n```', self.base.render_failure(texts, 'METADATA_STALE', 'en', 'demo', 'count', files='a'))
         self.assertIn('```bash\nmake sync\n```', self.base.render_failure(texts, 'CATALOG_STALE', 'en', 'demo', 'count', files='a'))
 
     def test_the_managed_neutral_commands_work_without_a_plugin_neutral_file(self):  # R30
         folder = self.own({'cause': {'en': 'x', 'de': 'y'}, 'fix': {'en': 'Please run', 'de': 'Bitte f\u00fchre aus'}})
-        self.assertEqual({**SYNC_COMMANDS, 'METADATA_STALE': ['make sync'], 'CATALOG_STALE': ['make sync']}, self.base.Texts(folder).neutral('commands'))
+        self.assertEqual({**SYNC_COMMANDS, 'UNKNOWN': ['make verify'], 'METADATA_STALE': ['make sync'], 'CATALOG_STALE': ['make sync']}, self.base.Texts(folder).neutral('commands'))
 
     def test_missing_or_damaged_texts_give_the_emergency_message_never_an_error(self):
         entry = {'cause': {'en': 'x', 'de': 'y'}, 'fix': {'en': 'Please z', 'de': 'Bitte w'}}

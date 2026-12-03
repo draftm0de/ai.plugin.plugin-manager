@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the hash files of sync templates (R16): skills/<skill>/manifests/<kind>.sync.json from templates/<kind>/sync/,
 keeping the `removed` entries. A plugin without such templates has nothing to build. Managed by the plugin manager: do not edit."""
+import json
 import os
 from pathlib import Path
 import sys
@@ -13,8 +14,9 @@ from hashes import kinds, read_sync, render, scan  # noqa: E402
 
 
 def build(root):
-    """Writes the hash files; returns the failures that stopped a kind (a failure of a file stays a failure, nothing is guessed)."""
-    problems = []
+    """Writes the hash files; returns the failures that stopped a kind (a failure of a file stays a failure, nothing is guessed)
+    and the paths written."""
+    problems, written = [], []
     for base, name in kinds(root):
         sync_path = base / 'manifests' / f'{name}.sync.json'
         label = sync_path.relative_to(root).as_posix()
@@ -37,16 +39,25 @@ def build(root):
             with os.fdopen(descriptor, 'w', encoding='utf-8', newline='') as handle:
                 handle.write(text)
             os.replace(temporary, sync_path)
-            print(f'wrote {label}')
-    return problems
+            written.append(label)
+    return problems, written
 
 
 def add_arguments(parser):
     parser.add_argument('--source', type=Path, default=Path(__file__).resolve().parents[1], help='Plugin root (default: this repository)')
 
 
+def notice(texts, language, name, **facts):
+    """A sentence of the section `notices` of the managed base texts, in the language of the call."""
+    from messages_base import pick_language
+    data = json.loads((texts.folder / 'base' / (pick_language(language) + '.json')).read_text(encoding='utf-8'))
+    return data['notices'][name].format(**facts)
+
+
 def operate(args, language, out):
-    problems = build(args.source.resolve())
+    problems, written = build(args.source.resolve())
+    for label in written:
+        out.write(notice(args.texts, language, 'hashes_written', path=label) + '\n')
     for problem in problems:
         sys.stderr.write(finding(problem, args.texts, language) + '\n\n')
     return bool(problems)

@@ -27,8 +27,11 @@ def plan(root, license_id, license_file, copyright_year, copyright_holder, *, ct
             raise failure('license_file_unusable', detail='Private or generated paths are not license sources')
         if copyright_year or copyright_holder:
             raise failure('license_file_unusable', detail='Complete license file and template copyright inputs are mutually exclusive')
-        content = path.read_bytes()
-        text = content.decode('utf-8')
+        try:
+            content = path.read_bytes()
+            text = content.decode('utf-8')
+        except (OSError, UnicodeDecodeError):  # unreadable or not UTF-8 text: unusable, before any write
+            raise failure('license_file_unusable', detail='License source must be a readable UTF-8 text file') from None
         if not text.strip() or re.search(r'\{\{.*?\}\}|<YEAR>|<COPYRIGHT HOLDER>|\[year\]|\[fullname\]', text, re.I):
             raise failure('license_file_unusable', detail='License source must contain complete confirmed text without placeholders')
     elif license_id == 'MIT':

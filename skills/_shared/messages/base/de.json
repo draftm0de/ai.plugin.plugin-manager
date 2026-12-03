@@ -33,7 +33,7 @@
     },
     "UNKNOWN": {
       "cause": "die Ursache nicht bekannt ist (ein unerwarteter Fehler)",
-      "fix": "Bitte wiederhole den Aufruf"
+      "fix": "Bitte wiederhole entweder den Aufruf oder führe die reine Lese-Prüfung in einem Terminal im Repository-Ordner aus"
     },
     "PUSH_REVIEW_MISSING": {
       "cause": "dieses Repository noch keine gespeicherte Prüfung hat (nichts in {path})",
@@ -449,6 +449,7 @@
     }
   },
   "notices": {
-    "push_open": "Die gespeicherte Prüfung hat offene Befunde in Dateien dieses Pushs: {findings}. Sie halten den Push nicht auf."
+    "push_open": "Die gespeicherte Prüfung hat offene Befunde in Dateien dieses Pushs: {findings}. Sie halten den Push nicht auf.",
+    "hashes_written": "Ich habe {path} geschrieben."
   }
 }

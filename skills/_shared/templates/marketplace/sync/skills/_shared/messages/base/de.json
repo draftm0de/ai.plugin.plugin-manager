@@ -33,7 +33,7 @@
     },
     "UNKNOWN": {
       "cause": "die Ursache nicht bekannt ist (ein unerwarteter Fehler)",
-      "fix": "Bitte wiederhole den Aufruf"
+      "fix": "Bitte wiederhole entweder den Aufruf oder führe die reine Lese-Prüfung in einem Terminal im Repository-Ordner aus"
     },
     "FILE_AMBIGUOUS": {
       "cause": "die Datei {path} einen Eintrag doppelt oder eine Zahl enthält, die sich nicht genau erhalten lässt",
@@ -349,56 +349,6 @@
     "TEST_INIT_MISSING": {
       "cause": "der Ordner {path} Tests enthält, aber keine Datei __init__.py",
       "fix": "Bitte lege in diesem Ordner eine leere Datei __init__.py an"
-    },
-    "SYNC_LIST_MISSING": {
-      "cause": "die Prüfsummenliste {path} der synchronisierten Dateien fehlt",
-      "fix": "Bitte erzeuge die Liste neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausführst",
-      "after": "Führe danach den Befehl erneut aus."
-    },
-    "SYNC_ENTRY_INVALID": {
-      "cause": "die Prüfsummenliste {path} den ungültigen Eintrag {entry} enthält",
-      "fix": "Bitte erzeuge die Liste neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausführst",
-      "after": "Führe danach den Befehl erneut aus."
-    },
-    "SYNC_REMOVED_INVALID": {
-      "cause": "die Liste der entfernten Dateien in {path} ungültige oder doppelte Einträge enthält",
-      "fix": "Bitte korrigiere diese Liste von Hand; sie wird nie automatisch neu geschrieben",
-      "after": "Führe danach den Befehl erneut aus."
-    },
-    "SYNC_LISTED_AND_REMOVED": {
-      "cause": "die Prüfsummenliste {path} dieselbe Datei als synchronisiert und als entfernt nennt ({files})",
-      "fix": "Bitte entscheide von Hand, ob die Datei synchronisiert bleibt oder entfernt ist, und korrigiere die Liste",
-      "after": "Führe danach den Befehl erneut aus."
-    },
-    "SYNC_FILE_LINK": {
-      "cause": "die synchronisierten Dateien zu {path} den Link {file} enthalten",
-      "fix": "Bitte ersetze den Link durch die echte Datei",
-      "after": "Führe danach den Befehl erneut aus."
-    },
-    "SYNC_FILE_MISSING": {
-      "cause": "{path} die Datei {file} nennt, sie aber bei den synchronisierten Dateien fehlt",
-      "fix": "Bitte erzeuge die Liste neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausführst",
-      "after": "Führe danach den Befehl erneut aus."
-    },
-    "SYNC_FILE_UNLISTED": {
-      "cause": "die Datei {file} bei den synchronisierten Dateien liegt, aber nicht in {path} steht",
-      "fix": "Bitte erzeuge die Liste neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausführst",
-      "after": "Führe danach den Befehl erneut aus."
-    },
-    "SYNC_FILE_CHANGED": {
-      "cause": "die Prüfsumme der Datei {file} von der in {path} abweicht",
-      "fix": "Bitte erzeuge die Liste neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausführst",
-      "after": "Führe danach den Befehl erneut aus."
-    },
-    "SYNC_FILE_MODE": {
-      "cause": "die Ausführbarkeit der Datei {file} von der in {path} abweicht",
-      "fix": "Bitte erzeuge die Liste neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausführst",
-      "after": "Führe danach den Befehl erneut aus."
-    },
-    "SYNC_LIST_FORM": {
-      "cause": "die Prüfsummenliste {path} nicht in der festgelegten Form vorliegt (sortiert, mit zwei Leerzeichen eingerückt, mit abschließendem Zeilenumbruch)",
-      "fix": "Bitte erzeuge die Liste neu, indem du in einem Terminal im Repository-Ordner diesen Befehl ausführst",
-      "after": "Führe danach den Befehl erneut aus."
     },
     "REVIEW_FILE_TOO_LARGE": {
       "cause": "die Datei {path} für die Prüfung zu groß ist",

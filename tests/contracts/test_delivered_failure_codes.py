@@ -48,6 +48,34 @@ class DeliveredFailureCodeTests(unittest.TestCase):
                                        'LOCAL_CHECKOUT_MISSING', 'LOCAL_IDENTITY_MISMATCH', 'LOCAL_REPOSITORY_MISMATCH', 'LOCAL_OUTPUT_LINK',
                                        'LOCAL_OUTPUT_FOREIGN', 'LOCAL_CLI_MISSING', 'LOCAL_HOST_COMMAND_FAILED'}, set(raised('marketplace')))
 
+    def test_every_command_of_a_fix_is_a_target_of_the_makefile_the_kind_receives(self):  # R30: a fix names commands that exist
+        for kind in ('plugin', 'marketplace'):
+            sync = TEMPLATES / kind / 'sync'
+            targets = set(re.findall(r'(?m)^([A-Za-z0-9_-]+):', (sync / 'Makefile').read_text()))
+            commands = json.loads((sync / 'skills/_shared/messages/base/neutral.json').read_text())['commands']
+            for code, lines in commands.items():
+                for line in lines:
+                    with self.subTest(kind=kind, code=code):
+                        self.assertRegex(line, r'^make [a-z-]+$')
+                        self.assertIn(line.split()[1], targets)
+
+    def test_a_code_of_a_script_the_kind_does_not_receive_has_no_wording_in_its_texts(self):  # R30
+        for kind, receives in (('plugin', True), ('marketplace', False)):
+            for language in ('de', 'en'):
+                worded = failures(TEMPLATES / kind / 'sync/skills/_shared/messages/base', language)
+                self.assertEqual(receives, 'SYNC_FILE_CHANGED' in worded, (kind, language))
+                self.assertEqual(receives, any(code.startswith('PUSH_') for code in worded), (kind, language))
+
+    def test_the_text_of_an_unknown_cause_offers_a_repeat_and_a_read_only_check(self):  # R25, messages.md
+        for kind in ('plugin', 'marketplace'):
+            base = TEMPLATES / kind / 'sync/skills/_shared/messages/base'
+            commands = json.loads((base / 'neutral.json').read_text())['commands']
+            self.assertEqual(['make verify'], commands['UNKNOWN'], kind)
+            for language, words in (('en', ('repeat the call', 'read-only check')), ('de', ('wiederhole', 'Lese-Prüfung'))):
+                fix = failures(base, language)['UNKNOWN']['fix']
+                for word in words:
+                    self.assertIn(word, fix, (kind, language))
+
     def test_the_check_scripts_raise_these_codes_for_what_they_find(self):  # R26, R32: no free text is left in scripts/verify/
         structure = {'PLUGIN_REPOSITORY_INVALID', 'SKILL_FRONTMATTER_MISSING', 'LOCAL_CONFIGURATION_MISSING', 'LOCAL_MARKETPLACE_MISSING', 'LOCAL_CATALOG_MISMATCH',
                      'LOCAL_PLUGIN_UNLISTED', 'MARKETPLACE_DISPLAY_MISSING', 'MARKETPLACE_ENTRY_TEXT', 'METADATA_STALE', 'CATALOG_STALE', 'PLUGIN_NAME_INVALID',

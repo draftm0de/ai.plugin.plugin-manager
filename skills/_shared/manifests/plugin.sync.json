@@ -50,7 +50,7 @@
       "executable": true
     },
     "scripts/build_hashes.py": {
-      "sha256": "b0d139aa2f0302c03bdcc98d947beace7c5f774481f872cbf0bb5cdfd9f2810f",
+      "sha256": "030e05a3d175121cb45518834ba9922396eabf6fc9eb57f40b3928e5c9123e5b",
       "executable": false
     },
     "scripts/plugin.py": {
@@ -70,19 +70,19 @@
       "executable": false
     },
     "scripts/verify/conventions.py": {
-      "sha256": "1bb724b0f877f18d8446809c7ff3d486a519f67d25f8f292514038008fe6a010",
+      "sha256": "f1182a25b7b35d8817c9c538ed3432535410cc16d52a42a33a65d8120901908b",
       "executable": false
     },
     "scripts/verify/docs.py": {
-      "sha256": "179b1cb2063751b6b25c9b1c10c5534ea96cd006fd3da28594c6488246a79e2f",
+      "sha256": "47ebb8560650b084e016cf7f35cd2a09e867c91bd78679b9355ba6c05cd8d260",
       "executable": false
     },
     "scripts/verify/hashes.py": {
-      "sha256": "bd9c3155f726fb8eafca6c23ca7f58cc1f797cfd0e3fd2bf748857a499d67dfe",
+      "sha256": "6b80ec8373009c8874bfd98cb506978697618e900d7eec1d9a746297f9d5eaa3",
       "executable": false
     },
     "scripts/verify/scope.py": {
-      "sha256": "0a62a7d2f95497fcdd61e32640caa9b5fae64271fc42ba999f3dae8d8002d9a3",
+      "sha256": "db263a110c0b791684e6d28fd69d4bec775812881883e5ac8fe1c5e040b5c144",
       "executable": false
     },
     "scripts/verify/standards.py": {
@@ -94,15 +94,15 @@
       "executable": false
     },
     "skills/_shared/messages/base/de.json": {
-      "sha256": "9ee910c1bf77d517d25fedd35082067e43fa1b386569dd79be043e91bb7ba536",
+      "sha256": "c4b1ba5c61f317213631fd8cfdb7e7b887fcd866c0693ff7e18ecf0687b7d6c7",
       "executable": false
     },
     "skills/_shared/messages/base/en.json": {
-      "sha256": "bc95d4762dc55e4beddeca51f99438b0c91b99dc214e56c82507ea373c981372",
+      "sha256": "8c20bbb6dc9d2639452634998663a22971dc90b35f1d1c9d10f4d75f3f85564c",
       "executable": false
     },
     "skills/_shared/messages/base/neutral.json": {
-      "sha256": "de7e55381be9a504ec3893b33fe0f340b70212b16189b49cc8a363630a3bf5c5",
+      "sha256": "9581ca3949f9765a5ba26eea292a9d8b651ca482b3181074c9c2a1ef0e3ff46f",
       "executable": false
     },
     "skills/_shared/references/operator-language-helper.md": {
@@ -114,7 +114,7 @@
       "executable": false
     },
     "skills/_shared/scripts/messages_base.py": {
-      "sha256": "5a6af0b384d516af20b2ac27d682d96473f7ee08815c91079f7858de156ffa37",
+      "sha256": "992f8d32c3ab6810e17a55d8e0eba725fcb076596ec8988db07a1e6eb3dc03a5",
       "executable": false
     },
     "skills/_shared/scripts/operator_language.py": {

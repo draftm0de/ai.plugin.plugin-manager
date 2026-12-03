@@ -52,6 +52,13 @@ class BuildTests(ToolBase):
         self.assertEqual(first, self.sync_path().read_bytes())
         self.assertEqual('', self.run_tool('build').stdout)  # unchanged: nothing is rewritten or announced
 
+    def test_the_announcement_of_a_written_file_is_worded_in_the_language_of_the_call(self):  # R47
+        for language, line in (('de', 'Ich habe skills/_shared/manifests/demo.sync.json geschrieben.'), ('en', 'I wrote skills/_shared/manifests/demo.sync.json.')):
+            self.sync_path().unlink(missing_ok=True)
+            result = subprocess.run([sys.executable, '-B', str(TOOLS['build']), '--source', str(self.root), '--message-language', language], capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertEqual(line + '\n', result.stdout)
+
     def test_build_keeps_tombstones_and_rejects_overlap(self):
         self.write('skills/_shared/manifests/demo.sync.json', json.dumps({'schema_version': 1, 'files': {}, 'removed': ['gone.md']}))
         self.build_ok()

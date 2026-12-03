@@ -148,6 +148,68 @@ class AssociateTests(AssociateBase):
         self.assertEqual(os.path.relpath(moved, self.plugin), self.local()['marketplace_path'])
         self.assertEqual('fictional-market', self.config()['marketplace']['name'])
 
+    def rename_market(self):
+        """The marketplace is renamed in place (R24), the way a person does it."""
+        from tests.integration.modify.test_modify import load_modify
+        helper = flow.state_helper(flow.ctx)
+        helper.record(helper.Context(flow.ctx, 'plugin-manager'), str(self.market), 'marketplace', 'fictional-market')
+        load_modify().modify(self.market, name='renamed-market')
+
+    def test_renamed_marketplace_at_the_same_checkout_is_an_identity_update_only(self):  # R21
+        self.configured()
+        self.rename_market()
+        before_market = snapshot(self.market)
+        before_local = (self.plugin / LOCAL).read_bytes()
+        result = flow.associate(self.plugin, self.market)
+        self.assertEqual(('fictional-market', 'renamed-market', True, False),
+                         (result['from']['name'], result['to']['name'], result['renamed'], result['old_catalog_entry_remains']))
+        self.assertEqual('renamed-market', self.config()['marketplace']['name'])
+        self.assertEqual(before_local, (self.plugin / LOCAL).read_bytes())  # same checkout, same path
+        self.assertEqual(before_market, snapshot(self.market))  # no entry and no catalog change
+
+    def test_renamed_marketplace_that_no_longer_lists_the_plugin_is_refused(self):  # R21
+        self.configured()
+        self.rename_market()
+        config = json.loads((self.market / 'marketplace.json').read_text())
+        config['plugins'] = []
+        (self.market / 'marketplace.json').write_bytes(flow.encode(config))
+        subprocess.run([sys.executable, '-B', 'scripts/marketplace.py', 'sync'], cwd=self.market, check=True, capture_output=True)
+        before = snapshot(self.plugin, self.market)
+        with self.assertRaises(ValueError) as caught:
+            flow.associate(self.plugin, self.market)
+        self.assertEqual('not_listed', caught.exception.code)
+        self.assertEqual(before, snapshot(self.plugin, self.market))
+
+    def test_a_workpackage_configured_as_marketplace_is_not_a_plugin_to_associate(self):  # R21
+        self.configured()
+        config = self.config()
+        config['kind'], config['marketplace'] = 'marketplace', None
+        (self.plugin / CONFIG).write_bytes(flow.encode(config))
+        before = snapshot(self.plugin, self.market)
+        with self.assertRaises(ValueError) as caught:
+            flow.associate(self.plugin, self.market)
+        self.assertEqual('not_a_plugin', caught.exception.code)
+        self.assertEqual(before, snapshot(self.plugin, self.market))
+
+    def test_manifest_that_differs_from_origin_or_evidence_is_refused(self):  # R21
+        self.configured()
+        evidence = self.config()
+        evidence['artifact'] = 'another-plugin'
+        (self.plugin / CONFIG).write_bytes(flow.encode(evidence))
+        before = snapshot(self.plugin, self.market)
+        with self.assertRaises(ValueError) as caught:
+            flow.associate(self.plugin, self.market)
+        self.assertEqual('identity_differs', caught.exception.code)
+        self.assertEqual(before, snapshot(self.plugin, self.market))
+        evidence['artifact'] = 'new-plugin'
+        (self.plugin / CONFIG).write_bytes(flow.encode(evidence))
+        subprocess.run(['git', '-C', str(self.plugin), 'remote', 'set-url', 'origin', 'https://github.com/example/elsewhere.git'], check=True)
+        before = snapshot(self.plugin, self.market)
+        with self.assertRaises(ValueError) as caught:
+            flow.associate(self.plugin, self.market)
+        self.assertEqual('identity_differs', caught.exception.code)
+        self.assertEqual(before, snapshot(self.plugin, self.market))
+
     def test_target_must_be_a_marketplace_and_separate_from_the_plugin(self):
         self.configured()
         plain = self.repo('plain-repo')

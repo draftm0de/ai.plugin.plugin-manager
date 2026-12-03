@@ -26,6 +26,9 @@
     ],
     "SYNC_LIST_FORM": [
       "make build-skeleton-hashes"
+    ],
+    "UNKNOWN": [
+      "make verify"
     ]
   }
 }

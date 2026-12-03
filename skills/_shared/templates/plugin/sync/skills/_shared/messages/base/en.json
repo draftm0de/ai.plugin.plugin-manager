@@ -33,7 +33,7 @@
     },
     "UNKNOWN": {
       "cause": "the cause is not known (an unexpected error)",
-      "fix": "Please repeat the call"
+      "fix": "Please either repeat the call or run the read-only check in a terminal in the repository folder"
     },
     "PUSH_REVIEW_MISSING": {
       "cause": "there is no stored review of this repository yet (nothing in {path})",
@@ -449,6 +449,7 @@
     }
   },
   "notices": {
-    "push_open": "The stored review has open findings in files of this push: {findings}. They do not stop the push."
+    "push_open": "The stored review has open findings in files of this push: {findings}. They do not stop the push.",
+    "hashes_written": "I wrote {path}."
   }
 }

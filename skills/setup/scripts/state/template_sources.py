@@ -1,9 +1,23 @@
 """Template sources of the synced files, checked against the recorded hashes."""
+import importlib.util
 import os
 from pathlib import Path
+import sys
 from runtime_context import Failure
 from . import fsafe
 from .constants import failure, HASH_HINT
+
+
+def template_rule(ctx):
+    """The rule `counts(parts)` of the check script `verify/hashes.py`, the one place that says which entries of sync/ are template
+    files, so that setup and verify never judge the folder differently."""
+    folder = ctx.scripts_root / 'verify'
+    if str(folder) not in sys.path:
+        sys.path.insert(0, str(folder))
+    spec = importlib.util.spec_from_file_location('template_hashes_rule', folder / 'hashes.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.counts
 
 
 def load_templates(ctx):
@@ -40,11 +54,10 @@ def load_templates(ctx):
             raise failure('template_base', detail='Template source ' + relative + ' invalid: ' + error.facts.get('detail', '')) from error
         except OSError as exc:
             raise failure('template_base', detail='Template source ' + relative + ' unreadable: ' + (exc.strerror or str(exc))) from exc
-        if not data:
-            raise failure('template_base', detail='Template source ' + relative + ' is empty')
         if fsafe.sha256(data) != ctx.sync_file[relative]['sha256']:
             raise failure('template_base', detail='Template source ' + relative + ' differs from its recorded hash' + HASH_HINT)
         result[relative] = (data, ctx.sync_file[relative]['executable'])
+    counts = template_rule(ctx)
     unlisted = []
     for current, directories, names in (os.walk(ctx.source_root / ctx.template_base) if base.is_dir() else ()):
         for entry in [*directories, *names]:
@@ -52,7 +65,7 @@ def load_templates(ctx):
             relative = str(full.relative_to(ctx.source_root / ctx.template_base))
             if full.is_symlink():
                 raise failure('template_base', detail='Symlink in the template base: ' + relative)
-            if entry in names and relative not in ctx.sync_file:
+            if entry in names and counts(Path(relative).parts) and relative not in ctx.sync_file:
                 unlisted.append(relative)
     if unlisted:
         raise failure('template_base', detail='Unlisted file(s) in sync/: ' + ', '.join(sorted(unlisted)) + HASH_HINT)

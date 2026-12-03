@@ -33,7 +33,7 @@
     },
     "UNKNOWN": {
       "cause": "the cause is not known (an unexpected error)",
-      "fix": "Please repeat the call"
+      "fix": "Please either repeat the call or run the read-only check in a terminal in the repository folder"
     },
     "FILE_AMBIGUOUS": {
       "cause": "the file {path} contains an entry twice or a number that cannot be kept exactly",
@@ -349,56 +349,6 @@
     "TEST_INIT_MISSING": {
       "cause": "the folder {path} holds tests but no file __init__.py",
       "fix": "Please add an empty file __init__.py to that folder"
-    },
-    "SYNC_LIST_MISSING": {
-      "cause": "the checksum list {path} of the synchronized files is missing",
-      "fix": "Please generate the list again by running this command in a terminal in the repository folder",
-      "after": "Then run the command again."
-    },
-    "SYNC_ENTRY_INVALID": {
-      "cause": "the checksum list {path} has the invalid entry {entry}",
-      "fix": "Please generate the list again by running this command in a terminal in the repository folder",
-      "after": "Then run the command again."
-    },
-    "SYNC_REMOVED_INVALID": {
-      "cause": "the list of removed files in {path} has invalid or repeated entries",
-      "fix": "Please correct that list by hand; it is never rewritten automatically",
-      "after": "Then run the command again."
-    },
-    "SYNC_LISTED_AND_REMOVED": {
-      "cause": "the checksum list {path} names the same file as synchronized and as removed ({files})",
-      "fix": "Please decide by hand whether the file stays synchronized or is removed, and correct the list",
-      "after": "Then run the command again."
-    },
-    "SYNC_FILE_LINK": {
-      "cause": "the synchronized files for {path} contain the link {file}",
-      "fix": "Please replace the link with the real file",
-      "after": "Then run the command again."
-    },
-    "SYNC_FILE_MISSING": {
-      "cause": "{path} lists the file {file}, but it is missing among the synchronized files",
-      "fix": "Please generate the list again by running this command in a terminal in the repository folder",
-      "after": "Then run the command again."
-    },
-    "SYNC_FILE_UNLISTED": {
-      "cause": "the file {file} is among the synchronized files but not listed in {path}",
-      "fix": "Please generate the list again by running this command in a terminal in the repository folder",
-      "after": "Then run the command again."
-    },
-    "SYNC_FILE_CHANGED": {
-      "cause": "the checksum of the file {file} differs from the one in {path}",
-      "fix": "Please generate the list again by running this command in a terminal in the repository folder",
-      "after": "Then run the command again."
-    },
-    "SYNC_FILE_MODE": {
-      "cause": "the executable setting of the file {file} differs from the one in {path}",
-      "fix": "Please generate the list again by running this command in a terminal in the repository folder",
-      "after": "Then run the command again."
-    },
-    "SYNC_LIST_FORM": {
-      "cause": "the checksum list {path} is not in its canonical form (sorted, indented by two spaces, ending with a newline)",
-      "fix": "Please generate the list again by running this command in a terminal in the repository folder",
-      "after": "Then run the command again."
     },
     "REVIEW_FILE_TOO_LARGE": {
       "cause": "the file {path} is too large for the review",

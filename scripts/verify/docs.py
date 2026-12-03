@@ -260,12 +260,14 @@ def feature_errors(name, prose, skills, language):
 # what belongs into the sections a person writes; named when a section is still empty
 HINTS = {'intro': 'what the plugin is and what you can do with it, in a few sentences',
          'quick': 'how to install and start, in a few steps',
+         'market_intro': 'what the marketplace offers and who publishes it, in a few sentences',
+         'plugin': 'what the plugin does in a sentence or two, with a link to its README',
          'feature': 'what the skill does for the person, at most %d characters' % FEATURE_LIMIT,
          0: 'what the skill does, in plain words (shown in skills.md)', 1: 'the steps in their order',
          2: 'one fictional example of a call or request', 3: 'which files and data the skill reads and what it changes'}
 
 
-def open_sections(name, prose, language):
+def open_sections(name, prose, language, kind):
     """The sections of a hand-written page that still hold a placeholder, each with what belongs there."""
     result = []
     parts = re.split(r'(?m)^(##+ .+)$', prose)
@@ -276,6 +278,8 @@ def open_sections(name, prose, language):
         bare = re.sub(r'^[^\w:]+', '', heading)
         if '/skills/' in name:
             hint = HINTS.get(list(SECTION_LABELS[language]).index(bare)) if bare in SECTION_LABELS[language] else None
+        elif kind == 'marketplace':  # the start page has an introduction and one entry per plugin, no quick start (R54)
+            hint = HINTS['market_intro'] if not heading else HINTS['plugin'] if parts[index - 1].startswith('###') else None
         else:
             hint = HINTS['feature'] if bare.startswith(':') else HINTS['intro'] if not heading else HINTS['quick']
         result.append(f'{name}: "{heading or "introduction"}" is still to be written' + (f': {hint}' if hint else ''))
@@ -315,18 +319,18 @@ def validate(output, language='en'):
     kind = kind_of(root)
     pages = page_layout(policy, kind)
     skills = [skill_name(p) for p in sorted((root / 'skills').glob('*/SKILL.md'))] if kind == 'plugin' else []
-    for language in policy['languages'] if kind == 'plugin' else ():  # one subpage per skill
+    for doc_language in policy['languages'] if kind == 'plugin' else ():  # one subpage per skill
         for skill in skills:
-            pages[f'docs/{language}/skills/{skill}.md'] = (None, list(SECTION_LABELS[language]), language)
-        for extra in sorted((root / 'docs' / language / 'skills').glob('*.md')):
+            pages[f'docs/{doc_language}/skills/{skill}.md'] = (None, list(SECTION_LABELS[doc_language]), doc_language)
+        for extra in sorted((root / 'docs' / doc_language / 'skills').glob('*.md')):
             if skills and extra.stem not in skills:
-                errors.append(f'docs/{language}/skills/{extra.name}: no skill of the plugin has this name')
+                errors.append(f'docs/{doc_language}/skills/{extra.name}: no skill of the plugin has this name')
     listed = bool(skills)  # documentation written outside the repository has no skills/ to compare with
-    for language in policy['languages']:
+    for doc_language in policy['languages']:
         for former in FORMER_PAGES + (('plugins.md', 'files.md') if kind == 'marketplace' else ()):
-            if (root / 'docs' / language / former).is_file():
-                errors.append(f'docs/{language}/{former}: page of the former structure; remove it (nothing is converted)')
-    for name, (_, required, language) in pages.items():
+            if (root / 'docs' / doc_language / former).is_file():
+                errors.append(f'docs/{doc_language}/{former}: page of the former structure; remove it (nothing is converted)')
+    for name, (_, required, page_language) in pages.items():
         path = safe_target(root, name)
         if not path.is_file():
             errors.append(f'{name}: missing page')
@@ -334,7 +338,7 @@ def validate(output, language='en'):
         text = path.read_text(encoding='utf-8')
         if re.search(r'\{\{[^}]+\}\}', text):
             by_hand = name.startswith('README') or '/skills/' in name
-            errors += (open_sections(name, text, language) if by_hand else []) or [f'{name}: unresolved template placeholders']
+            errors += (open_sections(name, text, page_language, kind) if by_hand else []) or [f'{name}: unresolved template placeholders']
         if text.count('```') % 2:
             errors.append(f'{name}: unclosed fenced block')
         prose = re.sub(r'```.*?```', '', text, flags=re.DOTALL)
@@ -354,7 +358,7 @@ def validate(output, language='en'):
         elif headings != required:
             errors.append(f'{name}: level-two headings must match outline order')
         if name.startswith('README') and kind == 'plugin' and listed:
-            errors += feature_errors(name, prose, skills, language)
+            errors += feature_errors(name, prose, skills, page_language)
         if name.startswith('README') and kind == 'marketplace':
             errors += plugin_entry_errors(name, prose, strict_json((root / 'marketplace.json').read_text(encoding='utf-8'), str(root / 'marketplace.json')).get('plugins', []), root, language)
         if len(re.findall(r'^# ', prose, re.MULTILINE)) != 1:
@@ -362,7 +366,7 @@ def validate(output, language='en'):
         if re.search(r'(?:/Users/|/home/[^/\s]+/|[A-Za-z]:\\Users\\)', text):
             errors.append(f'{name}: machine-specific path')
         if len(policy['languages']) > 1:
-            other = 'en' if language == 'de' else 'de'
+            other = 'en' if page_language == 'de' else 'de'
             if name.startswith('README'):
                 counterpart = 'README.md' if other == policy['default_language'] else f'README.{other}.md'
             else:

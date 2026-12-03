@@ -167,6 +167,16 @@ class StandardsTests(unittest.TestCase):
         self.assertNotIn('raised as free text', self.errors())
         script.write_text("raise ValueError(message)\n")  # only a literal text is recognised
         self.assertNotIn('raised as free text', self.errors())
+        for other in ("raise TypeError('The value is wrong')\n", "raise KeyError(f'missing {name}')\n",
+                      "raise json.JSONDecodeError('x', '', 0)\n", "raise ValueError(\n    'The file is broken')\n"):  # any class, text on a later line
+            script.write_text(other)
+            self.assertIn('skills/fictional-example/scripts/run.py:1', self.errors(), other)
+        script.write_text("raise TypeError(\n    'The file is broken')  # caught here\n")  # the marker stands on the line of the raise
+        self.assertIn('raised as free text', self.errors())
+        script.write_text("raise TypeError(  # caught here\n    'The file is broken')\n")
+        self.assertNotIn('raised as free text', self.errors())
+        script.write_text("raise flow.failure('some_code')\nraise Failure('SOME_CODE')\nraise TypeError(name)\n")  # coded failures are the way
+        self.assertNotIn('raised as free text', self.errors())
         for shipped in ('skills/verify/scripts/run.py', 'skills/_shared/templates/marketplace/sync/scripts/tool.py',
                         'skills/_shared/scripts/verify/check.py', 'skills/_shared/templates/plugin/sync/scripts/verify/check.py'):  # the check scripts are no exception
             script = self.plugin / shipped

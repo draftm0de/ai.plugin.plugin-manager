@@ -34,7 +34,7 @@ def pending_writes(plan):
     entries += [(path, 'change') for path in plan['updates']]
     entries += [(path, 'delete') for path in plan['removals']['auto']]
     if plan['rule_pending']:
-        entries.append(('.gitignore', 'change' if plan['ignore_text'] else 'create'))
+        entries.append(('.gitignore', 'create' if plan['ignore_text'] is None else 'change'))
     return entries
 
 
@@ -42,7 +42,7 @@ def written(ctx, root, plan, created_files, updated_files, removed_files, ignore
     """The list of what the skeleton flow wrote to the project; the evidence file is never listed."""
     created, updated = list(created_files), list(updated_files)
     if ignore and ignore.get('changed'):
-        (updated if plan['ignore_text'] else created).append('.gitignore')
+        (created if plan['ignore_text'] is None else updated).append('.gitignore')
     return messages.write_result(updated, created, removed_files, messages.language_for(root), context=ctx.shared)
 
 

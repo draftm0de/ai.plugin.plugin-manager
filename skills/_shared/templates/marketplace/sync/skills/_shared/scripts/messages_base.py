@@ -86,7 +86,7 @@ class Texts:
     def layout(self, language):
         found = self._read('base/' + pick_language(language) + '.json').get('layout')
         if not isinstance(found, dict) or any(not isinstance(found.get(key), str) for key in LAYOUT_KEYS):
-            raise TextsError('layout')
+            raise TextsError('layout')  # caught here
         return found
 
     def failures(self, language):
@@ -97,7 +97,7 @@ class Texts:
             if not isinstance(entries, dict) or any(
                     not isinstance(entry, dict) or not isinstance(entry.get('cause'), str) or not isinstance(entry.get('fix'), str)
                     for entry in entries.values()):
-                raise TextsError('failures')
+                raise TextsError('failures')  # caught here
             found.update(entries)
         return found
 

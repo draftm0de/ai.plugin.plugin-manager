@@ -359,6 +359,16 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
         self.assertFalse(result['checks']['documentation']['valid'])
         self.assertIn('Resolve', result['next'])
 
+    def test_the_findings_of_the_creation_checks_come_in_the_language_of_the_person(self):  # R26
+        self.create()
+        empty = self.repo('not-a-marketplace')
+        for language, marker in (('en', 'could not be completed'), ('de', 'konnte nicht abgeschlossen werden')):
+            checks = flow.creation_checks(self.plugin, empty, message_language=language)
+            found = ' '.join(checks['marketplace']['errors'])
+            self.assertIn(marker, found)
+            self.assertNotIn('Traceback', found)
+        self.assertNotIn('konnte nicht', ' '.join(flow.creation_checks(self.plugin, empty, message_language='en')['marketplace']['errors']))
+
     def test_final_checks_detect_host_manifest_drift_without_execution(self):
         flow.create_plugin(self.plugin, self.market, skeleton=True, name='new-plugin',
             display_name='Fictional Plugin', author='Fixture', languages=['en'], license='deferred')

@@ -46,11 +46,11 @@
       "executable": false
     },
     "scripts/verify/docs.py": {
-      "sha256": "179b1cb2063751b6b25c9b1c10c5534ea96cd006fd3da28594c6488246a79e2f",
+      "sha256": "47ebb8560650b084e016cf7f35cd2a09e867c91bd78679b9355ba6c05cd8d260",
       "executable": false
     },
     "scripts/verify/scope.py": {
-      "sha256": "0a62a7d2f95497fcdd61e32640caa9b5fae64271fc42ba999f3dae8d8002d9a3",
+      "sha256": "db263a110c0b791684e6d28fd69d4bec775812881883e5ac8fe1c5e040b5c144",
       "executable": false
     },
     "scripts/verify/standards.py": {
@@ -62,19 +62,19 @@
       "executable": false
     },
     "skills/_shared/messages/base/de.json": {
-      "sha256": "7eb3073a50efb56c7c0f033220ac536f829b20d20170024d2030676ea0c678c8",
+      "sha256": "ce63d86409880768c0f4c759c7d0abe9c8828a9381b76042879127dba23bb27f",
       "executable": false
     },
     "skills/_shared/messages/base/en.json": {
-      "sha256": "f027144012e6f5f31c73b268924eb0ed12a69dd9b35551b37ca8e6865c4d8da7",
+      "sha256": "03674805e41b7b9dbd42c1ed3eb054ef360c99b1655867193b5e41925288aee0",
       "executable": false
     },
     "skills/_shared/messages/base/neutral.json": {
-      "sha256": "de7e55381be9a504ec3893b33fe0f340b70212b16189b49cc8a363630a3bf5c5",
+      "sha256": "0f8c4b8797637a0bede3d75e86dfef4b0c919019abc8667c20470c77f9c0c2ba",
       "executable": false
     },
     "skills/_shared/scripts/messages_base.py": {
-      "sha256": "5a6af0b384d516af20b2ac27d682d96473f7ee08815c91079f7858de156ffa37",
+      "sha256": "992f8d32c3ab6810e17a55d8e0eba725fcb076596ec8988db07a1e6eb3dc03a5",
       "executable": false
     },
     "tests/README.md": {

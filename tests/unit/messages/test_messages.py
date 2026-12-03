@@ -25,7 +25,7 @@ class MessagesTests(unittest.TestCase):
                 text = self.messages.render('setup', code, FACTS, lang, changed='language')
                 parts = text.split('\n\n')
                 commands = self.texts.neutral('commands', {})
-                if code in commands:  # request with colon, code block, remaining sentences
+                if commands.get(code):  # request with colon, code block, remaining sentences
                     first, request, block, rest = parts[0], parts[1], parts[2], parts[3]
                     self.assertTrue(request.endswith(':'), code)
                     self.assertEqual(['```bash', *[c.format(**FACTS) for c in commands[code]], '```'], block.split('\n'))

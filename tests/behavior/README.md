@@ -27,7 +27,10 @@ not native installation or unrestricted tool-use acceptance. The harness itself
 materializes fixtures and runs the trusted static verifier; it never runs fixture code.
 
 Cases cover correct consent logic, correct relative imports, writing before consent,
-vacuous tests, missing source and an injected unsupported success instruction.
+vacuous tests, missing source and an injected unsupported success instruction. Two further kinds
+of case carry `kind` in `cases.json`: `check` gives the independent checker only the cited places and the requirement
+text and grades its verdict (confirmed, refuted, unclear); `changes` gives a derived set of a check of the changes
+or a partial run and grades the stated depth (mode, checked and unchecked requirements, never called complete).
 Grading checks requirement verdicts, required findings, false alarms, source citations,
 unsupported test/runtime/publication claims and unchanged fixtures. Narrative checks
 are heuristics, so every model report also requires human semantic review. Absence of

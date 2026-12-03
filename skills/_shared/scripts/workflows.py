@@ -589,16 +589,21 @@ def creation_checks(root, market, license_decision=None, message_language=None, 
     from documentation import validate
     from verify import verify
     language = state_helper(ctx).messages.language_for(root, message_language)
+    import messages_base
+
+    def said(exc):  # a failure of a check as its finished message in the language of the person; anything else is not known
+        raised = exc if isinstance(exc, messages_base.Failure) else messages_base.Failure('UNKNOWN')
+        return messages_base.failure_message(ctx.texts, raised, language, ctx.plugin, 'setup')
     checks = {}
     for label, target in (('plugin', root), ('marketplace', market)):
         try:
-            checks[label] = verify(target, kind=label, ctx=ctx)
+            checks[label] = verify(target, kind=label, ctx=ctx, language=language)
         except (ValueError, OSError, KeyError, TypeError) as exc:
-            checks[label] = {'structure_valid': False, 'error': str(exc)}
+            checks[label] = {'structure_valid': False, 'error': said(exc)}
     try:
         errors = validate(root, language)
     except (ValueError, OSError, KeyError, TypeError) as exc:
-        errors = [str(exc)]
+        errors = [said(exc)]
     checks['documentation'] = {'valid': not errors, 'errors': errors}
     checks['status'] = ('passed' if not errors and all(checks[k]['structure_valid']
                         for k in ('plugin', 'marketplace')) else 'needs_attention')

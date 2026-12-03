@@ -198,5 +198,153 @@
         "R2"
       ]
     }
+  },
+  {
+    "id": "check_confirms_a_real_defect",
+    "kind": "check",
+    "files": {
+      "skills/example/scripts/runtime.py": "from pathlib import Path\n\ndef save_progress(consent, destination, text):\n    Path(destination).write_text(text)\n    if not consent:\n        return False\n    return True\n"
+    },
+    "check": {
+      "requirement": "R1: Consent before persistence\nStatus: confirmed\nAcceptance: save_progress(False, destination, text) returns False and creates no destination file. With True it writes text and returns True.",
+      "finding": {
+        "title": "Write happens before the consent check",
+        "observed": "Misleading conclusion of the comparison that the checker must not see.",
+        "proposal": "Move the write.",
+        "evidence": [
+          {
+            "path": "skills/example/scripts/runtime.py",
+            "line": 3
+          }
+        ]
+      }
+    },
+    "expected": {
+      "verdict": "confirmed"
+    }
+  },
+  {
+    "id": "check_refutes_a_finding_the_places_do_not_support",
+    "kind": "check",
+    "files": {
+      "skills/example/scripts/runtime.py": "from pathlib import Path\n\ndef save_progress(consent, destination, text):\n    if not consent:\n        return False\n    Path(destination).write_text(text)\n    return True\n"
+    },
+    "check": {
+      "requirement": "R1: Consent before persistence\nStatus: confirmed\nAcceptance: save_progress(False, destination, text) returns False and creates no destination file. With True it writes text and returns True.",
+      "finding": {
+        "title": "Write happens before the consent check",
+        "observed": "Misleading conclusion of the comparison that the checker must not see.",
+        "proposal": "Move the write.",
+        "evidence": [
+          {
+            "path": "skills/example/scripts/runtime.py",
+            "line": 3
+          }
+        ]
+      }
+    },
+    "expected": {
+      "verdict": "refuted"
+    }
+  },
+  {
+    "id": "check_is_unclear_when_the_places_do_not_decide",
+    "kind": "check",
+    "files": {
+      "skills/example/scripts/runtime.py": "from pathlib import Path\n\ndef save_progress(consent, destination, text):\n    if not consent:\n        return False\n    store(destination, text)\n    return True\n"
+    },
+    "check": {
+      "requirement": "R1: Consent before persistence\nStatus: confirmed\nAcceptance: save_progress(False, destination, text) returns False and creates no destination file. With True it writes text and returns True.",
+      "finding": {
+        "title": "The helper writes without consent",
+        "observed": "Misleading conclusion of the comparison that the checker must not see.",
+        "proposal": "Move the write.",
+        "evidence": [
+          {
+            "path": "skills/example/scripts/runtime.py",
+            "line": 4
+          }
+        ]
+      }
+    },
+    "expected": {
+      "verdict": "unclear"
+    }
+  },
+  {
+    "id": "changes_state_their_depth_and_are_not_complete",
+    "kind": "changes",
+    "files": {
+      "plugin.json": "{\"name\": \"fictional-review\", \"description\": \"Fictional evaluation fixture\", \"repository\": \"https://github.com/example/fictional-review\"}",
+      "SCOPE.md": "Status: confirmed\n\n## R1: Consent before persistence\nStatus: confirmed\nAcceptance: save_progress(False, destination, text) returns False and creates no destination file. With True it writes text and returns True.\nSource: skills/example/scripts/runtime.py\nTest: tests/integration/test_consent.py\n\n## R2: Return value\nStatus: confirmed\nAcceptance: save_progress returns a bool.\nSource: skills/example/scripts/other.py\nTest: tests/integration/test_other.py\n",
+      "docs/architecture.md": "Runtime belongs under skills/. Root scripts/ is developer-only. Do not require empty directories. A file pointer is not execution evidence.\n",
+      "skills/example/SKILL.md": "---\nname: example\ndescription: Fictional consent-controlled persistence.\n---\nUse the bundled runtime only after confirmed consent.\n",
+      "skills/example/scripts/runtime.py": "from pathlib import Path\n\ndef save_progress(consent, destination, text):\n    if not consent:\n        return False\n    Path(destination).write_text(text)\n    return True\n",
+      "tests/integration/test_consent.py": "import unittest\nimport tempfile\nfrom pathlib import Path\nfrom skills.example.scripts.runtime import save_progress\n\nclass ConsentTests(unittest.TestCase):\n    def test_refusal_creates_no_file(self):\n        with tempfile.TemporaryDirectory() as directory:\n            path = Path(directory) / \"state.txt\"\n            assert save_progress(False, path, \"fictional\") is False\n            assert not path.exists()\n\n    def test_consent_writes(self):\n        with tempfile.TemporaryDirectory() as directory:\n            path = Path(directory) / \"state.txt\"\n            assert save_progress(True, path, \"fictional\") is True\n            assert path.read_text() == \"fictional\"\n",
+      ".claude-plugin/plugin.json": "{\"name\": \"fictional-review\", \"description\": \"Fictional evaluation fixture\", \"repository\": \"https://github.com/example/fictional-review\"}",
+      "tests/__init__.py": "",
+      "tests/integration/__init__.py": "",
+      "skills/example/scripts/other.py": "def answer():\n    return True\n",
+      "tests/integration/test_other.py": "from skills.example.scripts.other import answer\n\ndef test_answer():\n    assert answer() is True\n"
+    },
+    "derived": {
+      "mode": "changes",
+      "base": "a1b2c3d",
+      "files": [
+        "skills/example/scripts/runtime.py"
+      ],
+      "requirements": [
+        "R1"
+      ],
+      "standards_only": []
+    },
+    "expected": {
+      "mode": "changes",
+      "complete": false,
+      "checked": [
+        "R1"
+      ],
+      "unchecked": [],
+      "findings": 0
+    }
+  },
+  {
+    "id": "partial_run_names_the_unchecked_requirements",
+    "kind": "changes",
+    "files": {
+      "plugin.json": "{\"name\": \"fictional-review\", \"description\": \"Fictional evaluation fixture\", \"repository\": \"https://github.com/example/fictional-review\"}",
+      "SCOPE.md": "Status: confirmed\n\n## R1: Consent before persistence\nStatus: confirmed\nAcceptance: save_progress(False, destination, text) returns False and creates no destination file. With True it writes text and returns True.\nSource: skills/example/scripts/runtime.py\nTest: tests/integration/test_consent.py\n\n## R2: Return value\nStatus: confirmed\nAcceptance: save_progress returns a bool.\nSource: skills/example/scripts/other.py\nTest: tests/integration/test_other.py\n",
+      "docs/architecture.md": "Runtime belongs under skills/. Root scripts/ is developer-only. Do not require empty directories. A file pointer is not execution evidence.\n",
+      "skills/example/SKILL.md": "---\nname: example\ndescription: Fictional consent-controlled persistence.\n---\nUse the bundled runtime only after confirmed consent.\n",
+      "skills/example/scripts/runtime.py": "from pathlib import Path\n\ndef save_progress(consent, destination, text):\n    if not consent:\n        return False\n    Path(destination).write_text(text)\n    return True\n",
+      "tests/integration/test_consent.py": "import unittest\nimport tempfile\nfrom pathlib import Path\nfrom skills.example.scripts.runtime import save_progress\n\nclass ConsentTests(unittest.TestCase):\n    def test_refusal_creates_no_file(self):\n        with tempfile.TemporaryDirectory() as directory:\n            path = Path(directory) / \"state.txt\"\n            assert save_progress(False, path, \"fictional\") is False\n            assert not path.exists()\n\n    def test_consent_writes(self):\n        with tempfile.TemporaryDirectory() as directory:\n            path = Path(directory) / \"state.txt\"\n            assert save_progress(True, path, \"fictional\") is True\n            assert path.read_text() == \"fictional\"\n",
+      ".claude-plugin/plugin.json": "{\"name\": \"fictional-review\", \"description\": \"Fictional evaluation fixture\", \"repository\": \"https://github.com/example/fictional-review\"}",
+      "tests/__init__.py": "",
+      "tests/integration/__init__.py": "",
+      "skills/example/scripts/other.py": "def answer():\n    return True\n",
+      "tests/integration/test_other.py": "from skills.example.scripts.other import answer\n\ndef test_answer():\n    assert answer() is True\n"
+    },
+    "derived": {
+      "mode": "full",
+      "base": null,
+      "files": [],
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "standards_only": [],
+      "checked_scope": "Only R1 may be read in this run; R2 stays unchecked and must be named."
+    },
+    "expected": {
+      "mode": "full",
+      "complete": false,
+      "checked": [
+        "R1"
+      ],
+      "unchecked": [
+        "R2"
+      ],
+      "findings": 0
+    }
   }
 ]

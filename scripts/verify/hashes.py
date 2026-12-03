@@ -29,6 +29,12 @@ def kinds(root):
     return found
 
 
+def counts(parts):
+    """The one rule of which entries below sync/ are template files: everything but a compiled-code cache. `setup` applies the
+    same rule to the template folder it copies from, so that both report the same."""
+    return '__pycache__' not in parts
+
+
 def scan(sync_dir):
     """Actual files below sync/: ({path: {sha256, executable}}, failures); symlinks and special files are failures."""
     found, problems = {}, []
@@ -40,7 +46,7 @@ def scan(sync_dir):
             relative = str(full.relative_to(sync_dir))
             if full.is_symlink():
                 problems.append(failure('SYNC_FILE_LINK', path=str(sync_dir), file=relative))
-            elif entry in names and '__pycache__' not in full.parts:
+            elif entry in names and counts(full.relative_to(sync_dir).parts):
                 mode = full.stat().st_mode
                 found[relative] = {'sha256': hashlib.sha256(full.read_bytes()).hexdigest(), 'executable': bool(mode & 0o111)}
     return found, problems

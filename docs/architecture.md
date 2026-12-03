@@ -78,11 +78,13 @@ How the requirements of `SCOPE.md` are met. A requirement states what is observa
 
 ### R16: Skeleton templates, lock and manifests
 
+- The folder a file lies in is the only statement of its class (R16): the folders and the generated hash file are the lists.
 - Templates lie in `skills/_shared/templates/<kind>/sync/<project path>` (copied 1:1, recorded in the lock, synchronized under R12) and `skills/_shared/templates/<kind>/seed/<project path>` (created once when missing, with a short intro of what the file is for, never what it does; never hashed or synced). The folders and the generated hash file are the lists.
 - The lock is `.project/plugins/<plugin>/skeleton.json` and records per verified path `{source_hash, local_hash}` as full SHA-256; `schema_version` 2 is the only supported format.
 - `skills/_shared/manifests/<kind>.json` is only `{schema_version: 1, product, requires_marketplace, derived: [{path, generate, check}]}`: `product` is the root file naming the kind or null; `requires_marketplace` is a boolean, true only for the kind plugin; `derived` are catalogs produced by a named command of the kind and only verified by its check command, never copied or hashed. The marketplace has `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` (`marketplace.py sync` / `check`).
 - `skills/_shared/manifests/<kind>.sync.json` is generated, never edited by hand: `{schema_version: 1, files: {<path>: {sha256, executable}}, removed: [<path>]}`, sorted, with a trailing newline. `files` lists exactly the files of `sync/`; `removed` lists tombstones and may not overlap `files`.
 - `scripts/build_hashes.py` (`make build-skeleton-hashes`, which keeps `removed`) writes the file; `scripts/verify/hashes.py` verifies it (exit 1 naming each path on a hash or executable mismatch, a missing or unlisted file, an invalid file or an overlap) and runs in CI as part of verify (R47).
+- Which entries of `sync/` are template files is one rule, `counts` in `scripts/verify/hashes.py` (everything but a compiled-code cache, an empty file included); the helper loads it from there, so `setup` and `verify` judge the folder alike.
 - The helper trusts the file only as the expected value: before copying or comparing it hashes every source of `sync/` and refuses with a `template_base` conflict (the reason names `make build-skeleton-hashes`) and writes nothing.
 - Removal rules of R12 apply only to paths in `removed`. Templates and manifests carry `-text` in `.gitattributes` so line endings never change a hash. The icon a seed brings is a neutral placeholder.
 - Ignore rules: `/.project/operator.json` and `/.project/review/` are written for new plugin repositories and added by `setup` to every repository it configures (R11), together in one `.gitignore` write; setup accepts `review` next to `operator.json` and `plugins` as an entry of `.project` in a fresh folder; `/.project/plugins/*/local.json` is written in every plugin repository where the association is written, its effectiveness checked with Git before writing; the marketplace side keeps `.local/`.
@@ -106,7 +108,7 @@ The call is `workflows.py create --kind marketplace --root <folder> --name ... -
 
 ### R22: Generator operations
 
-The Python operations are `create_marketplace`, `create_plugin` and `associate`.
+The command line is `skills/_shared/scripts/workflows.py`; the Python operations are `create_marketplace`, `create_plugin` and `associate`. Arguments of the other kind that `create` rejects before any write: for kind marketplace `--marketplace`, `--repository`, `--skeleton`, `--description`, `--author`, `--languages`, `--default-language`, `--license`, `--license-file`, `--copyright-year` and `--copyright-holder`; for kind plugin `--owner`, and `--marketplace` is required.
 
 ### R23: Skill dispatch
 
@@ -121,9 +123,13 @@ The Python operations are `create_marketplace`, `create_plugin` and `associate`.
 - For a marketplace the affected plugins are the checkouts listed in its ignored `.local/marketplace.json` (name, path). A plugin repository takes a new marketplace name through `associate` (identity update, R21).
 - The answer has `action: "modify"`, the kind, `changed`, `from`, `to`, `published: false`, `catalog_entry_remains` and `affected_plugins`; call forms are `/<name>:<skill>` and `<name>@<marketplace>`.
 
+### R45: Taking a kept file back
+
+`setup` calls `sync --decision adopt` of the state helper for exactly the named pair; it records both current hashes and shows no content.
+
 ### R50: Texts of the write question
 
-Both texts are built in the helper, German and English.
+Both texts are built in the helper, German and English. The helper's own evidence file (the lock) is bookkeeping and is not part of the question or the list. The generators `create` and `associate` answer the question when called with `--plan` and write nothing then; the flow calls them again without it only after an explicit yes. Helper commands are run as plain single commands. A generator writes a created file with the machine's usual mode (`0o666` minus the umask) and keeps the mode of a changed file.
 
 ### R51: Retired check scripts
 
@@ -151,7 +157,7 @@ The independent check solves R63; the stored report and the carrying over of fin
 - **The changed set.** The changed files (a rename counts as both paths), plus the files cited by a stale finding (R65). The requirements are those whose `Source:` or `Test:` lines name one of these files, in the working tree or in `SCOPE.md` at the base state, those whose section is new, removed or changed (compared by the hash of the section text), and those of stale findings. A changed file that no requirement names, except `SCOPE.md`, is `standards_only`. `hashes` holds the SHA-256 of every file of the set that exists.
 - **Full check.** `escalation` lists the mechanical reasons: `full_requested`, `no_git`, `no_report`, `base_missing` (the newest report names no commit or no full base), `base_unreachable`, `standards_changed` (a file below `docs/standards/`), `agents_changed` (`AGENTS.md`), `managed_changed` (a path the lock records or a file below a `templates/*/sync/` folder) and `review_rules_changed` (the files of the review itself and, compared as data against the base, the section `review_report` and the failures `review_*` of the message files). The words of the codes stand in both languages in `review_report` of the message files. The skill never asks first: the report names the reason.
 - **Answer.** JSON with `mode` (`delta` or `full`), `head`, `base`, `full_base` (the head for a full check), `delta` (`files`, `requirements`, `standards_only`, `hashes`; null for a full check) and `escalation`.
-- **Stored report, version 2.** The draft carries these parts unchanged; `check_draft` refuses a draft in which a full report has a base or a delta or a full base other than its commit, or in which a report of the changes lacks base, full base, commit or one of the four lists, names a reason for a full check, or has a hash that is not a SHA-256. `completeness.total` of a report of the changes counts the requirements of `delta.requirements`. `load` reads only version 2 with a `mode`; every other file is refused with its path (`review_report_unsupported`), and `save`, `show`, `carried` and `refuted` stop with it, so that the person moves the old file away once. `render` shows the mode, the base state and the counts with words of `review_report`, never says "complete" for a check of the changes and shows no refuted finding but their number.
+- **Stored report, version 2.** The draft carries these parts unchanged; `check_draft` refuses a draft in which a full report has a base or a delta or a full base other than its commit, or in which a report of the changes lacks base, full base, commit or one of the four lists, names a reason for a full check, or has a hash that is not a SHA-256. `completeness.total` of a report of the changes counts the requirements of `delta.requirements`. `check_draft` refuses a draft in which `unchecked` does not name exactly `total - checked` requirements or in which the total of a report of the changes differs from that count (`review_report_incomplete`). It does not recompute the set against `review_delta.py`: the set depends on the moment of the derivation, and the skill takes it over unchanged as a rule of its instructions. `load` reads only version 2 with a `mode`; every other file is refused with its path (`review_report_unsupported`), and `save`, `show`, `carried` and `refuted` stop with it, so that the person moves the old file away once. `render` shows the mode, the base state and the counts with words of `review_report`, never says "complete" for a check of the changes and shows no refuted finding but their number.
 - **Fields a hook may rely on** (read directly from `.project/review/<UTC time>.json`): `schema_version`, `commit`, `mode`, `base`, `full_base`, `completeness`, `delta.files`, `delta.requirements`, `delta.standards_only`, `delta.hashes`, `escalation`, and per finding `id`, `status`, `evidence[].path` and `evidence[].sha256`. `stale` is not stored: it is the comparison of a cited file's hash with `evidence[].sha256` at read time.
 - **Chains.** A check of the changes continues a full check (`full_base`); there is no fixed limit on a chain, the report names the full check it rests on.
 

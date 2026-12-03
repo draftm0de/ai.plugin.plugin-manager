@@ -82,10 +82,24 @@ class MarketplaceDocs(unittest.TestCase):
             workflows.marketplace_start_page('de', 'README.md', 'Fictional', data['plugins'])
         self.assertEqual('PLUGIN_README_LINK_MISSING', caught.exception.code)
         shutil.copytree(ROOT / 'skills/_shared/messages', self.root / 'skills/_shared/messages')  # the check words its findings from the texts of the checked repository
-        for language, marker in (('en', 'no repository address'), ('de', 'keine Repository-Adresse')):
+        for language, marker, other in (('en', 'no repository address', 'keine Repository-Adresse'), ('de', 'keine Repository-Adresse', 'no repository address')):
             found = ' '.join(documentation.validate(self.root, language))
             self.assertIn(marker, found)
+            self.assertNotIn(other, found)  # the language of the call, not of the page the finding stands on
             self.assertNotIn('PLUGIN_README_LINK_MISSING', found)
+
+    def test_an_empty_plugin_entry_names_what_belongs_there_and_no_quick_start(self):  # R37, R54
+        data = json.loads((self.root / 'marketplace.json').read_text())
+        data['plugins'][0]['description'] = ''
+        (self.root / 'marketplace.json').write_text(json.dumps(data))
+        from tests.support.bound import workflows
+        for language, name in (('de', 'README.md'), ('en', 'README.en.md')):
+            (self.root / name).write_text(workflows.marketplace_start_page(language, name, 'Fictional', data['plugins']))
+        found = [w for w in documentation.validate(self.root) if '"Demo Plugin" is still to be written' in w]
+        self.assertEqual(2, len(found), found)
+        for warning in found:
+            self.assertIn('a link to its README', warning)
+            self.assertNotIn('install', warning)
 
 
 if __name__ == '__main__':

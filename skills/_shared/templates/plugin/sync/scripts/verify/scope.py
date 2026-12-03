@@ -89,24 +89,24 @@ def scope_review(root):
         return read_text(relative)
 
     try:
-        scope = read_text('SCOPE.md')
+        scope_text = read_text('SCOPE.md')
     except (OSError, ValueError, UnicodeError) as exc:
         finding('scope_unavailable', 'SCOPE.md', 1, str(exc), 'No readable agreed target is available.',
                 'Provide SCOPE.md with confirmed requirements; do not infer requirements from code.')
-        scope = ''
-    headings = list(re.finditer(r'^## (R[1-9][0-9]*):[ \t]*(.+)$', scope, re.M))
+        scope_text = ''
+    headings = list(re.finditer(r'^## (R[1-9][0-9]*):[ \t]*(.+)$', scope_text, re.M))
     seen = set()
     if headings:
-        preamble = scope[:headings[0].start()]
+        preamble = scope_text[:headings[0].start()]
         if re.findall(r'^Status:[ \t]*(\S[^\n]*)$', preamble, re.M) != ['confirmed']:
             finding('scope_unconfirmed', 'SCOPE.md', 1, 'Scope status is not uniquely confirmed.',
                     'The overall target still requires agreement.', 'Confirm the scope with the user; never promote it automatically.')
     for match in headings:
-        next_heading = re.search(r'^## ', scope[match.end():], re.M)
-        end = match.end() + next_heading.start() if next_heading else len(scope)
-        body = scope[match.end():end]
+        next_heading = re.search(r'^## ', scope_text[match.end():], re.M)
+        end = match.end() + next_heading.start() if next_heading else len(scope_text)
+        body = scope_text[match.end():end]
         identifier, title = match.groups()
-        line = scope[:match.start()].count('\n') + 1
+        line = scope_text[:match.start()].count('\n') + 1
         item = dict(id=identifier, title=title.strip(), line=line, semantic_status='unverified',
                     test_execution='not_run', sources=[], tests=[])
         requirements.append(item)

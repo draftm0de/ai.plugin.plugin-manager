@@ -1,5 +1,8 @@
 """R16: the helper trusts the generated hash file only as the expected value (fictional parent, real helper)."""
 import json
+from pathlib import Path
+import subprocess
+import sys
 import unittest
 
 from tests.support.project_setup_fixture import ALPHA, FictionalSandbox, tree
@@ -25,6 +28,23 @@ class SyncFileTests(unittest.TestCase):
         self.assertEqual(data['message'] + '\n', err)
         self.assertIn('Es wurde nichts geändert.', err)
         self.assertEqual(before, tree(self.p))  # nothing was written
+
+    def verify_result(self):
+        root = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
+        return subprocess.run([sys.executable, '-B', str(root / 'scripts/verify/hashes.py'), '--source', str(self.box.manager)], capture_output=True, text=True).returncode
+
+    def test_setup_and_verify_judge_the_template_folder_by_the_same_rules(self):  # R16, R47
+        self.box.set_template('empty.txt', b'')  # an empty file is a file like any other
+        cache = self.box.sync_dir / 'tools/__pycache__/x.cpython-310.pyc'
+        cache.parent.mkdir(parents=True)
+        cache.write_bytes(b'cache')  # a compiled-code cache is no template file
+        self.assertEqual(0, self.verify_result())
+        code, data, _ = self.box.call('status')
+        self.assertEqual((0, True), (code, data['ok']), data)
+        self.assertNotEqual('stop', data['next'])
+        (self.box.sync_dir / 'unlisted.txt').write_bytes(b'x')  # a real unlisted file stops both
+        self.assertEqual(1, self.verify_result())
+        self.blocked('unlisted.txt')
 
     def test_changed_source_bytes_are_a_conflict_that_points_at_the_build_command(self):
         (self.box.sync_dir / 'alpha.md').write_bytes(ALPHA + b'edited without rebuilding the hashes\n')

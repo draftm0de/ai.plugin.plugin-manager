@@ -1,5 +1,6 @@
 """Licensing acceptance using disposable, fictional repositories only."""
 import json
+import os
 import subprocess
 import sys
 from unittest import TestCase
@@ -83,6 +84,26 @@ class LicensingTests(WorkflowFixture, TestCase):
         result=self.create_license(license='LicenseRef-Fictional', license_file=path)
         self.assertEqual(path.read_bytes(),(self.plugin/'LICENSE').read_bytes())
         self.assertTrue(result['checks']['licensing']['valid'])
+
+    def test_a_license_file_that_is_no_utf8_text_stops_with_its_code_before_any_write(self):  # R6
+        path = self.root / 'license.txt'
+        before = self.snapshot()
+        for content in (b'Fictional license \xff\xfe text\n', b'\xc3\x28 broken'):
+            path.write_bytes(content)
+            with self.assertRaises(ValueError) as caught:
+                self.create_license(license='LicenseRef-Fictional', license_file=path)
+            self.assertEqual('license_file_unusable', caught.exception.code)
+            self.assertEqual(before, self.snapshot())
+        path.write_text('Explicit fictional license text.\n')
+        path.chmod(0)
+        try:
+            if not os.access(path, os.R_OK):  # not for a user who may read everything
+                with self.assertRaises(ValueError) as caught:
+                    self.create_license(license='LicenseRef-Fictional', license_file=path)
+                self.assertEqual('license_file_unusable', caught.exception.code)
+                self.assertEqual(before, self.snapshot())
+        finally:
+            path.chmod(0o644)
 
     def test_skeleton_receives_license_and_complete_doc_links(self):
         result=flow.create_plugin(self.plugin,self.market,skeleton=True,name='new-plugin',display_name='Fixture',

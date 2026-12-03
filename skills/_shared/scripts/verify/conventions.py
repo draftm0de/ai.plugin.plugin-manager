@@ -28,7 +28,7 @@ CODE_USE = re.compile(r"""(?:Failure|failure|OperatorLanguageError)\(\s*(['"])([
 CODE_USE_GROUP = 2  # the code is the second group of CODE_USE
 
 
-FREE_TEXT_RAISE = re.compile(r"""raise\s+(?:ValueError|RuntimeError|OSError|Exception)\(\s*[fF]?['"]""")
+FREE_TEXT_RAISE = re.compile(r"""\braise\s+(?![\w.]*(?<![\w])(?:Failure|failure|OperatorLanguageError)\()[A-Za-z_][\w.]*\(\s*[fF]?['"]""")  # any exception class; the text may start on the next line
 
 
 CAUGHT_HERE = '# caught here'
@@ -43,8 +43,10 @@ def free_text_raises(root, texts):
         parts = path.relative_to(root).parts
         if 'tests' in parts:
             continue
-        for number, line in enumerate(text.splitlines(), 1):
-            if FREE_TEXT_RAISE.search(line) and CAUGHT_HERE not in line:
+        lines = text.splitlines()
+        for match in FREE_TEXT_RAISE.finditer(text):
+            number = text.count('\n', 0, match.start()) + 1
+            if CAUGHT_HERE not in lines[number - 1]:
                 found.append(str(path.relative_to(root)) + ':' + str(number))
     return found
 

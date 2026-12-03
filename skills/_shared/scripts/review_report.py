@@ -185,7 +185,9 @@ def check_draft(draft, root):
     commit = draft.get('commit')
     if commit is not None and not isinstance(commit, str):
         raise Failure('review_report_incomplete')
-    check_mode(draft, commit)
+    mode = check_mode(draft, commit)
+    if len(done['unchecked']) != done['total'] - done['checked'] or (mode == 'delta' and done['total'] != len(draft['delta']['requirements'])):
+        raise Failure('review_report_incomplete')  # R62: the unchecked ones are named; R66: the total counts the requirements of the changed set
     moment = iso(now())
     findings, seen = [], set()
     for item in draft['findings']:

@@ -40,7 +40,7 @@ class DocumentationCheck(unittest.TestCase):
                 self.assertEqual(0, docs.main(['--source', str(self.root)]))
             self.assertEqual(annotated, '::warning::docs/en/development.md: missing page' in output.getvalue())
         self.assertIn('"Example" is still to be written: one fictional example',
-                      ' '.join(docs.open_sections('docs/en/skills/x.md', '## Example\n\n{{SKILL_1_3}}\n', 'en')))
+                      ' '.join(docs.open_sections('docs/en/skills/x.md', '## Example\n\n{{SKILL_1_3}}\n', 'en', 'plugin')))
 
     def test_a_failure_of_the_settings_is_worded_in_the_message_language_of_the_call(self):  # R26, R37
         shutil.copytree(R / 'skills/_shared/messages', self.root / 'skills/_shared/messages')  # the texts of the checked repository
