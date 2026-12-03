@@ -70,36 +70,36 @@
       "local_hash": "b05895d138665131e744bdf33a358d3c5c4976ff7035db54c5a324a1736dead7"
     },
     "scripts/run_tests.py": {
-      "source_hash": "210e1c86b5c90ce9770fc2f1bc5df1724315187a8b3c0999cf01e9db79e5f96d",
-      "local_hash": "210e1c86b5c90ce9770fc2f1bc5df1724315187a8b3c0999cf01e9db79e5f96d"
+      "source_hash": "c4d9ad54c388e0714d40218581186cccaf0bfc5df0b748100dc111b5a1acc804",
+      "local_hash": "c4d9ad54c388e0714d40218581186cccaf0bfc5df0b748100dc111b5a1acc804"
     },
     "scripts/verify/common.py": {
-      "source_hash": "e58a1f82664c114093a5723a6d7face9a7140e4b3344784c551bb7e0873b1873",
-      "local_hash": "e58a1f82664c114093a5723a6d7face9a7140e4b3344784c551bb7e0873b1873"
+      "source_hash": "62a7ea714008a7c680b69b2935e982543f4d07372e7adddd1954fa0ac8b76a03",
+      "local_hash": "62a7ea714008a7c680b69b2935e982543f4d07372e7adddd1954fa0ac8b76a03"
     },
     "scripts/verify/conventions.py": {
-      "source_hash": "45aacfedd27dd6ed159f38340a2b401583c7b0898ff56d01eddf753daebfc6be",
-      "local_hash": "45aacfedd27dd6ed159f38340a2b401583c7b0898ff56d01eddf753daebfc6be"
+      "source_hash": "3832aade2bec030420f8bba8b4c76ab64dfecd41c121387df72318c3730a6f74",
+      "local_hash": "3832aade2bec030420f8bba8b4c76ab64dfecd41c121387df72318c3730a6f74"
     },
     "scripts/verify/docs.py": {
-      "source_hash": "82aaa3c5b21ee2adadf601fc3700847e683837d37eaf40c0977fa9f7c70409d8",
-      "local_hash": "82aaa3c5b21ee2adadf601fc3700847e683837d37eaf40c0977fa9f7c70409d8"
+      "source_hash": "c1a9d494ee48b414ce1a9dac3153e9b17705bb772df44a22fb4cb0bbc4674a1e",
+      "local_hash": "c1a9d494ee48b414ce1a9dac3153e9b17705bb772df44a22fb4cb0bbc4674a1e"
     },
     "scripts/verify/hashes.py": {
-      "source_hash": "cd3f56a7173ad1630a31c8b700f98321588aba76b23bdaf13775ec6beea86a97",
-      "local_hash": "cd3f56a7173ad1630a31c8b700f98321588aba76b23bdaf13775ec6beea86a97"
+      "source_hash": "aaa3a4f1ce696e318dc7f48e353643e80b63500700028167b22fdda186414365",
+      "local_hash": "aaa3a4f1ce696e318dc7f48e353643e80b63500700028167b22fdda186414365"
     },
     "scripts/verify/scope.py": {
-      "source_hash": "9f03e0db5218bf4316f85dc38ed8b4894c0748ab1afc3f7f251b8268247441e3",
-      "local_hash": "9f03e0db5218bf4316f85dc38ed8b4894c0748ab1afc3f7f251b8268247441e3"
+      "source_hash": "e0510a7ea4fe5c21aa462541901d034b0781a0c531930707adcdecb73ce3f0b0",
+      "local_hash": "e0510a7ea4fe5c21aa462541901d034b0781a0c531930707adcdecb73ce3f0b0"
     },
     "scripts/verify/standards.py": {
-      "source_hash": "8dcdd20bc79206cd898129511dc846ede58b8816d3adb4a01a8a4c6ae113af90",
-      "local_hash": "8dcdd20bc79206cd898129511dc846ede58b8816d3adb4a01a8a4c6ae113af90"
+      "source_hash": "85444aee1ad35a7400d51ac60921b3dff23a03d64d5ceecf20727f8583265498",
+      "local_hash": "85444aee1ad35a7400d51ac60921b3dff23a03d64d5ceecf20727f8583265498"
     },
     "scripts/verify/structure.py": {
-      "source_hash": "9975841a9daf948e0c6b0de96be311e7754b11a7bca3d0af55b64ca2b280d20c",
-      "local_hash": "9975841a9daf948e0c6b0de96be311e7754b11a7bca3d0af55b64ca2b280d20c"
+      "source_hash": "3ae81da4484ef2a4031e02346f4e55fab1e39aedc2e93756f41cc8fbb537d1f8",
+      "local_hash": "3ae81da4484ef2a4031e02346f4e55fab1e39aedc2e93756f41cc8fbb537d1f8"
     },
     "skills/_shared/messages/base/de.json": {
       "source_hash": "d848a595aeaa18af44d1c23cb6f044475fc4d6dff9e54438ae33432ac2123904",
@@ -122,8 +122,8 @@
       "local_hash": "70c97201c431959d000f989add0e231dc9b24e0c11720f36410490d3ba4d0e0e"
     },
     "skills/_shared/scripts/operator_language.py": {
-      "source_hash": "2e416ffd0f43922629c8feb19c20e4663733f699cadbecd4d26708d9338507a6",
-      "local_hash": "2e416ffd0f43922629c8feb19c20e4663733f699cadbecd4d26708d9338507a6"
+      "source_hash": "98685f9578565612f09555442e89981ea559a95bb52f117fce5354d537b87e8d",
+      "local_hash": "98685f9578565612f09555442e89981ea559a95bb52f117fce5354d537b87e8d"
     },
     "tests/README.md": {
       "source_hash": "c468a7f5afec48c01b190e46b74706f0e4a747444d57d132d7b7c0f3f1d64b2c",
