@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stored reports of the review skill (R60): save a report below `.project/review/` of the reviewed repository, show it,
+"""Stored reports of the review skill (R65): save a report below `.project/review/` of the reviewed repository, show it,
 change the status of a finding, list the refuted findings that are still valid and render it as Markdown.
 
 Writes only into `<target>/.project/review/`, only where the ignore rule `/.project/review/` stands in `.gitignore`, and

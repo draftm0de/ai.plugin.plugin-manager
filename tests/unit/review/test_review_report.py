@@ -1,4 +1,4 @@
-"""R60: format and status changes of a stored review report, with invented values and temporary folders."""
+"""R65: format and status changes of a stored review report, with invented values and temporary folders."""
 import json
 import os
 from pathlib import Path

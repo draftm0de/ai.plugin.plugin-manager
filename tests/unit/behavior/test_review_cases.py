@@ -1,4 +1,4 @@
-"""R60: grading of the review model cases, without a model."""
+"""R64: grading of the review model cases, without a model."""
 import importlib.util
 import json
 from pathlib import Path

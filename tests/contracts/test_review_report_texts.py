@@ -1,4 +1,4 @@
-"""R60: the texts of the review skill name the stored report, its folder, its helper and the independence of the check."""
+"""R63, R65: the texts of the review skill name the stored report, its folder, its helper and the independence of the check."""
 import json
 from pathlib import Path
 import re

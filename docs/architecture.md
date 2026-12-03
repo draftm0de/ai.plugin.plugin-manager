@@ -13,7 +13,7 @@
 - `docs/standards/`: coding, message, test and skill standards, managed by the Manager and identical in every plugin (plugin repositories only; edited only in `skills/_shared/templates/plugin/sync/docs/standards/`).
 - `docs/`: maintained documentation. Do not duplicate authoritative product facts.
 - `.project/plugins/plugin-manager/local.json`: ignored machine-local path of the marketplace checkout, never committed.
-- `.project/review/`: ignored stored review reports of the reviewed repository (R60), never committed.
+- `.project/review/`: ignored stored review reports of the reviewed repository (R65), never committed.
 
 Plugin repositories have plugin.json and derived host manifests, never marketplace
 catalogs. Marketplace repositories have marketplace.json and derived host catalogs,
@@ -123,11 +123,11 @@ The Python operations are `create_marketplace`, `create_plugin` and `associate`.
 
 Both texts are built in the helper, German and English.
 
-### R60: Evidence for the review
+### R60, R62 to R65: Evidence, report, check, resolution and stored report of the review
 
-The evidence helper lists all public skill texts, documentation pages, sources and tests and, as `other`, every further public file except `SCOPE.md` (message texts, templates, manifests, root configuration); private and ignored files stay excluded.
+The evidence helper (R60) lists all public skill texts, documentation pages, sources and tests and, as `other`, every further public file except `SCOPE.md` (message texts, templates, manifests, root configuration); private and ignored files stay excluded.
 
-The independent check, the stored report and the carrying over of findings solve R60.
+The independent check solves R63; the stored report and the carrying over of findings solve R65.
 - `skills/_shared/scripts/review_report.py` (entry file, command frame `messages_base.run`) has the operations `save`, `show`, `set-status`, `refuted`, `carried` and `render`. It writes only into `<target>/.project/review/`, and only where `.gitignore` holds the exact line `/.project/review/`; it refuses a link on the way and checks the whole draft before the first write. Its failures carry the codes `review_*` in both languages; the words of the Markdown view stand in the section `review_report` of `plugin/<language>.json`.
 - One run is one call of `/plugin-manager:review`: the fixed question `review_cost` once at the start (one helper agent per group, or sequence), the comparison group after group, the blind check of every finding, then the save, then the resolution. There is no separate call for the check.
 - The check gives a checker, per group, only the cited places (file and line, read at that time) and the text of the requirement or standard; title, observation, proposal and conclusion stay with the comparison. Its result per finding is `verdict` confirmed, refuted or unclear with a reason. The draft handed to `save` carries `verdict` and `reason`; the report shown holds only confirmed and unclear findings and the number of refuted ones.

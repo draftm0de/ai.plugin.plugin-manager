@@ -21,7 +21,7 @@ class GateTests(SyncBase):
         self.assertEqual('The docs action was stopped, because this folder is not set up yet, or only partly (the language is not set yet). Nothing was changed.\n\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first. Then call /plugin-manager:docs (in Codex: $plugin-manager:docs) again.', data['message'])
         self.assertEqual(before, tree(self.box.project))
 
-    def test_review_writes_nothing_while_the_gate_is_closed(self):  # R60
+    def test_review_writes_nothing_while_the_gate_is_closed(self):  # R64
         self.box.unconfigure()
         before = tree(self.box.project)
         code, data, result = self.box.call('gate', '--action', 'review')
@@ -30,7 +30,7 @@ class GateTests(SyncBase):
         self.assertIn('/plugin-manager:setup', data['message'])
         self.assertEqual(before, tree(self.box.project))
 
-    def test_review_may_write_when_the_gate_is_open(self):  # R60
+    def test_review_may_write_when_the_gate_is_open(self):  # R64
         self.setup_all()
         code, data, result = self.box.call('gate', '--action', 'review')
         self.assertEqual((0, True), (code, data['ready']), result.stderr + result.stdout)
@@ -65,7 +65,7 @@ class GateTests(SyncBase):
 
     def test_the_message_names_the_gated_skill_and_has_the_same_structure_for_every_cause(self):
         shapes = set()
-        for action in ('docs', 'modify', 'review'):  # R60: review asks the gate before it writes
+        for action in ('docs', 'modify', 'review'):  # R64: review asks the gate before it writes
             code, data, _ = self.box.call('gate', '--action', action)
             self.assertEqual(1, code)
             self.assertTrue(data['message'].startswith('The ' + action + ' action was stopped, because this folder is not set up yet'))

@@ -66,7 +66,7 @@ class SkillSetTests(unittest.TestCase):
         for writer in ('workflows.py', 'setup_state.py" setup', ' record ', ' sync --'):
             self.assertNotIn(writer, verify)
 
-    def test_review_compares_first_and_writes_only_after_a_yes_or_an_answer(self):  # R60
+    def test_review_compares_first_and_writes_only_after_a_yes_or_an_answer(self):  # R60, R64
         skill, rules = text('skills/review/SKILL.md'), text('skills/_shared/references/scope-review.md')
         self.assertLess(skill.index('## Comparison (writes nothing)'), skill.index('## Resolution (writes after a yes or an answer)'))
         for needle in ('--action review', 'uncommitted changes', 'Never commit, push', 'No code or test of the target is run'):
