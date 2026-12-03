@@ -96,7 +96,7 @@ def report(ctx, operation, root, name, plan, created_files=(), created_dirs=(), 
                  'pending': [] if operation == 'setup' else list(plan['pending'])},
         'matches_template': state != 'unconfigured' and all(s in ('identical', 'removed') for s in files.values()),
         'target_code_executed': False,
-        'limitations': ['Existing regular files are replaced only by an explicit adopt decision (sync); deviations are otherwise only reported.',
+        'limitations': ['An untouched copy whose source changed is updated after the yes to the write question; any other deviating file is replaced only by an explicit adopt decision (sync) and otherwise only reported.',
                         'Ignore handling checks only the exact lines ' + ', '.join(IGNORE_RULES) + '; other rules and negations are not evaluated.'],
     }
 
@@ -130,7 +130,7 @@ def read_status(shared, plugin, target, language=None):
 
 def gate(ctx, target, action, language=None):
     """Write-free answer to: may a writing skill other than setup (docs, modify, review) start? Open means the
-    state is not ready; the caller stops and points to /plugin-manager:setup. Never writes and runs no flow.
+    state is not ready; the caller stops and points to the setup call of the running plugin. Never writes and runs no flow.
     The stop message comes from messages.py, in `language` (else the saved operator language, else English)."""
     lang = messages.language_for(target, language)
     try:
@@ -138,11 +138,11 @@ def gate(ctx, target, action, language=None):
     except (Failure, OSError) as exc:
         reason = messages.gate_reason('stop', 'en', context=ctx.shared)
         return {'operation': 'gate', 'ok': False, 'ready': False, 'next': 'stop', 'target': str(target),
-                'reason': reason, 'detail': str(exc.facts.get('detail', '') if isinstance(exc, Failure) else exc), 'run': '/plugin-manager:setup',
+                'reason': reason, 'detail': str(exc.facts.get('detail', '') if isinstance(exc, Failure) else exc), 'run': '/' + ctx.plugin + ':setup',
                 'message': messages.gate_message(action, 'stop', lang, context=ctx.shared), 'target_code_executed': False}
     ready = bool(data['ok']) and data['next'] == 'ready'
     reason = '' if ready else messages.gate_reason(data['next'], 'en', context=ctx.shared)
     detail = '; '.join(str(c.get('reason', '')) for c in data['conflicts']) or None
     return {'operation': 'gate', 'ok': ready, 'ready': ready, 'next': data['next'], 'target': data['target'],
-            'reason': reason, 'detail': detail, 'run': None if ready else '/plugin-manager:setup',
+            'reason': reason, 'detail': detail, 'run': None if ready else '/' + ctx.plugin + ':setup',
             'message': None if ready else messages.gate_message(action, data['next'], lang, context=ctx.shared), 'target_code_executed': False}

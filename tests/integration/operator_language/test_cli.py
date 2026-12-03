@@ -127,6 +127,8 @@ class CliTests(unittest.TestCase):
         for args in ((), ('--set', 'de')):
             result = self.call(*args)
             self.assertEqual(1, result.returncode); self.assertEqual('', result.stdout)
+            self.assertIn(str(self.stored()), result.stderr)  # coded failure of the file, not 'cause not known'
+            self.assertNotIn('not known', result.stderr)
         self.assertTrue(self.stored().is_dir())
 
     @unittest.skipIf(os.geteuid() == 0, 'permission checks need an unprivileged user')
@@ -135,7 +137,8 @@ class CliTests(unittest.TestCase):
         self.stored().chmod(0)
         result = self.call()
         self.assertEqual((1, ''), (result.returncode, result.stdout))
-        self.assertTrue(result.stderr.strip())
+        self.assertIn(str(self.stored()), result.stderr)
+        self.assertNotIn('not known', result.stderr)
 
     @unittest.skipIf(os.geteuid() == 0, 'permission checks need an unprivileged user')
     def test_write_failure_reports_error_and_leaves_no_success_or_temp_files(self):
@@ -145,6 +148,8 @@ class CliTests(unittest.TestCase):
         result = self.call('--set', 'en')
         (self.project / '.project').chmod(0o755)
         self.assertEqual((1, ''), (result.returncode, result.stdout))
+        self.assertIn(str(self.stored()), result.stderr)
+        self.assertNotIn('not known', result.stderr)
         self.assertEqual(before, tree(self.project))
         self.project.chmod(stat.S_IRUSR | stat.S_IXUSR)
         fresh = self.box.base / 'fresh'; fresh.mkdir(); fresh.chmod(stat.S_IRUSR | stat.S_IXUSR)

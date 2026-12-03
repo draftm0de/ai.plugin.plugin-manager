@@ -141,6 +141,9 @@ def main(argv=None):
         print('NOT RUN: no model cases at tests/fixtures/skills/cases.json')
         return 0
     cases = json.loads(CASES.read_text())
+    if not cases:
+        print('NOT RUN: no model cases in tests/fixtures/skills/cases.json')
+        return 0
     if args.case:
         cases = [c for c in cases if c['id'] == args.case]
     if not cases:

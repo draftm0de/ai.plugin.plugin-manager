@@ -148,6 +148,19 @@ class RunCaseTests(unittest.TestCase):
                     self.assertEqual((0, True), (code, 'NOT RUN' in out.getvalue()))
                     ask.assert_not_called()
 
+    def test_main_with_an_empty_list_of_cases_reports_not_run_also_for_the_listing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            empty = Path(directory) / 'cases.json'
+            empty.write_text('[]')
+            for args in (['--cli', 'claude'], ['--list'], ['--list', '--case', 'x']):
+                with self.subTest(args=args):
+                    out = io.StringIO()
+                    with mock.patch.object(runner, 'CASES', empty), mock.patch.object(runner.model_call, 'ask') as ask, \
+                            contextlib.redirect_stdout(out):
+                        code = runner.main(args)
+                    self.assertEqual((0, True), (code, 'NOT RUN' in out.getvalue()))
+                    ask.assert_not_called()
+
 
 if __name__ == '__main__':
     unittest.main()

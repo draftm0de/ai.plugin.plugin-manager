@@ -2,8 +2,8 @@
 """Check and set up the workpackage of a selected folder for the running plugin (its name comes from plugin.json).
 
 Configuration evidence (.project/plugins/<plugin>/config.json) and skeleton ownership evidence
-(.project/plugins/<plugin>/skeleton.json) are kept per running plugin. Existing regular files are never
-updated without an explicit sync decision. Writes are limited to missing files/directories, one ignore rule,
+(.project/plugins/<plugin>/skeleton.json) are kept per running plugin. An untouched copy whose source changed
+is updated after the yes to the write question; any other deviating file only on an explicit sync decision. Writes are limited to missing files/directories, one ignore rule,
 the operator preference (through operator_language.py), the configuration evidence and the skeleton evidence.
 
 Thin entry: the logic lives in the package next to this file (state/). Isolated mode (-I) does not put this

@@ -27,6 +27,10 @@
       "cause": "die gespeicherte Spracheinstellung {path} ein Format hat, das diese Version nicht liest",
       "fix": "Bitte verschiebe oder benenne diese Datei um (sie wird nie umgewandelt oder gelöscht)"
     },
+    "LANGUAGE_FILE_UNUSABLE": {
+      "cause": "die Spracheinstellung {path} nicht gelesen oder geschrieben werden kann",
+      "fix": "Bitte stelle sicher, dass {path} eine lesbare Datei ist und du den Ordner beschreiben darfst"
+    },
     "ARGS_INVALID": {
       "cause": "der Aufruf unvollständig ist oder eine unbekannte Option enthält",
       "fix": "Bitte wiederhole den Aufruf, wie es im Skill beschrieben ist"

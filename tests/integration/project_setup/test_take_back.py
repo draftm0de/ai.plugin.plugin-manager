@@ -27,6 +27,7 @@ class TakeBackTests(unittest.TestCase):
         self.assertEqual(('ready', ['CLAUDE.md']), (data['next'], [item['path'] for item in data['kept']]))
         code, result, _ = self.decide('adopt', data['kept'][0])
         self.assertEqual((0, True), (code, result['ok']))
+        self.assertEqual('Aktualisiert habe ich:\n- CLAUDE.md', result['result_message'])  # R50: the list also after adopting
         self.assertEqual(self.box.template('CLAUDE.md'), self.file.read_bytes())
         data = self.status()
         self.assertEqual(('ready', [], 'identical'), (data['next'], data['kept'], data['files']['CLAUDE.md']))

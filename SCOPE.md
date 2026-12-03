@@ -180,7 +180,7 @@ Test: tests/contracts/test_skill_entrypoints.py
 ## R22: Uniform generator operations
 
 Status: confirmed
-Acceptance: The generator command line has exactly the operations `create --kind marketplace|plugin` and `associate`. Any other subcommand is an invalid call (its finished message and exit 1 as in R26, no alias, nothing written). `create` requires a known `--kind`; an argument that belongs to the other kind, or a missing argument the kind requires, is an invalid call before any write (same message and exit 1). The answers name their operation in `action`: create-marketplace, create-plugin, associate.
+Acceptance: The generator command line has exactly the operations `create --kind marketplace|plugin` and `associate`. Any other subcommand is an invalid call (its finished message and exit 1 as in R26, no alias, nothing written). `create` requires a known `--kind`; an argument that belongs to the other kind, or a plugin without `--marketplace`, is an invalid call before any write (same message and exit 1); the other facts a kind needs (name, display name, owner or author, description, licence) are asked for as facts, and when they are missing the call stops before any write with the code of that fact (R6, R20). The answers name their operation in `action`: create-marketplace, create-plugin, associate.
 Source: skills/_shared/scripts/workflows.py
 Source: skills/setup/flows/configure.md
 Source: skills/setup/flows/marketplace.md
@@ -412,7 +412,7 @@ Test: tests/contracts/verify/test_marketplace_standard.py
 ## R40: The tests of the marketplace scripts are delivered with them
 
 Status: confirmed
-Acceptance: A marketplace receives, as synced files under `tests/contracts/`, the tests of the scripts the Manager keeps in sync there: catalog generation, local development install, plugin packaging and the test runner. They use fictional data only and never read the marketplace's own `marketplace.json`, so adding or removing a catalog entry cannot break them. `setup` delivers and updates them like the other synced files, and the Manager runs the same files against its own templates, so there is one source. The person's own tests stay untouched.
+Acceptance: A marketplace receives, as synced test files, the tests of the scripts the Manager keeps in sync there: catalog generation, local development install, plugin packaging and the test runner. They use fictional data only and never read the marketplace's own `marketplace.json`, so adding or removing a catalog entry cannot break them. `setup` delivers and updates them like the other synced files, and the Manager runs the same files against its own templates, so there is one source. The person's own tests stay untouched.
 Source: skills/_shared/templates/marketplace/sync/tests/contracts/test_marketplace_catalogs.py
 Source: skills/_shared/templates/marketplace/sync/tests/contracts/test_local_plugins.py
 Source: skills/_shared/templates/marketplace/sync/tests/contracts/test_plugin_payload.py

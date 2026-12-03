@@ -27,6 +27,10 @@
       "cause": "the saved language setting {path} has a format this version does not read",
       "fix": "Please move or rename that file (it is never converted or deleted)"
     },
+    "LANGUAGE_FILE_UNUSABLE": {
+      "cause": "the language setting {path} cannot be read or written",
+      "fix": "Please make sure that {path} is a readable file and that you may write to the folder"
+    },
     "ARGS_INVALID": {
       "cause": "the call is incomplete or contains an unknown option",
       "fix": "Please repeat the call as the skill describes it"

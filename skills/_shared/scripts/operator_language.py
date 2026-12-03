@@ -31,6 +31,8 @@ def preference(root, language=None):
             data = json.loads(path.read_text(encoding='utf-8'))
         except ValueError:
             raise OperatorLanguageError('LANGUAGE_FORMAT_UNSUPPORTED', path=str(path)) from None
+        except OSError:
+            raise OperatorLanguageError('LANGUAGE_FILE_UNUSABLE', path=str(path)) from None
         if (not isinstance(data, dict) or set(data) != {'schema_version', 'operator_language'}
                 or type(data['schema_version']) is not int or data['schema_version'] != 1):
             raise OperatorLanguageError('LANGUAGE_FORMAT_UNSUPPORTED', path=str(path))
@@ -40,17 +42,24 @@ def preference(root, language=None):
         return {'operator_language': current, 'needs_choice': current is None}
     validate_language(language)
     if current != language:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        descriptor, temporary = tempfile.mkstemp(prefix='.operator-', dir=path.parent)
         try:
-            with os.fdopen(descriptor, 'w', encoding='utf-8') as handle:
-                json.dump({'schema_version': 1, 'operator_language': language}, handle, indent=2)
-                handle.write('\n')
-            os.replace(temporary, path)
-        finally:
-            if os.path.exists(temporary):
-                os.unlink(temporary)
+            write(path, language)
+        except OSError:
+            raise OperatorLanguageError('LANGUAGE_FILE_UNUSABLE', path=str(path)) from None
     return {'operator_language': language, 'needs_choice': False}
+
+
+def write(path, language):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary = tempfile.mkstemp(prefix='.operator-', dir=path.parent)
+    try:
+        with os.fdopen(descriptor, 'w', encoding='utf-8') as handle:
+            json.dump({'schema_version': 1, 'operator_language': language}, handle, indent=2)
+            handle.write('\n')
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
 
 
 def validate_language(value):
