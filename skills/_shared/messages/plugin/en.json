@@ -19,7 +19,7 @@
   "modify": {
     "publish_note": "The changed files are committed files left unversioned; commit and push them yourself (plugin and marketplace repositories separately). Nothing was committed, pushed, installed or published.",
     "docs_note": "Call forms (/<name>:<skill> or $<name>:<skill>, <name>@<marketplace>), documentation and tests that name the old values are not rewritten here; refresh the documentation with /{plugin}:docs (in Codex: ${plugin}:docs).",
-    "catalog_remains": "The marketplace checkout is not available: change the catalog entry of the plugin there (name, displayName, description), then regenerate its catalogs.",
+    "catalog_remains": "The marketplace folder is not available: change the catalog entry of the plugin there (name, display name, description), then regenerate its catalogs.",
     "plugins_keep_name": "Plugin repositories keep the old marketplace name in their configuration; in each, run /{plugin}:setup (in Codex: ${plugin}:setup) (association) so associate takes the new name. They were not changed."
   },
   "failures": {

@@ -1,5 +1,6 @@
 """Acceptance tests R15-R17: workpackage configuration evidence per running plugin (fictional projects only)."""
 import json
+import os
 import unittest
 
 from tests.support.project_setup_fixture import Sandbox, tree
@@ -102,6 +103,35 @@ class ConfigurationEvidenceTests(WorkpackageBase):
         (self.p / EVIDENCE).write_text('{not json')
         code, data, _ = self.status()
         self.assertEqual((1, 'stop'), (code, data['next']))
+
+    def test_evidence_of_the_wrong_type_or_unreadable_is_a_conflict_without_writes(self):
+        """R15: a directory, a symbolic link and an unreadable file in place of config.json stop as a conflict and stay unchanged."""
+        self.language()
+        target = self.p / EVIDENCE
+        target.parent.mkdir(parents=True)
+        for kind in ('directory', 'symlink', 'unreadable'):
+            with self.subTest(kind=kind):
+                if target.is_symlink() or target.is_file():
+                    target.chmod(0o600); target.unlink()
+                elif target.is_dir():
+                    target.rmdir()
+                if kind == 'directory':
+                    target.mkdir()
+                elif kind == 'symlink':
+                    real = self.p / 'real-config.json'
+                    real.write_text(json.dumps({'schema_version': 2}))
+                    target.symlink_to(real)
+                else:
+                    if os.geteuid() == 0:
+                        self.skipTest('a file cannot be made unreadable for the superuser')
+                    target.write_text('{}')
+                    target.chmod(0)
+                before = tree(self.p)
+                code, data, _ = self.status()
+                self.assertEqual((1, False, 'stop'), (code, data['ok'], data['next']))
+                self.assertTrue(data['conflicts'])
+                self.assertEqual(before, tree(self.p))
+        target.chmod(0o600)
 
 
 class RecordTests(WorkpackageBase):

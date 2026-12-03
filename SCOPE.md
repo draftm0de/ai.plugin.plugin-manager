@@ -21,7 +21,7 @@ Test: tests/integration/test_shared_installer.py
 ## R4: Complete skeleton documentation and report creation checks
 
 Status: confirmed
-Acceptance: New skeleton documentation contains localized, evidence-based scaffold content without unresolved placeholders for every selected language. No domain capabilities or test success are invented. Existing user prose is preserved and its validation failures remain visible. Creation checks the actual structure and documentation of the created plugin and the structure of the marketplace it is associated with (the marketplace documentation is checked by `docs` and `verify`, not at creation), reports their results separately from licensing, pending functional acceptance and unexecuted tests/host checks, and does not claim completion on failed checks.
+Acceptance: New skeleton documentation contains localized, evidence-based scaffold content without unresolved placeholders for every selected language. This applies to the pages written at creation; pages that `docs` creates later may carry open placeholders as R53 says. No domain capabilities or test success are invented. Existing user prose is preserved and its validation failures remain visible. Creation checks the actual structure and documentation of the created plugin and the structure of the marketplace it is associated with (the marketplace documentation is checked by `docs` and `verify`, not at creation), reports their results separately from licensing, pending functional acceptance and unexecuted tests/host checks, and does not claim completion on failed checks.
 Source: skills/_shared/scripts/workflows.py
 Source: skills/setup/flows/configure.md
 Test: tests/integration/plugin_create/test_workflows.py
@@ -153,7 +153,7 @@ Test: tests/contracts/test_plugin_manager_entry.py
 ## R20: Marketplace setup is part of the setup skill
 
 Status: confirmed
-Acceptance: The marketplace setup is a flow of the setup skill; there is no skill skills/marketplace-create and no commands/marketplace-create.md. The complete procedure is skills/setup/flows/marketplace.md (no reference to a separate skill). flows/configure.md asks "Plugin or marketplace?" first (R17), holds the dialogue rules shared by both kinds (section "Guided dialogue (both kinds)") and hands over to flows/marketplace.md for the marketplace. The cloned marketplace folder is the working folder. Technical name (kebab-case), display name and owner/publisher are asked one at a time or in small coherent groups, never invented and never taken from the Git author; an existing marketplace.json supplies missing values ; the marketplace needs a Git repository with a GitHub address as origin (R12) but records no repository of its own. Nothing is written before the facts are answered. Creation is followed by the configuration evidence, and then status leads to the skeleton flow and ready. Repeating the operation is idempotent; an identity conflict stops without writes; a plugin repository (plugin.json) is no marketplace. As in R17 the generator neither judges nor replaces an existing synced file listed in manifests/marketplace.sync.json (a deviating one stays byte-identical and surfaces as a sync decision afterwards); seed files never change existing files.
+Acceptance: The marketplace setup is a flow of the setup skill, not a skill of its own; the complete procedure is that flow (no reference to a separate skill). The setup asks "Plugin or marketplace?" first (R17), applies the dialogue rules shared by both kinds and hands over to the marketplace flow for the marketplace. The cloned marketplace folder is the working folder. Technical name (kebab-case), display name and owner/publisher are asked one at a time or in small coherent groups, never invented and never taken from the Git author; an existing marketplace.json supplies missing values ; the marketplace needs a Git repository with a GitHub address as origin (R12) but records no repository of its own. Nothing is written before the facts are answered. Creation is followed by the configuration evidence, and then status leads to the skeleton flow and ready. Repeating the operation is idempotent; an identity conflict stops without writes; a plugin repository (plugin.json) is no marketplace. As in R17 the generator neither judges nor replaces an existing synced file of the marketplace (a deviating one stays byte-identical and surfaces as a sync decision afterwards); seed files never change existing files.
 Source: skills/setup/flows/marketplace.md
 Source: skills/setup/flows/configure.md
 Source: skills/_shared/scripts/workflows.py
@@ -344,7 +344,7 @@ Test: tests/integration/project_setup/test_manifest.py
 ## R34: Documentation structure by kind
 
 Status: confirmed
-Acceptance: The user documentation of a repository has this structure in each selected documentation language; R4 applies to it.
+Acceptance: The user documentation of a repository has this structure in each selected documentation language; R4 applies to the pages written at creation, R53 to the pages `docs` creates later.
 
 | Page | Plugin | Marketplace | Required headings (en / de) |
 | --- | --- | --- | --- |

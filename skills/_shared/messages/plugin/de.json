@@ -19,7 +19,7 @@
   "modify": {
     "publish_note": "Die geänderten Dateien sind versionierte Dateien, die noch nicht eingecheckt sind; checke sie selbst ein und pushe sie (Plugin- und Marketplace-Repository getrennt). Es wurde nichts eingecheckt, gepusht, installiert oder veröffentlicht.",
     "docs_note": "Aufrufformen (/<name>:<skill> oder $<name>:<skill>, <name>@<marketplace>), Dokumentation und Tests, die die alten Werte nennen, werden hier nicht umgeschrieben; aktualisiere die Dokumentation mit /{plugin}:docs (in Codex: ${plugin}:docs).",
-    "catalog_remains": "Der Marketplace-Ordner ist nicht verfügbar: Ändere den Katalogeintrag des Plugins dort (name, displayName, description) und erzeuge die Kataloge neu.",
+    "catalog_remains": "Der Marketplace-Ordner ist nicht verfügbar: Ändere den Katalogeintrag des Plugins dort (Name, Anzeigename, Beschreibung) und erzeuge die Kataloge neu.",
     "plugins_keep_name": "Plugin-Repositories behalten den alten Marketplace-Namen in ihrer Konfiguration; rufe in jedem /{plugin}:setup (in Codex: ${plugin}:setup) auf (Zuordnung), damit die Zuordnung den neuen Namen übernimmt. Sie wurden nicht geändert."
   },
   "failures": {

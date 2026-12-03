@@ -89,6 +89,8 @@ How the requirements of `SCOPE.md` are met. A requirement states what is observa
 
 ### R20: Marketplace creation call
 
+The marketplace setup is the flow `skills/setup/flows/marketplace.md`; there is no skill `skills/marketplace-create` and no `commands/marketplace-create.md`. `flows/configure.md` asks "Plugin or marketplace?" first (R17), holds the dialogue rules shared by both kinds (section "Guided dialogue (both kinds)") and hands over to the marketplace flow. The synced files of a marketplace are listed in `manifests/marketplace.sync.json`.
+
 The call is `workflows.py create --kind marketplace --root <folder> --name ... --display-name ... --owner ...`; success is exit 0 (the answer carries `action`, `changed` and `published: false`, but no `ok` or `checks`). Then `record --kind marketplace --artifact <name>` writes the configuration evidence, then status leads to the skeleton flow (hash evidence) and ready.
 
 ### R21: Association

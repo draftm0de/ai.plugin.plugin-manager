@@ -68,7 +68,7 @@ Konfiguriert dein Repository als Plugin oder Marketplace und hält dessen gemein
 
 ### :docs
 
-Prüft die Struktur der Dokumentation und legt fehlende Seiten `skills/<skill>.md` an. Du bekommst einen Bericht, was wo fehlt und was jeder Bereich enthalten soll.
+Prüft die Struktur der Dokumentation, schreibt die erzeugten Seiten neu und legt fehlende Seiten `skills/<skill>.md` an. Du bekommst einen Bericht, was wo fehlt und was jeder Bereich enthalten soll.
 
 📖 [/plugin-manager:docs – Mehr dazu](docs/de/skills/docs.md)
 

@@ -9,7 +9,7 @@
 - `tests/behavior/`, `tests/native/`: explicitly started tests only, with a model or with real external tools.
 - `tests/fixtures/`, `tests/support/`: fictional data and shared helpers.
 - `docs/`: maintained documentation. Do not duplicate authoritative product facts.
-- `.local/marketplace.json`: ignored machine-local associations, never committed.
+- `.project/plugins/<plugin>/local.json`: ignored machine-local path of the marketplace folder, never committed.
 
 Plugin repositories have plugin.json and derived host manifests, never marketplace
 catalogs. Marketplace repositories have marketplace.json and derived host catalogs,

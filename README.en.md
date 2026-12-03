@@ -66,7 +66,7 @@ Configures your repository as a plugin or marketplace and keeps its synced files
 
 ### :docs
 
-Checks the structure of the documentation and creates missing `skills/<skill>.md` pages. You get a report of what is missing where and what each area should contain.
+Checks the structure of the documentation, writes the generated pages anew and creates missing `skills/<skill>.md` pages. You get a report of what is missing where and what each area should contain.
 
 📖 [/plugin-manager:docs – More](docs/en/skills/docs.md)
 

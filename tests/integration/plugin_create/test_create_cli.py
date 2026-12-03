@@ -40,6 +40,13 @@ class UniformOperationTests(WorkflowFixture, unittest.TestCase):
             'marketplace + --skeleton': ('create', '--kind', 'marketplace', '--root', str(self.plugin), '--skeleton'),
             'marketplace + --author': ('create', '--kind', 'marketplace', '--root', str(self.plugin), '--author', 'X'),
             'marketplace + --license': ('create', '--kind', 'marketplace', '--root', str(self.plugin), '--license', 'deferred'),
+            'marketplace + --description': ('create', '--kind', 'marketplace', '--root', str(self.plugin), '--description', 'X'),
+            'marketplace + --languages': ('create', '--kind', 'marketplace', '--root', str(self.plugin), '--languages', 'en'),
+            'marketplace + --default-language': ('create', '--kind', 'marketplace', '--root', str(self.plugin), '--default-language', 'en'),
+            'marketplace + --license-file': ('create', '--kind', 'marketplace', '--root', str(self.plugin), '--license-file', str(self.plugin / 'LICENSE')),
+            'marketplace + --copyright-year': ('create', '--kind', 'marketplace', '--root', str(self.plugin), '--copyright-year', '2026'),
+            'marketplace + --copyright-holder': ('create', '--kind', 'marketplace', '--root', str(self.plugin), '--copyright-holder', 'X'),
+            'marketplace + --repository': ('create', '--kind', 'marketplace', '--root', str(self.plugin), '--repository', 'https://github.com/example/x'),
             'plugin + --owner': ('create', '--kind', 'plugin', '--root', str(self.plugin), '--marketplace', market, '--skeleton', '--owner', 'X'),
             'plugin without --marketplace': ('create', '--kind', 'plugin', '--root', str(self.plugin), '--skeleton'),
         }
