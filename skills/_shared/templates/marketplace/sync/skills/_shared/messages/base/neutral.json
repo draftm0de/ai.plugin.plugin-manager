@@ -9,5 +9,9 @@
     "UNKNOWN": [
       "make verify"
     ]
+  },
+  "local_configuration": {
+    "plugin": ".project/plugins/plugin-manager/local.json",
+    "marketplace": ".local/marketplace.json"
   }
 }

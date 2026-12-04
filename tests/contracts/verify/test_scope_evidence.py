@@ -8,6 +8,10 @@ import unittest
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
 CHECKS = ROOT / 'skills/_shared/scripts/verify'
+sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
+import messages_base  # noqa: E402
+
+TEXTS = messages_base.Texts(ROOT / 'skills/_shared/messages')
 
 
 def helper():
@@ -61,7 +65,7 @@ class ScopeEvidenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = self.repository(directory, git=False)
             before = sorted(root.rglob('*'))
-            result = helper().scope_review(root)
+            result = helper().scope_review(root, texts=TEXTS)
             self.assertEqual(before, sorted(root.rglob('*')))
         self.assertIsNone(result['inventory'])
 

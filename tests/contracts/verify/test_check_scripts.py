@@ -58,12 +58,16 @@ class CheckScripts(unittest.TestCase):
                         self.assertNotIn('Traceback', result.stderr)
                         self.assertEqual(before, tree(repo))
 
+    def test_no_check_script_names_the_plugin_that_manages_the_repository(self):  # R61: the name comes from the texts, never from the code
+        for path in sorted((ROOT / 'skills/_shared/scripts/verify').glob('*.py')):
+            with self.subTest(script=path.name):
+                self.assertNotIn('plugin-manager', path.read_text(encoding='utf-8'))
+
 
 def tree(root):
     """Every path with its content hash and modification time: a check that writes anything changes this."""
     return {path.relative_to(root).as_posix(): (hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None, path.stat().st_mtime_ns)
             for path in sorted(root.rglob('*'))}
-
 
 if __name__ == '__main__':
     unittest.main()

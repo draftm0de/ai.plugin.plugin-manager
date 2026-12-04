@@ -256,6 +256,8 @@ Test: tests/integration/project_setup/test_gate.py
 Test: tests/unit/behavior/test_skill_cases.py
 Test: tests/contracts/test_one_failure_path.py
 Test: tests/integration/test_failure_path.py
+Test: tests/integration/distribution/test_failure_messages.py
+Test: tests/contracts/test_delivered_failure_codes.py
 
 ## R27: One set of standards for every plugin
 
@@ -456,6 +458,7 @@ Source: skills/_shared/templates/marketplace/sync/scripts/plugin_payload.py
 Source: skills/_shared/scripts/plugin_audit.py
 Test: tests/integration/project_setup/test_manifest.py
 Test: tests/integration/distribution/test_plugin.py
+Test: tests/contracts/test_makefile_targets.py
 
 ## R44: The CI workflow and the generic documents are managed
 
@@ -468,6 +471,8 @@ Source: skills/_shared/templates/marketplace/sync/scripts/plugin_payload.py
 Test: tests/integration/project_setup/test_manifest.py
 Test: tests/contracts/verify/test_standards.py
 Test: tests/contracts/payload/test_payload_complete.py
+Test: tests/integration/project_setup/test_sync_files.py
+Test: tests/integration/project_setup/test_sync.py
 
 ## R45: A file kept on purpose can be taken back
 
@@ -529,6 +534,7 @@ Source: skills/_shared/scripts/verify/structure.py
 Source: skills/_shared/templates/plugin/sync/Makefile
 Source: skills/_shared/templates/plugin/sync/githooks/pre-commit
 Test: tests/contracts/verify/test_check_scripts.py
+Test: tests/integration/project_setup/test_removal.py
 
 ## R52: Each skill loads its own rules, and instructions name only existing scripts
 
@@ -597,6 +603,7 @@ Acceptance: The testing standard delivered to every plugin separates the test la
 Source: skills/_shared/templates/plugin/sync/docs/standards/testing.md
 Source: skills/_shared/templates/plugin/sync/scripts/run_tests.py
 Test: tests/contracts/verify/test_standards.py
+Test: tests/integration/distribution/test_run_tests_layers.py
 
 ## R58: Every call names plugin and skill
 
@@ -605,6 +612,8 @@ Acceptance: The generated documentation pages name every call of a skill with pl
 Source: skills/_shared/scripts/documentation.py
 Source: skills/_shared/templates/plugin/sync/docs/standards/skills.md
 Test: tests/contracts/verify/test_standards.py
+Test: tests/contracts/shared_files/test_development_page.py
+Test: tests/contracts/shared_files/test_shared_files_page.py
 
 ## R59: One safeguarded way to call a model
 
@@ -615,6 +624,7 @@ Source: skills/_shared/templates/plugin/sync/docs/standards/testing.md
 Source: skills/_shared/manifests/plugin.sync.json
 Test: tests/unit/behavior/test_model_call.py
 Test: tests/integration/project_setup/test_manifest.py
+Test: tests/contracts/test_model_call_only.py
 
 ## R60: Skill review compares a repository against its scope
 

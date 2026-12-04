@@ -10,6 +10,9 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
 from tests.support.bound import documentation  # noqa: E402
 from verify import docs  # noqa: E402
+import messages_base  # noqa: E402
+
+TEXTS = messages_base.Texts(ROOT / 'skills/_shared/messages')
 
 ORDER = (('plugin', 'sync'), ('plugin', 'seed'), ('marketplace', 'sync'), ('marketplace', 'seed'))
 
@@ -66,9 +69,9 @@ class SharedFilesPage(unittest.TestCase):
             self.assertEqual(['docs/de/installation.md', 'docs/de/skills.md', 'docs/de/concepts.md', 'docs/de/development.md', 'docs/de/files.md'], documentation.write_generated_pages(root))
             self.assertEqual([], documentation.write_generated_pages(root))
             page = root / 'docs/de/files.md'
-            self.assertFalse([e for e in docs.validate(root) if e.startswith('docs/de/files.md: the headings')])
+            self.assertFalse([e for e in docs.validate(root, texts=TEXTS) if e.startswith('docs/de/files.md: the headings')])
             page.write_text(page.read_text().replace('### Seed', '### Eigenes', 1))
-            self.assertTrue([e for e in docs.validate(root) if e.startswith('docs/de/files.md: the headings')])
+            self.assertTrue([e for e in docs.validate(root, texts=TEXTS) if e.startswith('docs/de/files.md: the headings')])
             self.assertEqual(['docs/de/files.md'], documentation.write_generated_pages(root))
 
 

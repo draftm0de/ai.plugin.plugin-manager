@@ -15,6 +15,9 @@ from unittest.mock import patch
 R = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
 sys.path.insert(0, str(R / 'skills/_shared/scripts'))
 from verify import docs, hashes  # noqa: E402
+import messages_base  # noqa: E402
+
+TEXTS = messages_base.Texts(R / 'skills/_shared/messages')
 
 
 class DocumentationCheck(unittest.TestCase):
@@ -24,14 +27,14 @@ class DocumentationCheck(unittest.TestCase):
         self.root = Path(temp.name).resolve()
 
     def test_without_selected_languages_nothing_is_checked_and_the_result_says_so(self):
-        result = docs.check(self.root)
+        result = docs.check(self.root, texts=TEXTS)
         self.assertEqual((True, 'not_created'), (result['valid'], result['documentation']))
 
     def test_with_selected_languages_missing_pages_are_findings(self):
         (self.root / 'docs').mkdir()
         (self.root / 'docs/documentation.json').write_text(json.dumps(
             {'schema_version': 1, 'documentation': {'languages': ['en'], 'default_language': 'en'}}))
-        result = docs.check(self.root)
+        result = docs.check(self.root, texts=TEXTS)
         self.assertTrue(result['valid'])  # findings are warnings, never a failure
         self.assertIn('docs/en/development.md: missing page', result['warnings'])
         for actions, annotated in (('true', True), ('', False)):  # captured: a test must not annotate the real CI run
@@ -40,16 +43,16 @@ class DocumentationCheck(unittest.TestCase):
                 self.assertEqual(0, docs.main(['--source', str(self.root)]))
             self.assertEqual(annotated, '::warning::docs/en/development.md: missing page' in output.getvalue())
         self.assertIn('"Example" is still to be written: one fictional example',
-                      ' '.join(docs.open_sections('docs/en/skills/x.md', '## Example\n\n{{SKILL_1_3}}\n', 'en', 'plugin')))
+                      ' '.join(docs.open_sections('docs/en/skills/x.md', '## Example\n\n{{SKILL_1_3}}\n', 'en', 'plugin', TEXTS, 'en')))
 
     def test_a_failure_of_the_settings_is_worded_in_the_message_language_of_the_call(self):  # R26, R37
         shutil.copytree(R / 'skills/_shared/messages', self.root / 'skills/_shared/messages')  # the texts of the checked repository
         (self.root / 'docs').mkdir()
         (self.root / 'docs/documentation.json').write_text(json.dumps({'schema_version': 1, 'documentation': {'languages': ['fr'], 'default_language': 'fr'}}))
-        english, german = (docs.check(self.root, language)['warnings'] for language in ('en', 'de'))
+        english, german = (docs.check(self.root, language, texts=TEXTS)['warnings'] for language in ('en', 'de'))
         self.assertIn('could not be completed, because the documentation languages are not valid', ' '.join(english))
         self.assertIn('konnte nicht abgeschlossen werden, weil', ' '.join(german))
-        self.assertEqual(english, docs.check(self.root)['warnings'])  # English without a language
+        self.assertEqual(english, docs.check(self.root, texts=TEXTS)['warnings'])  # English without a language
         for language, marker in (('de', 'konnte nicht abgeschlossen werden'), ('en', 'could not be completed'), (None, 'could not be completed')):
             output = io.StringIO()
             with contextlib.redirect_stdout(output):

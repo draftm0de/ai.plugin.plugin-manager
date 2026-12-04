@@ -39,6 +39,9 @@ class Bound:
                 parameter = inspect.signature(value).parameters.get(key)
                 if parameter is not None and parameter.kind is parameter.KEYWORD_ONLY:
                     return functools.partial(value, **{key: self.ctx})
+            parameter = inspect.signature(value).parameters.get('texts')  # a check that takes only the message texts of the context
+            if parameter is not None and parameter.kind is parameter.KEYWORD_ONLY and parameter.default is parameter.empty:
+                return functools.partial(value, texts=self.ctx.texts)
         return value
 
 

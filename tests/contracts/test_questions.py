@@ -26,9 +26,11 @@ def read(relative):
     return (ROOT / relative).read_text(encoding='utf-8')
 
 
-def fixed_part(question):
-    """The longest wording between placeholders, without the suggestion and the hint about free answers."""
-    return max((part.strip() for part in re.split(r'\{[a-z_]+\}|(?<=\?) ', question)), key=len)
+def fragments(question):
+    """Every wording between the placeholders of the question itself, without the lead-in of a suggestion (ending in a colon) and the
+    hint about free answers that follows the question."""
+    asked = re.split(r'(?<=\?) ', question)[0]
+    return [part.strip() for part in re.split(r'\{[a-z_]+\}', asked) if part.strip() and not part.strip().endswith(':')]
 
 
 class QuestionCatalogue(unittest.TestCase):
@@ -47,7 +49,20 @@ class QuestionCatalogue(unittest.TestCase):
                 text = read('docs/%s/skills/%s.md' % (language, page))
                 for key in keys:
                     with self.subTest(language=language, page=page, question=key):
-                        self.assertIn(fixed_part(catalogue[key]['question']), text)
+                        for part in fragments(catalogue[key]['question']):
+                            self.assertIn(part, text)
+
+    def test_every_question_of_the_catalogue_is_named_by_a_skill_flow_or_reference_and_every_question_named_there_exists(self):
+        texts = [path for pattern in ('skills/*/SKILL.md', 'skills/*/flows/*.md', 'skills/_shared/flows/*.md', 'skills/_shared/references/*.md')
+                 for path in sorted(ROOT.glob(pattern))]
+        combined = '\n'.join(path.read_text(encoding='utf-8') for path in texts)
+        catalogue = set(questions.questions('en', TEXTS))
+        for key in sorted(catalogue - {'write'}):  # `write` is the question of the whole write request, which the flows quote from the status answer
+            with self.subTest(question=key):
+                self.assertIn('`' + key + '`', combined)
+        named = set(re.findall(r'(?:\b[Aa]sk|\bthe question) `([a-z_]+)`', combined))
+        self.assertIn('review_cost', named)
+        self.assertEqual(set(), named - catalogue)
 
     def test_the_language_flow_carries_the_catalogue_wording(self):
         self.assertIn(questions.questions('en', TEXTS)['language']['question'], read('skills/setup/flows/language.md'))

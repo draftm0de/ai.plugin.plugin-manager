@@ -21,13 +21,13 @@ class DeliveryTests(WorkflowFixture, unittest.TestCase):
         return (repository / '.gitignore').read_text().splitlines()
 
     def test_created_plugin_ships_copies_and_exact_ignore_rule_without_preference(self):
-        template = (flow.ctx.templates/'plugin/seed/gitignore.txt').read_text().splitlines()
         self.create()
         for relative in (HELPER, REFERENCE):
             self.assertEqual((GENERATOR / relative).read_bytes(), (self.plugin / 'skills/_shared' / relative).read_bytes())
         lines = self.lines(self.plugin)
         self.assertEqual((1, 1), (lines.count(RULE), lines.count('/.project/review/')))  # the stored reports are never committed
-        for rule in (r for r in template if r and not r.startswith('#')):
+        for rule in ('.DS_Store', '.idea/', '.tmp/', 'dist/', '__pycache__/', '*.py[cod]', '.venv/', 'node_modules/', '.local/',
+                     '/.project/operator.json', '/.project/review/', '/.project/plugins/*/local.json'):
             self.assertIn(rule, lines)
         self.assertNotIn('.project/', lines)
         self.assertIn('/.project/plugins/*/local.json', lines)  # the machine path of the one marketplace is never committed

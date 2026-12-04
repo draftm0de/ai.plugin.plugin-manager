@@ -6,6 +6,9 @@ import unittest
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
 from verify import docs  # noqa: E402
+import messages_base  # noqa: E402
+
+TEXTS = messages_base.Texts(ROOT / 'skills/_shared/messages')
 
 
 def page(text='Counts fictional things.', link='docs/en/skills/count.md', title=':count'):
@@ -14,7 +17,7 @@ def page(text='Counts fictional things.', link='docs/en/skills/count.md', title=
 
 class Features(unittest.TestCase):
     def errors(self, text, skills=('count',)):
-        return ' '.join(docs.feature_errors('README.md', text, list(skills), 'en'))
+        return ' '.join(docs.feature_errors('README.md', text, list(skills), 'en', TEXTS, 'en'))
 
     def test_a_short_linked_entry_per_skill_passes(self):
         self.assertEqual('', self.errors(page()))

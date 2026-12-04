@@ -226,7 +226,7 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
         self.assertEqual('https://github.com/example/new-plugin', manifest['repository'])
         self.assertEqual(source_bytes, (self.source/'SKILL.md').read_bytes())
         self.assertIn('plugin-skeleton: unimplemented', (self.plugin/'skills/new-plugin/SKILL.md').read_text())
-        for relative in ('README.md', 'README.en.md', 'docs/documentation.json',
+        for relative in ('README.md', 'README.en.md', 'docs/documentation.json', 'docs/style.md',  # R38: the style page is seeded
                          '.claude-plugin/plugin.json',
                          'scripts/run_tests.py', 'tests/contracts/test_structure.py'):
             self.assertTrue((self.plugin/relative).is_file(), relative)
@@ -334,7 +334,7 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
                 root = self.repo('skeleton-' + str(index))
                 result = flow.create_plugin(root, self.market, skeleton=True, name=root.name,
                     display_name='Fictional Skeleton', author='Fixture', languages=languages, default_language=default, license='deferred')
-                self.assertEqual([], validate(root))
+                self.assertEqual([], validate(root, texts=flow.ctx.texts))
                 self.assertEqual('passed', result['checks']['status'])
                 self.assertEqual('pending', result['checks']['functional_acceptance'])
                 self.assertEqual('not_run', result['checks']['tests'])

@@ -118,6 +118,9 @@ class QuestionTextTests(unittest.TestCase):
         for name in ('skeleton', 'configure', 'marketplace', 'associate'):
             text = (root / 'skills/setup/flows' / (name + '.md')).read_text(encoding='utf-8')
             self.assertIn('every file line included and unchanged, is the question', text, name)
+            self.assertIn('The choices are "Yes" and "No" in the operator language.', text, name)
+            self.assertIn('write nothing, write `write_declined` unchanged and end', text, name)
+            self.assertIn('Write nothing before it' if name == 'skeleton' else 'with no text before the question', text, name)
 
 
 if __name__ == '__main__':

@@ -22,13 +22,19 @@ def failure(code, **facts):
     return _CODED[0](code, **facts)
 
 
-def finding_of(root, error, language='en'):
+def finding_of(texts, error, language='en'):
     """A finding of the check for an error: a coded failure as its finished message in the message language (English unless the call
-    names another), from the texts of the checked repository; anything else as it is."""
+    names another); anything else as it is."""
     import messages_base
     if not isinstance(error, messages_base.Failure):
         return str(error)
-    return messages_base.render_failure(messages_base.Texts(Path(root) / 'skills/_shared/messages'), error.code, language, None, 'docs', **error.facts)
+    return messages_base.render_failure(texts, error.code, language, None, 'docs', **error.facts)
+
+
+def say(texts, language, code, /, **facts):
+    """The wording of a finding of this check (section `findings` of the message texts) in the language of the call."""
+    import messages_base
+    return messages_base.finding_text(texts, code, language, **facts)
 
 
 def strict_json(text, path):
@@ -101,7 +107,7 @@ EXACT_HEADINGS = {
     },
 }
 FEATURE_LIMIT = 200  # characters of the short explanation of one skill in the start page of a plugin
-FORMER_PAGES = ('README.md', 'usage.md', 'screens.md', 'faq.md', 'storage.md')
+FORMER_PAGES = ('README.md', 'usage.md', 'screens.md', 'faq.md', 'storage.md', 'plugins.md')
 
 
 def outline(kind='plugin'):
@@ -232,7 +238,7 @@ def skill_name(path):
     return found.group(1).strip().strip('"\'') if found else path.parent.name
 
 
-def feature_errors(name, prose, skills, language):
+def feature_errors(name, prose, skills, language, texts, message_language):
     """The start page of a plugin: one `### :<skill>` entry per skill under Features, short and linked to its description."""
     section = re.split(r'^## (?:[^\w\n]+ )?Features$', prose, flags=re.MULTILINE)
     if len(section) != 2:
@@ -240,34 +246,29 @@ def feature_errors(name, prose, skills, language):
     body = re.split(r'^## ', section[1], flags=re.MULTILINE)[0]
     parts = re.split(r'^### (.+)$', body, flags=re.MULTILINE)
     entries = dict(zip((title.strip() for title in parts[1::2]), parts[2::2]))
-    errors = [f'{name}: Features lacks the entry ### :{skill}' for skill in skills if ':' + skill not in entries]
-    errors += [f'{name}: Features names {title}, which is no skill of the plugin' for title in entries if title[1:] not in skills or title[:1] != ':']
+    errors = [say(texts, message_language, 'docs_feature_missing', name=name, skill=skill) for skill in skills if ':' + skill not in entries]
+    errors += [say(texts, message_language, 'docs_feature_unknown', name=name, title=title) for title in entries if title[1:] not in skills or title[:1] != ':']
     for skill in skills:
         text = entries.get(':' + skill)
         if text is None:
             continue
         if f'](docs/{language}/skills/{skill}.md)' not in text:
-            errors.append(f'{name}: the feature :{skill} needs a link to docs/{language}/skills/{skill}.md')
+            errors.append(say(texts, message_language, 'docs_feature_link', name=name, skill=skill, language=language))
         lines = [line for line in text.split('\n') if line.strip() and not re.fullmatch(r'\W*\[[^\]]*\]\([^)]*\)\s*', line)]
         length = len(' '.join(line.strip() for line in lines))
         if not length:
-            errors.append(f'{name}: the feature :{skill} has no explanation')
+            errors.append(say(texts, message_language, 'docs_feature_empty', name=name, skill=skill))
         elif length > FEATURE_LIMIT:
-            errors.append(f'{name}: the explanation of :{skill} has {length} characters, at most {FEATURE_LIMIT}')
+            errors.append(say(texts, message_language, 'docs_feature_long', name=name, skill=skill, length=length, limit=FEATURE_LIMIT))
     return errors
 
 
-# what belongs into the sections a person writes; named when a section is still empty
-HINTS = {'intro': 'what the plugin is and what you can do with it, in a few sentences',
-         'quick': 'how to install and start, in a few steps',
-         'market_intro': 'what the marketplace offers and who publishes it, in a few sentences',
-         'plugin': 'what the plugin does in a sentence or two, with a link to its README',
-         'feature': 'what the skill does for the person, at most %d characters' % FEATURE_LIMIT,
-         0: 'what the skill does, in plain words (shown in skills.md)', 1: 'the steps in their order',
-         2: 'one fictional example of a call or request', 3: 'which files and data the skill reads and what it changes'}
+# what belongs into the sections a person writes: the keys of the hints among the texts of the findings
+HINTS = {'intro': 'docs_hint_intro', 'quick': 'docs_hint_quick', 'market_intro': 'docs_hint_market_intro', 'plugin': 'docs_hint_plugin',
+         'feature': 'docs_hint_feature', 0: 'docs_hint_skill_0', 1: 'docs_hint_skill_1', 2: 'docs_hint_skill_2', 3: 'docs_hint_skill_3'}
 
 
-def open_sections(name, prose, language, kind):
+def open_sections(name, prose, language, kind, texts, message_language):
     """The sections of a hand-written page that still hold a placeholder, each with what belongs there."""
     result = []
     parts = re.split(r'(?m)^(##+ .+)$', prose)
@@ -282,11 +283,14 @@ def open_sections(name, prose, language, kind):
             hint = HINTS['market_intro'] if not heading else HINTS['plugin'] if parts[index - 1].startswith('###') else None
         else:
             hint = HINTS['feature'] if bare.startswith(':') else HINTS['intro'] if not heading else HINTS['quick']
-        result.append(f'{name}: "{heading or "introduction"}" is still to be written' + (f': {hint}' if hint else ''))
+        shown = heading or say(texts, message_language, 'docs_section_introduction')
+        result.append(say(texts, message_language, 'docs_section_open_hint', name=name, heading=shown,
+                          hint=say(texts, message_language, hint, limit=FEATURE_LIMIT)) if hint else
+                      say(texts, message_language, 'docs_section_open', name=name, heading=shown))
     return result
 
 
-def plugin_entry_errors(name, prose, plugins, root, language):
+def plugin_entry_errors(name, prose, plugins, root, texts, language):
     """The start page of a marketplace: one `### <plugin>` entry per listed plugin under Plugins, linking its README."""
     section = re.split(r'^## (?:[^\w\n]+ )?Plugins$', prose, flags=re.MULTILINE)
     if len(section) != 2:
@@ -300,22 +304,22 @@ def plugin_entry_errors(name, prose, plugins, root, language):
             titles[title] = readme_link(plugin, Path(root) / 'marketplace.json')
         except ValueError as exc:  # a coded failure: the entry has no repository
             titles[title] = None
-            errors.append(finding_of(root, exc, language))
-    errors += [f'{name}: Plugins lacks the entry ### {title}' for title in titles if title not in entries]
-    errors += [f'{name}: Plugins names {title}, which marketplace.json does not list' for title in entries if title not in titles]
+            errors.append(finding_of(texts, exc, language))
+    errors += [say(texts, language, 'docs_entry_missing', name=name, title=title) for title in titles if title not in entries]
+    errors += [say(texts, language, 'docs_entry_unlisted', name=name, title=title) for title in entries if title not in titles]
     for title, address in titles.items():
         if title in entries and address and f']({address}' not in entries[title]:
-            errors.append(f'{name}: the entry {title} needs a link to the README of the plugin ({address})')
+            errors.append(say(texts, language, 'docs_entry_link', name=name, title=title, address=address))
     return errors
 
 
-def validate(output, language='en'):
+def validate(output, language='en', *, texts):
     root = Path(output).expanduser().resolve()
     errors = []
     try:
         policy = language_policy(root)
     except (OSError, ValueError) as exc:
-        return [finding_of(root, exc, language)]
+        return [finding_of(texts, exc, language)]
     kind = kind_of(root)
     pages = page_layout(policy, kind)
     skills = [skill_name(p) for p in sorted((root / 'skills').glob('*/SKILL.md'))] if kind == 'plugin' else []
@@ -324,47 +328,47 @@ def validate(output, language='en'):
             pages[f'docs/{doc_language}/skills/{skill}.md'] = (None, list(SECTION_LABELS[doc_language]), doc_language)
         for extra in sorted((root / 'docs' / doc_language / 'skills').glob('*.md')):
             if skills and extra.stem not in skills:
-                errors.append(f'docs/{doc_language}/skills/{extra.name}: no skill of the plugin has this name')
+                errors.append(say(texts, language, 'docs_skill_page_unknown', name=f'docs/{doc_language}/skills/{extra.name}'))
     listed = bool(skills)  # documentation written outside the repository has no skills/ to compare with
     for doc_language in policy['languages']:
-        for former in FORMER_PAGES + (('plugins.md', 'files.md') if kind == 'marketplace' else ()):
+        for former in FORMER_PAGES + (('files.md',) if kind == 'marketplace' else ()):
             if (root / 'docs' / doc_language / former).is_file():
-                errors.append(f'docs/{doc_language}/{former}: page of the former structure; remove it (nothing is converted)')
+                errors.append(say(texts, language, 'docs_former_page', language=doc_language, page=former))
     for name, (_, required, page_language) in pages.items():
         path = safe_target(root, name)
         if not path.is_file():
-            errors.append(f'{name}: missing page')
+            errors.append(say(texts, language, 'docs_page_missing', name=name))
             continue
         text = path.read_text(encoding='utf-8')
         if re.search(r'\{\{[^}]+\}\}', text):
             by_hand = name.startswith('README') or '/skills/' in name
-            errors += (open_sections(name, text, page_language, kind) if by_hand else []) or [f'{name}: unresolved template placeholders']
+            errors += (open_sections(name, text, page_language, kind, texts, language) if by_hand else []) or [say(texts, language, 'docs_placeholders', name=name)]
         if text.count('```') % 2:
-            errors.append(f'{name}: unclosed fenced block')
+            errors.append(say(texts, language, 'docs_fence_unclosed', name=name))
         prose = re.sub(r'```.*?```', '', text, flags=re.DOTALL)
         headings = re.findall(r'^## (.+)$', prose, re.MULTILINE)
         if name.startswith('README'):  # the start page may carry an icon before a heading
             headings = [re.sub(r'^[^\w]+', '', heading) for heading in headings]
         if name in EXACT_HEADINGS[kind]:
             if re.findall(r'^#{1,3} .+$', prose, re.MULTILINE) != EXACT_HEADINGS[kind][name]:
-                errors.append(f'{name}: the headings must be exactly those of the generated page; run /plugin-manager:docs (in Codex: $plugin-manager:docs)')
+                errors.append(say(texts, language, 'docs_headings_generated', name=name))
         elif name.endswith('/skills.md') and listed:  # generated: title, section and one entry per skill, one to one
             expected = ['# 🛠 Skills', '## 📖 Skills'] + ['### ' + skill for skill in skills]
             if re.findall(r'^#{1,3} .+$', prose, re.MULTILINE) != expected:
-                errors.append(f'{name}: the headings must be exactly those of the generated page; run /plugin-manager:docs (in Codex: $plugin-manager:docs)')
+                errors.append(say(texts, language, 'docs_headings_generated', name=name))
             for skill in skills:
                 if f'](skills/{skill}.md)' not in prose:
-                    errors.append(f'{name}: {skill} is not linked to its page skills/{skill}.md')
+                    errors.append(say(texts, language, 'docs_skill_not_linked', name=name, skill=skill))
         elif headings != required:
-            errors.append(f'{name}: level-two headings must match outline order')
+            errors.append(say(texts, language, 'docs_headings_outline', name=name))
         if name.startswith('README') and kind == 'plugin' and listed:
-            errors += feature_errors(name, prose, skills, page_language)
+            errors += feature_errors(name, prose, skills, page_language, texts, language)
         if name.startswith('README') and kind == 'marketplace':
-            errors += plugin_entry_errors(name, prose, strict_json((root / 'marketplace.json').read_text(encoding='utf-8'), str(root / 'marketplace.json')).get('plugins', []), root, language)
+            errors += plugin_entry_errors(name, prose, strict_json((root / 'marketplace.json').read_text(encoding='utf-8'), str(root / 'marketplace.json')).get('plugins', []), root, texts, language)
         if len(re.findall(r'^# ', prose, re.MULTILINE)) != 1:
-            errors.append(f'{name}: expected exactly one page title')
+            errors.append(say(texts, language, 'docs_title_count', name=name))
         if re.search(r'(?:/Users/|/home/[^/\s]+/|[A-Za-z]:\\Users\\)', text):
-            errors.append(f'{name}: machine-specific path')
+            errors.append(say(texts, language, 'docs_machine_path', name=name))
         if len(policy['languages']) > 1:
             other = 'en' if page_language == 'de' else 'de'
             if name.startswith('README'):
@@ -373,7 +377,7 @@ def validate(output, language='en'):
                 tail = name.split('/', 2)[2]  # below docs/<language>/
                 counterpart = '../' * (tail.count('/') + 1) + other + '/' + tail
             if f']({counterpart})' not in prose:
-                errors.append(f'{name}: missing language counterpart link')
+                errors.append(say(texts, language, 'docs_counterpart_missing', name=name))
         links = re.findall(r'\]\(([^\s)]+)(?:\s+"[^"]*")?\)', prose)
         links += re.findall(r'<img\b[^>]*\bsrc="([^"]+)"', prose)
         for link in links:
@@ -382,25 +386,25 @@ def validate(output, language='en'):
                 continue
             destination = (path.parent / unquote(parsed.path)).resolve() if parsed.path else path
             if not destination.is_relative_to(root):
-                errors.append(f'{name}: link escapes repository: {link}')
+                errors.append(say(texts, language, 'docs_link_escapes', name=name, link=link))
                 continue
             if not destination.exists():
-                errors.append(f'{name}: missing link target: {link}')
+                errors.append(say(texts, language, 'docs_link_missing', name=name, link=link))
             elif parsed.fragment and destination.suffix == '.md' and unquote(parsed.fragment) not in anchors(destination):
-                errors.append(f'{name}: missing heading anchor: {link}')
+                errors.append(say(texts, language, 'docs_anchor_missing', name=name, link=link))
             if '.tmp' in destination.relative_to(root).parts:
-                errors.append(f'{name}: public link to ignored test artifacts')
+                errors.append(say(texts, language, 'docs_ignored_artifacts', name=name))
     icon = safe_target(root, 'assets/icon.png')  # the plugin's one icon (single source); the documentation only references it
     if not icon.is_file():
-        errors.append('assets/icon.png is missing (the single icon of the plugin)')
+        errors.append(say(texts, language, 'docs_icon_missing'))
     for name in (name for name in pages if name.startswith('README')):
         path = safe_target(root, name)
         if path.is_file() and 'assets/icon.png' not in path.read_text(encoding='utf-8'):
-            errors.append(f'{name}: the icon assets/icon.png must be referenced')
+            errors.append(say(texts, language, 'docs_icon_unreferenced', name=name))
     return errors
 
 
-def check(source, language='en'):
+def check(source, language='en', *, texts):
     """R37: findings are warnings, never a failure: whether the documentation is written is the developer's decision.
     Without docs/documentation.json no language is selected yet: nothing is checked, and the result says so."""
     root = Path(source).expanduser().resolve()
@@ -408,12 +412,12 @@ def check(source, language='en'):
     if not manifest.exists() and not manifest.is_symlink():
         return {'valid': True, 'check': 'docs', 'documentation': 'not_created', 'warnings': []}
     try:
-        warnings = validate(root, language)
+        warnings = validate(root, language, texts=texts)
     except (OSError, ValueError) as exc:
-        warnings = [finding_of(root, exc, language)]
+        warnings = [finding_of(texts, exc, language)]
     result = {'valid': True, 'check': 'docs', 'documentation': 'checked', 'warnings': warnings}
     if warnings:
-        result['next'] = 'Run /plugin-manager:docs (in Codex: $plugin-manager:docs) to create the missing pages; write the texts yourself.'
+        result['next'] = say(texts, language, 'docs_next')
     return result
 
 
@@ -422,7 +426,7 @@ def add_arguments(parser):
 
 
 def operate(args, language, out):
-    result = check(args.source, language)
+    result = check(args.source, language, texts=args.texts)
     out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     if os.environ.get('GITHUB_ACTIONS') == 'true':  # shown on the run in GitHub without failing it
         for warning in result['warnings']:

@@ -369,3 +369,39 @@ class GeneratorCooperationTests(WorkflowFixture, unittest.TestCase):
         self.assertEqual(('plugin', 'ready'), (status['state'], status['next']))
         self.assertEqual(written, (self.plugin / active).read_bytes())
         self.assertEqual(fx.template(active), (self.plugin / active).read_bytes())
+
+
+class FormerCheckScriptTests(unittest.TestCase):
+    """R51: setup deletes the unchanged copies of the former single check scripts, named by the real hash file of the parent."""
+    FORMER = {'scripts/verify.py': b'# fictional copy of the former check script\n', 'scripts/docs_rules.py': b'# fictional copy of the former rules\n'}
+
+    def setUp(self):
+        self.box = fx.Sandbox().make(); self.addCleanup(self.box.close)
+        self.p = self.box.project
+        self.assertEqual(0, self.box.call('language', '--language', 'de')[0])
+        self.assertEqual(0, self.box.call('setup')[0])
+
+    def own(self, relative, content, local=None):
+        """A copy of a former script as the last sync left it (lock evidence of both hashes), optionally edited since."""
+        (self.p / relative).write_bytes(content if local is None else local)
+        lock = json.loads((self.p / LOCK).read_text())
+        lock['files'][relative] = pair(content)
+        (self.p / LOCK).write_text(json.dumps(lock))
+
+    def test_unchanged_copies_are_deleted_with_their_lock_entries(self):
+        for relative, content in self.FORMER.items():
+            self.own(relative, content)
+        code, data, result = self.box.call('setup')
+        self.assertEqual((0, True, sorted(self.FORMER)), (code, data['ok'], sorted(data['removed']['files'])), result.stderr)
+        for relative in self.FORMER:
+            self.assertFalse((self.p / relative).exists(), relative)
+            self.assertNotIn(relative, json.loads((self.p / LOCK).read_text())['files'])
+
+    def test_a_changed_copy_stays_and_waits_for_the_decision_of_the_person(self):
+        self.own('scripts/verify.py', self.FORMER['scripts/verify.py'], local=b'# my own edit\n')
+        before = (self.p / 'scripts/verify.py').read_bytes()
+        status = self.box.call('status')[1]
+        self.assertEqual(['scripts/verify.py'], [item['path'] for item in status['removals']['decisions']])
+        self.assertEqual([], status['removals']['auto'])
+        self.box.call('setup')
+        self.assertEqual(before, (self.p / 'scripts/verify.py').read_bytes())

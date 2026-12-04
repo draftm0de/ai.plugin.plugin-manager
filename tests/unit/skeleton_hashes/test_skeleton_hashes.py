@@ -1,6 +1,8 @@
 """R16: scripts/build_hashes.py builds and scripts/verify/hashes.py checks the generated hash files (fictional kinds only)."""
 import json
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -90,7 +92,7 @@ class CheckTests(ToolBase):
 
     def test_changed_bytes_fail_naming_the_path(self):
         self.write('skills/_shared/templates/demo/sync/b.txt', 'changed\n')
-        self.assert_fails('the checksum of the file b.txt differs')
+        self.assert_fails('the content of the file b.txt differs')
 
     def test_executable_flip_fails(self):
         (self.root / 'skills/_shared/templates/demo/sync/a/run.sh').chmod(0o644)
@@ -118,6 +120,27 @@ class CheckTests(ToolBase):
         self.assertEqual(0, self.run_tool('check').returncode)  # seeds are not hashed
         (self.root / 'skills/_shared/templates/demo/sync/link.txt').symlink_to(self.root)
         self.assert_fails('contain the link link.txt')
+
+    def test_a_link_as_the_sync_folder_or_as_the_hash_file_fails_before_anything_is_read(self):  # R47
+        sync = self.root / 'skills/_shared/templates/demo/sync'
+        moved = self.root / 'elsewhere'
+        shutil.move(str(sync), str(moved))
+        sync.symlink_to(moved, target_is_directory=True)
+        self.assert_fails('contain the link templates/demo/sync')
+        sync.unlink()
+        shutil.move(str(moved), str(sync))
+        self.assertEqual(0, self.run_tool('check').returncode)
+        copy = self.root / 'copy.sync.json'
+        shutil.move(str(self.sync_path()), str(copy))
+        self.sync_path().symlink_to(copy)
+        self.assert_fails('contain the link manifests/demo.sync.json')
+
+    def test_a_special_file_below_the_sync_folder_fails_and_is_never_read(self):  # R47
+        os.mkfifo(self.root / 'skills/_shared/templates/demo/sync/pipe')
+        for action in ('check', 'build'):
+            result = subprocess.run([sys.executable, '-B', str(TOOLS[action]), '--source', str(self.root)], capture_output=True, text=True, timeout=30)
+            self.assertEqual(1, result.returncode, action)
+            self.assertIn('the special file pipe', result.stdout + result.stderr, action)
 
 
 if __name__ == '__main__':

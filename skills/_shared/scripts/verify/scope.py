@@ -51,7 +51,7 @@ def inventory(root):
     return found
 
 
-def scope_review(root):
+def scope_review(root, *, texts, language='en'):
     """Collect bounded, explicit evidence. Never claim semantic compliance or run code."""
     import hashlib
     root = Path(root).expanduser().resolve()
@@ -59,9 +59,17 @@ def scope_review(root):
     requirements = []
     evidence = []
 
-    def finding(code, file, line, observed, reason, recommendation, requirement=None):
+    import messages_base
+
+    def say(code, **facts):
+        return messages_base.finding_text(texts, 'scope_' + code, language, **facts)
+
+    def finding(code, file, line, requirement=None, observed=None, kind=None, **facts):
+        """A finding with its wording from the texts; `observed` is data (a name or the text of an error) instead of wording."""
+        kind = kind or code
         findings.append(dict(code=code, requirement=requirement, file=file, line=line,
-                             observed=observed, reason=reason, recommendation=recommendation))
+                             observed=observed if observed is not None else say(kind + '_observed', **facts),
+                             reason=say(kind + '_reason', **facts), recommendation=say(kind + '_recommendation', **facts)))
 
     def read_text(relative):
         path = safe(root, relative)
@@ -91,16 +99,14 @@ def scope_review(root):
     try:
         scope_text = read_text('SCOPE.md')
     except (OSError, ValueError, UnicodeError) as exc:
-        finding('scope_unavailable', 'SCOPE.md', 1, str(exc), 'No readable agreed target is available.',
-                'Provide SCOPE.md with confirmed requirements; do not infer requirements from code.')
+        finding('scope_unavailable', 'SCOPE.md', 1, observed=str(exc))
         scope_text = ''
     headings = list(re.finditer(r'^## (R[1-9][0-9]*):[ \t]*(.+)$', scope_text, re.M))
     seen = set()
     if headings:
         preamble = scope_text[:headings[0].start()]
         if re.findall(r'^Status:[ \t]*(\S[^\n]*)$', preamble, re.M) != ['confirmed']:
-            finding('scope_unconfirmed', 'SCOPE.md', 1, 'Scope status is not uniquely confirmed.',
-                    'The overall target still requires agreement.', 'Confirm the scope with the user; never promote it automatically.')
+            finding('scope_unconfirmed', 'SCOPE.md', 1)
     for match in headings:
         next_heading = re.search(r'^## ', scope_text[match.end():], re.M)
         end = match.end() + next_heading.start() if next_heading else len(scope_text)
@@ -113,24 +119,19 @@ def scope_review(root):
         def fields(name):
             return re.findall(r'^' + name + r':[ \t]*(\S[^\n]*)$', body, re.M)
         if identifier in seen:
-            finding('duplicate_requirement', 'SCOPE.md', line, identifier, 'Requirement IDs must be unique.',
-                    'Resolve the duplicate without discarding agreed requirements.', identifier)
+            finding('duplicate_requirement', 'SCOPE.md', line, identifier, observed=identifier)
         seen.add(identifier)
         statuses = fields('Status')
         if statuses != ['confirmed']:
-            finding('requirement_unconfirmed', 'SCOPE.md', line, 'Status is not uniquely confirmed.',
-                    'Draft requirements cannot establish compliance.', 'Ask the user to confirm or clarify this requirement.', identifier)
+            finding('requirement_unconfirmed', 'SCOPE.md', line, identifier)
         acceptance = fields('Acceptance')
         if len(acceptance) != 1:
-            finding('acceptance_missing', 'SCOPE.md', line, 'One acceptance criterion is required.',
-                    'A title alone is not a testable target.', 'Record a confirmed observable acceptance criterion.', identifier)
+            finding('acceptance_missing', 'SCOPE.md', line, identifier)
         item['acceptance'] = acceptance[0] if len(acceptance) == 1 else None
         for field, key in (('Source', 'sources'), ('Test', 'tests')):
             refs = fields(field)
             if not refs:
-                finding('missing_' + key, 'SCOPE.md', line, 'No ' + field + ' evidence pointer.',
-                        'No evidence has been supplied; this does not prove the feature is absent.',
-                        'Locate relevant public ' + field.lower() + ' files or report the gap.', identifier)
+                finding('missing_' + key, 'SCOPE.md', line, identifier, kind='missing_evidence', field=field, field_lower=field.lower())
             for ref in refs:
                 try:
                     content = pointer(ref, field)
@@ -145,42 +146,32 @@ def scope_review(root):
                                 if module.startswith('scripts.'):
                                     development_file = module.replace('.', '/') + '.py'
                                     if safe(root, development_file).is_file():
-                                        finding('runtime_imports_development_tool', ref, import_line, 'Import ' + module + ' resolves to root development tooling.',
-                                                'Root scripts are not bundled plugin runtime.', 'Move the required runtime module into the distributed skill and update imports/tests.', identifier)
+                                        finding('runtime_imports_development_tool', ref, import_line, identifier, module=module)
                         except SyntaxError as exc:
-                            finding('source_syntax_error', ref, exc.lineno or 1, 'Python syntax cannot be parsed.',
-                                    'The supplied source is not syntactically valid Python.', 'Correct the syntax and rerun the review.', identifier)
+                            finding('source_syntax_error', ref, exc.lineno or 1, identifier)
                     marker = skeleton_marker(content, python=ref.endswith('.py'))
                     if field == 'Source' and marker is not None and 'templates' not in Path(ref).parts:  # a template's marker is the text of the repositories generated from it
-                        finding('skeleton_unimplemented', ref, marker, 'Explicit unimplemented skeleton marker.',
-                                'This source disclaims functional behavior.', 'Implement the confirmed requirement and add acceptance tests before removing the marker.', identifier)
+                        finding('skeleton_unimplemented', ref, marker, identifier)
                 except (OSError, ValueError, UnicodeError) as exc:
-                    finding('evidence_unavailable', 'SCOPE.md', line, field + ': ' + ref + ': ' + str(exc),
-                            'The evidence cannot safely be inspected.', 'Use an existing public repository-relative source/test file; never follow private paths or symlinks.', identifier)
+                    finding('evidence_unavailable', 'SCOPE.md', line, identifier, observed=field + ': ' + ref + ': ' + str(exc))
     if not headings:
-        finding('requirements_missing', 'SCOPE.md', 1, 'No R-numbered requirements.',
-                'There is no explicit target for a source comparison.', 'Confirm requirements and acceptance criteria before implementing domain behavior.')
+        finding('requirements_missing', 'SCOPE.md', 1)
     try:
         legacy_tests = safe(root, 'tests/regression').exists()
     except ValueError:
         legacy_tests = False
-        finding('unsafe_test_layout', 'tests/regression', 1, 'Symlink test directory was not followed.',
-                'Review must stay inside public repository files.', 'Review and resolve the symlink explicitly.')
+        finding('unsafe_test_layout', 'tests/regression', 1)
     if legacy_tests:
-        finding('legacy_test_layout', 'tests/regression', 1, 'Separate regression directory.',
-                'Regressions belong to their test type.', 'Classify these tests under unit, integration, contracts, behavior or native; preserve every test.')
+        finding('legacy_test_layout', 'tests/regression', 1)
     for relative in ('AGENTS.md', 'docs/architecture.md'):
         try:
             read_text(relative)
         except (OSError, ValueError, UnicodeError) as exc:
-            finding('development_rules_unavailable', relative, 1, str(exc), 'Development rules are not available.',
-                    'Add reviewed repository development rules; preserve existing instructions.')
+            finding('development_rules_unavailable', relative, 1, observed=str(exc))
     return {'status': 'needs_attention' if findings else 'ready_for_source_review',
             'semantic_status': 'unverified', 'target_code_executed': False, 'test_execution': 'not_run',
             'requirements': requirements, 'findings': findings, 'evidence': evidence, 'inventory': inventory(root),
-            'limitations': ['Evidence pointers and hashes do not prove requirement fulfillment or passing tests.',
-                           'The review skill must separately compare confirmed criteria with source and test logic and cite actual lines.',
-                           'Only explicit public evidence files are inspected and hashed; the inventory only names further public files; private data, host acceptance and remote contents are excluded.']}
+            'limitations': [say('limitation_' + number) for number in ('1', '2', '3')]}
 
 
 def add_arguments(parser):
@@ -188,7 +179,7 @@ def add_arguments(parser):
 
 
 def operate(args, language, out):
-    result = scope_review(args.source)
+    result = scope_review(args.source, texts=args.texts, language=language)
     out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     return result['status'] != 'ready_for_source_review'
 

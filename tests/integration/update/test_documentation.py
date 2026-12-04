@@ -48,6 +48,19 @@ class DocumentationTests(unittest.TestCase):
                     doc.scaffold(source,repo,languages=['en'])
                 self.assertEqual(before,{str(p):p.read_bytes() for p in repo.rglob('*') if p.is_file()})
 
+    def test_every_page_of_the_former_structure_of_a_plugin_is_a_warning_and_is_never_converted(self):  # R37
+        (self.output / 'docs/en').mkdir(parents=True)
+        (self.output / 'docs/documentation.json').write_text(json.dumps({'schema_version': 1, 'documentation': {'languages': ['en'], 'default_language': 'en'}}))
+        formers = ('README.md', 'usage.md', 'screens.md', 'faq.md', 'storage.md', 'plugins.md')
+        for former in formers:
+            (self.output / 'docs/en' / former).write_text('# old')
+        found = doc.validate(self.output, 'en')
+        for former in formers:
+            with self.subTest(page=former):
+                self.assertIn(f'docs/en/{former}: page of the former structure; remove it (nothing is converted)', found)
+                self.assertEqual('# old', (self.output / 'docs/en' / former).read_text())
+        self.assertNotIn('docs/en/files.md: page of the former structure; remove it (nothing is converted)', found)  # files.md belongs to a plugin
+
     def test_the_removed_source_pointer_is_rejected_with_a_reason_and_nothing_is_converted(self):
         repo = self.root/'repository';(repo/'docs').mkdir(parents=True)
         (repo/'skills/one').mkdir(parents=True);(repo/'skills/one/SKILL.md').write_text('---\nname: one\n---\n')

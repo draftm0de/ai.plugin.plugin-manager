@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import sys
 
 from common import failure, finding, run_command
@@ -35,9 +36,24 @@ def counts(parts):
     return '__pycache__' not in parts
 
 
+def linked(path, base):
+    """The relative path of the first link on the way from `base` down to `path`, else None."""
+    current = Path(base)
+    for part in Path(path).relative_to(base).parts:
+        current = current / part
+        if current.is_symlink():
+            return str(current.relative_to(base))
+    return None
+
+
 def scan(sync_dir):
-    """Actual files below sync/: ({path: {sha256, executable}}, failures); symlinks and special files are failures."""
+    """Actual files below sync/: ({path: {sha256, executable}}, failures); a link on the way to sync/, a link below it and a special
+    file (anything but a regular file or a folder) are failures, found before anything is read."""
     found, problems = {}, []
+    base = sync_dir.parents[2]  # skills/<skill>/templates/<kind>/sync
+    chain = linked(sync_dir, base)
+    if chain:
+        return found, [failure('SYNC_FILE_LINK', path=str(sync_dir), file=chain)]
     if not sync_dir.is_dir():
         return found, problems
     for current, directories, names in os.walk(sync_dir):
@@ -46,6 +62,8 @@ def scan(sync_dir):
             relative = str(full.relative_to(sync_dir))
             if full.is_symlink():
                 problems.append(failure('SYNC_FILE_LINK', path=str(sync_dir), file=relative))
+            elif not (stat.S_ISREG(full.lstat().st_mode) or stat.S_ISDIR(full.lstat().st_mode)):
+                problems.append(failure('SYNC_FILE_SPECIAL', path=str(sync_dir), file=relative))
             elif entry in names and counts(full.relative_to(sync_dir).parts):
                 mode = full.stat().st_mode
                 found[relative] = {'sha256': hashlib.sha256(full.read_bytes()).hexdigest(), 'executable': bool(mode & 0o111)}
@@ -57,7 +75,10 @@ def render(files, removed):
 
 
 def read_sync(path):
-    """(data, failures); a missing file returns (None, [])."""
+    """(data, failures); a missing file returns (None, []); a link as the file or in its path is a failure."""
+    chain = linked(path, path.parents[1])  # skills/<skill>/manifests/<kind>.sync.json
+    if chain:
+        return None, [failure('SYNC_FILE_LINK', path=str(path.parent), file=chain)]
     if not path.is_file():
         return None, []
     try:

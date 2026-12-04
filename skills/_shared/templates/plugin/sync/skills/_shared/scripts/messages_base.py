@@ -101,6 +101,13 @@ class Texts:
             found.update(entries)
         return found
 
+    def findings(self, language):
+        """{code: wording} of the findings of the checks: the section `findings` of the managed base texts."""
+        found = self._read('base/' + pick_language(language) + '.json').get('findings')
+        if not isinstance(found, dict) or any(not isinstance(text, str) for text in found.values()):
+            raise TextsError(str(self.folder / 'base'))
+        return found
+
     def section(self, name, language):
         """Any other part of the plugin's own texts of one language."""
         data = self._own(language)
@@ -153,6 +160,15 @@ def _build(texts, code, language, plugin, skill, changed, stopped, unsure, facts
         block = '\n'.join(line.format_map(values) for line in commands)
         return '\n\n'.join([first, request + ':\n\n```bash\n' + block + '\n```'] + ([' '.join(rest)] if rest else []))
     return first + '\n\n' + ' '.join([request + '.'] + rest)
+
+
+def finding_text(texts, code, language, /, **facts):
+    """The wording of one finding of a check in the language, its placeholders filled from the facts; a code without wording is
+    a damaged text file (TextsError), never a free text."""
+    entries = texts.findings(pick_language(language))
+    if code not in entries:
+        raise TextsError(code)
+    return entries[code].format_map(_Facts(facts))
 
 
 class _Facts(dict):

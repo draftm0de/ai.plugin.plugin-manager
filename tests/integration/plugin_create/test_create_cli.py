@@ -28,9 +28,15 @@ class UniformOperationTests(WorkflowFixture, unittest.TestCase):
         self.assertEqual(before, self.snapshot())
 
     def test_create_needs_a_known_kind(self):
+        before = self.snapshot()
         for args in ((), ('--kind', 'website')):
             with self.subTest(args=args):
-                self.assertEqual(1, self.cli('create', *args, '--root', str(self.plugin)).returncode)
+                result = self.cli('create', *args, '--root', str(self.plugin))
+                self.assertEqual(1, result.returncode, result.stderr)
+                self.assertIn('The setup action could not be completed, because the call is incomplete or contains an unknown option', result.stderr)
+                self.assertNotIn('usage:', result.stderr)
+                self.assertEqual('', result.stdout)
+                self.assertEqual(before, self.snapshot())
 
     def test_arguments_of_the_other_kind_are_invalid_calls_before_any_write(self):
         before = self.snapshot()

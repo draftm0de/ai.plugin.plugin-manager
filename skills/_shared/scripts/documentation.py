@@ -14,7 +14,7 @@ import messages_base  # noqa: E402
 from messages_base import LANGUAGES  # noqa: E402
 from runtime_context import resolve  # noqa: E402
 from verify.docs import (FORMER_PAGES, KINDS, SECTION_LABELS, anchors, check_policy, kind_of,  # noqa: E402,F401
-                        language_policy, outline, page_layout, read_manifest, readme_link, repository_address, safe_target, slug, strict_json, validate)
+                        language_policy, outline, page_layout, read_manifest, readme_link, repository_address, safe_target, say, slug, strict_json, validate)
 
 
 def failure(code, **facts):
@@ -413,20 +413,7 @@ def scaffold(source, output, title=None, languages=None, default_language=None, 
             'next': ctx.texts.section('docs_notes', operator_language(root, message_language))['next']}
 
 
-# the warnings of the check are English (they also show in CI); the answer of docs speaks the language of the person
-def translate(warning, language, *, ctx):
-    # A warning of the check in the language of the person; an unknown text stays as it is.
-    words = ctx.texts.section('docs', language)
-    if warning in words['plain_warnings']:
-        return words['plain_warnings'][warning]
-    page, separator, text = warning.partition(': ')
-    for pattern, translated in words['warnings']:
-        found = re.compile(pattern, re.DOTALL).fullmatch(text)
-        if separator and found:
-            return page + ': ' + found.expand(translated)
-    return warning
-
-
+# the warnings of the check and the answer of docs speak the language of the call, from the same texts
 def operator_language(root, requested=None):
     """The requested language, else the one saved in the repository, else English; never guessed."""
     if requested in LANGUAGES:
@@ -435,23 +422,31 @@ def operator_language(root, requested=None):
     return saved if saved in LANGUAGES else 'en'
 
 
+def open_section_pattern(texts, language):
+    """The pattern of a finding about a section that is still to be written, built from its wording in the language: group 1 is the page,
+    group 2 the heading (the wording after it, a hint, may follow)."""
+    template = re.escape(texts.findings(language)['docs_section_open'])
+    return re.compile('^' + template.replace(re.escape('{name}'), '(.+?)').replace(re.escape('{heading}'), '(.+?)'))
+
+
 def result_message(root, created, updated, warnings, missing_facts, language, *, ctx):
     """The finished answer of docs: only what happened and what is open, then one status line."""
     own = ctx.texts.section('docs', language)
     words, kind = own['report'], kind_of(root)
     # skills.md only repeats what is open on a skill page of the same language; without such a page its own warning stays
-    still_open = {found[1] for found in (re.match(r'^docs/(\w+)/skills/.+: ".+" is still to be written', warning) for warning in warnings) if found}
+    opened = open_section_pattern(ctx.texts, language)
+    still_open = {found[1] for found in (re.match(r'^docs/(\w+)/skills/', warning) for warning in warnings if opened.match(warning)) if found}
     warnings = [warning for warning in warnings
-                if not any(warning == f'docs/{code}/skills.md: unresolved template placeholders' for code in still_open)]
+                if not any(warning == say(ctx.texts, language, 'docs_placeholders', name=f'docs/{code}/skills.md') for code in still_open)]
     manifest = local_json(root / ('plugin.json' if kind == 'plugin' else 'marketplace.json'))
     sections, notes = {}, []
     for warning in warnings:
-        found = re.match(r'^(.+?): "(.+?)" is still to be written', warning)
-        sections.setdefault(found[1], []).append('"%s"' % (own['introduction'] if found[2] == 'introduction' else found[2])) if found else notes.append(warning)
+        found = opened.match(warning)
+        sections.setdefault(found[1], []).append('"%s"' % found[2]) if found else notes.append(warning)
     blocks = [words[key] + '\n' + '\n'.join('- ' + line for line in lines) for key, lines in (
         ('updated', sorted(updated)), ('created', sorted(created)),
         ('open', [page + ': ' + ', '.join(names) for page, names in sections.items()]),
-        ('facts', [own['fact_names'].get(fact, fact) for fact in missing_facts]), ('notes', [translate(note, language, ctx=ctx) for note in notes])) if lines]
+        ('facts', [own['fact_names'].get(fact, fact) for fact in missing_facts]), ('notes', notes)) if lines]
     count = len(warnings) + len(missing_facts)
     status = words['complete' if not count else 'one' if count == 1 else 'many']
     blocks.append(status.format(kind=kind.title(), name=manifest.get('name') or root.name, count=count))
@@ -465,7 +460,7 @@ def run(source, output, title=None, languages=None, default_language=None, messa
     result = scaffold(source, output, title, languages, default_language, message_language, ctx=ctx)
     pages = [name for name in result['created'] if name.endswith('.md')]
     language = operator_language(root, message_language)
-    warnings = validate(root, language)
+    warnings = validate(root, language, texts=ctx.texts)
     facts = result['missing_facts'] if kind_of(root) == 'plugin' else [fact for fact in result['missing_facts'] if fact != 'id']
     message = result_message(root, [name for name in pages if name not in before], [name for name in pages if name in before],
                              warnings, facts, language, ctx=ctx)
@@ -491,7 +486,7 @@ def operate(args, language, out, *, ctx):
         out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
         return 0
     language = operator_language(args.output, language)
-    errors = validate(args.output, language)
+    errors = validate(args.output, language, texts=ctx.texts)
     out.write(json.dumps({'valid': not errors, 'errors': errors,
                           'scope': ctx.texts.section('docs_notes', language)['scope']}, ensure_ascii=False, indent=2) + '\n')
     return int(bool(errors))

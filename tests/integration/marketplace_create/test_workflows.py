@@ -136,6 +136,7 @@ class MarketplaceFlowAcceptanceTests(unittest.TestCase):
             for page in ('installation.md', 'concepts.md', 'development.md'):
                 self.assertTrue((self.market/'docs'/language/page).is_file(), page)
             self.assertNotIn('{{', (self.market/'docs'/language/'installation.md').read_text(encoding='utf-8'))
+        self.assertTrue((self.market/'docs/style.md').is_file())  # R38: the style page is seeded
         sys.path.insert(0, str(ROOT/'skills/_shared/scripts'))
         from tests.support.bound import documentation
         self.assertEqual([], documentation.validate(self.market))

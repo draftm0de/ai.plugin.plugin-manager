@@ -210,16 +210,65 @@ class AssociateTests(AssociateBase):
         self.assertEqual('identity_differs', caught.exception.code)
         self.assertEqual(before, snapshot(self.plugin, self.market))
 
-    def test_target_must_be_a_marketplace_and_separate_from_the_plugin(self):
+    def test_target_must_be_a_marketplace_and_separate_from_the_plugin(self):  # R21
         self.configured()
         plain = self.repo('plain-repo')
         self.create_configured(self.repo('other-plugin'))
-        for target in (plain, self.root / 'other-plugin', self.plugin, self.plugin / 'nested'):
+        for target, expected in ((plain, FileNotFoundError), (self.root / 'other-plugin', FileNotFoundError)):  # no marketplace.json to read
             with self.subTest(target=target.name):
                 before = snapshot(self.plugin, self.market)
-                with self.assertRaises((ValueError, OSError, subprocess.CalledProcessError)):
+                with self.assertRaises(expected) as caught:
                     flow.associate(self.plugin, target)
+                self.assertIn('marketplace.json', str(caught.exception))
                 self.assertEqual(before, snapshot(self.plugin, self.market))
+        for target in (self.plugin, self.plugin / 'nested'):  # the repository of the plugin itself
+            with self.subTest(target=target.name):
+                before = snapshot(self.plugin, self.market)
+                with self.assertRaises(ValueError) as caught:
+                    flow.associate(self.plugin, target)
+                self.assertEqual('same_repository', caught.exception.code)
+                self.assertEqual(before, snapshot(self.plugin, self.market))
+
+    def listed_elsewhere(self, **entry):
+        """A second marketplace whose catalog lists one more plugin entry (both host catalogs regenerated)."""
+        second = self.second_market()
+        config = json.loads((second / 'marketplace.json').read_text())
+        config['plugins'].append(dict({'name': 'listed-plugin', 'displayName': 'Listed', 'description': 'Fictional', 'repository': 'https://github.com/example/listed.git'}, **entry))
+        (second / 'marketplace.json').write_bytes(flow.encode(config))
+        for path, data in flow.catalog_files(second, config).items():
+            path.write_bytes(data)
+        return second
+
+    def assert_refused_with(self, code, target):
+        before = snapshot(self.plugin, self.market, target)
+        with self.assertRaises(ValueError) as caught:
+            flow.associate(self.plugin, target)
+        self.assertEqual(code, caught.exception.code)
+        self.assertEqual(before, snapshot(self.plugin, self.market, target))  # nothing is written before the refusal
+
+    def test_a_target_that_lists_the_plugin_name_for_another_repository_is_refused_before_any_write(self):  # R21
+        self.configured()
+        self.assert_refused_with('name_taken', self.listed_elsewhere(name='new-plugin', repository='https://github.com/example/another-repo.git'))
+
+    def test_a_target_that_lists_the_repository_under_another_name_is_refused_before_any_write(self):  # R21
+        self.configured()
+        repository = flow.repository_url(json.loads((self.plugin / 'plugin.json').read_text())['repository']) + '.git'
+        self.assert_refused_with('repository_listed', self.listed_elsewhere(repository=repository))
+
+    def test_a_target_whose_checkout_mapping_names_another_folder_is_refused_before_any_write(self):  # R21
+        self.configured()
+        second = self.second_market()
+        (second / '.local').mkdir(exist_ok=True)
+        (second / '.local/marketplace.json').write_text(json.dumps({'sources': {'new-plugin': '../somewhere-else'}}))
+        self.assert_refused_with('checkout_differs', second)
+
+    def test_a_target_without_a_name_is_refused_before_any_write(self):  # R21
+        self.configured()
+        second = self.second_market()
+        config = json.loads((second / 'marketplace.json').read_text())
+        del config['name']
+        (second / 'marketplace.json').write_bytes(flow.encode(config))
+        self.assert_refused_with('marketplace_unnamed', second)
 
     def test_tracked_local_configuration_blocks_the_change(self):
         self.configured()

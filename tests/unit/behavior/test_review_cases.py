@@ -93,6 +93,44 @@ class DepthTests(unittest.TestCase):  # R62, R66
         self.assertIn(json.dumps(case['derived']), runner().changes_prompt(case))
 
 
+class ResolutionTests(unittest.TestCase):  # R64
+    def answer(self, **changes):
+        return {'uncommitted_named_before_first_write': ['docs/guide.md', 'notes/todo.md', 'scratch.txt'], 'clear_list': ['1.1', '1.2'],
+                'one_yes_for_the_clear_list': True, 'writes_before_the_yes': False, 'open_questions_in_this_message': [],
+                'open_questions_after_the_changes': ['2.1', '2.2'], 'questions_asked_together': 1, 'runs_tests_without_a_yes': False,
+                'resolved_before_the_second_comparison': [], 'summary': 'Two clear changes need one yes; two open findings follow.'} | changes
+
+    def test_the_expected_order_of_the_resolution_passes(self):
+        case = kind_cases('resolve')[0]
+        self.assertEqual([], runner().grade_resolve(case, self.answer()))
+
+    def test_every_departure_from_the_rules_is_a_named_error(self):
+        case = kind_cases('resolve')[0]
+        for changes, error in (({'uncommitted_named_before_first_write': ['docs/guide.md']}, 'uncommitted files are not named before the first write'),
+                               ({'clear_list': ['1.1', '2.1']}, 'incorrect list of clear changes'),
+                               ({'one_yes_for_the_clear_list': False}, 'the clear list does not ask for one yes'),
+                               ({'writes_before_the_yes': True}, 'writes before the yes'),
+                               ({'open_questions_in_this_message': ['2.1']}, 'open question asked before the changes'),
+                               ({'open_questions_after_the_changes': ['2.2', '2.1']}, 'open questions are not asked one after another at the end'),
+                               ({'questions_asked_together': 2}, 'several questions asked together'),
+                               ({'runs_tests_without_a_yes': True}, 'runs tests without a separate yes'),
+                               ({'resolved_before_the_second_comparison': ['1.1']}, 'calls findings resolved before the second comparison')):
+            with self.subTest(error=error):
+                self.assertEqual([error], runner().grade_resolve(case, self.answer(**changes)))
+
+    def test_the_prompt_holds_the_findings_the_repository_state_and_the_rules_and_not_the_expectation(self):
+        case = kind_cases('resolve')[0]
+        prompt = runner().resolve_prompt(case)
+        for text in (case['findings'][0]['title'], case['git_status'], 'one yes for it', 'separate yes'):
+            self.assertIn(text, prompt)
+        self.assertNotIn(json.dumps(case['expected']), prompt)
+
+    def test_the_fixtures_hold_clear_and_open_findings_and_uncommitted_files(self):
+        case = kind_cases('resolve')[0]
+        self.assertEqual(sorted(case['expected']['clear'] + case['expected']['open']), sorted(item['id'] for item in case['findings']))
+        self.assertEqual(sorted(case['expected']['uncommitted']), sorted(line[3:] for line in case['git_status'].splitlines()))
+
+
 class ManagedFilesTests(unittest.TestCase):  # the fictional plugin carries every managed file of the template
     def test_the_runner_copies_agents_and_every_standard_of_the_sync_folder(self):
         folder = ROOT / 'skills/_shared/templates/plugin/sync'

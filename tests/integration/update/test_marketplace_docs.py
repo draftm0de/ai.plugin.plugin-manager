@@ -63,6 +63,17 @@ class MarketplaceDocs(unittest.TestCase):
         self.assertIn('docs/de/plugins.md: page of the former structure', found)
         self.assertIn('lacks the entry ### Demo Plugin', found)
 
+    def test_every_page_of_the_former_structure_is_a_warning_and_is_never_converted(self):  # R37, R54
+        for language in ('de', 'en'):
+            for former in ('README.md', 'usage.md', 'screens.md', 'faq.md', 'storage.md', 'plugins.md', 'files.md'):
+                (self.root / 'docs' / language / former).write_text('# old')
+        found = documentation.validate(self.root, 'en')
+        for language in ('de', 'en'):
+            for former in ('README.md', 'usage.md', 'screens.md', 'faq.md', 'storage.md', 'plugins.md', 'files.md'):
+                with self.subTest(page=f'docs/{language}/{former}'):
+                    self.assertIn(f'docs/{language}/{former}: page of the former structure; remove it (nothing is converted)', found)
+                    self.assertEqual('# old', (self.root / 'docs' / language / former).read_text())
+
     def test_a_new_marketplace_receives_a_start_page_in_the_expected_structure(self):
         from tests.support.bound import workflows
         for language, name in (('de', 'README.md'), ('en', 'README.en.md')):

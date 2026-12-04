@@ -586,7 +586,7 @@ def complete_skeleton_documentation(stage, title, marketplace=None, root=None, *
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(skill_page(name, number, policy, language, base=ctx.templates/'skeleton-docs', text=pending, ctx=ctx), encoding='utf-8')
     write_generated_pages(stage, policy, facts, unknown=True, ctx=ctx)  # a new repository states what is open
-    errors = validate(stage)
+    errors = validate(stage, texts=ctx.texts)
     if errors:
         raise failure('new_docs_incomplete', detail='Skeleton documentation validation failed: ' + '; '.join(errors), path=root or stage)
 
@@ -608,7 +608,7 @@ def creation_checks(root, market, license_decision=None, message_language=None, 
         except (ValueError, OSError, KeyError, TypeError) as exc:
             checks[label] = {'structure_valid': False, 'error': said(exc)}
     try:
-        errors = validate(root, language)
+        errors = validate(root, language, texts=ctx.texts)
     except (ValueError, OSError, KeyError, TypeError) as exc:
         errors = [said(exc)]
     checks['documentation'] = {'valid': not errors, 'errors': errors}

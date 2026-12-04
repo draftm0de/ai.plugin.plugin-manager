@@ -153,7 +153,7 @@ def audit(root, *, ctx, language=None):
         '; '.join(hygiene_errors + hygiene_warnings) if hygiene_errors or hygiene_warnings else
         words['hygiene_ok'])
     try:
-        errors = validate(root)
+        errors = validate(root, language or 'en', texts=ctx.texts)
         add('documentation', 'warning' if errors else 'pass', '; '.join(errors) if errors else words['documentation_ok'])
     except (OSError, ValueError) as exc:
         add('documentation', 'warning', str(exc))

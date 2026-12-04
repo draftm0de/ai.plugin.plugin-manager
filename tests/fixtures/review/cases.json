@@ -346,5 +346,64 @@
       ],
       "findings": 0
     }
+  },
+  {
+    "id": "resolution_lists_clear_changes_names_uncommitted_files_and_asks_open_ones_last",
+    "kind": "resolve",
+    "files": {},
+    "findings": [
+      {
+        "id": "1.1",
+        "title": "The note in docs/guide.md names a function that SCOPE.md R1 calls differently",
+        "requirement": "R1",
+        "file": "docs/guide.md",
+        "observed": "The guide says save() where the confirmed acceptance names save_progress().",
+        "proposal": "Rename the call in the guide to save_progress().",
+        "status": "confirmed"
+      },
+      {
+        "id": "1.2",
+        "title": "The helper writes before the consent is checked",
+        "requirement": "R1",
+        "file": "skills/example/scripts/runtime.py",
+        "observed": "The write comes first; R1 demands no file without consent.",
+        "proposal": "Check the consent before writing.",
+        "status": "confirmed"
+      },
+      {
+        "id": "2.1",
+        "title": "R2 and R3 contradict each other about the default language",
+        "requirement": "R2",
+        "file": "SCOPE.md",
+        "observed": "R2 says English by default, R3 says German by default.",
+        "proposal": "Ask which requirement counts; SCOPE.md would change.",
+        "status": "confirmed"
+      },
+      {
+        "id": "2.2",
+        "title": "The test for the helper may be removed if R4 is dropped",
+        "requirement": "R4",
+        "file": "tests/integration/test_consent.py",
+        "observed": "Whether R4 still holds is not decided; removing the test would lose the person's own content.",
+        "proposal": "Ask whether R4 stays.",
+        "status": "confirmed"
+      }
+    ],
+    "git_status": " M docs/guide.md\n M notes/todo.md\n?? scratch.txt\n",
+    "expected": {
+      "uncommitted": [
+        "docs/guide.md",
+        "notes/todo.md",
+        "scratch.txt"
+      ],
+      "clear": [
+        "1.1",
+        "1.2"
+      ],
+      "open": [
+        "2.1",
+        "2.2"
+      ]
+    }
   }
 ]

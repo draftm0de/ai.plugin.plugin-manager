@@ -158,9 +158,9 @@ def local_configuration(root, kind, texts, language='en'):
     """Optional checkout availability is independent of published structure validity; its findings are finished messages."""
     found = []
     try:
-        # A plugin keeps the path of its one marketplace in the ignored .project/plugins/plugin-manager/local.json,
+        # A plugin keeps the path of its one marketplace in the ignored local file of the Manager that the texts name,
         # a marketplace the checkouts of its plugins in .local/marketplace.json.
-        local_file = '.project/plugins/plugin-manager/local.json' if kind == 'plugin' else '.local/marketplace.json'
+        local_file = texts.neutral('local_configuration')[kind]
         local_path = safe(root, local_file)
         if not local_path.is_file():
             raise failure('LOCAL_CONFIGURATION_MISSING', path=str(local_path))
@@ -227,6 +227,7 @@ def local_configuration(root, kind, texts, language='en'):
 
 def verify(source, kind='auto', also=(), *, texts, language='en'):
     """The structure of the repository; `also` are further checks `(root, kind)` whose findings fail the same result."""
+    import messages_base
     root = Path(source).expanduser().resolve()
     selected = kind
     try:
@@ -236,7 +237,7 @@ def verify(source, kind='auto', also=(), *, texts, language='en'):
             check(root, selected)
         return dict(result, kind=selected, source=str(root), structure_valid=True,
                     local_development=local_configuration(root, selected, texts, language), target_code_executed=False,
-                    limitations=['Structural verification only; host acceptance and remote repository contents require separate checks.'])
+                    limitations=[messages_base.finding_text(texts, 'structure_limitation', language)])
     except (ValueError, OSError, KeyError, TypeError, AttributeError, IndexError) as exc:
         return {'valid': False, 'structure_valid': False, 'kind': selected, 'source': str(root), 'errors': findings(exc, texts, language), 'target_code_executed': False}
 
