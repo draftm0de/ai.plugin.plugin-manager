@@ -234,6 +234,13 @@ class AcrossReportsTests(Base):
         self.assertEqual(('decided', 'by the person'), tuple(self.stored(second, '1.2')[k] for k in ('status', 'reason')))
         self.assertEqual(('refuted', 'wrong'), tuple(self.stored(second, '1.3')[k] for k in ('status', 'reason')))
 
+    def test_a_fixed_finding_listed_again_is_never_lowered_by_the_verdict_of_the_draft(self):  # R65
+        first = rr.save(self.root, draft(findings=[finding('1.1', 'Alpha')]))['report']
+        rr.set_status(self.root, first, '1.1', 'confirmed', '')
+        rr.set_status(self.root, first, '1.1', 'fixed', 'changed on request')
+        second = rr.save(self.root, draft(findings=[finding('1.1', 'Alpha', verdict='confirmed')]))['report']
+        self.assertEqual(('fixed', 'changed on request'), tuple(self.stored(second, '1.1')[k] for k in ('status', 'reason')))
+
     def test_a_stale_refuted_or_an_open_finding_is_judged_again_by_the_draft(self):
         first = rr.save(self.root, draft(findings=[finding('1.1', 'Alpha'), finding('1.2', 'Beta')]))['report']
         rr.set_status(self.root, first, '1.1', 'refuted', 'wrong')

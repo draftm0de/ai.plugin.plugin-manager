@@ -54,7 +54,18 @@
     "manual_3": "Test repository import, update, permissions and uninstall in each supported host; local snapshot tests do not certify account UI synchronization.",
     "manual_4": "Verify product behavior, storage/privacy boundaries and unsupported claims.",
     "manual_5": "Review distribution/licensing decisions and required publisher metadata.",
-    "manual_6": "Review German/English equivalence and screenshot provenance."
+    "manual_6": "Review German/English equivalence and screenshot provenance.",
+    "hygiene_gitignore": "A regular .gitignore file is required in the root folder",
+    "hygiene_symlink_ignore": "This ignore file is a link: {path}",
+    "hygiene_ineffective": "These required ignore rules do not take effect: {paths}",
+    "hygiene_tracked": "Generated or local files are already tracked: {paths}",
+    "hygiene_no_git": "There is no Git working tree here, so tracked files cannot be checked",
+    "hygiene_incomplete": "The Git hygiene check could not be completed",
+    "python_syntax": "{name} cannot be read as Python",
+    "python_import": "{name}: the import {module} is not found in the package; check the dependencies and the execution context",
+    "manifest_unreadable": "{path} cannot be read as a plugin description",
+    "installer_manifest_fail": "The packaging data of the plugin cannot be resolved",
+    "documentation_unreadable": "The documentation cannot be checked"
   },
   "docs_notes": {
     "next": "The result_message is the whole answer: write it unchanged and run no further command. The texts are written by the person.",
@@ -613,5 +624,9 @@
     "test": "Test",
     "reason": "Reason",
     "not_read": "Not read"
+  },
+  "status": {
+    "update": "An untouched copy whose source changed is updated after the yes to the write question; any other deviating file is replaced only by an explicit adopt decision (sync) and otherwise only reported.",
+    "ignore": "Ignore handling checks only the exact lines {rules}; other rules and negations are not evaluated."
   }
 }

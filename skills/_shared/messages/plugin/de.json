@@ -54,7 +54,18 @@
     "manual_3": "Teste Import, Aktualisierung, Berechtigungen und Entfernen des Repositorys in jedem unterstützten Host; lokale Abzüge belegen keine Synchronisierung der Kontooberfläche.",
     "manual_4": "Prüfe das Verhalten des Produkts, die Grenzen von Speicherung und Datenschutz und nicht unterstützte Aussagen.",
     "manual_5": "Prüfe die Entscheidungen zu Verteilung und Lizenz und die nötigen Angaben zum Herausgeber.",
-    "manual_6": "Prüfe die Gleichwertigkeit von Deutsch und Englisch und die Herkunft der Bildschirmfotos."
+    "manual_6": "Prüfe die Gleichwertigkeit von Deutsch und Englisch und die Herkunft der Bildschirmfotos.",
+    "hygiene_gitignore": "Im Hauptordner wird eine normale .gitignore-Datei benötigt",
+    "hygiene_symlink_ignore": "Diese Ignore-Datei ist ein Link: {path}",
+    "hygiene_ineffective": "Diese vorgeschriebenen Ignore-Regeln wirken nicht: {paths}",
+    "hygiene_tracked": "Erzeugte oder lokale Dateien sind schon versioniert: {paths}",
+    "hygiene_no_git": "Hier gibt es keinen Git-Arbeitsbaum, versionierte Dateien lassen sich deshalb nicht prüfen",
+    "hygiene_incomplete": "Die Git-Prüfung der Dateien konnte nicht abgeschlossen werden",
+    "python_syntax": "{name} lässt sich nicht als Python lesen",
+    "python_import": "{name}: der Import {module} wird im Paket nicht gefunden; prüfe die Abhängigkeiten und den Ausführungskontext",
+    "manifest_unreadable": "{path} lässt sich nicht als Plugin-Beschreibung lesen",
+    "installer_manifest_fail": "Die Paketdaten des Plugins lassen sich nicht auflösen",
+    "documentation_unreadable": "Die Dokumentation lässt sich nicht prüfen"
   },
   "docs_notes": {
     "next": "Die result_message ist die ganze Antwort: Schreibe sie unverändert und führe keinen weiteren Befehl aus. Die Texte schreibt die Person.",
@@ -613,5 +624,9 @@
     "test": "Test",
     "reason": "Grund",
     "not_read": "Nicht gelesen"
+  },
+  "status": {
+    "update": "Eine unveränderte Kopie, deren Quelle sich geändert hat, wird nach dem Ja zur Schreibfrage aktualisiert; jede andere abweichende Datei wird nur durch eine ausdrückliche Übernahme (sync) ersetzt und sonst nur gemeldet.",
+    "ignore": "Die Ignore-Prüfung betrachtet nur die genauen Zeilen {rules}; andere Regeln und Negationen werden nicht ausgewertet."
   }
 }

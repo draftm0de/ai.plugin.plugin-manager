@@ -32,6 +32,14 @@ class DocsResult(unittest.TestCase):
         self.assertEqual('Neu geschrieben:\n- docs/de/skills.md\n\nNeu angelegt:\n- docs/de/skills/x.md\n\n'
                          'Noch zu schreiben:\n- docs/de/skills/x.md: "Ablauf", "Beispiel"\n\nPlugin fictional Doku: 2 Warnungen', text)
 
+    def test_the_blocks_follow_the_fixed_order_and_missing_facts_come_before_the_other_warnings(self):  # R53
+        text = self.message(created=['docs/de/skills/x.md'], updated=['docs/de/skills.md'],
+                            warnings=['README.md: kaputt', 'docs/de/skills/x.md: „Ablauf“ ist noch zu schreiben: die Schritte'],
+                            facts=['url'])
+        self.assertEqual('Neu geschrieben:\n- docs/de/skills.md\n\nNeu angelegt:\n- docs/de/skills/x.md\n\n'
+                         'Noch zu schreiben:\n- docs/de/skills/x.md: "Ablauf"\n\nFehlende Angaben:\n- Adresse des Marketplace\n\n'
+                         'Warnungen:\n- README.md: kaputt\n\nPlugin fictional Doku: 3 Warnungen', text)
+
     def test_every_warning_is_shown_and_counted(self):
         placeholder = 'docs/de/skills.md: nicht ersetzte Platzhalter der Vorlage'
         text = self.message(warnings=['README.md: kaputt', placeholder])  # no open skill page explains it

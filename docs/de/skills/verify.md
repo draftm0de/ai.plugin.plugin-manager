@@ -11,7 +11,7 @@
 ## Ablauf
 
 1. Erkennt selbst, ob Plugin oder Marketplace.
-2. Prüft die Struktur, bei Plugins auch die Standards und gemeinsamen Anweisungen, und die Dokumentation.
+2. Prüft die Struktur, die Standards und gemeinsamen Anweisungen (Plugin und Marketplace) und die Dokumentation.
 3. Meldet eine noch offene Einrichtung, ohne sie auszuführen.
 
 ### Was im Bericht steht

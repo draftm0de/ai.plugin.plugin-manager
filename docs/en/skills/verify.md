@@ -11,7 +11,7 @@
 ## Workflow
 
 1. Detects plugin or marketplace itself.
-2. Checks the structure, for plugins also the standards and shared instructions, and the documentation.
+2. Checks the structure, the standards and shared instructions (plugin and marketplace), and the documentation.
 3. Reports a setup that is still open, without running it.
 
 ### What the report says

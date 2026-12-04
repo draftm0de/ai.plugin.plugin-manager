@@ -5,7 +5,7 @@ description: Compare a plugin or marketplace repository's SCOPE.md, source, skil
 
 # review (`/plugin-manager:review`)
 
-Finds contradictions between target, code and texts, then resolves them with the person. Two phases: the comparison writes nothing into the repository (it only saves its report in the ignored folder `.project/review/`, without asking); the resolution writes only what the person approved.
+Finds contradictions between target, code and texts, then resolves them with the person. Three parts: the comparison writes nothing into the repository; the stored report (after the comparison, without asking) writes only into the ignored folder `.project/review/`; the resolution writes only what the person approved.
 
 ## Read first
 
@@ -31,11 +31,14 @@ Finds contradictions between target, code and texts, then resolves them with the
 5. Compare and report as `scope-review.md` says, with its depth and parts ("Depth and parts"), but hold the report back until step 6: a partial run states how many requirements it checked and never reports "no findings" alone. With no group named it works through all groups one after another, writes nothing and reports once at the end.
 6. Check every finding independently as `scope-review.md` ("Independent check") says, in every case before anything is shown: read all earlier reports first (`python3 -B "../_shared/scripts/review_report.py" refuted --target "<folder>"` and `carried`, both empty when nothing is stored; list a carried finding again under its number and title unchanged, give a new one a number that `used` does not name), then judge each finding from the cited places and the requirement or standard alone, never from the title, observation, proposal or conclusion. One helper agent per group only after the yes to `review_cost`; otherwise in sequence with the same independence. Report only confirmed and unclear findings and give the number of refuted ones in the header.
 
-### Resolution (writes after a yes or an answer)
+### Stored report (after the comparison, without asking)
 
 1. With no finding, say so. Then run the gate (step 2); with the gate open save the report with an empty list of findings (step 3) so that the next check of the changes starts from it, and end.
 2. Run `python3 -B "../setup/scripts/setup_state.py" gate --target "<folder>" --action review --message-language <language of the person's text>`. When it is closed, follow `../_shared/flows/gate.md`, which for this skill leaves the report in place: this skill writes nothing and points to `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`).
 3. With the gate open, save the report with every finding, refuted ones with their reason, as `scope-review.md` ("Stored report") says: `python3 -B "../_shared/scripts/review_report.py" save --target "<folder>" --input "<draft outside TARGET>" --message-language <language of the person's text>`. It writes only below `.project/review/`; a failure is shown as the helper printed it.
+
+### Resolution (writes after a yes or an answer)
+
 4. Read `git status` of TARGET and name the files that already have uncommitted changes. Preserve those changes.
 5. Sort every confirmed finding into **clear** or **open** (the report only carries a first class of each finding; this sorting is made after the report, test gaps included) and lead the person through them as `scope-review.md` says: first show the list of clear changes with their files and ask for one yes for it, then, at the end, one question at a time for each open finding. Managed files, scripts of the Manager and `SCOPE.md` are only named, unless the person's order or answer says otherwise. The fixed questions use the fixed wording of `python3 -B "../setup/scripts/setup_state.py" questions --target "<folder>"` (R55; question and choices unchanged): `review_start` ends the report, `review_apply` asks for the list of clear changes, `review_tests` asks to run tests. The question per open finding is worded from the finding. Change nothing the person has not approved.
 6. Compare the touched findings and their neighbors again. Record each change as `fixed` and each answer as `decided` with `review_report.py set-status`. End with: resolved, open and why, changed files, and what was not tested.

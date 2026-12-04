@@ -331,7 +331,7 @@ def validate(output, language='en', *, texts):
                 errors.append(say(texts, language, 'docs_skill_page_unknown', name=f'docs/{doc_language}/skills/{extra.name}'))
     listed = bool(skills)  # documentation written outside the repository has no skills/ to compare with
     for doc_language in policy['languages']:
-        for former in FORMER_PAGES + (('files.md',) if kind == 'marketplace' else ()):
+        for former in FORMER_PAGES + (('files.md', 'skills.md') if kind == 'marketplace' else ()):
             if (root / 'docs' / doc_language / former).is_file():
                 errors.append(say(texts, language, 'docs_former_page', language=doc_language, page=former))
     for name, (_, required, page_language) in pages.items():

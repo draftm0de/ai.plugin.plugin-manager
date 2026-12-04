@@ -562,7 +562,9 @@ def associate(root, marketplace, repository=None, drop_missing_old=False, plan=F
             'result_message': written(root, changed, existing_paths, message_language, ctx=ctx),
             'from': {'name': declared['name'], 'path': previous},
             'to': {'name': target['name'], 'path': os.path.relpath(market, root)},
-            'old_catalog_entry_remains': (not same) and (not renamed) and old is None, 'renamed': renamed,
+            'old_catalog_entry_remains': (not same) and (not renamed) and old is None,
+            'old_catalog_entry': ({'marketplace': declared['name'], 'plugin': manifest['name']} if (not same) and (not renamed) and old is None else None),
+            'renamed': renamed,
             'next': ctx.texts.section('generator', language)['associate_next']}
 
 

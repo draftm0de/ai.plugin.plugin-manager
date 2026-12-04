@@ -104,7 +104,7 @@ def conventions(root):
     worded = wording(root, problems)
     missing = [code for code in codes if code not in worded]
     if missing:
-        problems.append(failure('FAILURE_WORDING_MISSING', codes=', '.join(missing)))
+        problems.append(failure('FAILURE_WORDING_MISSING', codes=', '.join(missing), path=str(root / 'skills/_shared/messages')))
     tests = root / 'tests'
     if tests.is_dir():
         for entry in sorted(tests.iterdir()):

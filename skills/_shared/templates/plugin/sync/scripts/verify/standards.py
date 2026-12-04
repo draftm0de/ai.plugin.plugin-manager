@@ -29,14 +29,14 @@ def recorded_hashes(root):
     return found
 
 
-def standards(root, kind='plugin', managed=None):
+def standards(root, kind, managed):
     """R27/R28/R41: the managed standards of the kind and the managed AGENTS.md are in the repository, unchanged, and not
     copied into SCOPE.md or CUSTOM.AGENTS.md. `managed` is the context: the files of the kind with their hashes
-    ({path: {'sha256': ...}}), which the Manager's own runtime reads from its manifests and passes in. Without it (a copy of
-    this script inside a repository, for example in CI) the files are compared with what setup recorded in the committed lock."""
+    ({path: {'sha256': ...}}), a required parameter without a default: the Manager's own runtime reads it from its manifests, the
+    command line of a copy of this script inside a repository (for example in CI) passes what setup recorded in the committed lock."""
     files, named, writable = STANDARDS[kind]
     problems = []
-    known = managed if managed is not None else recorded_hashes(root)
+    known = managed
     texts = []
     for name in files:
         path = root / name
@@ -74,7 +74,7 @@ def add_arguments(parser):
 
 
 def operate(args, language, out):
-    result = outcome('standards', args.source, lambda root: standards(root, kind_of(root, args.kind)), args.texts, language)
+    result = outcome('standards', args.source, lambda root: standards(root, kind_of(root, args.kind), recorded_hashes(root)), args.texts, language)
     out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     return not result['valid']
 

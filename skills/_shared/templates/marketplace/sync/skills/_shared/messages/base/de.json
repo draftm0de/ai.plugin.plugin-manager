@@ -327,7 +327,7 @@
       "fix": "Bitte gib jedem einen Code mit Wortlaut in beiden Sprachen oder kennzeichne eine Stelle, die das eigene Skript abfängt, mit dem Kommentar „# caught here“"
     },
     "FAILURE_WORDING_MISSING": {
-      "cause": "diese Fehlercodes in den Meldungstexten keinen Wortlaut haben: {codes}",
+      "cause": "diese Fehlercodes in den Meldungstexten keinen Wortlaut haben: {codes}, die in {path} stehen müssen",
       "fix": "Bitte ergänze jeden Code mit seinem Wortlaut in den Meldungstexten beider Sprachen"
     },
     "MESSAGE_TEXTS_UNREADABLE": {

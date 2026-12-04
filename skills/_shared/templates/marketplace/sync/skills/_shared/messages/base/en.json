@@ -327,7 +327,7 @@
       "fix": "Please give each of them a code with a wording in both languages, or mark a place that its own script catches with the comment \"# caught here\""
     },
     "FAILURE_WORDING_MISSING": {
-      "cause": "these failure codes have no wording in the message texts: {codes}",
+      "cause": "these failure codes have no wording in the message texts: {codes}, which belong in {path}",
       "fix": "Please add each code with its wording to the message texts of both languages"
     },
     "MESSAGE_TEXTS_UNREADABLE": {

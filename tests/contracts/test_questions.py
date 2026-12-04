@@ -27,10 +27,10 @@ def read(relative):
 
 
 def fragments(question):
-    """Every wording between the placeholders of the question itself, without the lead-in of a suggestion (ending in a colon) and the
+    """Every wording between the placeholders of the question itself, lead-ins of a suggestion (ending in a colon) included, without the
     hint about free answers that follows the question."""
     asked = re.split(r'(?<=\?) ', question)[0]
-    return [part.strip() for part in re.split(r'\{[a-z_]+\}', asked) if part.strip() and not part.strip().endswith(':')]
+    return [part.strip() for part in re.split(r'\{[a-z_]+\}', asked) if part.strip()]
 
 
 class QuestionCatalogue(unittest.TestCase):

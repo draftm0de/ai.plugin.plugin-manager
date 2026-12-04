@@ -50,6 +50,41 @@ class GeneratorQuestionTests(WorkflowFixture, unittest.TestCase):
         self.assertIn('* ../market/marketplace.json (change)', asked['write_request'])
         self.assertEqual(before, {p: p.read_bytes() for root in (self.plugin, self.market) for p in root.rglob('*') if p.is_file() and '.git' not in p.parts})
 
+    def snapshot(self, *roots):
+        return {str(p): p.read_bytes() for base in roots for p in sorted(base.rglob('*'))
+                if p.is_file() and '.git' not in p.relative_to(base).parts}
+
+    def test_a_plugin_run_lists_what_it_wrote_and_creates_files_with_the_usual_mode(self):
+        mask = os.umask(0o022)
+        try:
+            result = self.create()
+        finally:
+            os.umask(mask)
+        for path in result['changed']:
+            self.assertIn('- ' + os.path.relpath(path, self.plugin), result['result_message'])  # relative to the folder of the call
+        self.assertEqual(0o644, stat.S_IMODE((self.plugin / 'plugin.json').stat().st_mode))
+
+    def test_an_associate_plan_writes_nothing_names_every_file_then_the_run_lists_and_modes_them(self):
+        self.create_configured()
+        second = self.new_checkout('second-market')
+        flow.create_marketplace(second, 'second-market', 'Second Fictional Market', 'Fictional Publisher')
+        before = self.snapshot(self.plugin, self.market, second)
+        asked = flow.associate(self.plugin, second, plan=True)
+        self.assertEqual(before, self.snapshot(self.plugin, self.market, second))
+        self.assertTrue(asked['write_request'].endswith('May I write?'))
+        mask = os.umask(0o022)
+        try:
+            done = flow.associate(self.plugin, second)
+        finally:
+            os.umask(mask)
+        self.assertTrue(done['changed'])
+        for path in done['changed']:
+            relative = os.path.relpath(path, self.plugin)
+            self.assertIn(relative, asked['write_request'])
+            self.assertIn('- ' + relative, done['result_message'])
+        self.assertEqual(0o644, stat.S_IMODE((self.plugin / '.project/plugins/plugin-manager/local.json').stat().st_mode))
+        self.assertIsNone(flow.associate(self.plugin, second, plan=True)['write_request'])
+
 
 if __name__ == '__main__':
     unittest.main()

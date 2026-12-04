@@ -27,7 +27,8 @@ running plugin come in as ONE explicit context (`runtime_context.py`) with no de
   the plugin name; `Locations`, `MessageContext` and the setup `Context` are replaced by it.
 - Only the entry files read `__file__`, once, and pass their location to the resolver: `setup_state.py`,
   `prerequisites.py`, `modify.py`, `workflows.py`, `documentation.py`, `plugin_audit.py`, `standards_check.py`,
-  `operator_language.py`, `review_report.py`, `review_delta.py`, `messages_base.py` and `verify/__init__.py`.
+  `operator_language.py`, `review_report.py`, `review_delta.py`, `messages_base.py`, `verify/__init__.py` and the command-line entries below `skills/_shared/scripts/verify/`
+  (`structure.py`, `standards.py`, `docs.py`, `conventions.py`, `hashes.py`, `scope.py`).
 - What only `setup` needs (the kinds, template base and skeleton, `lock_path`) is a layer that `setup` builds
   on top of the shared context in `skills/setup/scripts/state/context.py`.
 - `messages_base.py` takes the texts folder and plugin name as required parameters.
@@ -104,7 +105,7 @@ The call is `workflows.py create --kind marketplace --root <folder> --name ... -
 - The same marketplace is idempotent. The same checkout under a new name (the path in `local.json` leads to this checkout, which lists the plugin) is an identity update: only the identity in `config.json` changes.
 - A change to another marketplace is ONE rollback-capable transaction: entry and sources of the plugin in the new marketplace; removal of exactly this plugin's entry (matching name and repository URL) and of its `sources` mapping from the old marketplace; both host catalogs of both marketplaces regenerated; identity in `config.json` and path in `local.json`. The old marketplace is found through `local.json` and must carry the name of the identity. If it is not available, the change is refused unless `--drop-missing-old` is given, which releases only the local reference and the identity and reports `old_catalog_entry_remains: true`.
 - The first association happens through plugin creation, which validates the marketplace like `associate` before any write, then writes `local.json`, and refuses an existing association to another marketplace ("use associate to change").
-- `associate` creates no development tools. Its answer has `action`, `changed`, `from`, `to`, `published: false`, `old_catalog_entry_remains` and a note that the changed files (`config.json`, `marketplace.json` and host catalogs of the marketplaces involved) are committed files left unversioned.
+- `associate` creates no development tools. Its answer has `action`, `changed`, `from`, `to`, `published: false`, `old_catalog_entry_remains`, `old_catalog_entry` (marketplace and plugin of the entry that is left) and a note that the changed files (`config.json`, `marketplace.json` and host catalogs of the marketplaces involved) are committed files left unversioned.
 - `setup_state.py status` reports `association {marketplace, path, state: ok|path_missing|path_invalid|mismatch|unsupported}` for a kind with `requires_marketplace`. The read-only verification reads the path only from `local.json`; its messages name the plugin-manager association.
 
 ### R22: Generator operations

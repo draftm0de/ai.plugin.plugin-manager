@@ -18,6 +18,10 @@ def failure(code, **facts):
     return coded(code, **facts)
 
 
+class Described(ValueError):
+    """A content problem whose message is already the finished wording from the texts."""
+
+
 UNSAFE = {'.local', '.env', '.git', '.tmp', '.DS_Store', '__pycache__', 'node_modules', 'dist'}
 
 
@@ -45,13 +49,15 @@ def audit(root, *, ctx, language=None):
             try:
                 data = json.loads(path.read_text(encoding='utf-8'))
                 if not isinstance(data, dict) or not isinstance(data.get('name'), str) or not data['name'] or not isinstance(data.get('description'), str) or not data['description']:
-                    raise ValueError(words['manifest_fields'])  # caught here
+                    raise Described(words['manifest_fields'])  # caught here
                 if 'version' in data and not isinstance(data['version'], str):
-                    raise ValueError(words['manifest_version'])  # caught here
+                    raise Described(words['manifest_version'])  # caught here
                 manifests.append(data)
                 add(relative, 'pass', words['manifest_ok'])
-            except (ValueError, OSError) as exc:
+            except Described as exc:
                 add(relative, 'fail', str(exc))
+            except (ValueError, OSError):
+                add(relative, 'fail', words['manifest_unreadable'].format(path=relative))
     if not manifests:
         add('plugin_manifest', 'fail', words['manifest_none'])
     else:
@@ -135,28 +141,28 @@ def audit(root, *, ctx, language=None):
         spec.loader.exec_module(packaging)
         packaging.ROOT = root
         _, portable, _ = packaging.payload()  # In-memory only; never execute target code.
-        py_errors, py_warnings = python_payload(portable)
+        py_errors, py_warnings = python_payload(portable, words)
         add('python_payload', 'fail' if py_errors else ('warning' if py_warnings else 'pass'),
             '; '.join(py_errors + py_warnings) if py_errors or py_warnings else
             words['python_ok'])
         add('installer:manifest', 'pass', words['manifest_resolves'])
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
-        add('installer:manifest', 'fail', str(exc))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        add('installer:manifest', 'fail', words['installer_manifest_fail'])
     for label, present, message in (
         ('development', (root / 'Makefile').is_file() and (root / 'scripts').is_dir(), words['present_development']),
         ('tests', any((root / 'tests').rglob('test_*.py')), words['present_tests']),
         ('ci', any((root / '.github/workflows').glob('*.yml')), words['present_ci']),
         ('license', any((root / name).is_file() for name in ('LICENSE','LICENSE.md','LICENSE.txt')), words['present_license'])):
         add(label, 'pass' if present else 'warning', message)
-    hygiene_errors, hygiene_warnings = hygiene(root)
+    hygiene_errors, hygiene_warnings = hygiene(root, words)
     add('repository_hygiene', 'fail' if hygiene_errors else ('warning' if hygiene_warnings else 'pass'),
         '; '.join(hygiene_errors + hygiene_warnings) if hygiene_errors or hygiene_warnings else
         words['hygiene_ok'])
     try:
         errors = validate(root, language or 'en', texts=ctx.texts)
         add('documentation', 'warning' if errors else 'pass', '; '.join(errors) if errors else words['documentation_ok'])
-    except (OSError, ValueError) as exc:
-        add('documentation', 'warning', str(exc))
+    except (OSError, ValueError):
+        add('documentation', 'warning', words['documentation_unreadable'])
     manual = [words['manual_' + str(number)] for number in range(1, 7)]
     failed = any(item['status'] == 'fail' for item in checks)
     warnings = any(item['status'] == 'warning' for item in checks)
@@ -235,8 +241,7 @@ def scaffold_plugin(source, output, languages=None, default_language=None, repos
         if relative in executables:  # keep the executable bit of a managed file (for example the pre-commit hook)
             target.chmod(target.stat().st_mode | 0o111)
     scaffold(output / 'skills' / name, output, name, languages, default_language, ctx=ctx)
-    return {'initialized': str(output), 'source_preserved': str(source), 'production_ready': None,
-            'next': 'Verify structure, author confirmed behavior, test and separately validate host acceptance.'}
+    return {'initialized': str(output), 'source_preserved': str(source), 'production_ready': None}
 
 
 def add_arguments(parser):

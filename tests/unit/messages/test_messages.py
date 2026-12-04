@@ -39,6 +39,24 @@ class MessagesTests(unittest.TestCase):
                 self.assertIsNone(FORBIDDEN.search(text), (code, lang, text))
                 self.assertNotRegex(text, r'^(Why|Warum|Solution|L[öo]sung)', code)
 
+    def test_no_text_a_person_reads_names_a_transaction(self):  # R25: every message file, not only the failure catalogue
+        def strings(value):
+            if isinstance(value, str):
+                yield value
+            elif isinstance(value, dict):
+                for item in value.values():
+                    yield from strings(item)
+            elif isinstance(value, list):
+                for item in value:
+                    yield from strings(item)
+        files = sorted((ROOT / 'skills/_shared/messages').glob('*/*.json'))
+        self.assertTrue(files)
+        for path in files:
+            if path.name == 'neutral.json':
+                continue  # shell commands, no wording
+            for text in strings(json.loads(path.read_text(encoding='utf-8'))):
+                self.assertIsNone(re.search(r'\btransaktion|\btransaction', text, re.I), (str(path), text))
+
     def test_a_known_code_is_worded_and_everything_else_says_that_the_cause_is_not_known(self):
         from tests.support.bound import said
         known = said(self.messages.Failure('no_origin', path='/x'), 'en')

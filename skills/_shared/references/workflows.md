@@ -130,4 +130,4 @@ For all of them:
 - `create --kind plugin` accepts only explicit --skeleton; skill import is unsupported.
 - A skeleton has no domain implementation; confirm SCOPE.md before implementing.
 - Preserve existing SCOPE.md, AGENTS.md and CLAUDE.md; conflicting owned files require review.
-- Complete generated documentation from verified source evidence using the documentation workflow (`../../docs/references/workflow.md`).
+- The documentation of the new repository is completed afterwards with `/plugin-manager:docs` (in Codex: `$plugin-manager:docs`); this action does not load its rules.

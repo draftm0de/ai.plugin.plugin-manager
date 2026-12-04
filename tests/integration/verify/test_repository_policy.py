@@ -11,7 +11,9 @@ from unittest.mock import patch
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
 sys.path.insert(0, str(ROOT/'skills/_shared/scripts'))
 import repository_policy as policy
-from tests.support.bound import plugin_audit as audit
+from tests.support.bound import plugin_audit as audit, CTX
+
+WORDS = CTX.texts.section('audit', 'en')
 
 
 class RepositoryPolicyTests(unittest.TestCase):
@@ -25,40 +27,40 @@ class RepositoryPolicyTests(unittest.TestCase):
         subprocess.run(['git','init','--quiet','--template=',str(self.repo)],check=True)
 
     def test_ignore_rules_work_and_nested_negations_fail_without_mutation(self):
-        self.assertEqual(([], []), policy.hygiene(self.repo))
+        self.assertEqual(([], []), policy.hygiene(self.repo, WORDS))
         nested=self.repo/'skills/example'
         nested.mkdir(parents=True)
         (nested/'.gitignore').write_text('!*.pyc\n')
         before={str(p):p.read_bytes() for p in self.repo.rglob('*') if p.is_file()}
-        errors, _=policy.hygiene(self.repo)
+        errors, _=policy.hygiene(self.repo, WORDS)
         self.assertTrue(any('skills/example/probe.pyc' in e for e in errors))
         self.assertEqual(before,{str(p):p.read_bytes() for p in self.repo.rglob('*') if p.is_file()})
 
     def test_missing_rules_and_tracked_outputs_are_reported(self):
         (self.repo/'.gitignore').write_text('.DS_Store\n')
-        self.assertTrue(policy.hygiene(self.repo)[0])
+        self.assertTrue(policy.hygiene(self.repo, WORDS)[0])
         (self.repo/'.gitignore').write_bytes((ROOT/'skills/_shared/templates/plugin/seed/gitignore.txt').read_bytes())
         local=self.repo/'.tmp/evidence.txt'
         local.parent.mkdir();local.write_text('Fictional evidence to preserve')
         subprocess.run(['git','-C',str(self.repo),'add','-f','.tmp/evidence.txt'],check=True)
-        errors,_=policy.hygiene(self.repo)
+        errors,_=policy.hygiene(self.repo, WORDS)
         self.assertTrue(any('already tracked' in e for e in errors))
         self.assertEqual('Fictional evidence to preserve',local.read_text())
 
     def test_missing_git_is_not_reported_as_success(self):
         with patch.object(policy,'git',side_effect=FileNotFoundError('git unavailable')):
-            errors,warnings=policy.hygiene(self.repo)
+            errors,warnings=policy.hygiene(self.repo, WORDS)
         self.assertFalse(errors)
-        self.assertTrue(any('incomplete' in w for w in warnings))
+        self.assertEqual([WORDS['hygiene_incomplete']], warnings)
 
     def test_python_is_parsed_not_executed_and_missing_import_is_visible(self):
         files={'skills/example/scripts/main.py':b'import os\nimport helper\nraise RuntimeError("never execute")\n',
                'skills/example/scripts/helper.py':b'value = 1\n'}
-        self.assertEqual(([],[]),policy.python_payload(files))
+        self.assertEqual(([],[]),policy.python_payload(files, WORDS))
         del files['skills/example/scripts/helper.py']
-        self.assertTrue(policy.python_payload(files)[1])
+        self.assertTrue(policy.python_payload(files, WORDS)[1])
         files['skills/example/scripts/main.py']=b'def broken(\n'
-        self.assertTrue(policy.python_payload(files)[0])
+        self.assertTrue(policy.python_payload(files, WORDS)[0])
 
     def test_internal_builder_remains_available_for_current_plugin_create(self):
         self.assertTrue(callable(audit.scaffold_plugin))

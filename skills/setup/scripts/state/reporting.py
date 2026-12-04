@@ -53,6 +53,7 @@ def report(ctx, operation, root, name, plan, created_files=(), created_dirs=(), 
     different = sorted(r for r, s in files.items() if s in ('accepted', 'decision_needed'))
     missing = sorted(r for r, s in files.items() if s == 'missing')
     directories = list(plan['directories'])
+    words = ctx.shared.texts.section('status', messages.pick(messages.language_for(root)))
     if ('.project' not in directories and not os.path.isdir(root / '.project')
             and (plan['pending'] or preference['needs_choice'])):
         directories.append('.project')  # management folder needed for language and/or lock
@@ -96,8 +97,7 @@ def report(ctx, operation, root, name, plan, created_files=(), created_dirs=(), 
                  'pending': [] if operation == 'setup' else list(plan['pending'])},
         'matches_template': state != 'unconfigured' and all(s in ('identical', 'removed') for s in files.values()),
         'target_code_executed': False,
-        'limitations': ['An untouched copy whose source changed is updated after the yes to the write question; any other deviating file is replaced only by an explicit adopt decision (sync) and otherwise only reported.',
-                        'Ignore handling checks only the exact lines ' + ', '.join(IGNORE_RULES) + '; other rules and negations are not evaluated.'],
+        'limitations': [words['update'], words['ignore'].format(rules=', '.join(IGNORE_RULES))],
     }
 
 
@@ -138,11 +138,11 @@ def gate(ctx, target, action, language=None):
     except (Failure, OSError) as exc:
         reason = messages.gate_reason('stop', 'en', context=ctx.shared)
         return {'operation': 'gate', 'ok': False, 'ready': False, 'next': 'stop', 'target': str(target),
-                'reason': reason, 'detail': str(exc.facts.get('detail', '') if isinstance(exc, Failure) else exc), 'run': '/' + ctx.plugin + ':setup',
+                'reason': reason, 'detail': str(exc.facts.get('detail', '') if isinstance(exc, Failure) else exc), 'run': '/' + ctx.plugin + ':setup (in Codex: $' + ctx.plugin + ':setup)',
                 'message': messages.gate_message(action, 'stop', lang, context=ctx.shared), 'target_code_executed': False}
     ready = bool(data['ok']) and data['next'] == 'ready'
     reason = '' if ready else messages.gate_reason(data['next'], 'en', context=ctx.shared)
     detail = '; '.join(str(c.get('reason', '')) for c in data['conflicts']) or None
     return {'operation': 'gate', 'ok': ready, 'ready': ready, 'next': data['next'], 'target': data['target'],
-            'reason': reason, 'detail': detail, 'run': None if ready else '/' + ctx.plugin + ':setup',
+            'reason': reason, 'detail': detail, 'run': None if ready else '/' + ctx.plugin + ':setup (in Codex: $' + ctx.plugin + ':setup)',
             'message': None if ready else messages.gate_message(action, data['next'], lang, context=ctx.shared), 'target_code_executed': False}

@@ -71,6 +71,8 @@ def plugin(root):
     for relative in [host.get('onboardingSkill'), interface.get('logo'), interface.get('composerIcon')]:
         if relative and not safe(root, relative).is_file():
             raise failure('PAYLOAD_ASSET_MISSING', name=relative, path=file)
+    if not (root / '.claude-plugin/plugin.json').is_file():
+        raise failure('METADATA_STALE', files='.claude-plugin/plugin.json')
     claude = read(root, '.claude-plugin/plugin.json')
     expected = {key: manifest[key] for key in ('name','description','author','homepage','repository','license','keywords') if key in manifest}
     expected_claude = dict(expected)
@@ -97,6 +99,9 @@ def marketplace(root):
     name = config.get('name')
     if not isinstance(name, str) or not NAME.fullmatch(name):
         raise failure('MARKETPLACE_NAME_INVALID', path=file)
+    for relative in ('.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json'):
+        if not (root / relative).is_file():
+            raise failure('CATALOG_STALE', files=MARKETPLACE_FILES)
     claude = read(root, '.claude-plugin/marketplace.json')
     codex = read(root, '.agents/plugins/marketplace.json')
     for host in (claude, codex):

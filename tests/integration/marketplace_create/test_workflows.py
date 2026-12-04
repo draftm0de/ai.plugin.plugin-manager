@@ -73,6 +73,33 @@ class MarketplaceFlowAcceptanceTests(unittest.TestCase):
         status = self.call('status')[1]
         self.assertEqual(('ready', True), (status['next'], status['matches_template']))
 
+    def test_saving_the_language_secures_the_exact_ignore_rules_of_a_marketplace_and_keeps_the_rest(self):  # R11
+        (self.market/'.gitignore').write_text('build/\n')
+        code, answer = self.call('language', '--language', 'de')
+        self.assertEqual((0, True), (code, answer['ok']))
+        self.assertEqual('build/\n/.project/operator.json\n/.project/review/\n', (self.market/'.gitignore').read_text())
+        self.assertEqual(0, self.call('language', '--language', 'de')[0])
+        self.assertEqual('build/\n/.project/operator.json\n/.project/review/\n', (self.market/'.gitignore').read_text())
+
+    def test_a_differing_seed_file_is_never_changed_and_the_creation_stops_before_any_write(self):  # R20
+        (self.market/'CUSTOM.AGENTS.md').write_text('Own instructions of the person.\n')
+        with self.assertRaises(ValueError) as caught:
+            self.create()
+        self.assertEqual('existing_differs', caught.exception.code)
+        self.assertEqual('Own instructions of the person.\n', (self.market/'CUSTOM.AGENTS.md').read_text())
+        self.assertEqual(['CUSTOM.AGENTS.md'], sorted(path.name for path in self.market.iterdir() if path.name != '.git'))
+
+    def test_existing_start_pages_and_generated_pages_are_kept_and_only_the_missing_ones_are_added(self):  # R54
+        (self.market/'docs/de').mkdir(parents=True)
+        (self.market/'README.md').write_text('Own start page of the person.\n')
+        (self.market/'docs/de/installation.md').write_text('Own installation page.\n')
+        self.create()
+        self.assertEqual('Own start page of the person.\n', (self.market/'README.md').read_text())
+        self.assertEqual('Own installation page.\n', (self.market/'docs/de/installation.md').read_text())
+        self.assertTrue((self.market/'README.en.md').is_file())  # the missing start page of the other language is added
+        self.assertTrue((self.market/'docs/en/installation.md').is_file())
+        self.assertTrue((self.market/'docs/documentation.json').is_file())
+
     def test_repetition_is_idempotent_and_identity_conflict_stops(self):
         self.create()
         self.assertEqual([], self.create()['changed'])

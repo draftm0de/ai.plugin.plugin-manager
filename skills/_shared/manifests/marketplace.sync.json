@@ -46,7 +46,7 @@
       "executable": false
     },
     "scripts/verify/docs.py": {
-      "sha256": "529ee2578235b03c37bd340b70a9a384b51a44165db58e7bea4af8e600cf9da3",
+      "sha256": "8b00cd5d874622aa1aa0dadb98a940a7b812e8809b5bf8414dfd061ebde1dd44",
       "executable": false
     },
     "scripts/verify/scope.py": {
@@ -54,19 +54,19 @@
       "executable": false
     },
     "scripts/verify/standards.py": {
-      "sha256": "36865122be6b7c31f3188ea7a00eeb8d7bd8ce12923176cc314412428b9ed5a6",
+      "sha256": "f798d73b03698bcbf054ba4564081084db89c7d37c6bc7167af3f3881f89fed6",
       "executable": false
     },
     "scripts/verify/structure.py": {
-      "sha256": "4be55bc9610ded78e73c2b1a477720b8ff687fcc41678dd8ded2d5e501462f34",
+      "sha256": "808061413976419d6249e2b15f4dbb5e6cb414498a6f72119e5583b1a17b0c3b",
       "executable": false
     },
     "skills/_shared/messages/base/de.json": {
-      "sha256": "d08e27d0ecce79fcb70d47525538a61f1c74923135c80e1e50e75eaacddf4cc9",
+      "sha256": "5abd6e6f8a7001e339083097df57bd33d6aa5a317337aa42df034e7f77984436",
       "executable": false
     },
     "skills/_shared/messages/base/en.json": {
-      "sha256": "3c566ff4ff858d29565ad1a812e4f89f001e8508055f6b030fd9d8907b0b8aba",
+      "sha256": "909b9f60f739128d62c8adacbc334ccd1231228b017a3210c90cb66868c0faec",
       "executable": false
     },
     "skills/_shared/messages/base/neutral.json": {

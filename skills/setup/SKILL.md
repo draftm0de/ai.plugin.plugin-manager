@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Brings an explicitly selected plugin or marketplace repository into the configured state and keeps it up to date; may be called repeatedly. Checks language, configuration, shared development files and template sync, runs exactly the needed flow and re-checks after each flow. An existing managed file is replaced only by the person's explicit adopt decision, or, when it is an untouched copy whose source changed, by the skeleton flow after the person's yes to the write request, and removed only under the ownership rules for sources removed in the parent or by the person's explicit delete decision.
+description: Brings an explicitly selected plugin or marketplace repository into the configured state and keeps it up to date, one open flow per call; a managed file is replaced only by the person's explicit adopt decision (an untouched copy after the yes to the write request) and removed only under the ownership rules. May be called repeatedly.
 ---
 
 # setup (`/plugin-manager:setup`)

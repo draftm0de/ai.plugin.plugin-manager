@@ -27,6 +27,24 @@ class MakefileTargetContracts(unittest.TestCase):
         self.assertLessEqual({'test-behavior', 'install-hooks'}, found)
         self.assertNotIn('install-local', found)
 
+    def test_make_test_verify_ci_and_hooks_never_start_a_model(self):  # R31, R57
+        plugin = TEMPLATES / 'plugin/sync'
+        makefile = read('plugin')
+
+        def recipe(name):
+            found = re.search(r'(?ms)^' + name + r':[^\n]*\n((?:\t[^\n]*\n)*)', makefile)
+            self.assertIsNotNone(found, name)
+            return found.group(1)
+
+        sources = {'make ' + name: recipe(name) for name in ('sync', 'check', 'test', 'verify')}
+        sources.update({str(path.relative_to(plugin)): path.read_text(encoding='utf-8')
+                        for folder in ('githooks', '.github/workflows') for path in sorted((plugin / folder).rglob('*')) if path.is_file()})
+        sources['scripts/run_tests.py'] = (plugin / 'scripts/run_tests.py').read_text(encoding='utf-8')
+        for name, text in sources.items():
+            for word in ('test-behavior', 'tests/behavior', 'run_cases', 'model_call', '--cli'):
+                with self.subTest(source=name, word=word):
+                    self.assertNotIn(word, text)
+
     def test_a_marketplace_has_the_local_installation(self):
         self.assertIn('install-local', targets(read('marketplace')))
 

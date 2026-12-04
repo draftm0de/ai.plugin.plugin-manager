@@ -54,7 +54,8 @@ class CodeUseTests(unittest.TestCase):
                     '{"layout": {}, "failures": {"HAS_WORDS": {"cause": "a", "fix": "b"}}}')
             with self.assertRaises(ValueError) as caught:
                 module.conventions(root)
-            self.assertEqual([('FAILURE_WORDING_MISSING', {'codes': 'NO_ENTRY'})], [(item.code, item.facts) for item in caught.exception.failures])
+            self.assertEqual([('FAILURE_WORDING_MISSING', 'NO_ENTRY', str(root / module.MESSAGES))],
+                             [(item.code, item.facts['codes'], item.facts['path']) for item in caught.exception.failures])
 
 
 if __name__ == '__main__':

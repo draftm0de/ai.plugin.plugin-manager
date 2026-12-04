@@ -124,6 +124,7 @@ class AssociateTests(AssociateBase):
         self.assertEqual(before, snapshot(self.plugin, second))
         result = flow.associate(self.plugin, second, drop_missing_old=True)
         self.assertTrue(result['old_catalog_entry_remains'])
+        self.assertEqual({'marketplace': 'fictional-market', 'plugin': self.plugin.name}, result['old_catalog_entry'])
         self.assertEqual('second-market', self.config()['marketplace']['name'])
         self.assertEqual(os.path.relpath(second, self.plugin), self.local()['marketplace_path'])
         self.assertEqual(['new-plugin'], [e['name'] for e in json.loads((second / 'marketplace.json').read_text())['plugins']])

@@ -31,10 +31,11 @@ def git(root, *args, input=None):
                           input=input, capture_output=True, text=True, env=git_env())
 
 
-def hygiene(root):
+def hygiene(root, words):
+    """`words` is the audit section of the texts (the wording is data, see coding.md)."""
     errors, warnings = [], []
     if not (root / '.gitignore').is_file() or (root / '.gitignore').is_symlink():
-        return ['A regular root .gitignore is required'], warnings
+        return [words['hygiene_gitignore']], warnings
     try:
         # Include nested rules so negations cannot silently undo root exclusions.
         rules = []
@@ -43,14 +44,14 @@ def hygiene(root):
             if '.gitignore' in files:
                 path = Path(directory)/'.gitignore'
                 if path.is_symlink():
-                    errors.append('Symlink ignore file: '+str(path.relative_to(root)))
+                    errors.append(words['hygiene_symlink_ignore'].format(path=path.relative_to(root)))
                 else:
                     rules.append(path)
         with tempfile.TemporaryDirectory(prefix='policy-ignore-') as td:
             temp = Path(td)
             result = git(temp, 'init', '--quiet', '--template=')
             if result.returncode:
-                raise OSError('Cannot initialize isolated Git ignore check')  # caught here
+                raise OSError  # caught here
             probes = set(PROBES)
             for path in rules:
                 relative = path.relative_to(root)
@@ -61,26 +62,26 @@ def hygiene(root):
             probes.update('skills/example/'+p for p in PROBES)
             result = git(temp, 'check-ignore', '--no-index', '--stdin', input='\n'.join(sorted(probes))+'\n')
             if result.returncode not in (0, 1):
-                raise OSError('Git ignore evaluation failed')  # caught here
+                raise OSError  # caught here
             missing = probes - set(result.stdout.splitlines())
             if missing:
-                errors.append('Required ignore rules ineffective: '+', '.join(sorted(missing)))
+                errors.append(words['hygiene_ineffective'].format(paths=', '.join(sorted(missing))))
         inside = git(root, 'rev-parse', '--is-inside-work-tree')
         if inside.returncode == 0 and inside.stdout.strip() == 'true':
             result = git(root, 'ls-files', '-z', '--cached', '--', '.')
             if result.returncode:
-                raise OSError('Cannot inspect tracked paths')  # caught here
+                raise OSError  # caught here
             bad = [p for p in result.stdout.split('\0') if p and generated_path(p)]
             if bad:
-                errors.append('Generated/local files are already tracked: '+', '.join(bad))
+                errors.append(words['hygiene_tracked'].format(paths=', '.join(bad)))
         else:
-            warnings.append('No Git working tree: tracked-file hygiene cannot be checked')
-    except (OSError, subprocess.SubprocessError) as exc:
-        warnings.append('Git hygiene check incomplete: '+str(exc))
+            warnings.append(words['hygiene_no_git'])
+    except (OSError, subprocess.SubprocessError):
+        warnings.append(words['hygiene_incomplete'])
     return errors, warnings
 
 
-def python_payload(files):
+def python_payload(files, words):
     """Check syntax and obvious imports without importing or executing target code.
 
     Dynamic imports, host tools and dependency installation require package tests.
@@ -93,8 +94,8 @@ def python_payload(files):
             continue
         try:
             tree = ast.parse(content, filename=name)
-        except (SyntaxError, ValueError) as exc:
-            errors.append(f'{name}: {exc}')
+        except (SyntaxError, ValueError):
+            errors.append(words['python_syntax'].format(name=name))
             continue
         parent = PurePosixPath(name).parent
         for node in ast.walk(tree):
@@ -119,5 +120,5 @@ def python_payload(files):
                     if not level:
                         options.append(PurePosixPath(target))
                     if not any(str(p)+'.py' in files or str(p/'__init__.py') in files for p in options):
-                        warnings.append(f'{name}: import {"."*level}{module or target} is not resolved in the package; verify dependencies and execution context')
+                        warnings.append(words['python_import'].format(name=name, module='.' * level + (module or target)))
     return errors, sorted(set(warnings))
