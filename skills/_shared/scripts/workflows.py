@@ -630,6 +630,8 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
         raise failure('same_repository', detail='Use separate plugin and marketplace repositories')
     identity(name, display_name)
     description = description or ctx.texts.neutral('skeleton_description')
+    if not author:  # the facts are checked before the first write, the clone included
+        raise failure('facts_missing', detail='Confirmed description and publisher required; do not invent product facts')
     from licensing import plan as license_plan, document
     license_decision = license_plan(root, license, license_file, copyright_year, copyright_holder, ctx=ctx)
     if not root.exists():
@@ -646,8 +648,6 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
     for obsolete in ('.claude/skills', '.agents/skills', '.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json', '.codex-plugin/marketplace.json'):
         if (root/obsolete).exists() or (root/obsolete).is_symlink():
             raise failure('old_layout', detail='Unsupported host-local skill layout: ' + obsolete, path=root)
-    if not description or not author:
-        raise failure('facts_missing', detail='Confirmed description and publisher required; do not invent product facts')
     from documentation import language_policy
     policy = language_policy(root, languages, default_language)
     languages = policy['languages']

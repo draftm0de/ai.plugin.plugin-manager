@@ -97,8 +97,12 @@ class MarketplaceAddressIsRecorded(unittest.TestCase):
 
     def test_the_documentation_answer_speaks_the_language_asked(self):
         workflows.create_marketplace(self.market, 'fictional-market', 'Fictional Market', 'Fictional Publisher')
-        self.assertTrue(documentation.run(self.market, self.market, message_language='de')['next'].startswith('Führe validate aus'))
-        self.assertTrue(documentation.run(self.market, self.market, message_language='en')['next'].startswith('Run validate'))
+        german = documentation.run(self.market, self.market, message_language='de')['next']
+        english = documentation.run(self.market, self.market, message_language='en')['next']
+        self.assertTrue(german.startswith('Die result_message ist die ganze Antwort'))
+        self.assertTrue(english.startswith('The result_message is the whole answer'))
+        for text in (german, english):  # R53: the answer names no second command
+            self.assertNotIn('validate', text)
 
 
 if __name__ == '__main__':

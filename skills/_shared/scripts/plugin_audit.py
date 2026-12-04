@@ -29,11 +29,13 @@ def candidates(root):
     return result
 
 
-def audit(root, *, ctx):
+def audit(root, *, ctx, language=None):
     root = Path(root).expanduser().resolve()
     if not root.is_dir():
         raise failure('folder_missing', detail='Plugin repository directory not found', path=root)
     checks = []
+    words = ctx.texts.section('audit', language)
+    call = {'plugin': ctx.plugin}
     def add(code, status, message):
         checks.append({'id': code, 'status': status, 'message': message})
     manifests = []
@@ -108,21 +110,20 @@ def audit(root, *, ctx):
         target = root / 'docs/standards' / source.name
         same = target.is_file() and not target.is_symlink() and target.read_bytes() == source.read_bytes()
         add('standards:' + source.name, 'pass' if same else 'fail',
-            'Matches the managed standard' if same else 'Missing or changed; a standard is never edited in a plugin, run /plugin-manager:setup (in Codex: $plugin-manager:setup) to bring it back')
+            words['standard_ok'] if same else words['standard_fix'].format(**call))
     agents, managed_agents = root / 'AGENTS.md', template / 'AGENTS.md'
     same = agents.is_file() and not agents.is_symlink() and agents.read_bytes() == managed_agents.read_bytes()
     add('standards:AGENTS.md', 'pass' if same else 'fail',
-        'Matches the managed AGENTS.md' if same else 'Missing or changed; plugin-specific instructions belong into CUSTOM.AGENTS.md, run /plugin-manager:setup (in Codex: $plugin-manager:setup) to bring the managed file back')
+        words['agents_ok'] if same else words['agents_fix'].format(**call))
     own = {name: (root / name).read_text(encoding='utf-8') for name in ('SCOPE.md', 'CUSTOM.AGENTS.md') if (root / name).is_file() and not (root / name).is_symlink()}
     copied = sorted({name + ': ' + line.strip() for source in standard_files for line in source.read_text(encoding='utf-8').splitlines()
                      if len(line.strip()) >= 60 for name, text in own.items() if line.strip() in text})
     add('standards:scope', 'fail' if copied else 'pass',
-        'SCOPE.md or CUSTOM.AGENTS.md copies standard text (keep only the plugin goal there): ' + copied[0][:80] + '...' if copied else
-        'SCOPE.md and CUSTOM.AGENTS.md hold no copy of a standard; contradictions with the standards need `/plugin-manager:review` (in Codex: $plugin-manager:review)')
+        words['scope_copy'].format(line=copied[0][:80]) if copied else words['scope_ok'].format(**call))
     makefile, managed = root / 'Makefile', template / 'Makefile'
     same_make = makefile.is_file() and not makefile.is_symlink() and makefile.read_bytes() == managed.read_bytes()
     add('installer:make', 'pass' if same_make else 'fail',
-        'Matches the managed Makefile' if same_make else 'Missing or changed; own targets belong into CUSTOM.mk, run /plugin-manager:setup (in Codex: $plugin-manager:setup) to bring the managed file back')
+        words['make_ok'] if same_make else words['make_fix'].format(**call))
     try:
         spec = importlib.util.spec_from_file_location('trusted_plugin_template', template / 'scripts/plugin.py')
         engine = importlib.util.module_from_spec(spec)
@@ -253,7 +254,7 @@ def add_arguments(parser):
 
 def operate(args, language, out, *, ctx):
     """Prints the result; a repository that needs attention is a result with exit 1, not a failure."""
-    result = audit(args.source, ctx=ctx)
+    result = audit(args.source, ctx=ctx, language=language)
     out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     return result['status'] == 'needs_attention'
 

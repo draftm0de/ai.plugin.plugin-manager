@@ -12,8 +12,18 @@
     "decision_missing": "Persistent licensing decision missing",
     "decision_differs": "Persistent licensing decision differs"
   },
+  "audit": {
+    "standard_ok": "Matches the managed standard",
+    "standard_fix": "Missing or changed; a standard is never edited in a plugin, run /{plugin}:setup (in Codex: ${plugin}:setup) to bring it back",
+    "agents_ok": "Matches the managed AGENTS.md",
+    "agents_fix": "Missing or changed; plugin-specific instructions belong into CUSTOM.AGENTS.md, run /{plugin}:setup (in Codex: ${plugin}:setup) to bring the managed file back",
+    "scope_copy": "SCOPE.md or CUSTOM.AGENTS.md copies standard text (keep only the plugin goal there): {line}...",
+    "scope_ok": "SCOPE.md and CUSTOM.AGENTS.md hold no copy of a standard; contradictions with the standards need /{plugin}:review (in Codex: ${plugin}:review)",
+    "make_ok": "Matches the managed Makefile",
+    "make_fix": "Missing or changed; own targets belong into CUSTOM.mk, run /{plugin}:setup (in Codex: ${plugin}:setup) to bring the managed file back"
+  },
   "docs_notes": {
-    "next": "Run validate and report what it names together with missing_facts as warnings. The texts are written by the person.",
+    "next": "The result_message is the whole answer: write it unchanged and run no further command. The texts are written by the person.",
     "scope": "Structure, branding and local links only; content and host claims require review."
   },
   "modify": {

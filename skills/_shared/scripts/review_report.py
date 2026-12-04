@@ -145,10 +145,10 @@ def check_mode(draft, commit):
     if mode not in MODES or not text_list(draft.get('escalation')):
         raise Failure('review_report_incomplete')
     if mode == 'full':
-        if draft.get('base') is not None or draft.get('delta') is not None or draft.get('full_base') != commit:
+        if not {'base', 'delta'} <= set(draft) or draft['base'] is not None or draft['delta'] is not None or draft.get('full_base') != commit:
             raise Failure('review_report_incomplete')
         return mode
-    delta = draft.get('delta')
+    delta = draft.get('delta')  # a missing key is judged below like a wrong value
     if (not all(isinstance(draft.get(key), str) and draft[key] for key in ('base', 'full_base')) or not isinstance(commit, str)
             or not commit or draft['escalation'] or not isinstance(delta, dict) or set(delta) != {'files', 'requirements', 'standards_only', 'hashes'}
             or not all(text_list(delta[key]) for key in ('files', 'requirements', 'standards_only'))

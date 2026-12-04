@@ -22,6 +22,14 @@ class ReviewReportTexts(unittest.TestCase):
         for operation in ('save', 'show', 'set-status', 'refuted', 'carried', 'render'):
             self.assertRegex(REFERENCE + SKILL, r'(?:review_report\.py"? |`)' + re.escape(operation) + r'\b', operation)
 
+    def test_the_description_names_the_stored_report_as_the_one_write_without_a_question(self):  # R65
+        description = re.search(r'^description:\s*(.+)$', SKILL, re.MULTILINE).group(1)
+        self.assertIn('.project/review/', description)
+        self.assertIn('only its report', description)
+        self.assertIn("only after the person's yes or answer", description)
+        self.assertNotIn('Writes only after', description)
+        self.assertIn('without asking', ' '.join(SKILL.split()))
+
     def test_one_call_checks_blind_per_group_after_one_cost_question(self):
         self.assertNotIn('## Check of the stored report', REFERENCE)
         self.assertNotIn('Check of the stored report', SKILL)

@@ -12,8 +12,18 @@
     "decision_missing": "Die festgehaltene Lizenzentscheidung fehlt",
     "decision_differs": "Die festgehaltene Lizenzentscheidung weicht ab"
   },
+  "audit": {
+    "standard_ok": "Entspricht dem verwalteten Standard",
+    "standard_fix": "Fehlt oder wurde geändert; ein Standard wird in einem Plugin nie bearbeitet, rufe /{plugin}:setup (in Codex: ${plugin}:setup) auf, um ihn zurückzuholen",
+    "agents_ok": "Entspricht der verwalteten AGENTS.md",
+    "agents_fix": "Fehlt oder wurde geändert; plugin-eigene Anweisungen gehören in CUSTOM.AGENTS.md, rufe /{plugin}:setup (in Codex: ${plugin}:setup) auf, um die verwaltete Datei zurückzuholen",
+    "scope_copy": "SCOPE.md oder CUSTOM.AGENTS.md kopiert Standardtext (dort steht nur das Ziel des Plugins): {line}...",
+    "scope_ok": "SCOPE.md und CUSTOM.AGENTS.md enthalten keine Kopie eines Standards; Widersprüche zu den Standards prüft /{plugin}:review (in Codex: ${plugin}:review)",
+    "make_ok": "Entspricht dem verwalteten Makefile",
+    "make_fix": "Fehlt oder wurde geändert; eigene Targets gehören in CUSTOM.mk, rufe /{plugin}:setup (in Codex: ${plugin}:setup) auf, um die verwaltete Datei zurückzuholen"
+  },
   "docs_notes": {
-    "next": "Führe validate aus und melde, was es nennt, zusammen mit missing_facts als Warnungen. Die Texte schreibt die Person.",
+    "next": "Die result_message ist die ganze Antwort: Schreibe sie unverändert und führe keinen weiteren Befehl aus. Die Texte schreibt die Person.",
     "scope": "Nur Struktur, Branding und lokale Links; Inhalt und Aussagen zu Hosts brauchen eine Prüfung."
   },
   "modify": {

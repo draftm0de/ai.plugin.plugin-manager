@@ -39,6 +39,21 @@ class MarketplaceDocs(unittest.TestCase):
         for name in self.pages():
             self.assertNotIn('files.md', (self.root / name).read_text(), name)
 
+    def test_every_page_has_a_navigation_line_with_exactly_start_installation_concepts_and_development(self):  # R54
+        expected = {
+            'README.md': '[Start](README.md) · [Installation](docs/de/installation.md) · [Begriffe](docs/de/concepts.md) · [Entwicklung](docs/de/development.md)',
+            'README.en.md': '[Home](README.en.md) · [Installation](docs/en/installation.md) · [Concepts](docs/en/concepts.md) · [Development](docs/en/development.md)'}
+        for language, start, names in (('de', '[Start](../../README.md)', ('Installation', 'Begriffe', 'Entwicklung')),
+                                       ('en', '[Home](../../README.en.md)', ('Installation', 'Concepts', 'Development'))):
+            line = ' · '.join([start] + ['[%s](%s.md)' % pair for pair in zip(names, ('installation', 'concepts', 'development'))])
+            for page in ('installation', 'concepts', 'development'):
+                expected['docs/%s/%s.md' % (language, page)] = line
+        self.assertEqual(sorted(expected), self.pages())
+        for name, line in expected.items():
+            with self.subTest(page=name):
+                navigation = [row for row in (self.root / name).read_text().splitlines() if row.startswith(('[Home]', '[Start]'))]
+                self.assertEqual([line], navigation)
+
     def test_only_the_introduction_is_open_and_a_former_page_or_missing_entry_is_a_warning(self):
         self.assertEqual({'README.md', 'README.en.md'}, {w.split(':')[0] for w in documentation.validate(self.root)})
         (self.root / 'docs/de/plugins.md').write_text('# old')

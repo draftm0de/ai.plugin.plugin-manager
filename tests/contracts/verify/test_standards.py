@@ -12,7 +12,7 @@ R = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file
 sys.path.insert(0, str(R / 'skills/_shared/scripts'))
 from tests.support.bound import plugin_audit as audit
 from tests.support.bound import verify as skill_verify
-from tests.support.bound import workflows
+from tests.support.bound import make_context, workflows
 
 NAMES = ('coding.md', 'messages.md', 'testing.md', 'skills.md', 'documents.md')
 SOURCE = R / 'skills/_shared/templates/plugin/sync/docs/standards'
@@ -56,6 +56,21 @@ class StandardsTests(unittest.TestCase):
         agents.write_text(agents.read_text() + '\nMy own rule.\n')
         self.assertEqual('fail', self.status()['standards:AGENTS.md'])
         self.assertTrue((self.plugin / 'CUSTOM.AGENTS.md').is_file())
+
+    def test_the_calls_in_the_messages_of_the_audit_come_from_the_context_in_both_languages(self):  # R61
+        (self.plugin / 'AGENTS.md').write_text('changed\n')
+        (self.plugin / 'docs/standards/coding.md').write_text('changed\n')
+        (self.plugin / 'Makefile').write_text('changed\n')
+        for language in ('en', 'de'):
+            report = audit.audit(self.plugin, ctx=make_context(plugin='other-name'), language=language)
+            messages = {c['id']: c['message'] for c in report['checks']}
+            for check in ('standards:AGENTS.md', 'standards:coding.md', 'installer:make'):
+                with self.subTest(language=language, check=check):
+                    self.assertIn('/other-name:setup (in Codex: $other-name:setup)', messages[check])
+                    self.assertNotIn('plugin-manager', messages[check])
+            self.assertIn('/other-name:review (in Codex: $other-name:review)', messages['standards:scope'])
+        self.assertIn('Missing or changed', {c['id']: c['message'] for c in audit.audit(self.plugin)['checks']}['standards:AGENTS.md'])
+        self.assertIn('Fehlt oder wurde geändert', {c['id']: c['message'] for c in audit.audit(self.plugin, language='de')['checks']}['standards:AGENTS.md'])
 
     def test_the_skill_standard_says_when_a_skill_writes_on_the_order_and_when_it_asks_first(self):  # R56
         text = ' '.join((SOURCE / 'skills.md').read_text().split())

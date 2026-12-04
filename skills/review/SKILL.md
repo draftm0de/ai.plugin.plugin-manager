@@ -1,11 +1,11 @@
 ---
 name: review
-description: Compare a plugin or marketplace repository's SCOPE.md, source, skill texts and documentation, report the contradictions and then lead the person through resolving them. Writes only after the person's yes or answer; runs no target code. For structure checks alone use verify.
+description: Compare a plugin or marketplace repository's SCOPE.md, source, skill texts and documentation, report the contradictions and then lead the person through resolving them. Saves only its report in the ignored folder .project/review/ on its own and writes anything else only after the person's yes or answer; runs no target code. For structure checks alone use verify.
 ---
 
 # review (`/plugin-manager:review`)
 
-Finds contradictions between target, code and texts, then resolves them with the person. Two phases: the comparison writes nothing; the resolution writes only what the person approved.
+Finds contradictions between target, code and texts, then resolves them with the person. Two phases: the comparison writes nothing into the repository (it only saves its report in the ignored folder `.project/review/`, without asking); the resolution writes only what the person approved.
 
 ## Read first
 

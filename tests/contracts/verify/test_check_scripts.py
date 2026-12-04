@@ -1,6 +1,11 @@
 """R51: one script per check; make, CI and the pre-commit hook call the same ones; the copies are identical."""
 from pathlib import Path
+import hashlib
 import re
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -32,6 +37,32 @@ class CheckScripts(unittest.TestCase):
                     self.assertEqual(runtime, (folder / name).read_bytes())
                     self.assertEqual(runtime, (ROOT / 'scripts/verify' / name).read_bytes())
         self.assertEqual((ROOT / 'scripts/build_hashes.py').read_bytes(), (TEMPLATES / 'plugin/sync/scripts/build_hashes.py').read_bytes())
+
+
+    def test_every_check_runs_alone_and_leaves_the_tree_unchanged(self):  # R51
+        for kind, names in CHECKS.items():
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
+                repo = Path(directory).resolve() / kind
+                shutil.copytree(TEMPLATES / kind / 'sync', repo, ignore=shutil.ignore_patterns('__pycache__'))
+                (repo / 'skills/_shared/scripts').mkdir(parents=True, exist_ok=True)
+                (repo / 'skills/_shared/messages/base').mkdir(parents=True, exist_ok=True)
+                shutil.copy2(ROOT / 'skills/_shared/scripts/messages_base.py', repo / 'skills/_shared/scripts/messages_base.py')
+                for name in ('de.json', 'en.json', 'neutral.json'):
+                    shutil.copy2(ROOT / 'skills/_shared/messages/base' / name, repo / 'skills/_shared/messages/base' / name)
+                before = tree(repo)
+                for name in names:
+                    result = subprocess.run([sys.executable, '-B', 'scripts/verify/%s.py' % name, '--source', str(repo)], cwd=repo,
+                                            capture_output=True, text=True)
+                    with self.subTest(script=name):
+                        self.assertIn(result.returncode, (0, 1), result.stderr)
+                        self.assertNotIn('Traceback', result.stderr)
+                        self.assertEqual(before, tree(repo))
+
+
+def tree(root):
+    """Every path with its content hash and modification time: a check that writes anything changes this."""
+    return {path.relative_to(root).as_posix(): (hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None, path.stat().st_mtime_ns)
+            for path in sorted(root.rglob('*'))}
 
 
 if __name__ == '__main__':

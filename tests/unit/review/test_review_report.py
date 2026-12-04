@@ -314,6 +314,15 @@ class ModeTests(Base):
         for changes in ({'base': 'a' * 40}, {'delta': delta_draft()['delta']}, {'full_base': 'e' * 40}, {'full_base': None}, {'escalation': 'no_report'}, {'escalation': ['']}):
             self.assertEqual('review_report_incomplete', self.code(rr.check_draft, draft(**dict({'commit': 'd' * 40, 'full_base': 'd' * 40}, **changes)), self.root), changes)
 
+    def test_a_full_draft_without_the_keys_base_delta_or_full_base_is_incomplete_not_a_crash_and_writes_nothing(self):  # R65
+        for key in ('base', 'delta', 'full_base', 'escalation'):
+            whole = draft(commit='d' * 40, full_base='d' * 40)
+            del whole[key]
+            with self.subTest(key=key):
+                self.assertEqual('review_report_incomplete', self.code(rr.check_draft, whole, self.root))
+                self.assertEqual('review_report_incomplete', self.code(rr.save, self.root, whole))
+                self.assertEqual([], rr.reports(self.root))
+
     def test_a_report_of_the_changes_needs_every_part_and_names_no_reason_for_a_full_check(self):
         self.assertEqual('delta', rr.check_draft(delta_draft(), self.root)['mode'])
         broken = [{'base': None}, {'full_base': None}, {'commit': None}, {'escalation': ['no_report']}, {'delta': None}, {'mode': 'other'},

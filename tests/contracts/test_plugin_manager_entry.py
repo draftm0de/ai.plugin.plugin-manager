@@ -1,5 +1,6 @@
 """Skill text evidence for the central entry; documents instructions, not model/host behavior."""
 from pathlib import Path
+import json
 import unittest
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
@@ -129,6 +130,30 @@ class EntryTextTests(unittest.TestCase):
                        'Check the exit code', 'printed on stderr unchanged'):
             self.assertIn(needle, text)
         self.assertLess(text.index('Ask explicitly'), text.index('sync --target'))
+
+    def test_taking_a_kept_file_back_asks_once_and_adopts_only_after_the_answer(self):  # R45
+        text = self.flow('sync')
+        section = ' '.join(text.split('## Taking a kept file back', 1)[1].split('\n## ', 1)[0].split())
+        for needle in ('Name the file', 'its own content is replaced by the template', 'show no content or diff',
+                       'Ask exactly one question, `differs`', '"Adopt template"', '"Keep my file"', 'under `kept`',
+                       '--decision adopt', '--source-hash <source_hash> --local-hash <local_hash>', 'hashes of that `kept` entry',
+                       'A file that is not listed under `kept` has nothing to take back'):
+            self.assertIn(needle, section, needle)
+        self.assertLess(section.index('Ask exactly one question'), section.index('Only after "Adopt template"'))
+        self.assertLess(section.index('Only after "Adopt template"'), section.index('--decision adopt'))
+        self.assertEqual(1, section.count('Ask exactly one question'))
+        routing = ' '.join((ROOT / 'skills/setup/SKILL.md').read_text().split())
+        self.assertIn('`flows/sync.md`, section "Taking a kept file back" (R45)', routing)
+
+    def test_the_configure_flow_treats_the_description_as_optional_and_never_invents_it(self):  # R22
+        step = ' '.join(self.flow('configure').split('2. Question ids', 1)[1].split('\n3. ', 1)[0].split())
+        required = step.split('Required facts', 1)[1].split('Ask them with', 1)[0]
+        self.assertNotIn('description', required)
+        for needle in ('is no required fact (R22)', 'leaves it open is allowed', 'without `--description`', 'never write a description yourself'):
+            self.assertIn(needle, step, needle)
+        for language in ('en', 'de'):  # the catalogue question lets the person leave it open
+            question = json.loads((ROOT / ('skills/_shared/messages/plugin/%s.json' % language)).read_text(encoding='utf-8'))['questions']['description']
+            self.assertEqual([], question['choices'], language)
 
     def test_entry_routes_sync_after_skeleton_and_keeps_replace_boundary(self):
         order = [self.entry.index(m) for m in ('| `skeleton` |', '| `sync` |', '| `ready` |')]
