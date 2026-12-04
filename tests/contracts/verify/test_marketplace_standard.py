@@ -78,6 +78,15 @@ class MarketplaceStandardTests(unittest.TestCase):
         self.assertEqual([], review['findings'])
         self.assertEqual(['R1', 'R2', 'R3', 'R4'], [item['id'] for item in review['requirements']])
 
+    def test_every_pointer_of_the_delivered_scope_names_a_synced_file(self):  # R41: each requirement points to the script and the test that cover it
+        manifest = json.loads((ROOT / 'skills/_shared/manifests/marketplace.sync.json').read_text())
+        pointers = [line.split(': ', 1)[1].strip() for line in (TEMPLATES / 'sync/SCOPE.md').read_text(encoding='utf-8').splitlines()
+                    if line.startswith(('Source: ', 'Test: '))]
+        self.assertTrue(pointers)
+        for pointer in pointers:
+            with self.subTest(pointer=pointer):
+                self.assertIn(pointer, manifest['files'])
+
     def test_the_copy_inside_the_marketplace_compares_with_the_committed_lock(self):  # as in its CI
         lock = self.market / '.project/plugins/plugin-manager/skeleton.json'
         lock.parent.mkdir(parents=True, exist_ok=True)

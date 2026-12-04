@@ -64,6 +64,7 @@ Plugins also get two Git hooks: one checks the standards before every commit, th
 | --- | --- | --- |
 | May I write? | Above it stands the list of all files that are created, changed or deleted. `../` means another repository, for example your marketplace. | On "No" none of it is written. |
 | `<file>` differs from the template. | A shared file and its template are different | "Keep my file" leaves your version without updates until you change it again or a new template arrives. |
+| Does the plugin.json in this folder come from an earlier run of this setup that stopped before its end? | Only asked when the folder already holds a plugin.json | "Yes, resume that run" continues with recording the configuration; "No, stop" writes nothing. |
 | The template of `<file>` is gone. | The Plugin Manager no longer ships this file | You are asked only if you had changed it. |
 
 ## Example

@@ -56,6 +56,8 @@ def refuse_existing_plugin(ctx, target):
     root, _, _ = detect_target(ctx, target)
     if fsafe.check_chain(root, 'plugin.json', 'file') != 'missing':
         raise failure('product_exists', root / 'plugin.json', 'A root plugin.json exists; an existing plugin is not created again')
+    if fsafe.check_chain(root, 'marketplace.json', 'file') != 'missing':
+        raise failure('marketplace_in_plugin_folder', root / 'marketplace.json', 'A root marketplace.json exists; a plugin is not created in a marketplace folder')
     return {'operation': 'product', 'ok': True, 'target': str(root), 'plugin_json': 'missing'}
 
 

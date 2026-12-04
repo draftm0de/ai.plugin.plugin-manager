@@ -75,5 +75,19 @@ class SharedFilesPage(unittest.TestCase):
             self.assertEqual(['docs/de/files.md'], documentation.write_generated_pages(root))
 
 
+    def test_a_page_of_the_person_at_a_generated_path_is_never_replaced_and_nothing_is_written(self):  # R34
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            (root / 'docs/de').mkdir(parents=True)
+            (root / 'docs/documentation.json').write_text(json.dumps(
+                {'schema_version': 1, 'documentation': {'languages': ['de'], 'default_language': 'de'}}))
+            (root / 'docs/de/development.md').write_text('# Own development notes\n\nWritten by hand.\n')
+            before = {str(p): p.read_bytes() for p in root.rglob('*') if p.is_file()}
+            with self.assertRaises(ValueError) as caught:
+                documentation.write_generated_pages(root)
+            self.assertEqual('page_not_generated', caught.exception.code)
+            self.assertEqual(before, {str(p): p.read_bytes() for p in root.rglob('*') if p.is_file()})
+
+
 if __name__ == '__main__':
     unittest.main()

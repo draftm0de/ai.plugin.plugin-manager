@@ -198,6 +198,10 @@
       "cause": "die Datei {path} schon vorhanden ist, dieser Ordner also schon ein Plugin enthält, und ein vorhandenes Plugin nicht neu angelegt wird",
       "fix": "Bitte rufe entweder /{plugin}:setup (in Codex: ${plugin}:setup) für einen anderen Ordner ohne Plugin auf oder, falls das Plugin in diesem Ordner von einem früheren, vor dem Ende abgebrochenen Lauf dieses Setups stammt, rufe /{plugin}:setup (in Codex: ${plugin}:setup) für diesen Ordner auf und bestätige das, wenn du gefragt wirst"
     },
+    "marketplace_in_plugin_folder": {
+      "cause": "die Datei {path} schon vorhanden ist, dieser Ordner also schon einen Marketplace enthält, und in einem Marketplace-Ordner kein Plugin angelegt wird",
+      "fix": "Bitte rufe /{plugin}:setup (in Codex: ${plugin}:setup) für einen anderen Ordner ohne Marketplace auf"
+    },
     "old_layout": {
       "cause": "der Ordner {path} einen Aufbau hat, den diese Version nicht liest",
       "fix": "Bitte lege die Skills unter `skills/<name>/` ab"
@@ -248,7 +252,7 @@
     },
     "structure_invalid": {
       "cause": "die Dateien des Repositorys {path} nicht in dem Zustand sind, den die Prüfungen erwarten",
-      "fix": "Bitte rufe /plugin-manager:verify (in Codex: $plugin-manager:verify) für diesen Ordner auf und korrigiere, was gemeldet wird"
+      "fix": "Bitte rufe /{plugin}:verify (in Codex: ${plugin}:verify) für diesen Ordner auf und korrigiere, was gemeldet wird"
     },
     "repository_listed": {
       "cause": "dieses Repository im Marketplace schon unter einem anderen Namen steht",
@@ -355,6 +359,10 @@
     "other_content": {
       "cause": "der Ordner {path} bereits andere Dateien enthält, die nicht zu einem Plugin gehören",
       "fix": "Bitte beginne entweder in einem leeren Ordner oder verschiebe die anderen Dateien aus dem Ordner"
+    },
+    "page_not_generated": {
+      "cause": "die Seite {path} schon vorhanden ist, aber nicht von der Dokumentationsaktion erstellt wurde und ersetzt würde",
+      "fix": "Bitte verschiebe deinen Text auf eine andere Seite oder lösche {path}, falls die Aktion die Seite erstellen soll"
     },
     "existing_differs": {
       "cause": "einige Dateien in {path} bereits mit anderem Inhalt vorhanden sind",
@@ -504,6 +512,13 @@
         "Vorlage übernehmen"
       ]
     },
+    "resume_run": {
+      "question": "Stammt die plugin.json in diesem Ordner aus einem früheren Lauf dieses Setups, der vor dem Ende abgebrochen wurde?",
+      "choices": [
+        "Ja, den Lauf fortsetzen",
+        "Nein, abbrechen"
+      ]
+    },
     "template_gone": {
       "question": "Die Vorlage zu {file} ist entfallen.",
       "choices": [
@@ -547,7 +562,7 @@
       ]
     },
     "run_setup": {
-      "question": "Soll ich /plugin-manager:setup (in Codex: $plugin-manager:setup) jetzt ausführen?",
+      "question": "Soll ich /{plugin}:setup (in Codex: ${plugin}:setup) jetzt ausführen?",
       "choices": [
         "Ja, ausführen",
         "Nein, abbrechen"

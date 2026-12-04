@@ -17,7 +17,7 @@ from tests.support.bound import CTX  # noqa: E402
 TEXTS = CTX.texts
 
 PAGES = {'setup': ('kind', 'name', 'display_name', 'publisher', 'description', 'documentation_languages', 'license', 'copyright_year',
-                   'rights_holder', 'marketplace', 'differs', 'template_gone'),
+                   'rights_holder', 'marketplace', 'differs', 'resume_run', 'template_gone'),
          'modify': ('run_setup', 'change', 'new_value'), 'docs': ('run_setup', 'documentation_languages'),
          'review': ('run_setup', 'review_cost', 'review_start', 'review_apply', 'review_tests')}
 
@@ -35,7 +35,7 @@ def fragments(question):
 
 class QuestionCatalogue(unittest.TestCase):
     def test_both_languages_carry_the_same_questions_and_placeholders(self):
-        german, english = questions.questions('de', TEXTS), questions.questions('en', TEXTS)
+        german, english = questions.questions('de', TEXTS, CTX.plugin), questions.questions('en', TEXTS, CTX.plugin)
         self.assertEqual(set(german), set(english))
         for key in german:
             if key not in ('language', 'write'):
@@ -44,7 +44,7 @@ class QuestionCatalogue(unittest.TestCase):
 
     def test_the_skill_pages_show_the_wording_that_is_asked(self):
         for language in ('de', 'en'):
-            catalogue = questions.questions(language, TEXTS)
+            catalogue = questions.questions(language, TEXTS, CTX.plugin)
             for page, keys in PAGES.items():
                 text = read('docs/%s/skills/%s.md' % (language, page))
                 for key in keys:
@@ -56,7 +56,7 @@ class QuestionCatalogue(unittest.TestCase):
         texts = [path for pattern in ('skills/*/SKILL.md', 'skills/*/flows/*.md', 'skills/_shared/flows/*.md', 'skills/_shared/references/*.md')
                  for path in sorted(ROOT.glob(pattern))]
         combined = '\n'.join(path.read_text(encoding='utf-8') for path in texts)
-        catalogue = set(questions.questions('en', TEXTS))
+        catalogue = set(questions.questions('en', TEXTS, CTX.plugin))
         for key in sorted(catalogue - {'write'}):  # `write` is the question of the whole write request, which the flows quote from the status answer
             with self.subTest(question=key):
                 self.assertIn('`' + key + '`', combined)
@@ -68,7 +68,7 @@ class QuestionCatalogue(unittest.TestCase):
         flow = read('skills/setup/flows/language.md')
         self.assertIn('ask `language`', flow)
         self.assertIn('questions --target "<folder>"', flow)
-        entry = questions.questions('en', TEXTS)['language']
+        entry = questions.questions('en', TEXTS, CTX.plugin)['language']
         for part in (entry['question'], *entry['choices']):
             self.assertNotIn(part, flow)
 
@@ -77,7 +77,7 @@ class QuestionCatalogue(unittest.TestCase):
         self.assertIn('`run_setup`', gate)
         self.assertIn('setup_state.py" questions --target', gate)
         for language in ('de', 'en'):
-            entry = questions.questions(language, TEXTS)['run_setup']
+            entry = questions.questions(language, TEXTS, CTX.plugin)['run_setup']
             for part in (entry['question'], *entry['choices']):
                 self.assertNotIn(part, gate)
 
@@ -88,7 +88,7 @@ class QuestionCatalogue(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stderr)
             written = sorted(str(p.relative_to(directory)) for p in Path(directory).rglob('*') if p.is_file())
         self.assertEqual(['.gitignore', '.project/operator.json'], written)
-        asked = questions.questions('en', TEXTS)['language']['question']
+        asked = questions.questions('en', TEXTS, CTX.plugin)['language']['question']
         for language_part in asked.split(' / '):
             for name in written:
                 self.assertIn(name, language_part)
@@ -96,7 +96,7 @@ class QuestionCatalogue(unittest.TestCase):
     def test_the_technical_details_question_stands_in_the_catalogue_and_the_reference_names_it(self):
         for language, question, choices in (('en', 'Show technical details?', ['Show technical details', 'No, thanks']),
                                             ('de', 'Technische Details anzeigen?', ['Technische Details anzeigen', 'Nein, danke'])):
-            found = questions.questions(language, TEXTS)['technical_details']
+            found = questions.questions(language, TEXTS, CTX.plugin)['technical_details']
             self.assertEqual((question, choices), (found['question'], found['choices']))
         self.assertIn('`technical_details`', read('skills/_shared/references/messages.md'))
 

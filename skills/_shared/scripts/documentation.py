@@ -243,6 +243,12 @@ def write_generated_pages(output, policy=None, facts=None, unknown=False, skills
         raise
 
 
+def last_line(data):
+    """The last line with text of a page: the footer that says the page is created by the documentation action."""
+    lines = [line.strip() for line in data.decode('utf-8', 'replace').splitlines() if line.strip()]
+    return lines[-1] if lines else ''
+
+
 def write_pages(root, policy, facts, unknown, skills, journal, *, ctx):
     policy = policy or language_policy(root)
     kind = kind_of(root)
@@ -250,6 +256,13 @@ def write_pages(root, policy, facts, unknown, skills, journal, *, ctx):
     if skills is None:
         skills = [name for name, _ in skills_info(sorted(p.parent for p in (root / 'skills').glob('*/SKILL.md')))] if kind == 'plugin' else []
     written = []
+    pages = {}
+    for language in policy['languages']:
+        for name in GENERATED_PAGES[kind]:
+            target = safe_target(root, f'docs/{language}/{name}')
+            pages[target] = generated_page(policy, language, kind, name, facts, unknown, root, skills, ctx=ctx).encode('utf-8')
+            if target.is_file() and last_line(target.read_bytes()) != last_line(pages[target]):
+                raise failure('page_not_generated', path=target)  # an existing page of the person is never replaced; nothing is written yet
     for language in policy['languages']:
         for number, skill in enumerate(skills, 1):  # a missing page of a skill is created once and then belongs to the person
             target = safe_target(root, f'docs/{language}/skills/{skill}.md')
@@ -258,7 +271,7 @@ def write_pages(root, policy, facts, unknown, skills, journal, *, ctx):
                 written.append(str(target.relative_to(root)))
         for name in GENERATED_PAGES[kind]:
             target = safe_target(root, f'docs/{language}/{name}')
-            content = generated_page(policy, language, kind, name, facts, unknown, root, skills, ctx=ctx).encode('utf-8')
+            content = pages[target]
             if not target.is_file() or target.read_bytes() != content:
                 journal.write(target, content)
                 written.append(str(target.relative_to(root)))

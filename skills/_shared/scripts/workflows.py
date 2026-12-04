@@ -637,9 +637,9 @@ def creation_checks(root, market, license_decision=None, message_language=None, 
 
 def create_plugin(root, marketplace, *, name=None, display_name=None, description=None, repository=None, author=None, languages=None, default_language=None, skeleton=False, license=None, license_file=None, copyright_year=None, copyright_holder=None, plan=False, message_language=None, ctx):
     root = safe_path(root)
-    for item in ('plugin.json', 'marketplace.json'):
+    for item, code in (('plugin.json', 'product_exists'), ('marketplace.json', 'marketplace_in_plugin_folder')):
         if (root/item).exists() or (root/item).is_symlink():
-            raise failure('product_exists', detail='Product already exists; an existing plugin is not created again (associate changes its marketplace)', path=root/item)
+            raise failure(code, detail='Product already exists; an existing plugin is not created again (associate changes its marketplace)', path=root/item)
     if not skeleton:
         raise failure('ARGS_INVALID', detail='create --kind plugin supports only --skeleton; skill import is unsupported')
     market = safe_path(marketplace)
@@ -666,9 +666,9 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
         # A license file that came with the clone counts like one in an existing folder: decide again before any write.
         license_decision = license_plan(root, license, license_file, copyright_year, copyright_holder, ctx=ctx)
     origin = git_repository(root, repository)
-    for item in ('plugin.json', 'marketplace.json'):
+    for item, code in (('plugin.json', 'product_exists'), ('marketplace.json', 'marketplace_in_plugin_folder')):
         if (root/item).exists():
-            raise failure('product_exists', detail='Product already exists; an existing plugin is not created again (associate changes its marketplace)', path=root/item)
+            raise failure(code, detail='Product already exists; an existing plugin is not created again (associate changes its marketplace)', path=root/item)
     for obsolete in ('.claude/skills', '.agents/skills', '.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json', '.codex-plugin/marketplace.json'):
         if (root/obsolete).exists() or (root/obsolete).is_symlink():
             raise failure('old_layout', detail='Unsupported host-local skill layout: ' + obsolete, path=root)

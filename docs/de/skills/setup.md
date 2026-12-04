@@ -64,6 +64,7 @@ In Plugins liegen auch zwei Git-Hooks: einer prüft die Standards vor jedem Comm
 | --- | --- | --- |
 | Darf ich schreiben? | Darüber steht die Liste aller Dateien, die angelegt, geändert oder gelöscht werden. `../` meint ein anderes Repository, zum Beispiel deinen Marketplace. | Bei „Nein“ wird nichts davon geschrieben. |
 | `<Datei>` weicht von der Vorlage ab. | Eine gemeinsame Datei und ihre Vorlage unterscheiden sich | „Meine Datei behalten“ lässt deine Fassung ohne Aktualisierung, bis du sie erneut änderst oder eine neue Vorlage kommt. |
+| Stammt die plugin.json in diesem Ordner aus einem früheren Lauf dieses Setups, der vor dem Ende abgebrochen wurde? | Wird nur gefragt, wenn der Ordner schon eine plugin.json enthält | „Ja, den Lauf fortsetzen“ macht mit der Aufzeichnung der Konfiguration weiter; „Nein, abbrechen“ schreibt nichts. |
 | Die Vorlage zu `<Datei>` ist entfallen. | Der Plugin Manager liefert diese Datei nicht mehr | Gefragt wirst du nur, wenn du sie geändert hattest. |
 
 ## Beispiel

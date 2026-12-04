@@ -24,8 +24,13 @@ class MakefileTargetContracts(unittest.TestCase):
 
     def test_a_plugin_has_the_model_and_hook_targets_and_no_local_installation(self):
         found = targets(read('plugin'))
-        self.assertLessEqual({'test-behavior', 'install-hooks'}, found)
+        self.assertLessEqual({'test-behavior', 'install-hooks', 'build-skeleton-hashes'}, found)
         self.assertNotIn('install-local', found)
+
+    def test_a_marketplace_has_the_local_installation_and_none_of_the_plugin_only_targets(self):  # R43
+        found = targets(read('marketplace'))
+        self.assertIn('install-local', found)
+        self.assertEqual(set(), {'test-behavior', 'install-hooks', 'build-skeleton-hashes'} & found)
 
     def test_the_quality_targets_exist_in_both_kinds_and_no_core_target_depends_on_them(self):  # R43
         for kind in ('plugin', 'marketplace'):

@@ -78,9 +78,9 @@ class EntryTextTests(unittest.TestCase):
     def test_an_existing_plugin_json_stops_the_plugin_branch_unless_an_earlier_run_is_confirmed(self):  # R17
         text = ' '.join(self.flow('configure').split())
         for needle in ('A root plugin.json or marketplace.json that already exists is only named as a fact',
-                       'run `python3 -B "<helper>" product --target "<folder>"` (write-free); on exit 1 write the text it printed on stderr unchanged and stop',
+                       'run `python3 -B "<helper>" product --target "<folder>"` (write-free); on exit 1 write the text it printed on stderr unchanged',
                        'The one exception is the recovery of step 7',
-                       'confirms explicitly, when asked, that this plugin.json comes from an earlier run of this flow that stopped at `record`'):
+                       'ask the question `resume_run` after that text; only the answer "Yes" (an explicit confirmation that this plugin.json comes from an earlier run of this flow that stopped at `record`)'):
             self.assertIn(needle, text)
 
     def test_marketplace_selection_tool_errors_and_generator_timing(self):

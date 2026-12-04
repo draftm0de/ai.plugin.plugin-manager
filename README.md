@@ -37,7 +37,7 @@ Du fügst den Marketplace einmal hinzu und installierst daraus den Plugin Manage
 
 `/plugin-manager:setup`
 
-Dein Ordner muss ein Git-Repository mit GitHub-Adresse (`origin`) sein. Am einfachsten legst du das Repository auf GitHub an und klonst es.
+Dein Ordner muss ein Git-Repository mit GitHub-Adresse (`origin`) sein. Am einfachsten legst du ein leeres Repository auf GitHub an und klonst es; `setup` stoppt bei anderem Inhalt im Ordner und übernimmt ihn nicht.
 
 Führe `:setup` aus, um deinen verbundenen Ordner als Plugin oder Marketplace zu konfigurieren. Der Skill führt dich mit Fragen durch die Konfiguration.
 

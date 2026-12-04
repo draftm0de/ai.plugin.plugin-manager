@@ -42,7 +42,7 @@ def operate(args, language, out, *, shared):
     """Prints the answer of the operation and returns 1 when the answer is a stop (a closed gate, a conflict of `status`)."""
     if args.operation == 'questions':
         language = messages.saved_language(args.target) or language
-        out.write(json.dumps({'operation': 'questions', 'ok': True, 'language': language, 'questions': questions.questions(language, shared.texts)}, indent=2, ensure_ascii=False) + '\n')
+        out.write(json.dumps({'operation': 'questions', 'ok': True, 'language': language, 'questions': questions.questions(language, shared.texts, shared.plugin)}, indent=2, ensure_ascii=False) + '\n')
         return 0
     if args.operation == 'status':
         result = reporting.read_status(shared, shared.plugin, args.target, language)

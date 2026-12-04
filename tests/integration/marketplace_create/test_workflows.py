@@ -89,6 +89,32 @@ class MarketplaceFlowAcceptanceTests(unittest.TestCase):
         self.assertEqual('Own instructions of the person.\n', (self.market/'CUSTOM.AGENTS.md').read_text())
         self.assertEqual(['CUSTOM.AGENTS.md'], sorted(path.name for path in self.market.iterdir() if path.name != '.git'))
 
+    def other_market(self):
+        other = self.root/'other-market'; other.mkdir()
+        subprocess.run(['git', 'init', '-q', str(other)], check=True)
+        subprocess.run(['git', '-C', str(other), 'remote', 'add', 'origin', 'https://github.com/example/other-market.git'], check=True)
+        return other
+
+    def test_a_marketplace_json_with_other_bytes_is_never_changed_and_the_creation_stops_before_any_write(self):  # R20
+        other = self.other_market()
+        content = json.dumps({'name': 'other-market', 'displayName': 'Other Market', 'owner': {'name': 'Fictional Publisher'}, 'plugins': []}, indent=1)
+        (other/'marketplace.json').write_text(content)
+        with self.assertRaises(ValueError) as caught:
+            flow.create_marketplace(other, 'other-market', 'Other Market', 'Fictional Publisher')
+        self.assertEqual('existing_differs', caught.exception.code)
+        self.assertEqual(content, (other/'marketplace.json').read_text())
+        self.assertEqual(['marketplace.json'], sorted(path.name for path in other.iterdir() if path.name != '.git'))
+
+    def test_a_host_catalog_with_other_bytes_is_never_changed_and_the_creation_stops_before_any_write(self):  # R20
+        other = self.other_market()
+        (other/'.claude-plugin').mkdir()
+        (other/'.claude-plugin/marketplace.json').write_text('{}')
+        with self.assertRaises(ValueError) as caught:
+            flow.create_marketplace(other, 'other-market', 'Other Market', 'Fictional Publisher')
+        self.assertEqual('existing_differs', caught.exception.code)
+        self.assertEqual('{}', (other/'.claude-plugin/marketplace.json').read_text())
+        self.assertEqual(['.claude-plugin'], sorted(path.name for path in other.iterdir() if path.name != '.git'))
+
     def test_existing_start_pages_and_generated_pages_are_kept_and_only_the_missing_ones_are_added(self):  # R54
         (self.market/'docs/de').mkdir(parents=True)
         (self.market/'README.md').write_text('Own start page of the person.\n')

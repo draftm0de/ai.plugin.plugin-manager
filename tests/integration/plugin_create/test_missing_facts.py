@@ -35,6 +35,16 @@ class MissingFactTests(WorkflowFixture, unittest.TestCase):
         self.assertEqual('facts_missing', caught.exception.code)
         self.assertFalse(target.exists())
 
+    def test_each_other_missing_fact_stops_before_the_clone_creates_the_folder(self):
+        for label, changes, code in (('name', {'name': None}, 'invalid_name'), ('display name', {'display_name': '  '}, 'empty_display_name'),
+                                     ('license', {'license': None}, 'license_missing')):
+            with self.subTest(label):
+                target = self.root/('not-cloned-' + code)
+                with self.assertRaises(ValueError) as caught:
+                    self.plugin_call(root=target, repository='https://example.invalid/nothing', **({'name': 'not-cloned'} | changes))
+                self.assertEqual(code, caught.exception.code)
+                self.assertFalse(target.exists())
+
     def test_a_missing_description_is_replaced_by_the_default_text_of_the_skeleton(self):
         self.plugin_call(description=None)
         written = json.loads((self.plugin/'plugin.json').read_text(encoding='utf-8'))['description']

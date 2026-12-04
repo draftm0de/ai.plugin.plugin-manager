@@ -60,7 +60,10 @@ class AssociateTests(AssociateBase):
         (self.plugin / LOCAL).unlink()
         before_config = (self.plugin / CONFIG).read_bytes()
         (self.plugin / 'Makefile').write_text('custom-check:\n\t@echo preserved\n')
+        before_market = snapshot(self.market)
         result = flow.associate(self.plugin, self.market)
+        after_market = snapshot(self.market)
+        self.assertEqual([], [k for k in after_market if before_market.get(k) != after_market[k] and not k.endswith('.local/marketplace.json')])  # catalog and host catalogs stay
         self.assertEqual([str(self.plugin / LOCAL)], [c for c in result['changed'] if c.endswith('local.json')])
         self.assertEqual(before_config, (self.plugin / CONFIG).read_bytes())  # identity is already committed
         self.assertEqual('custom-check:\n\t@echo preserved\n', (self.plugin / 'Makefile').read_text())  # no tools are written
@@ -72,7 +75,10 @@ class AssociateTests(AssociateBase):
         shutil.copytree(self.market, moved)
         shutil.rmtree(self.market)
         before_config = (self.plugin / CONFIG).read_bytes()
+        before_market = snapshot(moved)
         result = flow.associate(self.plugin, moved)
+        after_market = snapshot(moved)
+        self.assertEqual([], [k for k in after_market if before_market.get(k) != after_market[k] and not k.endswith('.local/marketplace.json')])  # catalog and host catalogs stay
         self.assertFalse(result['old_catalog_entry_remains'])
         self.assertEqual(os.path.relpath(moved, self.plugin), self.local()['marketplace_path'])
         self.assertEqual(before_config, (self.plugin / CONFIG).read_bytes())

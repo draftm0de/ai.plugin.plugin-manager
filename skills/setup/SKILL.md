@@ -34,7 +34,7 @@ No gate: `setup` is the skill that opens the gate of the others. The status answ
 - The kinds are `plugin` (a plugin repository) and `marketplace` (a marketplace checkout); the configuration flow asks which one first.
 - Configuration is two steps: the existing generator and then `record`, which writes the configuration evidence only after that success.
 - The plugin generator answers with `action`, `changed`, `checks` and prose `next`, but no `ok`; success means exit 0 **and** `checks.status == "passed"`. The marketplace generator answers with `action`, `changed` and `published` and no `checks`; for it success means exit 0 (`flows/marketplace.md`).
-- A plugin configuration failure is a non-zero exit or `checks.status` other than `passed`, for example `needs_attention`: write the `attention_message` of the answer unchanged, then report the failing entries under `checks`, the files actually listed in `changed` and the generator's own `next` text.
+- A plugin configuration failure is a non-zero exit or `checks.status` other than `passed`, for example `needs_attention`: write the `attention_message` of the answer unchanged and stop.
 
 ### Writing shared files
 

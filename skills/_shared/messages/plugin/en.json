@@ -198,6 +198,10 @@
       "cause": "the file {path} already exists, so this folder already holds a plugin, and an existing plugin is not created again",
       "fix": "Please either call /{plugin}:setup (in Codex: ${plugin}:setup) for another folder that holds no plugin yet, or, if the plugin in this folder comes from an earlier run of this setup that stopped before its end, call /{plugin}:setup (in Codex: ${plugin}:setup) for this folder and confirm that when asked"
     },
+    "marketplace_in_plugin_folder": {
+      "cause": "the file {path} already exists, so this folder already holds a marketplace, and a plugin is not created in a marketplace folder",
+      "fix": "Please call /{plugin}:setup (in Codex: ${plugin}:setup) for another folder that holds no marketplace yet"
+    },
     "old_layout": {
       "cause": "the folder {path} has a layout this version does not read",
       "fix": "Please put the skills under `skills/<name>/`"
@@ -248,7 +252,7 @@
     },
     "structure_invalid": {
       "cause": "the files of the repository {path} are not in the state the checks expect",
-      "fix": "Please run /plugin-manager:verify (in Codex: $plugin-manager:verify) on that folder and correct what it reports"
+      "fix": "Please run /{plugin}:verify (in Codex: ${plugin}:verify) on that folder and correct what it reports"
     },
     "repository_listed": {
       "cause": "this repository is already listed in the marketplace under another name",
@@ -355,6 +359,10 @@
     "other_content": {
       "cause": "the folder {path} already holds other files that are not part of a plugin",
       "fix": "Please either start in an empty folder or move the other files out of the folder"
+    },
+    "page_not_generated": {
+      "cause": "the page {path} already exists but was not created by the documentation action, and it would be replaced",
+      "fix": "Please move your text to another page or delete {path} if it is meant to be created by the action"
     },
     "existing_differs": {
       "cause": "some files in {path} already exist with other content",
@@ -504,6 +512,13 @@
         "Adopt template"
       ]
     },
+    "resume_run": {
+      "question": "Does the plugin.json in this folder come from an earlier run of this setup that stopped before its end?",
+      "choices": [
+        "Yes, resume that run",
+        "No, stop"
+      ]
+    },
     "template_gone": {
       "question": "The template of {file} is gone.",
       "choices": [
@@ -547,7 +562,7 @@
       ]
     },
     "run_setup": {
-      "question": "Run /plugin-manager:setup (in Codex: $plugin-manager:setup) now?",
+      "question": "Run /{plugin}:setup (in Codex: ${plugin}:setup) now?",
       "choices": [
         "Yes, run it",
         "No, stop"

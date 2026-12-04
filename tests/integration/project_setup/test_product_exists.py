@@ -23,6 +23,21 @@ class ProductExistsTests(Base):
             'Then call /plugin-manager:setup (in Codex: $plugin-manager:setup) again.', stderr.strip())
         self.assertEqual(before, tree(self.p))
 
+    def test_existing_marketplace_json_stops_with_its_own_message_and_writes_nothing(self):
+        self.box.unconfigure()
+        (self.p / 'marketplace.json').write_text('{"name": "demo-market"}')
+        before = tree(self.p)
+        code, stdout, stderr = self.box.fails('product')
+        self.assertEqual(1, code)
+        self.assertEqual('', stdout)
+        path = str(self.p.resolve() / 'marketplace.json')
+        self.assertEqual(
+            'The setup action could not be completed, because the file ' + path + ' already exists, so this folder already holds a marketplace, '
+            'and a plugin is not created in a marketplace folder. Nothing was changed.\n\n'
+            'Please call /plugin-manager:setup (in Codex: $plugin-manager:setup) for another folder that holds no marketplace yet. '
+            'Then call /plugin-manager:setup (in Codex: $plugin-manager:setup) again.', stderr.strip())
+        self.assertEqual(before, tree(self.p))
+
     def test_folder_without_plugin_json_passes_and_writes_nothing(self):
         self.box.unconfigure()
         before = tree(self.p)
