@@ -90,36 +90,36 @@
       "local_hash": "f1182a25b7b35d8817c9c538ed3432535410cc16d52a42a33a65d8120901908b"
     },
     "scripts/verify/docs.py": {
-      "source_hash": "47ebb8560650b084e016cf7f35cd2a09e867c91bd78679b9355ba6c05cd8d260",
-      "local_hash": "47ebb8560650b084e016cf7f35cd2a09e867c91bd78679b9355ba6c05cd8d260"
+      "source_hash": "529ee2578235b03c37bd340b70a9a384b51a44165db58e7bea4af8e600cf9da3",
+      "local_hash": "529ee2578235b03c37bd340b70a9a384b51a44165db58e7bea4af8e600cf9da3"
     },
     "scripts/verify/hashes.py": {
-      "source_hash": "6b80ec8373009c8874bfd98cb506978697618e900d7eec1d9a746297f9d5eaa3",
-      "local_hash": "6b80ec8373009c8874bfd98cb506978697618e900d7eec1d9a746297f9d5eaa3"
+      "source_hash": "42c144a2542af1944807ec1a2969b0a6fe5faf77651e4901d8178e7424124208",
+      "local_hash": "42c144a2542af1944807ec1a2969b0a6fe5faf77651e4901d8178e7424124208"
     },
     "scripts/verify/scope.py": {
-      "source_hash": "db263a110c0b791684e6d28fd69d4bec775812881883e5ac8fe1c5e040b5c144",
-      "local_hash": "db263a110c0b791684e6d28fd69d4bec775812881883e5ac8fe1c5e040b5c144"
+      "source_hash": "9d18f1f76110586239b709510c028a6f6555b27e2d4118238e79892a5e683e6a",
+      "local_hash": "9d18f1f76110586239b709510c028a6f6555b27e2d4118238e79892a5e683e6a"
     },
     "scripts/verify/standards.py": {
       "source_hash": "36865122be6b7c31f3188ea7a00eeb8d7bd8ce12923176cc314412428b9ed5a6",
       "local_hash": "36865122be6b7c31f3188ea7a00eeb8d7bd8ce12923176cc314412428b9ed5a6"
     },
     "scripts/verify/structure.py": {
-      "source_hash": "2b91051ff84636c28630c4296542b8d7b4c23087a8815caeba5e561f7d8daf3e",
-      "local_hash": "2b91051ff84636c28630c4296542b8d7b4c23087a8815caeba5e561f7d8daf3e"
+      "source_hash": "4be55bc9610ded78e73c2b1a477720b8ff687fcc41678dd8ded2d5e501462f34",
+      "local_hash": "4be55bc9610ded78e73c2b1a477720b8ff687fcc41678dd8ded2d5e501462f34"
     },
     "skills/_shared/messages/base/de.json": {
-      "source_hash": "1e99da0c5076ffbb5445950245d5bf31457aefb02c499987b56b77932f6d10a4",
-      "local_hash": "1e99da0c5076ffbb5445950245d5bf31457aefb02c499987b56b77932f6d10a4"
+      "source_hash": "aa32099950ab9b2dd9cd49cce4d4927d062ac5005966e9f132bfc5a1ffce917a",
+      "local_hash": "aa32099950ab9b2dd9cd49cce4d4927d062ac5005966e9f132bfc5a1ffce917a"
     },
     "skills/_shared/messages/base/en.json": {
-      "source_hash": "32eb4855711f8cacd62483c437fe268024b46539e74e2794c9cf36a4cf726a78",
-      "local_hash": "32eb4855711f8cacd62483c437fe268024b46539e74e2794c9cf36a4cf726a78"
+      "source_hash": "2350775268d195ad006ff91e36d241c36d3095fd9009a2e42cea686ad7d73d58",
+      "local_hash": "2350775268d195ad006ff91e36d241c36d3095fd9009a2e42cea686ad7d73d58"
     },
     "skills/_shared/messages/base/neutral.json": {
-      "source_hash": "9581ca3949f9765a5ba26eea292a9d8b651ca482b3181074c9c2a1ef0e3ff46f",
-      "local_hash": "9581ca3949f9765a5ba26eea292a9d8b651ca482b3181074c9c2a1ef0e3ff46f"
+      "source_hash": "838b7c21da16f176d9b0c09c9f408d31ed91decfa0118c2241467d70a6fb20a2",
+      "local_hash": "838b7c21da16f176d9b0c09c9f408d31ed91decfa0118c2241467d70a6fb20a2"
     },
     "skills/_shared/references/operator-language-helper.md": {
       "source_hash": "77e3b5cd61b1b1f1c7aa8822163dffaf2f84b341a304a80207b102021ba14eea",
@@ -130,8 +130,8 @@
       "local_hash": "99a57e0d4a91d65400ffe43e074de316bd557aa5bd5c40a0e619434e3af895fd"
     },
     "skills/_shared/scripts/messages_base.py": {
-      "source_hash": "992f8d32c3ab6810e17a55d8e0eba725fcb076596ec8988db07a1e6eb3dc03a5",
-      "local_hash": "992f8d32c3ab6810e17a55d8e0eba725fcb076596ec8988db07a1e6eb3dc03a5"
+      "source_hash": "be7e2a3cc14d5c393a424bac291acae338ffdcbccd9d057e0a3e4a5d7f13fe3c",
+      "local_hash": "be7e2a3cc14d5c393a424bac291acae338ffdcbccd9d057e0a3e4a5d7f13fe3c"
     },
     "skills/_shared/scripts/operator_language.py": {
       "source_hash": "7770bb3b1b2845d764c58c2ce6752ae44c0b1919fe77cf5449b42716f3a9de90",
