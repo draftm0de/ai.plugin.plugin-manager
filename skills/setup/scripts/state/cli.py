@@ -6,6 +6,7 @@ import messages_base
 from .context import Context
 from . import preferences
 from . import questions
+from . import detection
 from . import messages
 from . import recording
 from . import reporting
@@ -22,6 +23,7 @@ def add_arguments(parser):
     mark = commands.add_parser('record', help='Write the configuration evidence after a successful configuration run')
     mark.add_argument('--kind', required=True, help='Configured kind (a directory with a manifest under templates/, for the Manager plugin or marketplace)')
     mark.add_argument('--artifact', required=True, help='Name of the created plugin or marketplace')
+    product = commands.add_parser('product', help='Write-free: stop with the finished message when the folder already holds a plugin.json')
     closed = commands.add_parser('gate', help='Write-free: is the workpackage ready for a writing skill other than setup (exit 1 if not)')
     closed.add_argument('--action', required=True, choices=('docs', 'modify', 'review'), help='The gated skill; names it in the stop message')
     catalogue = commands.add_parser('questions', help='Write-free: every question of the skills with its choices, in one language')
@@ -31,7 +33,7 @@ def add_arguments(parser):
     decide.add_argument('--path', required=True, help='Managed file path from status sync.decisions')
     decide.add_argument('--source-hash', required=True, help='source_hash shown by status for this decision, or the literal removed for a removal question')
     decide.add_argument('--local-hash', required=True, help='local_hash shown by status for this decision')
-    for sub in (read, closed, add, only, decide, mark):
+    for sub in (read, product, closed, add, only, decide, mark):
         sub.add_argument('--target', required=True, help='Explicitly selected folder')
     add.add_argument('--language', help='Explicitly selected operator language tag (de, en, pt-BR)')
 
@@ -46,7 +48,7 @@ def operate(args, language, out, *, shared):
         result = reporting.read_status(shared, shared.plugin, args.target, language)
     else:
         ctx = Context(shared, shared.plugin)
-        result = {'gate': lambda: reporting.gate(ctx, args.target, args.action, language), 'record': lambda: recording.record(ctx, args.target, args.kind, args.artifact),
+        result = {'product': lambda: detection.refuse_existing_plugin(ctx, args.target), 'gate': lambda: reporting.gate(ctx, args.target, args.action, language), 'record': lambda: recording.record(ctx, args.target, args.kind, args.artifact),
                   'setup': lambda: skeleton.setup(ctx, args.target, args.language), 'language': lambda: preferences.language_only(ctx, args.target, args.language),
                   'sync': lambda: syncing.sync(ctx, args.target, args.decision, args.path, args.source_hash, args.local_hash)}[args.operation]()
     out.write(json.dumps(result, indent=2) + '\n')

@@ -187,8 +187,8 @@
       "fix": "Bitte stelle den bisherigen Stand der Datei wieder her"
     },
     "product_exists": {
-      "cause": "es in {path} schon ein Plugin gibt, das nicht neu angelegt wird",
-      "fix": "Bitte rufe /{plugin}:setup (in Codex: ${plugin}:setup) für den vorhandenen Stand auf"
+      "cause": "die Datei {path} schon vorhanden ist, dieser Ordner also schon ein Plugin enthält, und ein vorhandenes Plugin nicht neu angelegt wird",
+      "fix": "Bitte rufe entweder /{plugin}:setup (in Codex: ${plugin}:setup) für einen anderen Ordner ohne Plugin auf oder, falls das Plugin in diesem Ordner von einem früheren, vor dem Ende abgebrochenen Lauf dieses Setups stammt, rufe /{plugin}:setup (in Codex: ${plugin}:setup) für diesen Ordner auf und bestätige das, wenn du gefragt wirst"
     },
     "old_layout": {
       "cause": "der Ordner {path} einen Aufbau hat, den diese Version nicht liest",

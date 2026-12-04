@@ -187,8 +187,8 @@
       "fix": "Please restore the previous state of the file"
     },
     "product_exists": {
-      "cause": "there already is a plugin in {path} and it is not created again",
-      "fix": "Please call /{plugin}:setup (in Codex: ${plugin}:setup) for what is there"
+      "cause": "the file {path} already exists, so this folder already holds a plugin, and an existing plugin is not created again",
+      "fix": "Please either call /{plugin}:setup (in Codex: ${plugin}:setup) for another folder that holds no plugin yet, or, if the plugin in this folder comes from an earlier run of this setup that stopped before its end, call /{plugin}:setup (in Codex: ${plugin}:setup) for this folder and confirm that when asked"
     },
     "old_layout": {
       "cause": "the folder {path} has a layout this version does not read",

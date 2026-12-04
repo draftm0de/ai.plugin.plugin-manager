@@ -69,7 +69,7 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
             'create','--kind','plugin', '--root', str(self.plugin), '--marketplace', str(self.market), '--skeleton'],
             capture_output=True, text=True)
         self.assertEqual(1, result.returncode)
-        self.assertIn('there already is a plugin in', result.stderr)
+        self.assertIn('already exists, so this folder already holds a plugin', result.stderr)
         self.assertNotIn('required', result.stderr)
         self.assertEqual(before, ((self.plugin/'plugin.json').read_bytes(), (self.market/'marketplace.json').read_bytes()))
 

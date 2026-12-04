@@ -51,6 +51,14 @@ def product_name(root, filename):
     return name
 
 
+def refuse_existing_plugin(ctx, target):
+    """Write-free answer to: may a new plugin be created in the folder? A root plugin.json is a product that is never taken over."""
+    root, _, _ = detect_target(ctx, target)
+    if fsafe.check_chain(root, 'plugin.json', 'file') != 'missing':
+        raise failure('product_exists', root / 'plugin.json', 'A root plugin.json exists; an existing plugin is not created again')
+    return {'operation': 'product', 'ok': True, 'target': str(root), 'plugin_json': 'missing'}
+
+
 def detect_target(ctx, target, allow_unconfigured=True):
     """Return (root, artifact name or None, state). state is the configured kind (plugin|marketplace) from the
     configuration evidence of the running plugin, otherwise 'unconfigured'. A root plugin.json/marketplace.json
