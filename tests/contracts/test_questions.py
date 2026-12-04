@@ -100,6 +100,25 @@ class QuestionCatalogue(unittest.TestCase):
             self.assertEqual((question, choices), (found['question'], found['choices']))
         self.assertIn('`technical_details`', read('skills/_shared/references/messages.md'))
 
+    def test_the_terms_of_the_person_stand_in_the_message_files_of_each_language_and_the_questions_use_no_other_name_for_the_publisher(self):  # R55
+        literal = {'en': ('publisher', 'technical name', 'display name', 'marketplace folder', 'shared file', 'template', 'operator language', 'documentation languages'),
+                   'de': ('Herausgeber', 'technische', 'Anzeigename', 'Marketplace-Ordner', 'gemeinsame Datei', 'Vorlage', 'Bediensprache', 'Dokumentationssprachen')}
+        other_names = {'en': ('owner', 'proprietor', 'author'), 'de': ('Eigentümer', 'Besitzer', 'Autor')}
+        asked = {'en': {'publisher': 'Who is the publisher?', 'name': 'What is the technical name?', 'display_name': 'What is the display name?',
+                        'documentation_languages': 'Which documentation languages?'},
+                 'de': {'publisher': 'Wer ist der Herausgeber?', 'name': 'Wie lautet der technische Name?', 'display_name': 'Wie lautet der Anzeigename?',
+                        'documentation_languages': 'Welche Dokumentationssprachen?'}}
+        for language in ('en', 'de'):
+            catalogue = json.loads(read('skills/_shared/messages/plugin/' + language + '.json'))
+            everything = json.dumps(catalogue, ensure_ascii=False).casefold()
+            for term in literal[language]:
+                self.assertIn(term.casefold(), everything, (language, term))
+            for key, wording in asked[language].items():
+                self.assertTrue(catalogue['questions'][key]['question'].startswith(wording), (language, key))
+            wordings = ' '.join(item['question'] for item in catalogue['questions'].values()).casefold()
+            for name in other_names[language]:
+                self.assertNotIn(name.casefold(), wordings, (language, name))
+
     def test_the_command_answers_in_the_saved_language_and_writes_nothing(self):
         helper = str(ROOT / 'skills/setup/scripts/setup_state.py')
         with tempfile.TemporaryDirectory() as directory:

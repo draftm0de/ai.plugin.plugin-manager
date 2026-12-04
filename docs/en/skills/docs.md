@@ -91,7 +91,7 @@ An icon may precede `## Plugins`.
 
 - All pages exist, and the created pages have exactly their headings.
 - The README has exactly one entry per listed plugin, each with a link into its repository.
-- Former pages `plugins.md` or `files.md` are reported but not deleted.
+- Former pages `plugins.md`, `files.md` or `skills.md` are reported but not deleted.
 
 ### For both
 

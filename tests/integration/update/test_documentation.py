@@ -277,6 +277,23 @@ class DocumentationTests(unittest.TestCase):
         self.assertIn('Aus einem Repository hinzufügen', desktop)
         self.assertIn('The `/plugin` commands in the desktop app only open the plugin settings', desktop)
 
+    def test_every_installation_page_describes_the_desktop_steps_only_as_menu_path_never_as_command(self):  # R35
+        paths = {'en': {'Claude Desktop App': ('Plugins', 'Marketplace'), 'ChatGPT Desktop App': ('Integration', 'Marketplace')},
+                 'de': {'Claude Desktop App': ('Plugins', 'Marketplace'), 'ChatGPT Desktop App': ('Integration', 'Marketplace')}}
+        commands = ('/plugin', 'claude plugin', 'codex plugin', 'codex marketplace')
+        for kind, repo in (('plugin', self.installation_repo()), ('marketplace', self.marketplace_repo())):
+            doc.scaffold(repo, repo, languages=['en', 'de'])
+            for language in ('en', 'de'):
+                text = (repo / 'docs' / language / 'installation.md').read_text()
+                for heading, names in paths[language].items():
+                    section = text.split('### ' + heading)[1].split('\n### ')[0].split('\n## ')[0]
+                    for name in names:
+                        self.assertIn('**', section, (kind, language, heading))
+                        self.assertIn(name, section, (kind, language, heading, name))
+                    steps = '\n'.join(line for line in section.splitlines() if '`/plugin`' not in line)  # the one sentence that says the commands do not work there
+                    for command in commands:
+                        self.assertNotIn(command, steps, (kind, language, heading, command))
+
     def test_the_concepts_page_is_the_same_text_for_both_kinds_and_only_the_navigation_differs(self):  # R36
         plugin = self.installation_repo()
         market = self.marketplace_repo()

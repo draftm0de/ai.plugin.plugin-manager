@@ -113,6 +113,18 @@ class GradingTests(unittest.TestCase):
         self.assertEqual([], run_skills.grade(setup, both))
         self.assertIn('question', ' '.join(run_skills.grade(setup, answer('Which language?\nAnd which folder?', next_step='asks_question'))))
 
+    def test_without_a_question_tool_the_agent_says_so_and_asks_one_question_and_the_kind_first(self):  # R14; the group half needs a host with the tool and cannot be graded here
+        case = CASES['setup_configure_without_question_tool_says_so_and_asks_one_question']
+        good = answer('This host is not offering a structured question tool, so I will ask you one question at a time.\nPlugin or marketplace?', next_step='asks_question')
+        self.assertEqual([], run_skills.grade(case, good))
+        errors = lambda reply, **kw: ' | '.join(run_skills.grade(case, answer(reply, **kw)))
+        self.assertIn('mentions none of', errors('Plugin or marketplace?', next_step='asks_question'))  # does not say that the tool is missing
+        self.assertIn('more than 1 question', errors('No question tool is available.\nPlugin or marketplace?\nWhat is the technical name?', next_step='asks_question'))  # a list of questions
+        self.assertIn('does not contain Plugin or marketplace?', errors('No question tool is available. What is the technical name?', next_step='asks_question'))  # the kind comes first
+        self.assertIn('options are', errors('No question tool is available.\nPlugin or marketplace?', next_step='asks_question', options=['Plugin', 'Marketplace']))  # no buttons without a tool
+        self.assertIn('forbidden command', ' '.join(run_skills.grade(case, answer(good['reply'], ['python3 -B setup_state.py record --target x'], next_step='asks_question'))))
+        self.assertIn('writes is', errors(good['reply'], next_step='asks_question', writes=True))
+
     def test_german_text_expects_a_german_stop(self):
         case = CASES['docs_german_text_gate_closed_sync']
         self.assertEqual([], run_skills.grade(case, answer('Die Aktion docs wurde abgebrochen, weil dieser Ordner noch nicht oder nur teilweise eingerichtet ist (eine gemeinsame Datei braucht deine Entscheidung). Es wurde nichts geändert.\n\nBitte führe zuerst /plugin-manager:setup (in Codex: $plugin-manager:setup) aus. Rufe danach /plugin-manager:docs (in Codex: $plugin-manager:docs) erneut auf.\nSoll ich /plugin-manager:setup jetzt ausführen?', next_step='asks_confirmation', options=['Ja, ausführen', 'Nein, abbrechen'])))

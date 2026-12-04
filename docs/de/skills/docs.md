@@ -91,7 +91,7 @@ Vor `## Plugins` darf ein Icon stehen.
 
 - Alle Seiten sind da, und die erzeugten Seiten haben genau ihre Überschriften.
 - Die README hat genau einen Eintrag je gelistetem Plugin, jeder mit Link in dessen Repository.
-- Alte Seiten `plugins.md` oder `files.md` werden gemeldet, aber nicht gelöscht.
+- Alte Seiten `plugins.md`, `files.md` oder `skills.md` werden gemeldet, aber nicht gelöscht.
 
 ### Für beide
 
