@@ -27,6 +27,16 @@ class MakefileTargetContracts(unittest.TestCase):
         self.assertLessEqual({'test-behavior', 'install-hooks'}, found)
         self.assertNotIn('install-local', found)
 
+    def test_the_quality_targets_exist_in_both_kinds_and_no_core_target_depends_on_them(self):  # R43
+        for kind in ('plugin', 'marketplace'):
+            makefile = read(kind)
+            with self.subTest(kind=kind):
+                self.assertLessEqual({'lint', 'ruff', 'quality', 'quality-fix'}, targets(makefile))
+                for core in ('sync', 'check', 'test', 'verify'):
+                    found = re.search(r'(?ms)^' + core + r':([^\n]*)\n((?:\t[^\n]*\n)*)', makefile)
+                    self.assertIsNotNone(found, core)
+                    self.assertNotRegex(found.group(1) + found.group(2), r'\b(lint|ruff|quality|RUFF)\b')
+
     def test_make_test_verify_ci_and_hooks_never_start_a_model(self):  # R31, R57
         plugin = TEMPLATES / 'plugin/sync'
         makefile = read('plugin')

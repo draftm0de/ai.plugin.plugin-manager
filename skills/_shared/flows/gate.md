@@ -12,4 +12,4 @@ Used by `docs` and `modify` before they prepare or write anything, and by `revie
 
 `next` is one of `stop` (technical conflict), `language`, `configure`, `skeleton`, `sync`; `ready` is never an open state. An accepted deviation of a managed file does not close the gate (`ready` stays true). The gate is not product acceptance.
 
-`verify` does not use the gate: it continues and reports a pending setup or sync as a finding. `review` does the same for its comparison and asks the gate only before resolving.
+`verify` does not use the gate: it continues and reports a pending setup or sync as a finding. `review` does the same for its comparison and asks the gate only before saving its report, which comes before the resolution.

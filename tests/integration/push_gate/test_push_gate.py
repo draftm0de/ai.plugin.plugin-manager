@@ -117,6 +117,13 @@ class PushGate(Repository):
         done = self.push(self.line(head))
         self.assertEqual((0, '', ''), (done.returncode, done.stdout, done.stderr))
 
+    def test_a_full_review_that_checked_only_some_requirements_covers_the_push_too(self):  # R67: the gate does not read the count
+        self.write('a.txt', 'a')
+        head = self.commit('second')
+        self.report('20260101T000001Z', head, completeness={'checked': 1, 'total': 59, 'unchecked': ['R%d' % number for number in range(2, 60)]})
+        done = self.push(self.line(head))
+        self.assertEqual((0, '', ''), (done.returncode, done.stdout, done.stderr))
+
     def test_a_review_of_another_state_does_not_cover_but_the_same_tree_under_another_commit_does(self):
         self.write('a.txt', 'a')
         reviewed = self.commit('second')
