@@ -187,7 +187,7 @@ def local_configuration(root, kind, texts, language='en'):
             repository = manifest['repository'].removesuffix('.git')
             display = manifest.get('extensions', {}).get('com.openai', {}).get('interface', {}).get('displayName')
             for entry in config['plugins']:
-                if 'path' in entry or entry.get('repository', '').removesuffix('.git') != repository:
+                if entry.get('repository', '').removesuffix('.git') != repository:
                     continue
                 if entry.get('name') != manifest['name'] or (display and entry.get('displayName') != display):
                     raise failure('LOCAL_CATALOG_MISMATCH', entry=str(entry.get('name')), entry_display=str(entry.get('displayName')),
@@ -209,8 +209,6 @@ def local_configuration(root, kind, texts, language='en'):
             if not isinstance(sources, dict):
                 raise failure('LOCAL_SOURCES_INVALID', path=str(local_path))
             for entry in config['plugins']:
-                if 'path' in entry:
-                    continue
                 selected = sources.get(entry['name'])
                 if not isinstance(selected, str) or not selected:
                     found += findings(failure('LOCAL_CHECKOUT_MISSING', name=str(entry['name']), path=str(local_path)), texts, language)

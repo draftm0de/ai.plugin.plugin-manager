@@ -22,11 +22,11 @@
       "executable": false
     },
     "docs/prerequisites.md": {
-      "sha256": "6badbb949b3ff5b22c8c07ea593e80da2002caf68a0996b1427bcc456f632d43",
+      "sha256": "5e83809f05eee3b27d2f6b5daf8aad8d3a3308f7190259ef44c9227aea01ac07",
       "executable": false
     },
     "scripts/local_plugins.py": {
-      "sha256": "a0d50bd6e418d8018ee54d9563fd42d0d20911a3759c2ef3dc21590d8b404a8d",
+      "sha256": "c2d95a82e6d5528125ca495eac6d8b0267627dd5df6e3216bfead7c9242570e9",
       "executable": false
     },
     "scripts/marketplace.py": {
@@ -58,7 +58,7 @@
       "executable": false
     },
     "scripts/verify/structure.py": {
-      "sha256": "808061413976419d6249e2b15f4dbb5e6cb414498a6f72119e5583b1a17b0c3b",
+      "sha256": "ef58b8b46258ef066d44b9a8bf96099b5fe9ff29248e1482756d832e7624e355",
       "executable": false
     },
     "skills/_shared/messages/base/de.json": {

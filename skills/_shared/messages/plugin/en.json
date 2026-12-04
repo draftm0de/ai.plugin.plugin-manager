@@ -1,5 +1,9 @@
 {
   "generator": {
+    "area_plugin": "plugin structure",
+    "area_marketplace": "marketplace structure",
+    "area_documentation": "documentation",
+    "area_licensing": "license",
     "associate_next": "Committed files changed and are unversioned: config.json of the plugin, marketplace.json and the host catalogs of the marketplaces involved. Review, commit and push them in their repositories yourself. Nothing was committed, pushed, installed or published.",
     "create_next": "Confirm SCOPE.md, implement agreed behavior under skills/, add tests, then run /{plugin}:review (in Codex: ${plugin}:review). No functional acceptance is claimed.",
     "create_attention": "Resolve the reported creation checks before claiming completion. ",
@@ -185,6 +189,10 @@
     "identity_differs": {
       "cause": "the name or address in {path} does not match what is recorded for this folder",
       "fix": "Please restore the previous state of the file"
+    },
+    "checks_need_attention": {
+      "cause": "the new plugin in {path} did not pass all checks after it was created: {areas}",
+      "fix": "Please resolve what the creation reported for these areas and, when you call it again, confirm when asked that the plugin in this folder comes from this earlier run"
     },
     "product_exists": {
       "cause": "the file {path} already exists, so this folder already holds a plugin, and an existing plugin is not created again",
@@ -406,6 +414,7 @@
     }
   },
   "changed": {
+    "created": "The files of the new plugin were created.",
     "language": "The language you chose was saved."
   },
   "write": {

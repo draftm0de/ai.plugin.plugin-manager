@@ -99,6 +99,10 @@ class ReviewReportTexts(unittest.TestCase):
                        '`mode` is `full`', '`mode` is `delta`', 'delta.standards_only', 'the `head` of `review_delta.py`, unchanged'):
             self.assertIn(needle, flat, needle)
 
+    def test_the_reference_says_that_a_check_of_the_changes_keeps_escalation_as_an_empty_list(self):  # R65, R66
+        self.assertIn('for a check of the changes `escalation` is an empty list, never left out', REFERENCE)
+        self.assertNotIn('has no `escalation`', REFERENCE)
+
     def test_every_reason_for_a_full_check_has_words_in_both_languages(self):  # R66
         sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
         try:

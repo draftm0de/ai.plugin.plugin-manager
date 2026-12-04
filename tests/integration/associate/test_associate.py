@@ -77,6 +77,37 @@ class AssociateTests(AssociateBase):
         self.assertEqual(os.path.relpath(moved, self.plugin), self.local()['marketplace_path'])
         self.assertEqual(before_config, (self.plugin / CONFIG).read_bytes())
 
+    def test_moved_plugin_folder_of_the_same_marketplace_only_rewrites_the_paths(self):  # R21
+        self.configured()
+        moved = self.root / 'deeper' / 'moved-plugin'
+        moved.parent.mkdir()
+        shutil.copytree(self.plugin, moved)
+        shutil.rmtree(self.plugin)
+        recorded = json.loads((self.market / '.local/marketplace.json').read_text())['sources']['new-plugin']
+        self.assertEqual('../new-plugin', recorded)  # the marketplace still points to the former folder
+        before_market = snapshot(self.market)
+        before_config = (moved / CONFIG).read_bytes()
+        result = flow.associate(moved, self.market)
+        self.assertEqual(('fictional-market', 'fictional-market', False, False),
+                         (result['from']['name'], result['to']['name'], result['renamed'], result['old_catalog_entry_remains']))
+        self.assertEqual('../deeper/moved-plugin', json.loads((self.market / '.local/marketplace.json').read_text())['sources']['new-plugin'])
+        self.assertEqual({'schema_version': 1, 'marketplace_path': '../../market'}, json.loads((moved / LOCAL).read_text()))
+        self.assertEqual(before_config, (moved / CONFIG).read_bytes())
+        after_market = snapshot(self.market)
+        self.assertEqual([str(self.market / '.local/marketplace.json')], [k for k in after_market if before_market.get(k) != after_market[k]])
+
+    def test_moved_marketplace_folder_with_another_relative_position_only_rewrites_the_paths(self):  # R21
+        self.configured()
+        moved = self.root / 'deeper' / 'moved-market'
+        moved.parent.mkdir()
+        shutil.copytree(self.market, moved)
+        shutil.rmtree(self.market)
+        before_config = (self.plugin / CONFIG).read_bytes()
+        flow.associate(self.plugin, moved)
+        self.assertEqual('../../new-plugin', json.loads((moved / '.local/marketplace.json').read_text())['sources']['new-plugin'])
+        self.assertEqual({'schema_version': 1, 'marketplace_path': '../deeper/moved-market'}, json.loads((self.plugin / LOCAL).read_text()))
+        self.assertEqual(before_config, (self.plugin / CONFIG).read_bytes())
+
     def test_change_moves_the_association_in_one_step(self):
         self.configured()
         second = self.second_market()

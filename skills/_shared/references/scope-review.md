@@ -131,7 +131,7 @@ consent and a no-consent test. A matching function name alone warrants no positi
 Only after the gate reports the repository as ready, write the report as a draft file outside TARGET (the host's temp
 folder) and save it: `python3 -B "../_shared/scripts/review_report.py" save --target "<folder>" --input "<draft>" --message-language <language of the person's text>`.
 The draft holds `commit` (the `head` of `review_delta.py`, unchanged), `mode`, `base`, `full_base`, `delta` and `escalation`
-(each as that script answered; a check of the changes has no `escalation`), `completeness` (`checked`, `total`, `unchecked`
+(each as that script answered; for a check of the changes `escalation` is an empty list, never left out), `completeness` (`checked`, `total`, `unchecked`
 ids; for a check of the changes `total` counts the requirements of `delta.requirements`), `groups` (`id` G1, G2, ..., `title`),
 `findings` and `not_read`. A finding holds `id`, `group`, `size` (S, M, L), `requirements`, `title`, `expected`, `observed`,
 `evidence` (list of `path` and `line` of public files of TARGET), `proposal`, `test`, `class` (`clear`, `open` or `test`:

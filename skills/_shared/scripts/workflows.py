@@ -398,7 +398,7 @@ def plugin_entry(manifest, url):
             'description': manifest['description'], 'repository': url + '.git'}
 
 
-def association_files(plugin_root, market, manifest, new_plugin=False, allow_change=False, *, ctx):
+def association_files(plugin_root, market, manifest, new_plugin=False, allow_change=False, same_marketplace=False, *, ctx):
     market = safe_path(market)
     git_root(market)
     market_identity(market)  # a marketplace file and a name at the root, checked before any file of this change is written
@@ -426,7 +426,7 @@ def association_files(plugin_root, market, manifest, new_plugin=False, allow_cha
         raise failure('already_associated', detail='Plugin is already associated with another marketplace (' + previous + '); a plugin belongs to exactly one marketplace, use associate to change it', name=previous)
     local = read(market/'.local/marketplace.json', {})
     sources = local.setdefault('sources', {})
-    if name in sources:
+    if name in sources and not same_marketplace:  # the same marketplace at a moved checkout only gets its path rewritten (R21)
         known = checkout_path(market, sources[name])
         if known.resolve() != plugin_root.resolve():
             raise failure('checkout_differs', detail='Existing local checkout differs; review this mapping before replacement', path=market/'.local/marketplace.json')
@@ -548,7 +548,7 @@ def associate(root, marketplace, repository=None, drop_missing_old=False, plan=F
                                  'restore its checkout at ' + (previous or '(no local path recorded)') + ', or confirm --drop-missing-old to release only the local reference', name=declared['name'])
             if old is not None and (old.resolve() == root.resolve() or old.resolve().is_relative_to(root.resolve())):
                 raise failure('same_repository', detail='Use separate plugin and marketplace repositories')
-        files = association_files(root, market, manifest, allow_change=True, ctx=ctx)
+        files = association_files(root, market, manifest, allow_change=True, same_marketplace=same, ctx=ctx)
         if old is not None:
             files.update(release_old_marketplace(old, root, manifest, ctx=ctx))
     updated = dict(evidence); updated['marketplace'] = target
@@ -722,11 +722,17 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
     checks = creation_checks(root, market, license_decision, message_language, ctx=ctx)
     words = ctx.texts.section('generator', state_helper(ctx).messages.language_for(root, message_language))
     next_step = words['create_next'].format(plugin=ctx.plugin)
+    result = {'action': 'create-plugin', 'changed': changes, 'repository': origin, 'published': False,
+              'result_message': written(root, changes, existing_paths, message_language, ctx=ctx),
+              'implementation_status': 'skeleton', 'checks': checks, 'next': next_step}
     if checks['status'] != 'passed':
-        next_step = words['create_attention'] + next_step
-    return {'action': 'create-plugin', 'changed': changes, 'repository': origin, 'published': False,
-            'result_message': written(root, changes, existing_paths, message_language, ctx=ctx),
-            'implementation_status': 'skeleton', 'checks': checks, 'next': next_step}
+        result['next'] = words['create_attention'] + next_step
+        areas = [words[key] for key, ok in (('area_plugin', checks['plugin']['structure_valid']), ('area_marketplace', checks['marketplace']['structure_valid']),
+                                            ('area_documentation', checks['documentation']['valid']), ('area_licensing', not isinstance(checks['licensing'], dict) or checks['licensing']['valid']))
+                 if not ok]
+        result['attention_message'] = messages_base.failure_message(ctx.texts, failure('checks_need_attention', path=root, areas=', '.join(areas)),
+                                                                    state_helper(ctx).messages.language_for(root, message_language), ctx.plugin, 'setup', changed='created')
+    return result
 
 
 def args_root(args):

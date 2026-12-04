@@ -1,5 +1,9 @@
 {
   "generator": {
+    "area_plugin": "Plugin-Aufbau",
+    "area_marketplace": "Marketplace-Aufbau",
+    "area_documentation": "Dokumentation",
+    "area_licensing": "Lizenz",
     "associate_next": "Geänderte versionierte Dateien sind noch nicht eingecheckt: config.json des Plugins, marketplace.json und die Host-Kataloge der beteiligten Marketplaces. Prüfe sie, checke sie in ihren Repositories selbst ein und pushe sie. Es wurde nichts eingecheckt, gepusht, installiert oder veröffentlicht.",
     "create_next": "Bestätige SCOPE.md, setze das vereinbarte Verhalten unter skills/ um, ergänze Tests und rufe dann /{plugin}:review (in Codex: ${plugin}:review) auf. Eine fachliche Abnahme wird nicht behauptet.",
     "create_attention": "Behebe die gemeldeten Prüfungen der Anlage, bevor du sie als fertig ansiehst. ",
@@ -185,6 +189,10 @@
     "identity_differs": {
       "cause": "Name oder Adresse in {path} nicht zu dem passen, was für diesen Ordner festgehalten ist",
       "fix": "Bitte stelle den bisherigen Stand der Datei wieder her"
+    },
+    "checks_need_attention": {
+      "cause": "der neue Plugin-Ordner {path} nach der Anlage nicht alle Prüfungen besteht: {areas}",
+      "fix": "Bitte behebe, was die Anlage für diese Bereiche gemeldet hat, und bestätige beim erneuten Aufruf, wenn du gefragt wirst, dass das Plugin in diesem Ordner aus diesem früheren Lauf stammt"
     },
     "product_exists": {
       "cause": "die Datei {path} schon vorhanden ist, dieser Ordner also schon ein Plugin enthält, und ein vorhandenes Plugin nicht neu angelegt wird",
@@ -406,6 +414,7 @@
     }
   },
   "changed": {
+    "created": "Die Dateien des neuen Plugins wurden angelegt.",
     "language": "Die Sprache, die du gewählt hast, wurde gespeichert."
   },
   "write": {

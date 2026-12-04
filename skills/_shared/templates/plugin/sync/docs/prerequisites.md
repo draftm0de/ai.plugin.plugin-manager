@@ -23,6 +23,9 @@ Direkte Python-Aufrufe im jeweiligen Checkout (ohne Make):
 python3 -B scripts/verify/structure.py --source .
 python3 -B scripts/verify/standards.py --source .
 python3 -B scripts/verify/docs.py --source .
+# only in a plugin:
+python3 -B scripts/verify/conventions.py --source .
+python3 -B scripts/verify/hashes.py --source .
 # only in the marketplace:
 python3 -B scripts/local_plugins.py install-local --target claude
 ```
@@ -46,6 +49,9 @@ Direct Python commands in the relevant checkout (without Make):
 python3 -B scripts/verify/structure.py --source .
 python3 -B scripts/verify/standards.py --source .
 python3 -B scripts/verify/docs.py --source .
+# only in a plugin:
+python3 -B scripts/verify/conventions.py --source .
+python3 -B scripts/verify/hashes.py --source .
 # only in the marketplace:
 python3 -B scripts/local_plugins.py install-local --target claude
 ```

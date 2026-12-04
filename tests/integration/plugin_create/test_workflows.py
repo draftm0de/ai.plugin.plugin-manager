@@ -370,6 +370,22 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
         self.assertFalse(result['checks']['documentation']['valid'])
         self.assertIn('Resolve', result['next'])
 
+    def test_a_creation_that_needs_attention_carries_the_finished_message_with_its_code(self):  # R14
+        (self.plugin/'README.md').write_text('# User-owned draft\n\n{{UNRESOLVED}}\n')
+        result = flow.create_plugin(self.plugin, self.market, skeleton=True, name='new-plugin',
+            display_name='Fictional Plugin', author='Fixture', languages=['en'], license='deferred')
+        self.assertEqual(
+            'The setup action could not be completed, because the new plugin in ' + str(self.plugin) + ' did not pass all checks after it was created: documentation. '
+            'The files of the new plugin were created.\n\n'
+            'Please resolve what the creation reported for these areas and, when you call it again, confirm when asked that the plugin in this folder comes from this earlier run. '
+            'Then call /plugin-manager:setup (in Codex: $plugin-manager:setup) again.', result['attention_message'])
+
+    def test_a_passed_creation_carries_no_attention_message(self):  # R14
+        result = flow.create_plugin(self.plugin, self.market, skeleton=True, name='new-plugin',
+            display_name='Fictional Plugin', author='Fixture', languages=['en'], license='deferred')
+        self.assertEqual('passed', result['checks']['status'])
+        self.assertNotIn('attention_message', result)
+
     def test_the_findings_of_the_creation_checks_come_in_the_language_of_the_person(self):  # R26
         self.create()
         empty = self.repo('not-a-marketplace')

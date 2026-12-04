@@ -227,6 +227,8 @@ class EntryTextTests(unittest.TestCase):
                        'Only after a passed run write the evidence'):
             self.assertIn(needle, text)
         self.assertLess(text.index('needs_attention'), text.index('Only after a passed run write the evidence'))
+        self.assertIn('write the `attention_message` of the answer unchanged', text)  # R14: a finished message, never a sentence of the model
+        self.assertNotIn('in one plain sentence', text)
 
     def test_precedence_over_language_reference_and_management_file_exceptions(self):
         for needle in ('Precedence: this entry', 'does not apply here', '.gitignore', '.project/operator.json',

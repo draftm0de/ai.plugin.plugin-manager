@@ -61,15 +61,12 @@ def prepare(root, target):
     snapshots = {}
     for entry, catalog_entry in zip(config['plugins'], catalogs['.claude-plugin/marketplace.json']['plugins']):
         name = catalog_entry['name']
-        if 'path' in entry:
-            source = root/entry['path']
-        else:
-            configured = sources.get(name)
-            if not isinstance(configured, str) or not configured:
-                raise Failure('LOCAL_CHECKOUT_MISSING', name=name, path=str(local_file))
-            source = Path(configured).expanduser()
-            if not source.is_absolute():
-                source = root/source
+        configured = sources.get(name)
+        if not isinstance(configured, str) or not configured:
+            raise Failure('LOCAL_CHECKOUT_MISSING', name=name, path=str(local_file))
+        source = Path(configured).expanduser()
+        if not source.is_absolute():
+            source = root/source
         source = source.resolve()
         engine.ROOT = source
         manifest = engine.configuration()[0]
