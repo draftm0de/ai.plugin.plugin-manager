@@ -1,5 +1,5 @@
 ---
-description: Compare SCOPE.md, source, skill texts and documentation, report contradictions and lead through resolving them; writes only after your yes.
+description: Compare SCOPE.md, source, skill texts and documentation, report contradictions and lead through resolving them; saves only its report on its own and writes anything else only after your yes or answer.
 argument-hint: repository-path
 ---
 

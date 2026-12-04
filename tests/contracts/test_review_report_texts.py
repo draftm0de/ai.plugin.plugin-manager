@@ -14,6 +14,13 @@ DELTA = ROOT / 'skills/_shared/scripts/review_delta.py'
 
 
 class ReviewReportTexts(unittest.TestCase):
+    def test_the_command_description_names_the_stored_report_as_the_one_write_without_a_question(self):  # R60, R65
+        command = (ROOT / 'commands/review.md').read_text()
+        description = re.search(r'^description:\s*(.+)$', command, re.MULTILINE).group(1)
+        self.assertIn('saves only its report on its own', description)
+        self.assertIn('only after your yes or answer', description)
+        self.assertNotIn('writes only after your yes.', description)
+
     def test_skill_and_reference_name_the_helper_the_folder_and_every_operation(self):
         self.assertTrue(HELPER.is_file())
         for text in (SKILL, REFERENCE):

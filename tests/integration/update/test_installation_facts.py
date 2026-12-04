@@ -78,6 +78,20 @@ class MarketplaceAddressIsRecorded(unittest.TestCase):
         workflows.create_marketplace(self.market, 'fictional-market', 'Fictional Market', 'Fictional Publisher')
         self.assertEqual(before, (self.market / 'docs/documentation.json').read_bytes())
 
+    def test_the_start_pages_of_a_new_marketplace_follow_existing_monolingual_settings(self):  # R54
+        (self.market / 'docs').mkdir()
+        settings = {'schema_version': 1, 'extra_sources': [], 'open_questions': [],
+                    'documentation': {'languages': ['en'], 'default_language': 'en'}}
+        (self.market / 'docs/documentation.json').write_text(json.dumps(settings))
+        workflows.create_marketplace(self.market, 'fictional-market', 'Fictional Market', 'Fictional Publisher')
+        page = (self.market / 'README.md').read_text()
+        self.assertIn('docs/en/installation.md', page)
+        self.assertNotIn('docs/de/', page)
+        self.assertNotIn('README.en.md', page)
+        self.assertNotIn('Deutsch', page)
+        self.assertFalse((self.market / 'README.en.md').exists())
+        self.assertTrue((self.market / 'docs/en/installation.md').is_file())
+
     def test_an_existing_address_is_never_replaced(self):
         (self.market / 'docs').mkdir()
         settings = {'schema_version': 1, 'extra_sources': [], 'open_questions': [], 'marketplace_url': 'https://github.com/other/place',

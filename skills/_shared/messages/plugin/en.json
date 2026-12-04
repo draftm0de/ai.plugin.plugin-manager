@@ -20,7 +20,41 @@
     "scope_copy": "SCOPE.md or CUSTOM.AGENTS.md copies standard text (keep only the plugin goal there): {line}...",
     "scope_ok": "SCOPE.md and CUSTOM.AGENTS.md hold no copy of a standard; contradictions with the standards need /{plugin}:review (in Codex: ${plugin}:review)",
     "make_ok": "Matches the managed Makefile",
-    "make_fix": "Missing or changed; own targets belong into CUSTOM.mk, run /{plugin}:setup (in Codex: ${plugin}:setup) to bring the managed file back"
+    "make_fix": "Missing or changed; own targets belong into CUSTOM.mk, run /{plugin}:setup (in Codex: ${plugin}:setup) to bring the managed file back",
+    "manifest_fields": "name and description are required",
+    "manifest_version": "version must be a string",
+    "manifest_ok": "Manifest is parseable and declares name/description",
+    "manifest_none": "No valid portable or Claude plugin manifest found",
+    "identity": "Plugin manifest names must agree",
+    "version": "Repository updates follow commits; omit manifest versions",
+    "layout_key": "Unsupported distribution key {key}",
+    "layout_root": "skillRoot must be skills",
+    "layout_unresolved": "Cannot resolve neutral skillRoot from plugin.json",
+    "layout_manifest": "Root plugin.json is required",
+    "layout_local": "Migrate host-local source {folder} to skills/",
+    "layout_ok": "Host-neutral skills/ source; committed host metadata is checked separately",
+    "skills": "At least one canonical skill with SKILL.md is required",
+    "truth_fail": "Duplicate canonical skill names: {names}",
+    "truth_ok": "No parallel skill copies with the same name detected; semantic drift still requires review",
+    "skill_front": "Skill requires name/description frontmatter",
+    "payload_fail": "Review unsafe/unexpected distributable paths: {paths}",
+    "payload_ok": "No obvious secret or unexpected paths or symlinks; ordinary Python caches are excluded by snapshot generation, not a secret-content scan",
+    "installer_ok": "Matches canonical installer template",
+    "installer_fix": "Missing or divergent installer; review and regenerate from documentation plugin template",
+    "python_ok": "Packaged Python syntax and static imports checked; dynamic dependencies and host execution still require tests",
+    "manifest_resolves": "Distribution configuration and payload resolve from plugin.json",
+    "present_development": "Makefile and development scripts",
+    "present_tests": "Deterministic test files; existence does not prove coverage or passing execution",
+    "present_ci": "CI workflow; not proof of a successful remote run",
+    "present_license": "Explicit licensing decision; do not invent terms",
+    "hygiene_ok": "Required ignore rules effective; no tracked local/generated files detected",
+    "documentation_ok": "Configured languages, structure, links and brand icon checked",
+    "manual_1": "Run appropriate tests and inspect their actual output; audit does not execute target code.",
+    "manual_2": "Test Python entry points from an installed copy outside the checkout; verify dynamic imports, dependencies, supported Python and filesystem ownership.",
+    "manual_3": "Test repository import, update, permissions and uninstall in each supported host; local snapshot tests do not certify account UI synchronization.",
+    "manual_4": "Verify product behavior, storage/privacy boundaries and unsupported claims.",
+    "manual_5": "Review distribution/licensing decisions and required publisher metadata.",
+    "manual_6": "Review German/English equivalence and screenshot provenance."
   },
   "docs_notes": {
     "next": "The result_message is the whole answer: write it unchanged and run no further command. The texts are written by the person.",
@@ -134,7 +168,7 @@
       "fix": "Please select the folder of a plugin"
     },
     "facts_missing": {
-      "cause": "facts such as description or publisher are missing",
+      "cause": "facts such as the publisher are missing",
       "fix": "Please give the missing facts"
     },
     "identity_differs": {
@@ -451,23 +485,38 @@
     },
     "review_cost": {
       "question": "Shall one helper agent per group check the findings independently? Each agent costs extra.",
-      "choices": ["Yes, use agents", "No, check one after another"]
+      "choices": [
+        "Yes, use agents",
+        "No, check one after another"
+      ]
     },
     "review_start": {
       "question": "Shall I start resolving the findings?",
-      "choices": ["Yes, start", "No, the report is enough"]
+      "choices": [
+        "Yes, start",
+        "No, the report is enough"
+      ]
     },
     "review_apply": {
       "question": "Shall I make these clear changes?",
-      "choices": ["Yes, make them", "No, change nothing"]
+      "choices": [
+        "Yes, make them",
+        "No, change nothing"
+      ]
     },
     "review_tests": {
       "question": "Shall the tests run?",
-      "choices": ["Yes, run the tests", "No, not yet"]
+      "choices": [
+        "Yes, run the tests",
+        "No, not yet"
+      ]
     },
     "technical_details": {
       "question": "Show technical details?",
-      "choices": ["Show technical details", "No, thanks"]
+      "choices": [
+        "Show technical details",
+        "No, thanks"
+      ]
     },
     "run_setup": {
       "question": "Run /plugin-manager:setup (in Codex: $plugin-manager:setup) now?",

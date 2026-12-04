@@ -20,7 +20,41 @@
     "scope_copy": "SCOPE.md oder CUSTOM.AGENTS.md kopiert Standardtext (dort steht nur das Ziel des Plugins): {line}...",
     "scope_ok": "SCOPE.md und CUSTOM.AGENTS.md enthalten keine Kopie eines Standards; Widersprüche zu den Standards prüft /{plugin}:review (in Codex: ${plugin}:review)",
     "make_ok": "Entspricht dem verwalteten Makefile",
-    "make_fix": "Fehlt oder wurde geändert; eigene Targets gehören in CUSTOM.mk, rufe /{plugin}:setup (in Codex: ${plugin}:setup) auf, um die verwaltete Datei zurückzuholen"
+    "make_fix": "Fehlt oder wurde geändert; eigene Targets gehören in CUSTOM.mk, rufe /{plugin}:setup (in Codex: ${plugin}:setup) auf, um die verwaltete Datei zurückzuholen",
+    "manifest_fields": "Name und Beschreibung sind Pflicht",
+    "manifest_version": "version muss eine Zeichenkette sein",
+    "manifest_ok": "Das Manifest ist lesbar und nennt Name und Beschreibung",
+    "manifest_none": "Kein gültiges portables oder Claude-Manifest gefunden",
+    "identity": "Die Namen der Plugin-Manifeste müssen übereinstimmen",
+    "version": "Aktualisierungen folgen den Commits des Repositorys; lass die Version im Manifest weg",
+    "layout_key": "Nicht unterstützter Verteilungsschlüssel {key}",
+    "layout_root": "skillRoot muss skills sein",
+    "layout_unresolved": "Der neutrale skillRoot lässt sich aus plugin.json nicht bestimmen",
+    "layout_manifest": "Die plugin.json im Hauptordner ist Pflicht",
+    "layout_local": "Verschiebe die hostlokale Quelle {folder} nach skills/",
+    "layout_ok": "Hostneutrale Quelle in skills/; eingecheckte Host-Metadaten werden getrennt geprüft",
+    "skills": "Mindestens ein Skill mit SKILL.md ist Pflicht",
+    "truth_fail": "Doppelte Skill-Namen: {names}",
+    "truth_ok": "Keine parallelen Skill-Kopien mit gleichem Namen gefunden; inhaltliche Abweichungen brauchen weiterhin ein Review",
+    "skill_front": "Ein Skill braucht Name und Beschreibung im Kopf der Datei",
+    "payload_fail": "Prüfe unsichere oder unerwartete Pfade in der Auslieferung: {paths}",
+    "payload_ok": "Keine offensichtlichen Geheimnisse, unerwarteten Pfade oder Links; gewöhnliche Python-Zwischenspeicher fehlen im Abzug, der Inhalt wird nicht auf Geheimnisse durchsucht",
+    "installer_ok": "Entspricht der Vorlage des Installers",
+    "installer_fix": "Der Installer fehlt oder weicht ab; prüfe ihn und erzeuge ihn aus der Vorlage neu",
+    "python_ok": "Syntax und statische Importe des ausgelieferten Python geprüft; dynamische Abhängigkeiten und die Ausführung im Host brauchen weiterhin Tests",
+    "manifest_resolves": "Verteilungskonfiguration und Auslieferung ergeben sich aus plugin.json",
+    "present_development": "Makefile und Entwicklungsskripte",
+    "present_tests": "Deterministische Testdateien; ihr Vorhandensein belegt weder Abdeckung noch erfolgreiche Ausführung",
+    "present_ci": "CI-Workflow; kein Beleg für einen erfolgreichen Lauf im Repository auf dem Server",
+    "present_license": "Ausdrückliche Lizenzentscheidung; Bedingungen werden nicht erfunden",
+    "hygiene_ok": "Die nötigen Ignore-Regeln wirken; keine versionierten lokalen oder erzeugten Dateien gefunden",
+    "documentation_ok": "Eingestellte Sprachen, Struktur, Links und Markenzeichen geprüft",
+    "manual_1": "Führe passende Tests aus und prüfe ihre tatsächliche Ausgabe; die Prüfung führt keinen Code des Ziels aus.",
+    "manual_2": "Teste die Python-Einstiegspunkte aus einer installierten Kopie außerhalb des Checkouts; prüfe dynamische Importe, Abhängigkeiten, unterstützte Python-Versionen und Dateibesitz.",
+    "manual_3": "Teste Import, Aktualisierung, Berechtigungen und Entfernen des Repositorys in jedem unterstützten Host; lokale Abzüge belegen keine Synchronisierung der Kontooberfläche.",
+    "manual_4": "Prüfe das Verhalten des Produkts, die Grenzen von Speicherung und Datenschutz und nicht unterstützte Aussagen.",
+    "manual_5": "Prüfe die Entscheidungen zu Verteilung und Lizenz und die nötigen Angaben zum Herausgeber.",
+    "manual_6": "Prüfe die Gleichwertigkeit von Deutsch und Englisch und die Herkunft der Bildschirmfotos."
   },
   "docs_notes": {
     "next": "Die result_message ist die ganze Antwort: Schreibe sie unverändert und führe keinen weiteren Befehl aus. Die Texte schreibt die Person.",
@@ -134,7 +168,7 @@
       "fix": "Bitte wähle den Ordner eines Plugins"
     },
     "facts_missing": {
-      "cause": "Angaben wie Beschreibung oder Herausgeber fehlen",
+      "cause": "Angaben wie der Herausgeber fehlen",
       "fix": "Bitte nenne die fehlenden Angaben"
     },
     "identity_differs": {
@@ -451,23 +485,38 @@
     },
     "review_cost": {
       "question": "Soll je ein Hilfsagent pro Gruppe die Befunde unabhängig prüfen? Jeder Agent verursacht zusätzliche Kosten.",
-      "choices": ["Ja, Agenten einsetzen", "Nein, nacheinander prüfen"]
+      "choices": [
+        "Ja, Agenten einsetzen",
+        "Nein, nacheinander prüfen"
+      ]
     },
     "review_start": {
       "question": "Soll ich mit der Auflösung beginnen?",
-      "choices": ["Ja, beginnen", "Nein, der Bericht genügt"]
+      "choices": [
+        "Ja, beginnen",
+        "Nein, der Bericht genügt"
+      ]
     },
     "review_apply": {
       "question": "Soll ich diese eindeutigen Änderungen vornehmen?",
-      "choices": ["Ja, vornehmen", "Nein, nichts ändern"]
+      "choices": [
+        "Ja, vornehmen",
+        "Nein, nichts ändern"
+      ]
     },
     "review_tests": {
       "question": "Sollen die Tests laufen?",
-      "choices": ["Ja, Tests laufen lassen", "Nein, noch nicht"]
+      "choices": [
+        "Ja, Tests laufen lassen",
+        "Nein, noch nicht"
+      ]
     },
     "technical_details": {
       "question": "Technische Details anzeigen?",
-      "choices": ["Technische Details anzeigen", "Nein, danke"]
+      "choices": [
+        "Technische Details anzeigen",
+        "Nein, danke"
+      ]
     },
     "run_setup": {
       "question": "Soll ich /plugin-manager:setup (in Codex: $plugin-manager:setup) jetzt ausführen?",

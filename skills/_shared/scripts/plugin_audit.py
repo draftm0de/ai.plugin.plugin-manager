@@ -45,44 +45,44 @@ def audit(root, *, ctx, language=None):
             try:
                 data = json.loads(path.read_text(encoding='utf-8'))
                 if not isinstance(data, dict) or not isinstance(data.get('name'), str) or not data['name'] or not isinstance(data.get('description'), str) or not data['description']:
-                    raise ValueError('name and description required')  # caught here
+                    raise ValueError(words['manifest_fields'])  # caught here
                 if 'version' in data and not isinstance(data['version'], str):
-                    raise ValueError('version must be a string')  # caught here
+                    raise ValueError(words['manifest_version'])  # caught here
                 manifests.append(data)
-                add(relative, 'pass', 'Manifest is parseable and declares name/description')
+                add(relative, 'pass', words['manifest_ok'])
             except (ValueError, OSError) as exc:
                 add(relative, 'fail', str(exc))
     if not manifests:
-        add('plugin_manifest', 'fail', 'No valid portable or Claude plugin manifest found')
+        add('plugin_manifest', 'fail', words['manifest_none'])
     else:
         names = {value['name'] for value in manifests}
         versions = {value.get('version') for value in manifests if value.get('version')}
-        add('identity', 'pass' if len(names) == 1 else 'fail', 'Plugin manifest names must agree')
-        add('version', 'pass' if not versions else 'fail', 'Repository updates follow commits; omit manifest versions')
+        add('identity', 'pass' if len(names) == 1 else 'fail', words['identity'])
+        add('version', 'pass' if not versions else 'fail', words['version'])
     # Inspect legacy layouts, but never certify them as the common source layout.
     layout_issues = []
     portable = root / 'plugin.json'
     if portable.is_file():
         try:
             extensions = json.loads(portable.read_text()).get('extensions', {})
-            layout_issues.extend('Unsupported distribution key ' + key for key in sorted(extensions)
+            layout_issues.extend(words['layout_key'].format(key=key) for key in sorted(extensions)
                                  if key.endswith('.distribution') and key != 'io.draftmode.distribution')
             config = extensions.get('io.draftmode.distribution', {})
             if config.get('skillRoot', 'skills') != 'skills':
-                layout_issues.append('skillRoot must be skills')
+                layout_issues.append(words['layout_root'])
         except (ValueError, AttributeError):
-            layout_issues.append('Cannot resolve neutral skillRoot from plugin.json')
+            layout_issues.append(words['layout_unresolved'])
     else:
-        layout_issues.append('Root plugin.json is required')
+        layout_issues.append(words['layout_manifest'])
     for folder in ('.claude/skills', '.agents/skills'):
         if (root / folder).exists():
-            layout_issues.append('Migrate host-local source ' + folder + ' to skills/')
+            layout_issues.append(words['layout_local'].format(folder=folder))
     add('neutral_source_layout', 'fail' if layout_issues else 'pass',
-        '; '.join(layout_issues) if layout_issues else 'Host-neutral skills/ source; committed host metadata is checked separately')
+        '; '.join(layout_issues) if layout_issues else words['layout_ok'])
     skills = candidates(root)
-    add('skills', 'pass' if skills else 'fail', 'At least one canonical skill with SKILL.md is required')
+    add('skills', 'pass' if skills else 'fail', words['skills'])
     duplicates = [name for name, paths in skills.items() if len(paths) > 1]
-    add('source_of_truth', 'fail' if duplicates else 'pass', 'Duplicate canonical skill names: ' + ', '.join(duplicates) if duplicates else 'No parallel skill copies with the same name detected; semantic drift still requires review')
+    add('source_of_truth', 'fail' if duplicates else 'pass', words['truth_fail'].format(names=', '.join(duplicates)) if duplicates else words['truth_ok'])
     for name, paths in skills.items():
         for path in paths:
             text = (path / 'SKILL.md').read_text(encoding='utf-8')
@@ -90,12 +90,12 @@ def audit(root, *, ctx, language=None):
             valid = (text.startswith('---\n') and len(front) == 3
                      and re.search(r'^name:\s*\S', front[1], re.MULTILINE)
                      and re.search(r'^description:\s*\S', front[1], re.MULTILINE))
-            add('skill:' + name, 'pass' if valid else 'fail', 'Skill requires name/description frontmatter')
+            add('skill:' + name, 'pass' if valid else 'fail', words['skill_front'])
             suspicious = []
             for item in path.rglob('*'):
                 if item.is_symlink() or item.name in (UNSAFE - {'__pycache__'}) or item.name.startswith('.env.') or item.suffix in ('.pem', '.key'):
                     suspicious.append(str(item.relative_to(path)))
-            add('payload:' + name, 'fail' if suspicious else 'pass', 'Review unsafe/unexpected distributable paths: ' + ', '.join(suspicious) if suspicious else 'No obvious secret or unexpected paths or symlinks; ordinary Python caches are excluded by snapshot generation, not a secret-content scan')
+            add('payload:' + name, 'fail' if suspicious else 'pass', words['payload_fail'].format(paths=', '.join(suspicious)) if suspicious else words['payload_ok'])
     # Load our trusted template, never the target repository's executable code.
     templates = ctx.templates
     template = templates / 'plugin/sync'
@@ -103,7 +103,7 @@ def audit(root, *, ctx, language=None):
         target = root / relative
         matches = target.is_file() and not target.is_symlink() and target.read_bytes() == (template / relative).read_bytes()
         add('installer:' + relative, 'pass' if matches else 'fail',
-            'Matches canonical installer template' if matches else 'Missing or divergent installer; review and regenerate from documentation plugin template')
+            words['installer_ok'] if matches else words['installer_fix'])
     # The standards are managed by the plugin manager and identical in every plugin (R27); SCOPE.md holds only the plugin's goal.
     standard_files = sorted((template / 'docs/standards').glob('*.md'))
     for source in standard_files:
@@ -138,33 +138,26 @@ def audit(root, *, ctx, language=None):
         py_errors, py_warnings = python_payload(portable)
         add('python_payload', 'fail' if py_errors else ('warning' if py_warnings else 'pass'),
             '; '.join(py_errors + py_warnings) if py_errors or py_warnings else
-            'Packaged Python syntax and static imports checked; dynamic dependencies and host execution still require tests')
-        add('installer:manifest', 'pass', 'Distribution configuration and payload resolve from plugin.json')
+            words['python_ok'])
+        add('installer:manifest', 'pass', words['manifest_resolves'])
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         add('installer:manifest', 'fail', str(exc))
     for label, present, message in (
-        ('development', (root / 'Makefile').is_file() and (root / 'scripts').is_dir(), 'Makefile and development scripts'),
-        ('tests', any((root / 'tests').rglob('test_*.py')), 'Deterministic test files; existence does not prove coverage or passing execution'),
-        ('ci', any((root / '.github/workflows').glob('*.yml')), 'CI workflow; not proof of a successful remote run'),
-        ('license', any((root / name).is_file() for name in ('LICENSE','LICENSE.md','LICENSE.txt')), 'Explicit licensing decision; do not invent terms')):
+        ('development', (root / 'Makefile').is_file() and (root / 'scripts').is_dir(), words['present_development']),
+        ('tests', any((root / 'tests').rglob('test_*.py')), words['present_tests']),
+        ('ci', any((root / '.github/workflows').glob('*.yml')), words['present_ci']),
+        ('license', any((root / name).is_file() for name in ('LICENSE','LICENSE.md','LICENSE.txt')), words['present_license'])):
         add(label, 'pass' if present else 'warning', message)
     hygiene_errors, hygiene_warnings = hygiene(root)
     add('repository_hygiene', 'fail' if hygiene_errors else ('warning' if hygiene_warnings else 'pass'),
         '; '.join(hygiene_errors + hygiene_warnings) if hygiene_errors or hygiene_warnings else
-        'Required ignore rules effective; no tracked local/generated files detected')
+        words['hygiene_ok'])
     try:
         errors = validate(root)
-        add('documentation', 'warning' if errors else 'pass', '; '.join(errors) if errors else 'Configured languages, structure, links and brand icon checked')
+        add('documentation', 'warning' if errors else 'pass', '; '.join(errors) if errors else words['documentation_ok'])
     except (OSError, ValueError) as exc:
         add('documentation', 'warning', str(exc))
-    manual = [
-        'Run appropriate tests and inspect their actual output; audit does not execute target code.',
-        'Test Python entry points from an installed copy outside the checkout; verify dynamic imports, dependencies, supported Python and filesystem ownership.',
-        'Test repository import, update, permissions and uninstall in each supported host; local snapshot tests do not certify account UI synchronization.',
-        'Verify product behavior, storage/privacy boundaries and unsupported claims.',
-        'Review distribution/licensing decisions and required publisher metadata.',
-        'Review German/English equivalence and screenshot provenance.'
-    ]
+    manual = [words['manual_' + str(number)] for number in range(1, 7)]
     failed = any(item['status'] == 'fail' for item in checks)
     warnings = any(item['status'] == 'warning' for item in checks)
     return {'structurally_valid': not failed, 'production_ready': None,

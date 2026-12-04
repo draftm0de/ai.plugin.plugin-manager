@@ -271,10 +271,14 @@ def template_files(kind, root, *, ctx):
     return files
 
 
-def marketplace_start_page(language, filename, title, plugins, *, ctx):
-    """The start page a new marketplace receives, in the expected structure; its texts then belong to the person."""
-    from documentation import fill_listings, readme_link
-    text = (ctx.templates/'documentation/marketplace'/filename).read_text(encoding='utf-8')
+def marketplace_start_page(language, filename, title, plugins, policy=None, *, ctx):
+    """The start page a new marketplace receives, in the expected structure; its texts then belong to the person.
+    `filename` names the template; with a language policy the links to the counterpart follow it (R54, languages.md)."""
+    from documentation import fill_listings, readme_link, template_text
+    if policy is None:
+        text = (ctx.templates/'documentation/marketplace'/filename).read_text(encoding='utf-8')
+    else:
+        text = template_text(filename, policy, ctx.templates/'documentation/marketplace', ctx=ctx)
     summary = ctx.texts.section('files', language)['marketplace_summary']
     listed = [(entry.get('displayName') or entry['name'], entry.get('description', ''), readme_link(entry, 'marketplace.json')) for entry in plugins]
     text = text.replace('{{TITLE}}', title).replace('{{SUMMARY}}', summary)
@@ -338,9 +342,12 @@ def create_marketplace(root, name=None, display_name=None, owner=None, plan=Fals
     files[root/'marketplace.json'] = encode(config)
     files.update(catalog_files(root, config, ctx=ctx))
     # Keep existing project prose and licensing untouched.
-    for lang, filename in (('de', 'README.md'), ('en', 'README.en.md')):  # the start page of a marketplace (R54), once
+    from documentation import language_policy
+    policy = language_policy(root) if (root/'docs/documentation.json').exists() else {'languages': ['de', 'en'], 'default_language': 'de'}
+    for lang in policy['languages']:  # the start page of a marketplace (R54), once, for the documentation languages: the default owns README.md
+        filename = 'README.md' if lang == policy['default_language'] else 'README.%s.md' % lang
         if not (root/filename).exists():
-            files[root/filename] = marketplace_start_page(lang, filename, display_name, config['plugins'], ctx=ctx).encode()
+            files[root/filename] = marketplace_start_page(lang, 'README.md' if lang == 'de' else 'README.en.md', display_name, config['plugins'], policy, ctx=ctx).encode()
     pages = marketplace_pages(root, config, url, ctx=ctx)
     files.update(pages)
     ignore, content = ignore_file(root, ctx=ctx); files[ignore] = content
@@ -631,7 +638,7 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
     identity(name, display_name)
     description = description or ctx.texts.neutral('skeleton_description')
     if not author:  # the facts are checked before the first write, the clone included
-        raise failure('facts_missing', detail='Confirmed description and publisher required; do not invent product facts')
+        raise failure('facts_missing', detail='Confirmed publisher required; do not invent product facts')
     from licensing import plan as license_plan, document
     license_decision = license_plan(root, license, license_file, copyright_year, copyright_holder, ctx=ctx)
     if not root.exists():
