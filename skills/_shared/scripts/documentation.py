@@ -489,7 +489,7 @@ def operate(args, language, out, *, ctx):
     errors = validate(args.output, language, texts=ctx.texts)
     out.write(json.dumps({'valid': not errors, 'errors': errors,
                           'scope': ctx.texts.section('docs_notes', language)['scope']}, ensure_ascii=False, indent=2) + '\n')
-    return int(bool(errors))
+    return 0  # every finding is a warning (R37, R53): it is reported in the answer, never as a failed run
 
 
 def main(argv, ctx):

@@ -180,6 +180,16 @@ class AssociateTests(AssociateBase):
         self.assertEqual('not_listed', caught.exception.code)
         self.assertEqual(before, snapshot(self.plugin, self.market))
 
+    def test_a_renamed_marketplace_never_rewrites_a_tracked_local_file(self):  # R21
+        self.configured()
+        self.rename_market()
+        subprocess.run(['git', '-C', str(self.plugin), 'add', '-f', LOCAL], check=True, capture_output=True)
+        before = snapshot(self.plugin, self.market)
+        with self.assertRaises(ValueError) as caught:
+            flow.associate(self.plugin, self.market)
+        self.assertEqual('private_file_tracked', caught.exception.code)
+        self.assertEqual(before, snapshot(self.plugin, self.market))
+
     def test_a_workpackage_configured_as_marketplace_is_not_a_plugin_to_associate(self):  # R21
         self.configured()
         config = self.config()
@@ -214,13 +224,21 @@ class AssociateTests(AssociateBase):
         self.configured()
         plain = self.repo('plain-repo')
         self.create_configured(self.repo('other-plugin'))
-        for target, expected in ((plain, FileNotFoundError), (self.root / 'other-plugin', FileNotFoundError)):  # no marketplace.json to read
+        for target, code in ((plain, 'marketplace_missing'), (self.root / 'other-plugin', 'plugin_not_marketplace')):
             with self.subTest(target=target.name):
                 before = snapshot(self.plugin, self.market)
-                with self.assertRaises(expected) as caught:
+                with self.assertRaises(ValueError) as caught:
                     flow.associate(self.plugin, target)
-                self.assertIn('marketplace.json', str(caught.exception))
+                self.assertEqual(code, caught.exception.code)
                 self.assertEqual(before, snapshot(self.plugin, self.market))
+        both = self.repo('plugin-and-catalog')  # a plugin repository that also holds a marketplace.json is no marketplace
+        (both / 'marketplace.json').write_bytes((self.market / 'marketplace.json').read_bytes())
+        (both / 'plugin.json').write_bytes((self.plugin / 'plugin.json').read_bytes())
+        before = snapshot(self.plugin, self.market, both)
+        with self.assertRaises(ValueError) as caught:
+            flow.associate(self.plugin, both)
+        self.assertEqual('plugin_not_marketplace', caught.exception.code)
+        self.assertEqual(before, snapshot(self.plugin, self.market, both))
         for target in (self.plugin, self.plugin / 'nested'):  # the repository of the plugin itself
             with self.subTest(target=target.name):
                 before = snapshot(self.plugin, self.market)

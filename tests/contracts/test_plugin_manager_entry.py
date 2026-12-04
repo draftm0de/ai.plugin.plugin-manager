@@ -238,6 +238,14 @@ class EntryTextTests(unittest.TestCase):
                        'exactly one line', 'nothing else'):
             self.assertIn(needle, self.text)
 
+    def test_a_writing_call_shows_every_result_message_unchanged_above_the_ready_line(self):  # R18, R50
+        section = self.entry[self.entry.index('## Ready output'):self.entry.index('## Read-only requests')]
+        for needle in ('write first every `result_message` it received, unchanged and in order', 'then an empty line, then the ready line'):
+            self.assertIn(needle, section)
+        self.assertLess(section.index('every `result_message`'), section.index('then an empty line, then the ready line'))
+        self.assertIn('Write every `result_message` of this call unchanged in the final answer', self.flow('skeleton'))
+        self.assertIn('result_message', self.flow('sync'))
+
     def test_configuration_evidence_per_plugin_and_kind_question_first(self):  # R15, R17
         for needle in ('.project/plugins/plugin-manager/config.json', 'never evidence',
                        'language, configuration, skeleton, sync, ready'):

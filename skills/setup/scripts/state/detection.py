@@ -7,33 +7,13 @@ from . import preferences
 from .constants import BASE_ENTRIES, failure, from_language_helper, NAME, OLD_LOCK_PATH, PROJECT_ENTRIES
 
 
-def skeleton_paths(ctx):
-    files = set(ctx.managed_files)
-    directories = {d for f in ctx.managed_files for d in (f.rsplit('/', i)[0] for i in range(1, f.count('/') + 1))}
-    return files, directories
-
-
 def classify_unconfigured(ctx, root):
-    """Accept a folder without plugin.json only if it holds nothing but metadata and skeleton paths.
+    """Accept a folder without plugin.json only if it holds nothing but Git and IDE folders, project metadata and the managed CLAUDE.md.
 
     .git and .idea are only checked for being real directories, never opened or read."""
     names = sorted(os.listdir(root))
     fresh_entries = set(BASE_ENTRIES) | {path.split('/')[0] for path in ctx.managed_files}
     others = [n for n in names if n not in fresh_entries]
-    files, directories = skeleton_paths(ctx)
-    for top in ('scripts', 'skills'):  # walk only the skeleton folders; unknown names are foreign content
-        if top in names and os.path.isdir(root / top) and not os.path.islink(root / top):
-            stack = [top]
-            while stack:
-                current = stack.pop()
-                for child in sorted(os.listdir(root / current)):
-                    relative = current + '/' + child
-                    if relative in directories and os.path.isdir(root / relative) and not os.path.islink(root / relative):
-                        stack.append(relative)
-                    elif relative not in files and relative not in directories:
-                        others.append(relative)
-                    elif relative in directories:
-                        pass  # symlink or file where a folder belongs: reported by inspect()
     if others:
         raise failure('other_content', root, 'Folder has other content and is not an initializable plugin folder: ' + ', '.join(others))
     for entry in ('.git', '.idea'):

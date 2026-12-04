@@ -382,6 +382,10 @@ def plugin_local_association(plugin_root, *, ctx):
 
 
 def market_identity(path):
+    if (path/'plugin.json').exists():  # a plugin repository is no marketplace, whatever else it holds (R21)
+        raise failure('plugin_not_marketplace', detail='A plugin repository cannot become a marketplace', path=path)
+    if not (path/'marketplace.json').is_file():
+        raise failure('marketplace_missing', path=path)
     config = read(path/'marketplace.json')
     if not isinstance(config.get('name'), str) or not config['name'].strip():
         raise failure('marketplace_unnamed', detail='The marketplace needs a name in marketplace.json to be associated: ' + str(path/'marketplace.json'), path=path)
@@ -397,9 +401,9 @@ def plugin_entry(manifest, url):
 def association_files(plugin_root, market, manifest, new_plugin=False, allow_change=False, *, ctx):
     market = safe_path(market)
     git_root(market)
+    market_identity(market)  # a marketplace file and a name at the root, checked before any file of this change is written
     verifier = module(ctx.scripts/'verify/__init__.py', 'trusted_verify')
     verifier.marketplace(market)
-    market_identity(market)  # the name at the root, checked before any file of this change is written
     config = read(market/'marketplace.json')
     name = manifest['name']
     url = repository_url(manifest['repository'])
@@ -529,7 +533,10 @@ def associate(root, marketplace, repository=None, drop_missing_old=False, plan=F
         if not any(e.get('name') == manifest['name'] and e.get('repository') and repository_url(e['repository']) == url
                    for e in read(market/'marketplace.json')['plugins']):
             raise failure('not_listed', detail='The renamed marketplace does not list this plugin (name and repository); it has to be listed there first', path=market)
+        if git_tracked(root, local_path(ctx)):
+            raise failure('private_file_tracked', detail='Local configuration is tracked; review before writing private checkout mappings', path=root/local_path(ctx))
         files = {root/local_path(ctx): encode({'schema_version': 1, 'marketplace_path': os.path.relpath(market, root)})}
+        path, content = ignore_file(root, plugin_repo=True, ctx=ctx); files[path] = content
     else:
         if not same:  # the plugin leaves its marketplace: the old catalog entry has to go with it
             if previous:
@@ -646,7 +653,13 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
             raise failure('folder_missing', detail='A write-free plan needs the checkout of the plugin; clone it first', path=root)
         url = repository_url(repository)
         root.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run(['git', '-c', 'core.hooksPath=/dev/null', '-c', 'init.templateDir=', 'clone', '--', url + '.git', str(root)], check=True)
+        try:
+            subprocess.run(['git', '-c', 'core.hooksPath=/dev/null', '-c', 'init.templateDir=', 'clone', '--', url + '.git', str(root)],
+                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except FileNotFoundError:
+            raise failure('git_missing') from None
+        except subprocess.CalledProcessError:
+            raise failure('clone_failed', address=url + '.git') from None
         # A license file that came with the clone counts like one in an existing folder: decide again before any write.
         license_decision = license_plan(root, license, license_file, copyright_year, copyright_holder, ctx=ctx)
     origin = git_repository(root, repository)

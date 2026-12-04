@@ -64,8 +64,13 @@ class QuestionCatalogue(unittest.TestCase):
         self.assertIn('review_cost', named)
         self.assertEqual(set(), named - catalogue)
 
-    def test_the_language_flow_carries_the_catalogue_wording(self):
-        self.assertIn(questions.questions('en', TEXTS)['language']['question'], read('skills/setup/flows/language.md'))
+    def test_the_language_flow_reads_the_catalogue_question_and_does_not_copy_it(self):
+        flow = read('skills/setup/flows/language.md')
+        self.assertIn('ask `language`', flow)
+        self.assertIn('questions --target "<folder>"', flow)
+        entry = questions.questions('en', TEXTS)['language']
+        for part in (entry['question'], *entry['choices']):
+            self.assertNotIn(part, flow)
 
     def test_the_gate_reads_the_run_setup_question_from_the_catalogue_and_does_not_copy_it(self):
         gate = read('skills/_shared/flows/gate.md')

@@ -37,8 +37,9 @@ running plugin come in as ONE explicit context (`runtime_context.py`) with no de
 Failures have one path (R26, R30): every entry file starts its work through `messages_base.run`, and code below it raises
 `Failure` with a message code and facts. Nothing prints a failure itself: there is no per-script error mapping, no
 `parser.error` text and no JSON `ok: false`/`message` answer for a failed state helper operation.
-- The answers of `status`, `gate` and `questions` are results (JSON); a check that finds problems (`validate`,
-  `plugin_audit verify`, `standards_check`) answers with its result and exit 1.
+- The answers of `status`, `gate` and `questions` are results (JSON); a check that finds problems (`plugin_audit verify`,
+  `standards_check`) answers with its result and exit 1; the findings of `documentation.py validate` are warnings and it
+  answers with exit 0 (R37, R53).
 - `run` reads `--message-language` (not `--language`, which `setup_state.py setup` uses for the operator language), falls
   back to the saved operator language and takes what was already changed as a fact. It is part of the managed
   `messages_base.py`, whose source is `skills/_shared/templates/plugin/sync/`.

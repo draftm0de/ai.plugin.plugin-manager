@@ -39,6 +39,12 @@ class MarketplaceDocs(unittest.TestCase):
         for name in self.pages():
             self.assertNotIn('files.md', (self.root / name).read_text(), name)
 
+    def test_every_generated_page_ends_with_the_footer_that_names_docs_in_both_call_forms(self):  # R34, R54
+        for name in (n for n in self.pages() if n.startswith('docs/')):
+            with self.subTest(page=name):
+                last = (self.root / name).read_text(encoding='utf-8').rstrip().split('\n')[-1]
+                self.assertIn('`/plugin-manager:docs` (in Codex: `$plugin-manager:docs`)', last)
+
     def test_every_page_has_a_navigation_line_with_exactly_start_installation_concepts_and_development(self):  # R54
         expected = {
             'README.md': '[Start](README.md) · [Installation](docs/de/installation.md) · [Begriffe](docs/de/concepts.md) · [Entwicklung](docs/de/development.md)',

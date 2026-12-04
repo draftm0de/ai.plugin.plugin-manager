@@ -153,6 +153,17 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
         self.assertTrue(verify.verify(destination)['valid'])
         self.assertEqual('https://github.com/example/cloned.git',subprocess.check_output(['git','-C',str(destination),'remote','get-url','origin'],text=True).strip())
 
+    def test_a_clone_that_fails_stops_with_its_own_code_and_creates_nothing(self):
+        destination=self.root/'not-cloned'
+        env={'GIT_CONFIG_COUNT':'2','GIT_CONFIG_KEY_0':'url.'+(self.root/'absent.git').as_uri()+'.insteadOf',
+             'GIT_CONFIG_VALUE_0':'https://github.com/example/absent.git',
+             'GIT_CONFIG_KEY_1':'protocol.file.allow','GIT_CONFIG_VALUE_1':'always'}
+        with patch.dict(os.environ,env):
+            with self.assertRaises(ValueError) as caught:
+                flow.create_plugin(destination,self.market,skeleton=True,name='absent',display_name='Fictional',description='Fixture',repository='https://github.com/example/absent',author='Fixture',languages=['en'], license='deferred')
+        self.assertEqual('clone_failed',caught.exception.code)
+        self.assertFalse(destination.exists())
+
     def test_a_license_file_of_the_cloned_remote_conflicts_before_any_write(self):
         remote=self.root/'licensed.git'
         seed=self.root/'seed'

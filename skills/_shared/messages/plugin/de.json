@@ -207,6 +207,14 @@
       "cause": "dem Plugin noch kein Marketplace zugeordnet ist",
       "fix": "Bitte ordne mit /{plugin}:setup (in Codex: ${plugin}:setup) zuerst einen Marketplace zu"
     },
+    "marketplace_missing": {
+      "cause": "in {path} kein Marketplace-Katalog liegt und der Ordner damit kein Marketplace ist",
+      "fix": "Bitte wähle den Ordner des Marketplace-Repositorys"
+    },
+    "clone_failed": {
+      "cause": "das Repository {address} nicht geklont werden konnte",
+      "fix": "Bitte prüfe die Adresse und deinen Zugriff auf das Repository"
+    },
     "old_marketplace_missing": {
       "cause": "der bisherige Marketplace {name} auf diesem Rechner fehlt und sein Eintrag nicht entfernt werden kann",
       "fix": "Bitte klone ihn wieder oder bestätige, dass sein Eintrag dort stehen bleibt"

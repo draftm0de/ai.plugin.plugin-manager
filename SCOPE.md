@@ -427,7 +427,7 @@ Test: tests/integration/project_setup/test_manifest.py
 ## R41: Every marketplace has the same managed scope
 
 Status: confirmed
-Acceptance: Every marketplace has the same task, so its `SCOPE.md` is not written per repository: the Manager delivers it as a synced file (purpose, non-goals and the requirements for catalog, host catalogs, local development and current formats, each pointing to the synced script and test that cover it), together with `AGENTS.md`, which tells to read it and imports it and `CUSTOM.AGENTS.md` for Claude Code. Both follow the keep/adopt/delete rules of R12. What distinguishes a marketplace (name, owner, listed plugins) is stated in `marketplace.json`; `CUSTOM.AGENTS.md` is created once and holds only what is specific to the marketplace. `verify` reports, read-only, a missing or changed `SCOPE.md` or `AGENTS.md` and scope text copied into `CUSTOM.AGENTS.md`; it does not apply this to the catalog a plugin repository reads from its marketplace. An existing `SCOPE.md` or `AGENTS.md` that differs gets the per-file decision of `setup`; nothing is converted silently. A marketplace also receives, as synced files, `skills/_shared/scripts/messages_base.py` and the base texts `skills/_shared/messages/base/de.json` and `en.json`, so that its check scripts report a wrong call through the shared command frame (R26, R30).
+Acceptance: Every marketplace has the same task, so its `SCOPE.md` is not written per repository: the Manager delivers it as a synced file (purpose, non-goals and the requirements for catalog, host catalogs, local development and current formats, each pointing to the synced script and test that cover it), together with `AGENTS.md`, which tells to read it and imports it and `CUSTOM.AGENTS.md` for Claude Code. Both follow the keep/adopt/delete rules of R12. What distinguishes a marketplace (name, owner, listed plugins) is stated in `marketplace.json`; `CUSTOM.AGENTS.md` is created once and holds only what is specific to the marketplace. `verify` reports, read-only, a missing or changed `SCOPE.md` or `AGENTS.md` and scope text copied into `CUSTOM.AGENTS.md`; it does not apply this to the catalog a plugin repository reads from its marketplace. An existing `SCOPE.md` or `AGENTS.md` that differs gets the per-file decision of `setup`; nothing is converted silently. A marketplace also receives, as synced files, `skills/_shared/scripts/messages_base.py` and the base texts `skills/_shared/messages/base/de.json`, `en.json` and `neutral.json`, so that its check scripts report a wrong call through the shared command frame (R26, R30).
 Source: skills/_shared/templates/marketplace/sync/SCOPE.md
 Source: skills/_shared/templates/marketplace/sync/AGENTS.md
 Source: skills/_shared/templates/marketplace/seed/CUSTOM.AGENTS.md
@@ -435,6 +435,7 @@ Source: skills/_shared/scripts/verify/standards.py
 Source: skills/_shared/templates/marketplace/sync/skills/_shared/scripts/messages_base.py
 Source: skills/_shared/templates/marketplace/sync/skills/_shared/messages/base/de.json
 Source: skills/_shared/templates/marketplace/sync/skills/_shared/messages/base/en.json
+Source: skills/_shared/templates/marketplace/sync/skills/_shared/messages/base/neutral.json
 Test: tests/contracts/verify/test_marketplace_standard.py
 Test: tests/integration/project_setup/test_manifest.py
 
@@ -638,7 +639,7 @@ It reads `status` first, reports a pending setup or sync and continues. It runs 
 4. Skill, flow, reference and command texts against the scripts they describe.
 5. User and developer documentation (`README.md`, `docs/`) against `SCOPE.md` and source.
 6. Defects seen in the read source that no requirement covers, reported separately and never as a contradiction of the target.
-A full check covers all public texts, pages, sources and tests and every further public file except `SCOPE.md`, not only the `Source:` and `Test:` lines; private and ignored files stay excluded. A check of only the changes is R66.
+A full check covers all public texts, pages, sources and tests and every further public file except `SCOPE.md`, not only the `Source:` and `Test:` lines; private and ignored files stay excluded; the inventory also leaves out the fictional fixtures below `tests/fixtures/` and every path part with a leading dot except the root entries `.github`, `.gitignore` and `.gitattributes`. A check of only the changes is R66.
 Source: skills/review/SKILL.md
 Source: skills/_shared/references/scope-review.md
 Source: skills/_shared/scripts/verify/scope.py

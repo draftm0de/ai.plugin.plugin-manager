@@ -207,6 +207,14 @@
       "cause": "no marketplace is assigned to the plugin yet",
       "fix": "Please assign a marketplace with /{plugin}:setup (in Codex: ${plugin}:setup) first"
     },
+    "marketplace_missing": {
+      "cause": "{path} holds no marketplace catalog and is therefore no marketplace",
+      "fix": "Please select the folder of the marketplace repository"
+    },
+    "clone_failed": {
+      "cause": "the repository {address} could not be cloned",
+      "fix": "Please check the address and your access to the repository"
+    },
     "old_marketplace_missing": {
       "cause": "the previous marketplace {name} is missing on this computer and its entry cannot be removed",
       "fix": "Please clone it again or confirm that its entry stays there"
