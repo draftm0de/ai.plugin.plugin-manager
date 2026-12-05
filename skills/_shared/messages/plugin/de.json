@@ -283,8 +283,8 @@
       "fix": "Bitte prüfe die Datei {path}"
     },
     "language_differs": {
-      "cause": "schon eine andere Bediensprache gespeichert ist",
-      "fix": "Bitte nenne ausdrücklich, dass du die Sprache wechseln willst"
+      "cause": "schon eine andere Bediensprache gespeichert ist und setup sie nicht ändert",
+      "fix": "Bitte rufe die Aktion ohne eine andere Sprache auf, die gespeicherte Sprache bleibt dann bestehen"
     },
     "changed_meanwhile": {
       "cause": "sich {path} während des Schreibens geändert hat",

@@ -122,7 +122,7 @@ The command line is `skills/_shared/scripts/workflows.py`; the Python operations
 
 - The helper takes `--name`, `--display-name` and `--description`. The display name of a plugin is `extensions.com.openai.interface.displayName` of `plugin.json`; on a rename `artifact` in `config.json` follows.
 - The catalog entry of the plugin is updated in the same rollback-capable transaction when the checkout named by the ignored `local.json` is available (R21); otherwise the answer carries `catalog_entry_remains: true` with the values to change there.
-- For a marketplace the affected plugins are the checkouts listed in its ignored `.local/marketplace.json` (name, path). A plugin repository takes a new marketplace name through `associate` (identity update, R21).
+- For a marketplace the affected plugins, listed only on a change of the name, are the checkouts listed in its ignored `.local/marketplace.json` (name, path). A plugin repository takes a new marketplace name through `associate` (identity update, R21).
 - The answer has `action: "modify"`, the kind, `changed`, `from`, `to`, `published: false`, `catalog_entry_remains` and `affected_plugins`; call forms are `/<name>:<skill>` and `<name>@<marketplace>`.
 
 ### R45: Taking a kept file back

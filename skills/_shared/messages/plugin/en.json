@@ -283,8 +283,8 @@
       "fix": "Please check the file {path}"
     },
     "language_differs": {
-      "cause": "another operator language is already saved",
-      "fix": "Please say explicitly that you want to change the language"
+      "cause": "another operator language is already saved and setup does not change it",
+      "fix": "Please call the action without naming another language, so that the saved language stays"
     },
     "changed_meanwhile": {
       "cause": "{path} changed while it was being written",
