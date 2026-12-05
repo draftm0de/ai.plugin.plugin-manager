@@ -87,7 +87,7 @@ class EntryTextTests(unittest.TestCase):
         text = self.flow('configure')
         for needle in ('suggestion is never a selection',
                        'Even with a single candidate', 'explicit confirmation of the concrete path', 'question `marketplace`',
-                       'Another marketplace folder', 'never add a filler option',
+                       'those of the catalogue', 'never add a filler option',
                        'because of a suggestion, a preselection or a tool error', 'ask for the path with one targeted question',
                        'already confirmed explicitly in this conversation is not asked again',
                        'schema error or rejection of a question call means that no question in it was answered',
@@ -123,7 +123,7 @@ class EntryTextTests(unittest.TestCase):
     def test_sync_flow_is_dialogue_guided_explicit_and_stops_on_stale_decisions(self):
         text = self.flow('sync')
         for needle in ('Python never asks', 'one file at a time', 'in the operator language', 'Show only the file path', 'Do not show file contents',
-                       'Keep my file', 'Adopt template', 'A preselection, silence, a cancelled or rejected question is not a decision',
+                       'A preselection, silence, a cancelled or rejected question is not a decision',
                        'nothing is written or stored', 'sync --target', '--decision keep|adopt', '--source-hash', '--local-hash',
                        'records both current hashes', 'replaces only this file', 'Only the explicitly chosen file is touched',
                        '`stale_decision`', 'not applied', 'run `status` again', 'never mean `matches_template`',
@@ -135,12 +135,12 @@ class EntryTextTests(unittest.TestCase):
         text = self.flow('sync')
         section = ' '.join(text.split('## Taking a kept file back', 1)[1].split('\n## ', 1)[0].split())
         for needle in ('Name the file', 'its own content is replaced by the template', 'show no content or diff',
-                       'Ask exactly one question, `differs`', '"Adopt template"', '"Keep my file"', 'under `kept`',
+                       'Ask exactly one question, `differs`', 'the choice that adopts the template', 'under `kept`',
                        '--decision adopt', '--source-hash <source_hash> --local-hash <local_hash>', 'hashes of that `kept` entry',
                        'A file that is not listed under `kept` has nothing to take back'):
             self.assertIn(needle, section, needle)
-        self.assertLess(section.index('Ask exactly one question'), section.index('Only after "Adopt template"'))
-        self.assertLess(section.index('Only after "Adopt template"'), section.index('--decision adopt'))
+        self.assertLess(section.index('Ask exactly one question'), section.index('Only after the choice that adopts the template'))
+        self.assertLess(section.index('Only after the choice that adopts the template'), section.index('--decision adopt'))
         self.assertEqual(1, section.count('Ask exactly one question'))
         routing = ' '.join((ROOT / 'skills/setup/SKILL.md').read_text().split())
         self.assertIn('`flows/sync.md`, section "Taking a kept file back" (R45)', routing)
@@ -180,6 +180,13 @@ class EntryTextTests(unittest.TestCase):
         self.assertIn('`../../_shared/references/operator-language.md`', self.flow('sync'))
         self.assertNotIn('(see `../_shared/references/operator-language.md`)', self.flow('sync'))
 
+    def test_no_setup_flow_copies_a_question_or_choice_text_of_the_catalogue(self):
+        for name in ('configure', 'associate', 'sync'):
+            text = self.flow(name)
+            for copied in ('Plugin or marketplace?', 'Another marketplace folder', 'Keep my file', 'Adopt template',
+                           '"Keep file"', '"Delete file"'):
+                self.assertNotIn(copied, text, name + ': ' + copied)
+
     def test_no_outdated_never_updated_texts_contradict_the_sync(self):
         description = self.text.split('---')[1]
         self.assertNotIn('never updated', description)
@@ -195,7 +202,7 @@ class EntryTextTests(unittest.TestCase):
                        '`.git`, `.idea` or `.project`', 'foreign files are never deleted', '`removals`', '`unowned`'):
             self.assertIn(needle, self.text)
         sync = self.flow('sync')
-        for needle in ('removal question', 'Delete file', '--source-hash removed', '`source_hash: null`',
+        for needle in ('removal question', 'template_gone', '--source-hash removed', '`source_hash: null`',
                        'does not ask again while a later local change does', 'no file content, excerpt, diff or summary is ever shown',
                        'its source was removed in the parent template'):
             self.assertIn(needle, sync)
@@ -229,6 +236,8 @@ class EntryTextTests(unittest.TestCase):
         self.assertLess(text.index('needs_attention'), text.index('Only after a passed run write the evidence'))
         self.assertIn('write the `attention_message` of the answer unchanged', text)  # R14: a finished message, never a sentence of the model
         self.assertNotIn('in one plain sentence', text)
+        self.assertIn('never offer `resume_run` for it and never write the evidence', text)  # R15: no evidence after needs_attention
+        self.assertIn('A plugin.json of a run that ended with `needs_attention` (step 6) is never such a run', text)
 
     def test_precedence_over_language_reference_and_management_file_exceptions(self):
         for needle in ('Precedence: this entry', 'does not apply here', '.gitignore', '.project/operator.json',
@@ -253,10 +262,10 @@ class EntryTextTests(unittest.TestCase):
                        'language, configuration, skeleton, sync, ready'):
             self.assertIn(needle, self.text)
         text = self.flow('configure')
-        for needle in ('Plugin or marketplace?', 'no preselection', 'flows/marketplace.md', 'record --target', '--kind plugin|marketplace',
+        for needle in ('the question `kind`', 'no preselection', 'flows/marketplace.md', 'record --target', '--kind plugin|marketplace',
                        'Guided dialogue (both kinds)'):
             self.assertIn(needle, text)
-        self.assertLess(text.index('Plugin or marketplace?'), text.index('record --target'))
+        self.assertLess(text.index('the question `kind`'), text.index('record --target'))
         self.assertNotIn('marketplace-create/SKILL.md', text)
         self.assertNotIn('lock', text.lower().replace('block', ''))  # skeleton evidence, not "lock"
         self.assertNotIn('generator refuses because a skeleton file deviates', text)
@@ -298,7 +307,7 @@ class EntryTextTests(unittest.TestCase):
         text = self.flow('associate')
         for needle in ('A plugin belongs to exactly one marketplace', 'config.json', 'local.json', 'status', '`association`',
                        'path_missing', 'path_invalid', 'mismatch', 'unsupported', 'a suggestion is never a selection',
-                       'question `marketplace`', 'Another marketplace folder', 'Guided dialogue (both kinds)',
+                       'question `marketplace`', 'those of the catalogue', 'Guided dialogue (both kinds)',
                        'workflows.py" associate --root', '--marketplace', '--drop-missing-old',
                        'old_catalog_entry_remains', '`action: "associate"`', 'success means exit 0', 'no `ok`',
                        'unversioned', 'publish', 'one transaction with rollback', 'never read or migrate the former plugin-side'):

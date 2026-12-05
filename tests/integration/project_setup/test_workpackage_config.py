@@ -185,7 +185,9 @@ class RecordTests(WorkpackageBase):
             before = tree(self.p)
             code, stdout, stderr = self.box.fails('record', '--kind', 'plugin', '--artifact', 'demo-plugin')
             self.assertEqual((1, ''), (code, stdout))
-            self.assertIn('no marketplace is assigned to the plugin yet', stderr)
+            self.assertIn('no marketplace lists this plugin with its repository address yet', stderr)
+            self.assertIn('catalog of the marketplace folder you selected', stderr)  # a way out that can be taken
+            self.assertNotIn('assign a marketplace', stderr)
             self.assertIn('/plugin-manager:setup (in Codex: $plugin-manager:setup)', stderr)
             self.assertEqual(before, tree(self.p))
             self.assertFalse((self.p / EVIDENCE).exists())

@@ -45,7 +45,7 @@ In Claude Code rufst du die Skills wie oben auf. In Codex schreibst du `$` statt
 
 ### Ein Plugin bauen
 
-Zum Entwickeln brauchst du keinen eigenen Skill-Aufruf. Nach der Einrichtung öffnest du den Ordner deines Plugins und beschreibst einfach, was du haben möchtest. Dein Repository bringt dem Assistenten die Spielregeln mit: Er liest `AGENTS.md`, deine Anforderungen in `SCOPE.md` und die gemeinsamen Standards für Code, Meldungen, Tests und Skills.
+Zum Entwickeln brauchst du keinen eigenen Skill-Aufruf. Nach der Einrichtung öffnest du den Ordner deines Plugins und beschreibst einfach, was du haben möchtest. Dein Repository bringt dem Assistenten die Spielregeln mit: Er liest `AGENTS.md`, deine Anforderungen in `SCOPE.md` und die gemeinsamen Standards für Code, Meldungen, Tests, Skills und Dokumente.
 
 Zuerst klärt ihr, was das Plugin können soll und was nicht, und haltet das in `SCOPE.md` fest. Was du nicht bestätigt hast, gilt nicht als Anforderung. Erst danach baut der Assistent die Skills unter `skills/`, samt Tests. Mit `make verify` oder `/plugin-manager:verify` prüfst du jederzeit, ob alles noch den Regeln entspricht.
 

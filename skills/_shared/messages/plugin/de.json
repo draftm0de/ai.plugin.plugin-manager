@@ -192,7 +192,7 @@
     },
     "checks_need_attention": {
       "cause": "der neue Plugin-Ordner {path} nach der Anlage nicht alle Prüfungen besteht: {areas}",
-      "fix": "Bitte behebe, was die Anlage für diese Bereiche gemeldet hat, und bestätige beim erneuten Aufruf, wenn du gefragt wirst, dass das Plugin in diesem Ordner aus diesem früheren Lauf stammt"
+      "fix": "Bitte behebe, was die Anlage für diese Bereiche gemeldet hat, und entferne die Datei {file}, weil ein Plugin, dessen Prüfungen nicht bestanden sind, nicht als konfiguriert festgehalten wird"
     },
     "product_exists": {
       "cause": "die Datei {path} schon vorhanden ist, dieser Ordner also schon ein Plugin enthält, und ein vorhandenes Plugin nicht neu angelegt wird",
@@ -227,8 +227,8 @@
       "fix": "Bitte lass den Marketplace über /{plugin}:setup (in Codex: ${plugin}:setup) wechseln"
     },
     "not_associated": {
-      "cause": "dem Plugin noch kein Marketplace zugeordnet ist",
-      "fix": "Bitte ordne mit /{plugin}:setup (in Codex: ${plugin}:setup) zuerst einen Marketplace zu"
+      "cause": "noch kein Marketplace dieses Plugin mit seiner Repository-Adresse aufführt",
+      "fix": "Bitte trage dieses Plugin mit seiner Repository-Adresse in den Katalog des gewählten Marketplace-Ordners ein"
     },
     "marketplace_missing": {
       "cause": "in {path} kein Marketplace-Katalog liegt und der Ordner damit kein Marketplace ist",

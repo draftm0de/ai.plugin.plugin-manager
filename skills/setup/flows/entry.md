@@ -13,7 +13,7 @@ Run every helper command exactly as written: one plain command, without redirect
 
 | `next` | Meaning | Action |
 | --- | --- | --- |
-| `stop` (`state: conflict`, exit 1) | technical conflict | Write the `message` of the answer unchanged (`../../_shared/references/messages.md`), change nothing, wait. Other project content is named, never adopted. |
+| `stop` (`state: conflict`, exit 1) | technical conflict | Write the `message` of the answer unchanged (`../../_shared/references/messages.md`), change nothing, wait; when the conflict carries a `reason`, ask the question `technical_details` afterwards as that reference says. Other project content is named, never adopted. |
 | `language` | operator language missing | follow `language.md` |
 | `configure` | no valid configuration evidence of this plugin in the workpackage | follow `../../setup/flows/configure.md` (the plugin's own configuration dialogue) |
 | `skeleton` | skeleton files of the configured kind, ignore rule or skeleton evidence missing, or an untouched managed file outdated (its source changed) | follow `skeleton.md` |

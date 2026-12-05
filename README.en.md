@@ -43,7 +43,7 @@ In Claude Code you call the skills as above. In Codex write `$` instead of `/`, 
 
 ### Building a plugin
 
-You do not need a skill call to develop. After the setup you open the folder of your plugin and simply describe what you want. Your repository brings the rules for the assistant with it: it reads `AGENTS.md`, your requirements in `SCOPE.md` and the shared standards for code, messages, tests and skills.
+You do not need a skill call to develop. After the setup you open the folder of your plugin and simply describe what you want. Your repository brings the rules for the assistant with it: it reads `AGENTS.md`, your requirements in `SCOPE.md` and the shared standards for code, messages, tests, skills and documents.
 
 First you clarify what the plugin should and should not do, and record that in `SCOPE.md`. What you have not confirmed does not count as a requirement. Only then does the assistant build the skills under `skills/`, with tests. With `make verify` or `/plugin-manager:verify` you can check at any time that everything still follows the rules.
 

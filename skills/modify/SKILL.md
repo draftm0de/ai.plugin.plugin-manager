@@ -35,8 +35,7 @@ Only `setup` changes configuration, skeleton files or sync decisions.
 
 ### After a rename
 
-- Do not report a rename as done before `verify` shows `local_development.complete` (its finding names a stale catalog entry) and `make install-local DRY_RUN=1` runs without identity mismatch.
-- If no local marketplace is configured, say that this check was not run.
+- Say after the rename that the person can check it with `/plugin-manager:verify` (in Codex: `$plugin-manager:verify`): its `local_development.complete` finding names a stale catalog entry. `make install-local DRY_RUN=1` in the marketplace shows an identity mismatch, but it writes snapshots below `dist/local-development`, so modify never runs it. Name both as hints for the person; the rename is reported as made, not as checked.
 - Call forms (`/<name>:<skill>`, `<name>@<marketplace>`), documentation and tests are refreshed by `docs`, never by modify.
 
 ## Boundaries

@@ -146,6 +146,33 @@ class DocumentationTests(unittest.TestCase):
         self.assertIn('missing link target', errors)
         self.assertIn('headings', errors)
 
+    def test_validation_warns_about_a_machine_path_and_about_a_start_page_without_the_icon(self):  # R37
+        doc.scaffold(self.source, self.output, languages=['de','en'])
+        self.fill()
+        self.give_icon()
+        self.assertNotIn('machine-specific path', '\n'.join(doc.validate(self.output)))
+        self.assertNotIn('must be referenced', '\n'.join(doc.validate(self.output)))
+        page = self.output / 'docs/en/installation.md'
+        page.write_text(page.read_text() + '\nFictional path /Users/fictional/project\n')
+        readme = self.output / 'README.md'
+        readme.write_text(readme.read_text().replace('assets/icon.png', ''))
+        errors = '\n'.join(doc.validate(self.output))
+        self.assertIn('docs/en/installation.md: machine-specific path', errors)
+        self.assertIn('README.md: the icon assets/icon.png must be referenced', errors)
+
+    def test_a_page_of_the_person_at_a_generated_path_stops_the_whole_scaffold_and_leaves_no_new_file(self):  # R34, R53
+        (self.output / 'docs/en').mkdir(parents=True)
+        (self.output / 'docs/documentation.json').write_text(json.dumps({'schema_version': 1, 'documentation': {'languages': ['en'], 'default_language': 'en'}}))
+        (self.output / 'docs/en/development.md').write_text('# Own development notes\n\nWritten by hand.\n')
+        def state():
+            return {str(p): (p.read_bytes() if p.is_file() else None) for p in self.output.rglob('*')}  # files and folders
+        before = state()
+        with self.assertRaises(ValueError) as caught:
+            doc.scaffold(self.source, self.output, languages=['en'])
+        self.assertEqual('page_not_generated', caught.exception.code)
+        self.assertEqual(before, state())
+        self.assertFalse((self.output / 'README.md').exists())
+
     def test_validation_checks_language_switch_and_anchor(self):
         doc.scaffold(self.source, self.output, languages=['de','en'])
         self.fill()

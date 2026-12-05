@@ -99,6 +99,8 @@ class QuestionCatalogue(unittest.TestCase):
             found = questions.questions(language, TEXTS, CTX.plugin)['technical_details']
             self.assertEqual((question, choices), (found['question'], found['choices']))
         self.assertIn('`technical_details`', read('skills/_shared/references/messages.md'))
+        self.assertIn('a `status` conflict that carries a `reason`', read('skills/_shared/references/messages.md'))  # R25, R26
+        self.assertIn('when the conflict carries a `reason`, ask the question `technical_details`', read('skills/setup/flows/entry.md'))
 
     def test_the_terms_of_the_person_stand_in_the_message_files_of_each_language_and_the_questions_use_no_other_name_for_the_publisher(self):  # R55
         literal = {'en': ('publisher', 'technical name', 'display name', 'marketplace folder', 'shared file', 'template', 'operator language', 'documentation languages'),

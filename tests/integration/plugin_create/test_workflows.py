@@ -187,6 +187,27 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
         self.assertFalse((destination/'plugin.json').exists())
         self.assertEqual(market_before,{p.name:p.read_bytes() for p in self.market.iterdir() if p.is_file()})
 
+    def test_a_product_of_the_cloned_remote_is_refused_before_its_license_conflict(self):
+        remote=self.root/'product.git'
+        seed=self.root/'seed-product'
+        subprocess.run(['git','init','--bare','-q',str(remote)],check=True)
+        subprocess.run(['git','init','-q',str(seed)],check=True)
+        (seed/'plugin.json').write_text('{}\n')
+        (seed/'LICENSE').write_text('Fictional license text\n')
+        git=['git','-C',str(seed),'-c','user.name=Fixture','-c','user.email=fixture@example.invalid']
+        subprocess.run(git+['add','plugin.json','LICENSE'],check=True)
+        subprocess.run(git+['commit','-q','-m','product'],check=True)
+        subprocess.run(['git','-C',str(seed),'push','-q',str(remote),'HEAD:refs/heads/main'],check=True)
+        subprocess.run(['git','-C',str(remote),'symbolic-ref','HEAD','refs/heads/main'],check=True)
+        destination=self.root/'product'
+        env={'GIT_CONFIG_COUNT':'2','GIT_CONFIG_KEY_0':'url.'+remote.as_uri()+'.insteadOf',
+             'GIT_CONFIG_VALUE_0':'https://github.com/example/product.git',
+             'GIT_CONFIG_KEY_1':'protocol.file.allow','GIT_CONFIG_VALUE_1':'always'}
+        with patch.dict(os.environ,env):
+            with self.assertRaises(Exception) as caught:
+                flow.create_plugin(destination,self.market,skeleton=True,name='product',display_name='Fictional',description='Fixture',repository='https://github.com/example/product',author='Fixture',languages=['en'], license='deferred')
+        self.assertEqual('product_exists',caught.exception.code)
+
     def test_create_preserves_symlinks_and_missing_facts_fail(self):
         (self.plugin/'scripts').symlink_to(self.source,target_is_directory=True)
         before={p.name:p.read_bytes() for p in self.source.iterdir()}
@@ -377,7 +398,7 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
         self.assertEqual(
             'The setup action could not be completed, because the new plugin in ' + str(self.plugin) + ' did not pass all checks after it was created: documentation. '
             'The files of the new plugin were created.\n\n'
-            'Please resolve what the creation reported for these areas and, when you call it again, confirm when asked that the plugin in this folder comes from this earlier run. '
+            'Please resolve what the creation reported for these areas and remove the file ' + str(self.plugin/'plugin.json') + ', because a plugin whose checks did not pass is not recorded as configured. '
             'Then call /plugin-manager:setup (in Codex: $plugin-manager:setup) again.', result['attention_message'])
 
     def test_a_passed_creation_carries_no_attention_message(self):  # R14

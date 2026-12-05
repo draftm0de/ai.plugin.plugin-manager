@@ -58,6 +58,22 @@ class DeliveryTests(WorkflowFixture, unittest.TestCase):
         lines = self.lines(self.plugin)
         self.assertEqual(1, lines.count(RULE)); self.assertIn('project-specific/', lines)
 
+    def test_existing_ignore_file_keeps_its_bytes_and_line_endings_when_rules_are_added(self):
+        original = b'project-specific/\r\nother/\r\n\r\n\r\n'
+        (self.plugin / '.gitignore').write_bytes(original)
+        self.create()
+        written = (self.plugin / '.gitignore').read_bytes()
+        self.assertTrue(written.startswith(original))  # nothing of the person's text is changed or cut off
+        added = written[len(original):]
+        self.assertIn(RULE.encode() + b'\r\n', added)
+        self.assertNotIn(b'\n', added.replace(b'\r\n', b''))  # every added line uses the line ending of the file
+
+    def test_existing_ignore_file_with_trailing_blank_lines_keeps_them(self):
+        original = b'project-specific/\n\n\n'
+        (self.plugin / '.gitignore').write_bytes(original)
+        self.create()
+        self.assertTrue((self.plugin / '.gitignore').read_bytes().startswith(original))
+
     def test_marketplace_ignore_behavior_is_unchanged(self):
         self.create()
         self.assertNotIn(RULE, self.lines(self.market))

@@ -217,7 +217,8 @@ def local_path(ctx):
 
 def ignore_file(root, new_plugin=False, plugin_repo=False, *, ctx):
     path = safe_path(root/'.gitignore')
-    text = path.read_text() if path.exists() else ''
+    text = path.read_bytes().decode('utf-8') if path.exists() else ''  # bytes: line endings and trailing lines stay as they are
+    newline = '\r\n' if '\r\n' in text else '\n'
     for pattern in (ctx.templates/'plugin/seed/gitignore.txt').read_text().splitlines():
         if not pattern or pattern.startswith('#'):
             continue
@@ -225,8 +226,8 @@ def ignore_file(root, new_plugin=False, plugin_repo=False, *, ctx):
             continue
         if pattern in PLUGIN_REPO_IGNORES and not plugin_repo:
             continue
-        if pattern not in text.splitlines():
-            text = text.rstrip() + '\n' + pattern + '\n'
+        if pattern not in [line.rstrip('\r') for line in text.split('\n')]:
+            text += ('' if text == '' or text.endswith('\n') else newline) + pattern + newline
     # Evaluate the proposed repository rules with Git before writing either repo.
     # Global excludes must not mask unsafe committed rules on another machine.
     from repository_policy import git as isolated_git
@@ -234,7 +235,7 @@ def ignore_file(root, new_plugin=False, plugin_repo=False, *, ctx):
         shadow = Path(directory)
         if isolated_git(shadow, 'init', '--quiet', '--template=').returncode:
             raise failure('git_check_failed', detail='Cannot evaluate proposed Git ignore rules', path=root)
-        (shadow/'.gitignore').write_text(text)
+        (shadow/'.gitignore').write_bytes(text.encode('utf-8'))
         nested = safe_path(root/'.local/.gitignore')
         if nested.exists():
             (shadow/'.local').mkdir()
@@ -663,12 +664,13 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
             raise failure('git_missing') from None
         except subprocess.CalledProcessError:
             raise failure('clone_failed', address=url + '.git') from None
+        # A product that came with the clone is refused before the license is decided again.
+        for item, code in (('plugin.json', 'product_exists'), ('marketplace.json', 'marketplace_in_plugin_folder')):
+            if (root/item).exists():
+                raise failure(code, detail='Product already exists; an existing plugin is not created again (associate changes its marketplace)', path=root/item)
         # A license file that came with the clone counts like one in an existing folder: decide again before any write.
         license_decision = license_plan(root, license, license_file, copyright_year, copyright_holder, ctx=ctx)
     origin = git_repository(root, repository)
-    for item, code in (('plugin.json', 'product_exists'), ('marketplace.json', 'marketplace_in_plugin_folder')):
-        if (root/item).exists():
-            raise failure(code, detail='Product already exists; an existing plugin is not created again (associate changes its marketplace)', path=root/item)
     for obsolete in ('.claude/skills', '.agents/skills', '.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json', '.codex-plugin/marketplace.json'):
         if (root/obsolete).exists() or (root/obsolete).is_symlink():
             raise failure('old_layout', detail='Unsupported host-local skill layout: ' + obsolete, path=root)
@@ -730,7 +732,7 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
         areas = [words[key] for key, ok in (('area_plugin', checks['plugin']['structure_valid']), ('area_marketplace', checks['marketplace']['structure_valid']),
                                             ('area_documentation', checks['documentation']['valid']), ('area_licensing', not isinstance(checks['licensing'], dict) or checks['licensing']['valid']))
                  if not ok]
-        result['attention_message'] = messages_base.failure_message(ctx.texts, failure('checks_need_attention', path=root, areas=', '.join(areas)),
+        result['attention_message'] = messages_base.failure_message(ctx.texts, failure('checks_need_attention', path=root, file=root/'plugin.json', areas=', '.join(areas)),
                                                                     state_helper(ctx).messages.language_for(root, message_language), ctx.plugin, 'setup', changed='created')
     return result
 

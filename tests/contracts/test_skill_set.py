@@ -42,6 +42,24 @@ class SkillSetTests(unittest.TestCase):
         self.assertIn('--kind auto', verify)
         self.assertIn('--kind', verify.replace('--kind auto', ''))  # explicit --kind stays possible
 
+    def test_only_the_three_check_scripts_accept_kind_and_review_and_verify_pass_none_of_their_own(self):  # R23
+        scripts = sorted((ROOT / 'skills/_shared/scripts/verify').glob('*.py')) + [
+            ROOT / 'skills/_shared/scripts/standards_check.py', ROOT / 'skills/_shared/scripts/review_delta.py',
+            ROOT / 'skills/_shared/scripts/review_report.py']
+        accepting = {p.name for p in scripts if re.search(r"add_argument\(\s*['\"]--kind['\"]", p.read_text(encoding='utf-8'))}
+        self.assertEqual({'structure.py', 'standards.py', 'standards_check.py'}, accepting)
+        for name in ('review', 'verify'):
+            for call in re.findall(r'`(python3 -B [^`]*)`', text('skills/%s/SKILL.md' % name)):
+                if '--kind' in call:
+                    self.assertEqual(('verify', True), (name, '--kind auto' in call), call)
+        self.assertNotIn('--kind', ' '.join(re.findall(r'`(python3 -B [^`]*)`', text('skills/review/SKILL.md'))))
+
+    def test_modify_names_the_checks_after_a_rename_as_hints_and_runs_none_of_them(self):  # R24
+        after = text('skills/modify/SKILL.md').split('### After a rename', 1)[1].split('\n## ', 1)[0]
+        self.assertIn('so modify never runs it', after)
+        self.assertIn('the rename is reported as made, not as checked', after)
+        self.assertNotIn('Do not report a rename as done', after)
+
     def test_skills_reference_only_existing_shared_files(self):
         for path in (ROOT / 'skills').glob('*/SKILL.md'):
             for relative in re.findall(r'`(\.\./_shared/[^`\s]+)', path.read_text()):

@@ -22,7 +22,7 @@ def record(ctx, target, kind, artifact):
     if state == 'unconfigured' and ctx.kinds[kind]['requires_marketplace']:
         association, _, found = associations.resolve_association(ctx, root, artifact)
         if association != 'ok':
-            raise failure('not_associated', detail='A plugin belongs to exactly one marketplace: associate first (association state: '
+            raise failure('not_associated', detail='A plugin belongs to exactly one marketplace whose catalog lists it (association state: '
                        + association + '); nothing was written')
         identity = found
     created_dirs, created_files = [], []

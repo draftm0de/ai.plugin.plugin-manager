@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Brings an explicitly selected plugin or marketplace repository into the configured state and keeps it up to date, one open flow per call; a managed file is replaced only by the person's explicit adopt decision (an untouched copy after the yes to the write request) and removed only under the ownership rules. May be called repeatedly.
+description: Brings an explicitly selected plugin or marketplace repository into the configured state and keeps it up to date; may be called repeatedly. A managed file is replaced only by the person's explicit adopt decision.
 ---
 
 # setup (`/plugin-manager:setup`)

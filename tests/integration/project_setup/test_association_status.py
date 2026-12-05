@@ -113,7 +113,7 @@ class AssociationStatusTests(unittest.TestCase):
                 prepare()
                 code, out, err = self.box.fails('record', '--kind', 'plugin', '--artifact', 'demo-plugin', '--message-language', 'en')
                 self.assertEqual((1, ''), (code, out))
-                self.assertIn('no marketplace is assigned to the plugin yet', err)
+                self.assertIn('no marketplace lists this plugin with its repository address yet', err)
                 self.assertIn('Nothing was changed.', err)
                 self.assertFalse((self.p / '.project/plugins/plugin-manager/config.json').exists())
         self.catalog(); self.point()

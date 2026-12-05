@@ -61,6 +61,13 @@ class DraftTests(Base):
         name = self.saved(findings=[])
         self.assertEqual([], rr.show(self.root, name, None)['findings'])
 
+    def test_a_finding_without_a_file_is_stored_shown_and_carried_and_is_never_stale(self):  # R62, R65
+        name = self.saved(findings=[finding('1.1', 'Without a file', evidence=[], verdict='confirmed')])
+        shown = rr.show(self.root, name, None)['findings']
+        self.assertEqual((['1.1'], [[]], [False]), ([f['id'] for f in shown], [f['evidence'] for f in shown], [f['stale'] for f in shown]))
+        carried = rr.carried(self.root)['carried']
+        self.assertEqual((['1.1'], [False]), ([f['id'] for f in carried], [f['stale'] for f in carried]))
+
     def test_a_verdict_in_the_draft_sets_the_status_and_needs_a_reason_when_refuted_or_unclear(self):
         def stored(**values):
             return rr.check_draft(draft(findings=[dict(draft()['findings'][0], **values)]), self.root)['findings'][0]
