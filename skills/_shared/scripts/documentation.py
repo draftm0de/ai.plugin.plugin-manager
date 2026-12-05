@@ -249,6 +249,19 @@ def last_line(data):
     return lines[-1] if lines else ''
 
 
+def render_generated_pages(root, policy, facts, unknown, skills, *, ctx):
+    """The generated pages of all languages, rendered without any write; an existing page of the person is never replaced."""
+    kind = kind_of(root)
+    pages = {}
+    for language in policy['languages']:
+        for name in GENERATED_PAGES[kind]:
+            target = safe_target(root, f'docs/{language}/{name}')
+            pages[target] = generated_page(policy, language, kind, name, facts, unknown, root, skills, ctx=ctx).encode('utf-8')
+            if target.is_file() and last_line(target.read_bytes()) != last_line(pages[target]):
+                raise failure('page_not_generated', path=target)  # nothing is written by the caller before this check
+    return pages
+
+
 def write_pages(root, policy, facts, unknown, skills, journal, *, ctx):
     policy = policy or language_policy(root)
     kind = kind_of(root)
@@ -256,13 +269,7 @@ def write_pages(root, policy, facts, unknown, skills, journal, *, ctx):
     if skills is None:
         skills = [name for name, _ in skills_info(sorted(p.parent for p in (root / 'skills').glob('*/SKILL.md')))] if kind == 'plugin' else []
     written = []
-    pages = {}
-    for language in policy['languages']:
-        for name in GENERATED_PAGES[kind]:
-            target = safe_target(root, f'docs/{language}/{name}')
-            pages[target] = generated_page(policy, language, kind, name, facts, unknown, root, skills, ctx=ctx).encode('utf-8')
-            if target.is_file() and last_line(target.read_bytes()) != last_line(pages[target]):
-                raise failure('page_not_generated', path=target)  # an existing page of the person is never replaced; nothing is written yet
+    pages = render_generated_pages(root, policy, facts, unknown, skills, ctx=ctx)
     for language in policy['languages']:
         for number, skill in enumerate(skills, 1):  # a missing page of a skill is created once and then belongs to the person
             target = safe_target(root, f'docs/{language}/skills/{skill}.md')
@@ -408,6 +415,7 @@ def scaffold(source, output, title=None, languages=None, default_language=None, 
             if name.endswith('/installation.md'):
                 text = fill_installation(text, facts, language, ctx=ctx)
             plans.append((target, text.encode('utf-8')))
+    render_generated_pages(root, policy, facts, True, [name for name, _ in skills], ctx=ctx)  # a foreign generated page stops the run before the first write
     journal = Journal()
     try:
         for target, content in plans:

@@ -58,7 +58,7 @@ python3 /path/to/installed/skills/_shared/scripts/workflows.py create --kind plu
 
 Clone the existing remote when the target checkout is absent. Otherwise inspect the checkout and validate origin. The helper generates a nonfunctional skeleton skill and creates versionless plugin and host manifests, development tools, tests and documentation templates, registers the external repository in the marketplace and records local mappings. No marketplace catalogs belong in the plugin. An existing plugin is not created again; `setup` handles it. A failed post-clone preflight leaves the cloned checkout available for inspection, without deleting it automatically.
 
-The agent must complete missing documentation from the actual source, preserving existing prose, and run documentation validation. Scaffolding reports this outstanding step explicitly; structural success alone does not certify docs, licensing or product behavior. Do not invent license terms. Retain existing language choices; ask only when not established.
+Scaffolding reports the outstanding documentation step explicitly; the documentation is completed afterwards with `/plugin-manager:docs` (in Codex: `$plugin-manager:docs`). Structural success alone does not certify docs, licensing or product behavior. Do not invent license terms. Retain existing language choices; ask only when not established.
 
 ## associate
 

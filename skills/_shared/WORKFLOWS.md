@@ -31,11 +31,7 @@ How the repositories are laid out, distributed and installed locally: `reference
 
 ## Current formats only / Nur aktuelle Formate
 
-- No legacy layouts, compatibility aliases, fallback discovery or automatic migrations.
-- Reject unsupported formats explicitly before writes; preserve all existing user data.
-- Changes to rules may make an existing plugin fail verification. Update it only under an explicit implementation request; never weaken scope to accept outdated content.
-
-Keine Altformat-Unterstützung oder stillen Migrationen. Nicht unterstützte Daten mit konkretem Grund ablehnen, niemals löschen oder überschreiben.
+The rule stands once, in the section "Current formats only" of `AGENTS.md` of the project. / Die Regel steht einmal, im Abschnitt „Current formats only“ der `AGENTS.md` des Projekts.
 
 ## Call forms
 
