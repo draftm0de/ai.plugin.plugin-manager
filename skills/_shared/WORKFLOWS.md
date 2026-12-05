@@ -30,7 +30,7 @@ How the repositories are laid out, distributed and installed locally: `reference
 
 ## Current formats only / Nur aktuelle Formate
 
-The rule stands once, in the section "Current formats only" of `AGENTS.md` of the project. / Die Regel steht einmal, im Abschnitt „Current formats only“ der `AGENTS.md` des Projekts.
+The rule stands once, in the section "Data and formats" of `docs/standards/coding.md` of the project. / Die Regel steht einmal, im Abschnitt „Data and formats“ der `docs/standards/coding.md` des Projekts.
 
 ## Call forms
 

@@ -46,7 +46,7 @@
       "executable": false
     },
     "scripts/verify/docs.py": {
-      "sha256": "8b00cd5d874622aa1aa0dadb98a940a7b812e8809b5bf8414dfd061ebde1dd44",
+      "sha256": "1653903fd7bebd3ac3ac787f4b87e9ea28b9cc075ac911663aadb96b8f157f51",
       "executable": false
     },
     "scripts/verify/scope.py": {
@@ -58,7 +58,7 @@
       "executable": false
     },
     "scripts/verify/structure.py": {
-      "sha256": "ef58b8b46258ef066d44b9a8bf96099b5fe9ff29248e1482756d832e7624e355",
+      "sha256": "174613e597236bda6e291e84d7ccb6f90c6695ee2fbc14bd89a485ed160156f2",
       "executable": false
     },
     "skills/_shared/messages/base/de.json": {

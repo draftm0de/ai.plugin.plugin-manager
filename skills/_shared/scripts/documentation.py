@@ -454,9 +454,13 @@ def result_message(root, created, updated, warnings, missing_facts, language, *,
     """The finished answer of docs: only what happened and what is open, then one status line."""
     own = ctx.texts.section('docs', language)
     words, kind = own['report'], kind_of(root)
-    # skills.md only repeats what is open on a skill page of the same language; without such a page its own warning stays
+    # skills.md only repeats what is open as the description of a skill page of the same language; without such a section its own warning stays
     opened = open_section_pattern(ctx.texts, language)
-    still_open = {found[1] for found in (re.match(r'^docs/(\w+)/skills/', warning) for warning in warnings if opened.match(warning)) if found}
+    still_open = set()
+    for warning in warnings:
+        section, page = opened.match(warning), re.match(r'^docs/(\w+)/skills/', warning)
+        if section and page and page[1] in SECTION_LABELS and section[2] == SECTION_LABELS[page[1]][0]:
+            still_open.add(page[1])
     warnings = [warning for warning in warnings
                 if not any(warning == say(ctx.texts, language, 'docs_placeholders', name=f'docs/{code}/skills.md') for code in still_open)]
     manifest = local_json(root / ('plugin.json' if kind == 'plugin' else 'marketplace.json'))

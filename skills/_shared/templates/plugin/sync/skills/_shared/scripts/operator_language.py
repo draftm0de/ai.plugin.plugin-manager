@@ -92,8 +92,11 @@ def main(argv=None):
         except OperatorLanguageError as exc:
             raise messages_base.Failure(exc.code, **exc.facts) from None
 
+    def saved(args):  # the language saved in the project, for a message when the call names none (R26)
+        return preference(args.root)['operator_language']
+
     return messages_base.run(skill_in(argv), argv, messages_base.plugin_name_from(here), sys.stdout, sys.stderr, configure, operate,
-                             messages_base.Texts(here.parents[1] / 'messages'))
+                             messages_base.Texts(here.parents[1] / 'messages'), saved_language=saved)
 
 
 if __name__ == '__main__':

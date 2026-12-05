@@ -73,6 +73,22 @@ class MarketplaceStandardTests(unittest.TestCase):
         self.assertEqual('MARKETPLACE_ENTRY_EMBEDDED', caught.exception.code)
         self.assertFalse((self.market / 'plugins').exists())  # nothing converted
 
+    def test_an_entry_with_a_missing_text_or_a_wrong_type_is_worded_not_reported_as_unknown(self):  # coding.md Failures
+        entry = {'name': 'fictional-plugin', 'displayName': 'Fictional Plugin', 'description': 'Fictional plugin',
+                 'repository': 'https://github.com/example/fictional-plugin.git'}
+        for broken, reason in (({k: v for k, v in entry.items() if k != 'displayName'}, 'no display name or no description'),
+                               ({k: v for k, v in entry.items() if k != 'description'}, 'no display name or no description'),
+                               (dict(entry, repository=7), 'no GitHub clone address'),
+                               ('fictional-plugin', 'has a content this version does not read')):
+            config = json.loads((self.market / 'marketplace.json').read_text())
+            config['plugins'] = [broken]
+            (self.market / 'marketplace.json').write_text(json.dumps(config))
+            with self.subTest(entry=broken):
+                report = verify.verify(self.market)
+                self.assertFalse(report['valid'], report)
+                self.assertNotIn('cause is not known', ' '.join(report['errors']))
+                self.assertIn(reason, ' '.join(report['errors']))
+
     def test_the_review_of_a_new_marketplace_has_no_findings(self):
         review = verify.scope_review(self.market)
         self.assertEqual([], review['findings'])

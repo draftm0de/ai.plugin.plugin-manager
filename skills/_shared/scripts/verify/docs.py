@@ -24,10 +24,10 @@ def failure(code, **facts):
 
 def finding_of(texts, error, language='en'):
     """A finding of the check for an error: a coded failure as its finished message in the message language (English unless the call
-    names another); anything else as it is."""
+    names another); anything else as the message "cause not known", never as its raw text."""
     import messages_base
     if not isinstance(error, messages_base.Failure):
-        return str(error)
+        return messages_base.render_failure(texts, 'UNKNOWN', language, None, 'docs', unsure=True)
     return messages_base.render_failure(texts, error.code, language, None, 'docs', **error.facts)
 
 

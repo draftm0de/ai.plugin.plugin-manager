@@ -85,6 +85,30 @@ class GeneratorQuestionTests(WorkflowFixture, unittest.TestCase):
         self.assertEqual(0o644, stat.S_IMODE((self.plugin / '.project/plugins/plugin-manager/local.json').stat().st_mode))
         self.assertIsNone(flow.associate(self.plugin, second, plan=True)['write_request'])
 
+    def test_a_managed_executable_file_gets_the_usual_mode_of_the_machine(self):  # R50
+        mask = os.umask(0o077)
+        try:
+            self.create()
+        finally:
+            os.umask(mask)
+        self.assertEqual(0o700, stat.S_IMODE((self.plugin / 'githooks/pre-commit').stat().st_mode))
+
+    def test_a_failed_write_takes_back_the_folders_it_created(self):  # coding.md: roll back when a write fails
+        from unittest.mock import patch
+        files = {self.root / 'fresh/inner/one.txt': b'one', self.root / 'fresh/inner/two.txt': b'two'}
+        real, calls = os.replace, {'n': 0}
+
+        def failing(source, destination):
+            calls['n'] += 1
+            if calls['n'] > 1:
+                raise OSError('forced failure')
+            return real(source, destination)
+        with patch.object(flow.os, 'replace', side_effect=failing):
+            with self.assertRaises(OSError):
+                flow.apply(files)
+        self.assertEqual(2, calls['n'])
+        self.assertFalse((self.root / 'fresh').exists())
+
 
 if __name__ == '__main__':
     unittest.main()

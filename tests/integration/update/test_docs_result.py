@@ -44,9 +44,17 @@ class DocsResult(unittest.TestCase):
         placeholder = 'docs/de/skills.md: nicht ersetzte Platzhalter der Vorlage'
         text = self.message(warnings=['README.md: kaputt', placeholder])  # no open skill page explains it
         self.assertEqual('Warnungen:\n- README.md: kaputt\n- docs/de/skills.md: nicht ersetzte Platzhalter der Vorlage\n\nPlugin fictional Doku: 2 Warnungen', text)
-        text = self.message(warnings=['docs/de/skills/x.md: „Ablauf“ ist noch zu schreiben: Schritte', placeholder])
+        text = self.message(warnings=['docs/de/skills/x.md: „Beschreibung“ ist noch zu schreiben: Schritte', placeholder])
         self.assertNotIn('Platzhalter', text)
         self.assertIn('1 Warnung', text)
+
+    def test_the_placeholder_of_skills_md_goes_only_with_an_open_description(self):  # R53
+        placeholder = 'docs/de/skills.md: nicht ersetzte Platzhalter der Vorlage'
+        text = self.message(warnings=['docs/de/skills/x.md: „Beschreibung“ ist noch zu schreiben: was x tut', placeholder])
+        self.assertNotIn('Platzhalter', text)  # the open description explains it
+        text = self.message(warnings=['docs/de/skills/x.md: „Ablauf“ ist noch zu schreiben: die Schritte', placeholder])
+        self.assertIn('docs/de/skills.md: nicht ersetzte Platzhalter der Vorlage', text)  # another open section does not
+        self.assertIn('2 Warnungen', text)
 
     def test_every_finding_text_the_check_asks_for_is_worded_in_both_languages_with_the_same_placeholders(self):
         tree = ast.parse((ROOT / 'skills/_shared/scripts/verify/docs.py').read_text(encoding='utf-8'))

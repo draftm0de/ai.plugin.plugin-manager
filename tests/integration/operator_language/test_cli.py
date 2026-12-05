@@ -108,6 +108,15 @@ class CliTests(unittest.TestCase):
         self.assertEqual(1, self.call('--unknown', root=fresh).returncode)
         self.assertEqual({}, tree(fresh))
 
+    def test_a_message_uses_the_saved_language_when_the_call_names_none(self):  # R26
+        self.assertEqual(0, self.call('--set', 'de').returncode)
+        result = self.call('--set', 'not valid')
+        self.assertEqual(1, result.returncode)
+        self.assertIn('konnte nicht abgeschlossen werden', result.stderr)
+        self.assertNotIn('could not be completed', result.stderr)
+        english = self.call('--set', 'not valid', '--message-language', 'en')  # the language named by the call wins
+        self.assertIn('could not be completed', english.stderr)
+
     def test_regular_file_as_project_directory_is_a_path_conflict_on_read(self):
         (self.project / '.project').write_text('not a directory')
         before = tree(self.project)

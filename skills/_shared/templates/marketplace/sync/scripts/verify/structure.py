@@ -119,6 +119,8 @@ def marketplace(root):
     expected_claude = {'name':name,'owner':config['owner'],'metadata':{'description':config['displayName']},'plugins':[]}
     expected_codex = {'name':name,'interface':{'displayName':config['displayName']},'plugins':[]}
     for entry in config['plugins']:
+        if not isinstance(entry, dict):
+            raise failure('FILE_FORMAT_UNSUPPORTED', path=file)
         if 'version' in entry:
             raise failure('MARKETPLACE_VERSION_PINNED', path=file)
         if 'path' in entry:
@@ -129,10 +131,10 @@ def marketplace(root):
         if 'repository' not in entry:
             raise failure('MARKETPLACE_ENTRY_REPOSITORY', path=file)
         repository = entry['repository']
-        if not re.fullmatch(r'https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.git', repository):
+        if not isinstance(repository, str) or not re.fullmatch(r'https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.git', repository):
             raise failure('MARKETPLACE_ENTRY_REPOSITORY', path=file)
-        result = {'name':entry['name'], 'valid':True, 'remote_content_verified':False}
-        display, description = entry['displayName'], entry['description']
+        result = {'name':entry.get('name'), 'valid':True, 'remote_content_verified':False}
+        display, description = entry.get('displayName'), entry.get('description')
         sources = ({'source':'url', 'url':repository},) * 2
         if not isinstance(display, str) or not display.strip() or not isinstance(description, str) or not description.strip():
             raise failure('MARKETPLACE_ENTRY_TEXT', path=file)

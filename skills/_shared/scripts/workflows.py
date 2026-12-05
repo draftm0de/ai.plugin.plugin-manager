@@ -139,9 +139,14 @@ def file_mode(path, existed):
     """The mode a written file gets: an existing file keeps its own, a new one the usual mode of this machine."""
     if existed:
         return path.stat().st_mode & 0o777
+    return 0o666 & ~usual_umask()
+
+
+def usual_umask():
+    """The permission mask of this machine."""
     mask = os.umask(0)
     os.umask(mask)
-    return 0o666 & ~mask
+    return mask
 
 
 def written(root, changed, previous, message_language, *, ctx):
@@ -176,10 +181,16 @@ def apply(files, replace=(), plan=False):
         changes[path] = content
     if plan:
         return [str(p) for p in changes]
-    written = []
+    written, created = [], []
     try:
         for path, content in changes.items():
+            missing = []
+            for parent in path.parents:
+                if parent.exists():
+                    break
+                missing.append(parent)
             path.parent.mkdir(parents=True, exist_ok=True)
+            created.extend(reversed(missing))
             with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
                 temp = Path(handle.name)
                 handle.write(content)
@@ -195,6 +206,11 @@ def apply(files, replace=(), plan=False):
                 path.unlink()
             else:
                 path.write_bytes(previous[path])
+        for folder in reversed(created):  # a folder this call created goes again, an inner one first, when it is empty
+            try:
+                folder.rmdir()
+            except OSError:
+                pass
         raise
     return [str(p) for p in changes]
 
@@ -720,7 +736,7 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
         changes = apply(files, association.keys())
         for relative, meta in common.items():  # a managed file created here keeps its executable bit
             if meta['executable'] and str(root/relative) in changes:
-                os.chmod(root/relative, 0o755)
+                os.chmod(root/relative, 0o777 & ~usual_umask())  # the usual mode of this machine, executable
     checks = creation_checks(root, market, license_decision, message_language, ctx=ctx)
     words = ctx.texts.section('generator', state_helper(ctx).messages.language_for(root, message_language))
     next_step = words['create_next'].format(plugin=ctx.plugin)
