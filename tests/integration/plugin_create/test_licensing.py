@@ -135,6 +135,27 @@ class LicensingTests(WorkflowFixture, TestCase):
             self.assertFalse(report['licensing']['valid'])
             path.write_bytes(original)
 
+    def test_checks_tell_a_deferred_decision_from_an_inconsistent_one(self):  # R6
+        from tests.support.bound import licensing as _licensing; plan = _licensing.plan
+        decision = plan(self.plugin, 'deferred', None, None, None)
+        self.create_license(license='deferred')
+        report = flow.creation_checks(self.plugin, self.market, decision)
+        self.assertEqual('deferred', report['licensing']['status'])
+        self.assertTrue(report['licensing']['valid'])
+        (self.plugin/'LICENSE').write_text('Fictional license added after the deferral.\n')
+        report = flow.creation_checks(self.plugin, self.market, decision)
+        self.assertEqual('needs_attention', report['status'])
+        self.assertFalse(report['licensing']['valid'])
+        license_found = report['licensing']['errors']
+        self.assertEqual(1, len(license_found))
+        (self.plugin/'LICENSE').unlink()
+        (self.plugin/'docs/license.md').unlink()
+        report = flow.creation_checks(self.plugin, self.market, decision)
+        self.assertFalse(report['licensing']['valid'])
+        page_missing = report['licensing']['errors']
+        self.assertEqual(1, len(page_missing))
+        self.assertNotEqual(license_found, page_missing)  # the two inconsistent states are worded apart
+
     def test_an_existing_readme_is_preserved_and_needs_no_license_line(self):
         original = '# User prose\n'
         (self.plugin/'README.md').write_text(original)

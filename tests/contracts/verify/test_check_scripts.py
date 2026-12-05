@@ -26,6 +26,17 @@ class CheckScripts(unittest.TestCase):
                 self.assertEqual(names, called(base / '.github/workflows/dm-verify.yml'))
         self.assertEqual(CHECKS['plugin'], called(TEMPLATES / 'plugin/sync/githooks/pre-commit'))
 
+    def test_the_ci_runs_the_tests_and_the_host_check_directly_and_without_make(self):  # R44
+        host = {'plugin': 'python3 -B scripts/plugin.py check', 'marketplace': 'python3 -B scripts/marketplace.py check'}
+        for kind in CHECKS:
+            workflow = (TEMPLATES / kind / 'sync/.github/workflows/dm-verify.yml').read_text(encoding='utf-8')
+            steps = re.findall(r'^\s*- run: (.+)$', workflow, re.M)
+            with self.subTest(kind=kind):
+                self.assertIn('python3 -B scripts/run_tests.py', steps)
+                self.assertIn(host[kind], steps)
+                self.assertEqual([], [step for step in steps if not step.startswith('python3 -B scripts/')])
+                self.assertNotRegex(workflow, r'\bmake\b')
+
     def test_every_delivered_script_is_identical_to_the_manager_runtime(self):
         for kind in CHECKS:
             folder = TEMPLATES / kind / 'sync/scripts/verify'
