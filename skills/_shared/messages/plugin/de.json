@@ -134,6 +134,10 @@
       "cause": "die Änderung des Befunds {finding} eine Begründung braucht",
       "fix": "Bitte nenne die Begründung und wiederhole die Änderung"
     },
+    "review_verdict_missing": {
+      "cause": "der neue Befund {finding} noch kein Urteil hat",
+      "fix": "Bitte beurteile den Befund zuerst und speichere den Bericht erneut"
+    },
     "review_report_missing": {
       "cause": "unter {path} kein gespeicherter Bericht gefunden wurde",
       "fix": "Bitte prüfe das Repository zuerst mit einem Review und speichere den Bericht"

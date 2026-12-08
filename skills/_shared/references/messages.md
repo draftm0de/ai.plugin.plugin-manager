@@ -20,8 +20,8 @@ or extend it.
   is printed after it and nothing is shown only when the person asks. An invalid call ends the same way.
 - Two answers carry the finished text in `message` in the same layout: the closed gate and a conflict of `status`
   (`state: conflict`, exit 1). A check with findings (`verify`) answers with its result and exit 1; that is no failure.
-- Pass `--message-language <language of the person's text>` where the command accepts it; without the option the
-  saved operator language counts, else English. Pass `--changed language` when the language was saved before the
+- Pass `--message-language <operator language, else the language of the person's text>` where the command accepts it;
+  without the option the saved operator language counts, else English. Pass `--changed language` when the language was saved before the
   call.
 - The known causes are the entries under `failures` in `../messages/plugin/<language>.json` and
   `../messages/base/<language>.json`, the closed gate included. A new cause is a new entry in the text files of every language, never a sentence in a flow.

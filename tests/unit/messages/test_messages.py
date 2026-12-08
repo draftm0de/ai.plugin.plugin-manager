@@ -9,7 +9,7 @@ from tests.support import project_setup_fixture as fx
 ROOT = Path(__file__).resolve().parents[3]
 FORBIDDEN = re.compile(r'\b(exit|json|stderr|traceback|schema|evidence|hash|lock|manifest|migration|generator|transaction|checksums?)\b|\bPrüfsumm\w*|'
                        r'\b(Öffnen|Führen|Rufen|Prüfen|Starten|Wählen|Verwenden|Geben|Nutzen|Legen|Setzen) Sie\b|\b(Ihr|Ihre|Ihrem|Ihren|Ihrer|Ihnen)\b', re.I)
-FACTS = {'path': '/Users/demo/plugin.a', 'root': '/Users/demo', 'address': 'https://x.test/a.git', 'origin': 'https://github.com/o/n.git', 'repo': 'plugin.a', 'key': 'io.example.distribution', 'reason': 'a shared file needs your decision', 'name': 'demo-market', 'finding': '1.1', 'commit': 'abc123def456', 'findings': '1.1, 2.3', 'files': 'a.md, b.md', 'target': 'claude', 'command': 'claude plugin install', 'pointer': 'docs/x.md', 'entry': 'e', 'entry_display': 'E', 'display': 'D', 'file': 'f', 'link': 'l', 'skill_name': 's', 'title': 't', 'limit': '200', 'length': '201', 'section': 'S', 'named': 'N', 'line': 'L', 'places': 'p:1', 'codes': 'A, B', 'failure_code': 'C', 'folder': 'F', 'areas': 'A, B'}
+FACTS = {'path': '/Users/demo/plugin.a', 'root': '/Users/demo', 'address': 'https://x.test/a.git', 'origin': 'https://github.com/o/n.git', 'repo': 'plugin.a', 'key': 'io.example.distribution', 'reason': 'a shared file needs your decision', 'name': 'demo-market', 'finding': '1.1', 'commit': 'abc123def456', 'findings': '1.1, 2.3', 'files': 'a.md, b.md', 'target': 'claude', 'command': 'claude plugin install', 'pointer': 'docs/x.md', 'entry': 'e', 'entry_display': 'E', 'display': 'D', 'file': 'f', 'link': 'l', 'skill_name': 's', 'title': 't', 'limit': '200', 'length': '201', 'section': 'S', 'named': 'N', 'line': 'L', 'places': 'p:1', 'codes': 'A, B', 'failure_code': 'C', 'folder': 'F', 'areas': 'A, B', 'cli': 'claude', 'version': '9.9.9'}
 
 
 class MessagesTests(unittest.TestCase):
@@ -102,7 +102,10 @@ class MessagesTests(unittest.TestCase):
             (Path(tmp) / '.project' / 'operator.json').write_text(json.dumps({'operator_language': 'de'}))
             self.assertEqual('de', self.messages.language_for(tmp))
             self.assertEqual('en', self.messages.language_for(tmp, 'en'))
-            self.assertEqual('de', self.messages.language_for(tmp, 'fr'))  # a language outside the catalogue is ignored, the saved one counts
+            self.assertEqual('en', self.messages.language_for(tmp, 'fr'))  # a passed language outside the catalogue is English
+            self.assertEqual('de', self.messages.language_for(tmp, 'de-AT'))  # of a tag the primary language counts
+            (Path(tmp) / '.project' / 'operator.json').write_text(json.dumps({'operator_language': 'de-CH'}))
+            self.assertEqual('de', self.messages.language_for(tmp))
 
     def test_every_code_the_scripts_raise_is_in_the_catalogue_and_the_layout_exists_once(self):
         codes = set()

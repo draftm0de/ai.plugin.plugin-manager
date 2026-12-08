@@ -39,6 +39,45 @@ class ToolBase(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr)
 
 
+class BuildSafetyTests(ToolBase):
+    def second_kind(self):
+        self.write('skills/_shared/templates/zeta/sync/c.txt', 'sea\n')
+
+    def test_a_later_kind_with_a_problem_leaves_every_hash_file_unchanged(self):  # R47
+        self.build_ok()
+        before = self.sync_path().read_bytes()
+        self.write('skills/_shared/templates/demo/sync/b.txt', 'changed\n')
+        self.second_kind()
+        os.mkfifo(self.root / 'skills/_shared/templates/zeta/sync/pipe')
+        self.assertEqual(1, self.run_tool('build').returncode)
+        self.assertEqual(before, self.sync_path().read_bytes())
+
+    def test_a_failing_second_write_restores_the_first_and_leaves_no_temporary_file(self):  # R47
+        self.build_ok()
+        before = self.sync_path().read_bytes()
+        self.write('skills/_shared/templates/demo/sync/b.txt', 'changed\n')
+        self.second_kind()
+        code = ('import os, sys; sys.path.insert(0, sys.argv[1]); import build_hashes\n'
+                'real = os.replace\n'
+                'def replace(a, b):\n'
+                '    if str(b).endswith("zeta.sync.json"): raise OSError("fictional")\n'
+                '    real(a, b)\n'
+                'build_hashes.os.replace = replace\n'
+                'sys.exit(build_hashes.main(["--source", sys.argv[2]]))\n')
+        result = subprocess.run([sys.executable, '-B', '-c', code, str(ROOT / 'scripts'), str(self.root)], capture_output=True, text=True)
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertIn('Nothing was changed.', result.stderr)
+        self.assertEqual(before, self.sync_path().read_bytes())
+        self.assertEqual(['demo.json', 'demo.sync.json'], sorted(p.name for p in self.sync_path().parent.iterdir()))
+
+    def test_the_file_mode_of_a_hash_file_is_kept(self):  # R47
+        self.build_ok()
+        self.sync_path().chmod(0o640)
+        self.write('skills/_shared/templates/demo/sync/b.txt', 'changed\n')
+        self.build_ok()
+        self.assertEqual(0o640, self.sync_path().stat().st_mode & 0o777)
+
+
 class BuildTests(ToolBase):
     def test_build_lists_only_sync_files_sorted_with_hash_and_executable_and_is_deterministic(self):
         self.build_ok()

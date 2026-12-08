@@ -37,7 +37,10 @@ def preference(root, language=None):
                 or type(data['schema_version']) is not int or data['schema_version'] != 1):
             raise OperatorLanguageError('LANGUAGE_FORMAT_UNSUPPORTED', path=str(path))
         current = data['operator_language']
-        validate_language(current)
+        try:
+            validate_language(current)
+        except OperatorLanguageError:  # the saved value is an unsupported setting, not a wrong call
+            raise OperatorLanguageError('LANGUAGE_FORMAT_UNSUPPORTED', path=str(path)) from None
     if language is None:
         return {'operator_language': current, 'needs_choice': current is None}
     validate_language(language)

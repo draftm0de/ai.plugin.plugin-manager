@@ -21,7 +21,7 @@ class MarketplaceDocs(unittest.TestCase):
         (self.root / 'assets').mkdir()
         (self.root / 'assets/icon.png').write_bytes(b'x')
         (self.root / 'docs').mkdir()
-        (self.root / 'docs/documentation.json').write_text(json.dumps({'schema_version': 1, 'extra_sources': [], 'open_questions': [],
+        (self.root / 'docs/documentation.json').write_text(json.dumps({'schema_version': 1,
             'documentation': {'languages': ['de', 'en'], 'default_language': 'de'}, 'marketplace_url': 'https://github.com/example/market'}))
         self.result = documentation.run(self.root, self.root)
 

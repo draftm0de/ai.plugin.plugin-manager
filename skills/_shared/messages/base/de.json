@@ -31,6 +31,34 @@
       "cause": "die Spracheinstellung {path} nicht gelesen oder geschrieben werden kann",
       "fix": "Bitte stelle sicher, dass {path} eine lesbare Datei ist und du den Ordner beschreiben darfst"
     },
+    "TEST_GROUP_INVALID": {
+      "cause": "der Name der Testgruppe nicht gültig ist",
+      "fix": "Bitte nenne die Gruppe nach einem Skill oder Baustein, zum Beispiel setup, und starte die Tests erneut"
+    },
+    "TEST_CASE_UNKNOWN": {
+      "cause": "es keinen Modellfall mit diesem Namen gibt",
+      "fix": "Bitte nenne einen vorhandenen Fall dieses Plugins oder lass den Namen weg, damit alle Fälle laufen"
+    },
+    "TEST_CLI_REQUIRED": {
+      "cause": "für die Modellfälle kein Programm genannt wurde",
+      "fix": "Bitte starte sie erneut und nenne claude oder codex"
+    },
+    "TEST_CLI_MISSING": {
+      "cause": "der Befehl {cli} auf diesem Rechner nicht verfügbar ist",
+      "fix": "Bitte installiere ihn selbst oder wähle das andere Programm (es wird nichts automatisch installiert)"
+    },
+    "TEST_CLI_UNSUPPORTED": {
+      "cause": "das Programm {cli} nicht unterstützt wird",
+      "fix": "Bitte wähle claude oder codex"
+    },
+    "TEST_HOST_TOO_OLD": {
+      "cause": "dieser Lauf Claude Code {version} oder neuer braucht",
+      "fix": "Bitte aktualisiere Claude Code selbst und starte den Lauf erneut"
+    },
+    "TEST_PLUGIN_LINK": {
+      "cause": "der Plugin-Ordner {path} eine Verknüpfung enthält",
+      "fix": "Bitte ersetze die Verknüpfung durch eine normale Datei oder einen Ordner und starte den Lauf erneut"
+    },
     "ARGS_INVALID": {
       "cause": "der Aufruf unvollständig ist oder eine unbekannte Option enthält",
       "fix": "Bitte wiederhole den Aufruf, wie es im Skill beschrieben ist"
@@ -42,7 +70,7 @@
     "PUSH_REVIEW_MISSING": {
       "cause": "dieses Repository noch keine gespeicherte Prüfung hat (nichts in {path})",
       "fix": "Bitte rufe /plugin-manager:review (in Codex: $plugin-manager:review) für dieses Repository auf und löse, was es meldet",
-      "after": "Committe danach das Ergebnis und pushe erneut."
+      "after": "Hast du dabei Dateien geändert, committe sie, rufe die Prüfung bei sauberer Arbeitskopie erneut auf und pushe dann; sonst pushe direkt erneut."
     },
     "PUSH_REVIEW_NOT_COVERING": {
       "cause": "die gespeicherte Prüfung deckt den gepushten Stand nicht ab (Commit {commit})",
@@ -52,7 +80,7 @@
     "PUSH_FINDING_CONFIRMED": {
       "cause": "die gespeicherte Prüfung hat bestätigte Befunde in Dateien dieses Pushs ({findings})",
       "fix": "Bitte löse sie mit /plugin-manager:review (in Codex: $plugin-manager:review) oder markiere sie dort als entschieden",
-      "after": "Committe danach das Ergebnis und pushe erneut."
+      "after": "Hast du dabei Dateien geändert, committe sie, rufe die Prüfung bei sauberer Arbeitskopie erneut auf und pushe dann; sonst pushe direkt erneut."
     },
     "PUSH_CHECKS_FAILED": {
       "cause": "die Prüfungen des Repositories melden Probleme im gepushten Stand",
@@ -287,10 +315,6 @@
     "DOCS_SETTINGS_SOURCE_SKILL": {
       "cause": "{path} noch eine Einstellung für einen einzelnen Quell-Skill enthält, die diese Version nicht liest",
       "fix": "Bitte entferne diese Einstellung; die Dokumentation liest jeden Skill des Repositorys"
-    },
-    "DOCS_SETTINGS_POINTER": {
-      "cause": "{path} auf {pointer} verweist, was fehlt oder außerhalb des Repositorys liegt",
-      "fix": "Bitte korrigiere oder entferne diesen Verweis"
     },
     "PLUGIN_README_LINK_MISSING": {
       "cause": "der Eintrag für das Plugin {name} in {path} keine Repository-Adresse hat, sodass kein Link zu seiner README entstehen kann",

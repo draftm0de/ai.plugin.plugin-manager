@@ -5,7 +5,6 @@ skills/_shared/scripts/messages_base.py (render_failure). The entry files put th
 function that builds wording takes the one context (the texts and the name of the running plugin) as a required
 keyword `context`. No state, and no file access except those texts and the optional operator language. A failure is
 raised as `Failure` with a code and facts where it happens and worded by the command frame (`messages_base.run`)."""
-import json
 from pathlib import Path
 
 import messages_base
@@ -46,18 +45,14 @@ Failure = runtime_context.Failure  # defined in the shared context module, so th
 
 
 def saved_language(root):
-    """The operator language saved in the folder when the catalogue has it, else None."""
-    try:
-        text = (Path(root) / '.project' / 'operator.json').read_text(encoding='utf-8')
-        saved = json.loads(text).get('operator_language')
-    except (OSError, ValueError, AttributeError, TypeError):
-        return None
-    return saved if saved in LANGUAGES else None
+    """The catalogue language of the operator language saved in the folder, else None."""
+    saved = messages_base.saved_language_in(root)
+    return messages_base.pick_language(saved) if saved else None
 
 
 def language_for(root, requested=None):
     """The requested language, else the operator language saved in the folder, else English (never guessed)."""
-    return requested if requested in LANGUAGES else pick(saved_language(root))
+    return messages_base.pick_language(requested or saved_language(root))
 
 
 def render(action, code, facts=None, language=None, changed=None, stopped=False, *, context):

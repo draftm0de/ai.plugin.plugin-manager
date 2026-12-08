@@ -46,6 +46,13 @@ class ValidationTests(unittest.TestCase):
                         self.module.preference(self.root, *call)
                 self.assertEqual(content, (self.root / '.project/operator.json').read_text())
 
+    def test_an_unsupported_saved_value_is_an_unsupported_setting_with_its_path(self):  # R30
+        self.write('{"schema_version": 1, "operator_language": "not valid"}')
+        with self.assertRaises(ValueError) as caught:
+            self.module.preference(self.root)
+        self.assertEqual('LANGUAGE_FORMAT_UNSUPPORTED', caught.exception.code)
+        self.assertTrue(caught.exception.facts['path'].endswith('operator.json'))
+
     def test_corrupt_json_and_encoding_are_value_errors(self):
         self.write('{')
         with self.assertRaises(ValueError): self.module.preference(self.root)
