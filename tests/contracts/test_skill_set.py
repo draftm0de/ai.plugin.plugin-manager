@@ -94,6 +94,12 @@ class SkillSetTests(unittest.TestCase):
                        '## Depth and parts', 'checked N of M confirmed requirements', 'one after another'):
             self.assertIn(needle, rules)
         self.assertNotIn('--review', text('skills/verify/SKILL.md'))
+        flat, resolution = ' '.join(skill.split()), ' '.join(rules.split('## Resolution', 1)[1].split())
+        for needle in ('Steps 4 to 6 happen only on a repository whose gate', 'explicit development order', '`SCOPE.md` only on the answer to an open finding'):
+            self.assertIn(needle, flat, needle)
+        for needle in ('Ask every open question at the end', 'separate yes', '`/plugin-manager:<skill>`'):
+            self.assertIn(needle, resolution, needle)
+        self.assertLess(resolution.index('compare the touched findings'), resolution.index('`set-status`'))
 
     def test_only_setup_writes_configuration_skeleton_and_sync(self):
         for name in ('docs', 'modify', 'verify', 'review'):

@@ -101,7 +101,7 @@ class PushGate(Repository):
         done = self.push(self.line(head))
         self.assertEqual((1, ''), (done.returncode, done.stdout))
         self.assertTrue(done.stderr.startswith('The push action was stopped, because there is no stored review of this repository yet'), done.stderr)
-        self.assertIn('Then commit the result and push again.', done.stderr)
+        self.assertIn('run the review again on the clean working copy and then push', done.stderr)
         self.assertNotIn('Traceback', done.stderr)
 
     def test_the_message_is_german_when_the_saved_operator_language_is_german(self):

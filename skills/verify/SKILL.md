@@ -25,7 +25,7 @@ Ask for paths only if they cannot be determined.
 
 ### Structural checks
 
-Run each check with `--source TARGET` and report every result, also after a failed one:
+Run each check with `--source TARGET --message-language <operator language, else the language of the person's text>` and report every result, also after a failed one:
 
 | Check | For |
 | --- | --- |

@@ -38,7 +38,8 @@ skills. Persist the explicit preference per consuming project; never in the plug
 Before implementing, read `docs/standards/coding.md`, `messages.md`, `testing.md`, `skills.md` and `documents.md`. They are
 managed by the plugin manager and identical in every plugin: never edit them here, never copy their text into
 SCOPE.md and never deviate from them. SCOPE.md holds only the goal and requirements of this plugin; when it
-contradicts a standard, the standard wins and `verify` reports the contradiction.
+contradicts a standard, the standard wins: `verify` reports what it can read mechanically (a missing, changed or copied
+standard and the conventions), `review` every other contradiction.
 
 ## Plugin-specific instructions
 

@@ -38,15 +38,15 @@
       "executable": false
     },
     "scripts/run_tests.py": {
-      "sha256": "c4d9ad54c388e0714d40218581186cccaf0bfc5df0b748100dc111b5a1acc804",
+      "sha256": "5f84bfbdf7252fc696c9fce312cf5fb8f493b940c9482acff5bfacda93f6999a",
       "executable": false
     },
     "scripts/verify/common.py": {
-      "sha256": "a160a3c78632c4369824a831c4a2d7e573d622ae73a9517575cb7f404b17d07c",
+      "sha256": "44245f793e80b7d67b7912b16e04ede2acc57f5140d30822ab7936bb8babe534",
       "executable": false
     },
     "scripts/verify/docs.py": {
-      "sha256": "1653903fd7bebd3ac3ac787f4b87e9ea28b9cc075ac911663aadb96b8f157f51",
+      "sha256": "094ac848a414371c0adaf000a47ac82417642e5e111df8602798ae912a8c0e22",
       "executable": false
     },
     "scripts/verify/scope.py": {
@@ -58,15 +58,15 @@
       "executable": false
     },
     "scripts/verify/structure.py": {
-      "sha256": "174613e597236bda6e291e84d7ccb6f90c6695ee2fbc14bd89a485ed160156f2",
+      "sha256": "695461d22ce66c9421b3e171fc12581a3731aa50937e769e98150b3750d460da",
       "executable": false
     },
     "skills/_shared/messages/base/de.json": {
-      "sha256": "5abd6e6f8a7001e339083097df57bd33d6aa5a317337aa42df034e7f77984436",
+      "sha256": "53b82d1098a90dbd54a9a5d3e68fbc20df99f787d9b156344f1ce4fe9b2b4cec",
       "executable": false
     },
     "skills/_shared/messages/base/en.json": {
-      "sha256": "909b9f60f739128d62c8adacbc334ccd1231228b017a3210c90cb66868c0faec",
+      "sha256": "5b35cea8aa029c72e4bdf74d1bf74f14f9e1ad7d37c8eccc67189ef20944f43c",
       "executable": false
     },
     "skills/_shared/messages/base/neutral.json": {
@@ -74,7 +74,7 @@
       "executable": false
     },
     "skills/_shared/scripts/messages_base.py": {
-      "sha256": "be7e2a3cc14d5c393a424bac291acae338ffdcbccd9d057e0a3e4a5d7f13fe3c",
+      "sha256": "d2cb111f8e651945d949f83c36df15e623722a919a75d03c19ceab59ed814401",
       "executable": false
     },
     "tests/README.md": {
@@ -94,7 +94,7 @@
       "executable": false
     },
     "tests/contracts/test_run_tests.py": {
-      "sha256": "8fcbc19bf612a4969bab95498a083f234323106488f37effc7145b2a28954155",
+      "sha256": "30a9f4a4f2c3d1ce6428c1f43d240ece92fe34bd6602aa811180c847c3d06fbd",
       "executable": false
     }
   },

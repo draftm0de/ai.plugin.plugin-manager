@@ -6,6 +6,7 @@ import re
 import sys
 
 NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
+ACTIONS = ('verify', 'review')  # the actions that run the checks
 
 def strict_json(text, path):
     """Reject ambiguous or non-round-trippable JSON before planning writes; `path` names the file in the coded failure."""
@@ -111,13 +112,14 @@ def kind_of(root, kind='auto'):
 def finding(error, texts, language='en'):
     """The finding of a check for an error: its finished message in the message language when the texts are given (the
     command frame gives them), a failure without a code as the message for a cause that is not known, without texts the
-    error as it is."""
+    error as it is. A check only reads, so even then nothing was changed. `texts.action` is the action of the caller (--skill),
+    else verify."""
     if texts is None:
         return str(error)
     import messages_base
     if not hasattr(error, 'code'):
         error = messages_base.Failure('UNKNOWN')
-    return messages_base.failure_message(texts, error, language, None, 'verify')
+    return messages_base.failure_message(texts, error, language, None, getattr(texts, 'action', 'verify'), changed='none')
 
 
 def findings(error, texts, language='en'):
@@ -126,11 +128,13 @@ def findings(error, texts, language='en'):
 
 
 def outcome(check, source, run, texts, language='en'):
-    """One check as a result: what `run(root)` returns, or its findings."""
+    """One check as a result: what `run(root)` returns, or its findings (coded failures and files that cannot be read). Any
+    other error was not foreseen: it is no finding and reaches the command frame."""
+    import messages_base
     root = Path(source).expanduser().resolve()
     try:
         return dict(run(root) or {}, valid=True, check=check, source=str(root), target_code_executed=False)
-    except (ValueError, OSError, KeyError, TypeError, AttributeError, IndexError) as exc:
+    except (messages_base.Failure, Problems, OSError, UnicodeError) as exc:
         return {'valid': False, 'check': check, 'source': str(root), 'errors': findings(exc, texts, language), 'target_code_executed': False}
 
 
@@ -139,7 +143,10 @@ def run_command(entry_file, argv, configure, operate):
     (messages_base.run, exit 1); a check that finds problems stays a result with exit 1. `entry_file` is the `__file__` of the
     entry script, which is the only place that reads it. The shared scripts lie beside this folder in the Manager's own
     runtime (then the plugin of the skill is named in the message) and below the repository root in a repository's copy
-    (scripts/verify, no skill to call). `operate(args, language, out)` (the message language of the call, else English) returns true when the check found problems."""
+    (scripts/verify, no skill to call). `operate(args, language, out)` returns true when the check found problems; its
+    `language` is that of the call, else English, as in CI. A failure speaks the language of the call, else the one saved in
+    the checked repository, else English (`args.failure_language`). `--skill` names the action of the caller, else verify.
+    A failure of a check says that nothing was changed unless the script sets `args.changed`."""
     folder = Path(entry_file).resolve().parent
     own = (folder.parent / 'messages_base.py').is_file()
     scripts = folder.parent if own else folder.parents[1] / 'skills/_shared/scripts'
@@ -149,8 +156,18 @@ def run_command(entry_file, argv, configure, operate):
     plugin = messages_base.plugin_name_from(entry_file) if own else None
     texts = messages_base.Texts(scripts.parent / 'messages')
 
+    argv = sys.argv[1:] if argv is None else argv
+    skill = next((argv[i + 1] for i, item in enumerate(argv[:-1]) if item == '--skill' and argv[i + 1] in ACTIONS), None)
+
+    def options(parser):
+        parser.add_argument('--skill', choices=ACTIONS)
+        configure(parser)
+
     def body(args, language, out):
         args.texts = texts  # the checks word a coded failure of the call as a finding
-        return operate(args, language, out)
-    return messages_base.run('verify', sys.argv[1:] if argv is None else argv, plugin, sys.stdout, sys.stderr, configure,
-                             body, texts)
+        if skill:
+            texts.action = skill
+        args.failure_language, args.changed = language, 'none'
+        return operate(args, messages_base.pick_language(args.message_language), out)
+    return messages_base.run(skill or 'verify', argv, plugin, sys.stdout, sys.stderr, options, body, texts,
+                             saved_language=lambda args: messages_base.saved_language_in(args.source))

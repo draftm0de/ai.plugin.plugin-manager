@@ -30,6 +30,14 @@ def pick_language(tag):
     return DEFAULT_LANGUAGE
 
 
+def saved_language_in(root):
+    """The operator language saved in a project folder, else None. Reads only."""
+    try:
+        return json.loads((Path(root) / '.project' / 'operator.json').read_text(encoding='utf-8'))['operator_language']
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def plugin_name_from(entry_file):
     """The name of the running plugin from its plugin.json, found from the location of an entry file.
     A local Codex package holds only .codex-plugin/plugin.json.

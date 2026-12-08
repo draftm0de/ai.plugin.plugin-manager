@@ -122,13 +122,13 @@ def history(root):
 
 def decide(root, prior, verdict, reason, moment):
     """Status, verdict, reason and time of a finding of the draft: from the verdict of the draft when it is new or judged
-    again, from the stored finding when it is carried over without a verdict, and never lowered when it is decided, fixed
-    or refuted with its cited files unchanged."""
+    again, from the stored finding when it is carried over without a verdict, and never changed by a verdict when it is
+    decided or fixed, or confirmed or refuted with its cited files unchanged. An open one may be judged again."""
     fresh = ({'confirmed': 'confirmed', 'refuted': 'refuted'}.get(verdict, 'open'), verdict, reason, moment)
     if prior is None:
         return fresh
     kept = (prior['status'], prior['verdict'], prior['reason'], prior['updated_at'])
-    if prior['status'] in ('decided', 'fixed') or (prior['status'] == 'refuted' and not with_stale(root, prior)['stale']):
+    if prior['status'] in ('decided', 'fixed') or (prior['status'] in ('confirmed', 'refuted') and not with_stale(root, prior)['stale']):
         return kept
     return kept if verdict is None else fresh
 
@@ -222,6 +222,8 @@ def check_draft(draft, root):
                     or isinstance(place['line'], bool) or place['line'] < 1):
                 raise Failure('review_finding_incomplete', finding=identity)
             cited.append({'path': place['path'], 'line': place['line'], 'sha256': sha256(read_evidence(root, place['path']))})
+        if verdict is None and not prior:  # R63: every new finding is judged before it is stored
+            raise Failure('review_verdict_missing', finding=identity)
         status, verdict, reason, updated = decide(root, prior, verdict, reason, moment)
         findings.append({'id': identity, 'group': item['group'], 'size': item['size'], 'requirements': requirements,
                          'title': item['title'], 'expected': item['expected'], 'observed': item['observed'], 'evidence': cited,
@@ -436,7 +438,8 @@ def operate(args, language, out, *, ctx):
 
 def main(argv, ctx):
     return messages_base.run('review', argv, ctx.plugin, sys.stdout, sys.stderr, add_arguments,
-                             lambda args, language, out: operate(args, language, out, ctx=ctx), ctx.texts)
+                             lambda args, language, out: operate(args, language, out, ctx=ctx), ctx.texts,
+                             saved_language=lambda args: messages_base.saved_language_in(args.target))
 
 
 if __name__ == '__main__':

@@ -14,7 +14,7 @@ document holds which kind of fact. When a text does not fit its document, move i
 | `docs/standards/*.md` | How every plugin is built. Managed, identical everywhere, no exceptions. | Anything specific to one plugin. A requirement of a plugin. |
 | `AGENTS.md` (managed), `CUSTOM.AGENTS.md` (the plugin's own) | Working rules for the agent. `CUSTOM.AGENTS.md` only what is specific to this plugin. | Requirements, solutions, a copy of a standard, a rule that weakens a standard. |
 | `SKILL.md`, flows, references | Instructions to the model for one action. | Requirements. The wording of a message. A repeat of a standard. |
-| `README.md`, `docs/<language>/` | Documentation for people, generated from the sources above. | A fact of its own that no other document holds. |
+| `README.md`, `docs/<language>/` | Documentation for people. Generated pages are made from the sources above; the start page and the skill pages are written by hand. | A requirement, a solution or a rule. In a generated page, a fact of its own that no other document holds. |
 | `skills/_shared/messages/` | The wording a person reads, per language. | Logic, conditions, code. |
 
 ## SCOPE.md
@@ -38,6 +38,6 @@ document holds which kind of fact. When a text does not fit its document, move i
 3. Is it a rule for every plugin? → a standard; only the plugin manager changes it.
 4. Is it a rule for the agent in this plugin only? → `CUSTOM.AGENTS.md`.
 5. Is it an instruction to the model for one action? → the skill, flow or reference of that action.
-6. Is it a sentence a person reads? → a message file or generated documentation.
+6. Is it a sentence a person reads? → a message file or the documentation.
 
 If a fact fits two places, it belongs to the first that fits; the other place names it.

@@ -18,6 +18,7 @@ class PluginRunnerLayers(unittest.TestCase):
         self.root = Path(temp.name)
         (self.root / 'scripts').mkdir()
         shutil.copy2(RUNNER, self.root / 'scripts/run_tests.py')
+        shutil.copytree(RUNNER.parents[1] / 'skills', self.root / 'skills', ignore=shutil.ignore_patterns('__pycache__'))
         (self.root / 'tests').mkdir()
         (self.root / 'tests/__init__.py').touch()
 

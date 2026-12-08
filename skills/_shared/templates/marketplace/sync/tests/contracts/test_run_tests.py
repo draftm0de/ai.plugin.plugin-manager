@@ -17,6 +17,7 @@ class RunTestsTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         (self.root / 'scripts').mkdir()
         shutil.copy2(ROOT / 'scripts/run_tests.py', self.root / 'scripts/run_tests.py')
+        shutil.copytree(ROOT / 'skills', self.root / 'skills', ignore=shutil.ignore_patterns('__pycache__'))
         (self.root / 'tests').mkdir()
         (self.root / 'tests/__init__.py').touch()
 

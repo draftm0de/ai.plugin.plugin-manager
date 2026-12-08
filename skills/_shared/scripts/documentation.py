@@ -397,7 +397,7 @@ def scaffold(source, output, title=None, languages=None, default_language=None, 
     facts = installation_facts(source_root, (manifest or {}).get('marketplace_url'), ctx=ctx)
     recorded = None  # the address is recorded once, in a new and in an existing manifest alike (R35)
     if not manifest:
-        manifest = {'schema_version': 1, 'extra_sources': [], 'open_questions': [], 'documentation': policy}
+        manifest = {'schema_version': 1, 'documentation': policy}
         if facts['url']:
             manifest['marketplace_url'] = facts['url']
         plans.append((manifest_path, (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode()))
@@ -436,11 +436,10 @@ def scaffold(source, output, title=None, languages=None, default_language=None, 
 
 # the warnings of the check and the answer of docs speak the language of the call, from the same texts
 def operator_language(root, requested=None):
-    """The requested language, else the one saved in the repository, else English; never guessed."""
-    if requested in LANGUAGES:
-        return requested
-    saved = local_json(Path(root) / '.project/operator.json').get('operator_language')
-    return saved if saved in LANGUAGES else 'en'
+    """The requested language, else the one saved in the repository, else English; never guessed. The primary language of a
+    tag counts (de-AT is German)."""
+    from messages_base import pick_language
+    return pick_language(requested or local_json(Path(root) / '.project/operator.json').get('operator_language'))
 
 
 def open_section_pattern(texts, language):
