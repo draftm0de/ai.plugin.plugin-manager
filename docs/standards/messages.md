@@ -28,7 +28,8 @@ per line, and the remaining sentences follow the block. Nothing else uses a bloc
 
 ## Language and address
 
-- Write in the language of the person's text, else the saved operator language, else English. German uses "du" and the
+- Write in the saved operator language, else the language of the person's text, else English. Of a language tag the
+  primary language counts (de-AT is German). German uses "du" and the
   singular imperative ("Öffne", "Führe aus"), never "Sie" or "Ihr". Other languages use their informal form.
 
 ## Texts in files, layout in code
