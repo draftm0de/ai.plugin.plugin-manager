@@ -42,6 +42,11 @@ class MakefileTargetContracts(unittest.TestCase):
                     self.assertIsNotNone(found, core)
                     self.assertNotRegex(found.group(1) + found.group(2), r'\b(lint|ruff|quality|RUFF)\b')
 
+    def test_the_model_target_passes_the_chosen_cli_and_defaults_to_claude(self):  # R31
+        makefile = read('plugin')
+        self.assertRegex(makefile, r'(?m)^CLI \?= claude$')
+        self.assertRegex(makefile, r'(?m)^test-behavior:\n\t\$\(PYTHON\) -B tests/behavior/run_cases\.py --cli \$\(CLI\)$')
+
     def test_make_test_verify_ci_and_hooks_never_start_a_model(self):  # R31, R57
         plugin = TEMPLATES / 'plugin/sync'
         makefile = read('plugin')

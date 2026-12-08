@@ -4,6 +4,7 @@ import json
 from . import associations
 from . import detection
 from . import fsafe
+from . import journal
 from . import skeleton
 from .constants import failure, failure_of, EVIDENCE_PATH, EVIDENCE_VERSION, NAME
 
@@ -31,13 +32,14 @@ def record(ctx, target, kind, artifact):
         body = (json.dumps({'schema_version': EVIDENCE_VERSION, 'plugin': ctx.plugin, 'kind': kind, 'artifact': artifact,
                             'configured_at': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
                             'marketplace': identity}, indent=2) + '\n').encode()
+        changes = journal.Journal()
         try:
-            skeleton.ensure_plugin_dir(ctx, root, created_dirs)
+            skeleton.ensure_plugin_dir(ctx, root, created_dirs, changes)
             if not fsafe.replace_if_unchanged(root / path, body, 0o666 & ~fsafe.current_umask(), None):
                 raise failure('changed_meanwhile', root / path, 'Evidence appeared meanwhile; nothing was overwritten')
             created_files.append(path)
         except (OSError, ValueError) as exc:  # a coded failure is a ValueError
-            raise failure_of(exc, bool(created_dirs or created_files)) from exc
+            raise failure_of(exc, changes.rollback()) from exc
     return {'operation': 'record', 'ok': True, 'state': kind, 'target': str(root),
             'plugin': artifact,
             'created': {'files': created_files, 'directories': [str(d.relative_to(root)) for d in created_dirs]},

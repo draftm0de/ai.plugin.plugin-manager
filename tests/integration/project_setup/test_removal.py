@@ -270,7 +270,7 @@ class SourceBaseTests(RemovalBase):
 
 
 class PartialFailureTests(RemovalBase):
-    def test_failure_after_first_removal_reports_actual_changes_and_resume_heals(self):
+    def test_failure_after_first_removal_takes_it_back_and_a_repeat_works(self):
         self.drop_source(OTHER); self.drop_source(GONE)
         ps = fx.load_state(**self.box.ctx_args)
         real, calls = ps.skeleton.remove_managed_file, []
@@ -282,14 +282,9 @@ class PartialFailureTests(RemovalBase):
         with mock.patch.object(ps.skeleton, 'remove_managed_file', failing):
             with self.assertRaises(Failure) as caught:
                 ps.setup(str(self.p))
-        self.assertEqual(('UNKNOWN', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))  # one file is already gone
-        gone = next(r for r in (OTHER, GONE) if not (self.p / r).exists())
-        kept = next(r for r in (OTHER, GONE) if r != gone)
-        self.assertFalse((self.p / gone).exists())
-        self.assertTrue((self.p / kept).exists())
-        self.assertIn(gone, self.lock())  # lock not written after the error ...
-        status = self.status()  # ... and the next status heals: cleanup of the vanished file, removal of the other
-        self.assertEqual(([gone], [kept]), (status['removals']['lock_cleanup'], status['removals']['auto']))
+        self.assertEqual(('UNKNOWN', 'none'), (caught.exception.code, caught.exception.facts['changed']))
+        self.assertTrue((self.p / GONE).exists() and (self.p / OTHER).exists())
+        self.assertTrue({GONE, OTHER} <= set(self.lock()))
         self.assertEqual(0, self.box.call('setup')[0])
         self.assertEqual(('ready', set(FICTIONAL) - {GONE, OTHER}), (self.status()['next'], set(self.lock())))
 
@@ -317,33 +312,25 @@ class DeleteFailureReportTests(RemovalBase):
     def call_sync(self, ps, item, decision='delete'):
         return ps.sync(str(self.p), decision, DEEP, item['source_hash'] or 'removed', item['local_hash'])
 
-    def test_rmdir_failure_after_successful_unlink_reports_the_deletion(self):
+    def test_rmdir_failure_after_successful_unlink_restores_the_file(self):
         item = self.modified_deep()
         ps = fx.load_state(**self.box.ctx_args)
         with mock.patch.object(os, 'rmdir', side_effect=OSError(16, 'Device busy')):
             with self.assertRaises(Failure) as caught:
                 self.call_sync(ps, item)
-        self.assertEqual(('UNKNOWN', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))  # the file is gone
-        self.assertFalse((self.p / DEEP).exists())
-        self.assertIn(DEEP, self.lock())  # lock not written yet: the next status heals it
-        self.assertEqual(([DEEP], 'skeleton'), (self.status()['removals']['lock_cleanup'], self.status()['next']))
-        self.assertEqual(0, self.box.call('setup')[0])
-        self.assertNotIn(DEEP, self.lock())
-        self.assertEqual('ready', self.status()['next'])
+        self.assertEqual(('UNKNOWN', 'none'), (caught.exception.code, caught.exception.facts['changed']))
+        self.assertEqual(b'my notes', (self.p / DEEP).read_bytes())
+        self.assertIn(DEEP, self.lock())
 
-    def test_lock_write_failure_after_successful_delete_reports_partial_change_and_resumes(self):
+    def test_lock_write_failure_after_successful_delete_restores_file_and_folders(self):
         item = self.modified_deep()
         ps = fx.load_state(**self.box.ctx_args)
         with mock.patch.object(ps.skeleton_lock, 'write_lock', side_effect=OSError('disk full')):
             with self.assertRaises(Failure) as caught:
                 self.call_sync(ps, item)
-        self.assertEqual(('UNKNOWN', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))  # the file is gone
-        self.assertFalse((self.p / DEEP).exists())
+        self.assertEqual(('UNKNOWN', 'none'), (caught.exception.code, caught.exception.facts['changed']))
+        self.assertEqual(b'my notes', (self.p / DEEP).read_bytes())
         self.assertIn(DEEP, self.lock())
-        status = self.status()
-        self.assertEqual(([DEEP], 'skeleton'), (status['removals']['lock_cleanup'], status['next']))
-        self.assertEqual(0, self.box.call('setup')[0])
-        self.assertEqual(('ready', False), (self.status()['next'], DEEP in self.lock()))
 
     def test_failure_before_unlink_reports_no_change(self):
         item = self.modified_deep()

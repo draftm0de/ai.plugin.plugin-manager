@@ -318,7 +318,7 @@ class ConflictTests(Base):
         self.assertIn('scripts/run_tests.py', data['different'])
         self.assertNotIn('scripts/run_tests.py', self.box.lock())
 
-    def test_write_failure_reports_partial_changes_and_resume_works(self):
+    def test_write_failure_takes_every_write_back_and_a_repeat_works(self):
         ps = fx.load_state(**self.box.ctx_args)
         real = ps.fsafe.copy_new
         def failing(path, data, executable):
@@ -328,9 +328,11 @@ class ConflictTests(Base):
         with mock.patch.object(ps.fsafe, 'copy_new', failing):
             with self.assertRaises(Failure) as caught:
                 ps.setup(str(self.p), 'de')
-        self.assertEqual(('UNKNOWN', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))  # files were already created
-        self.assertTrue((self.p / 'scripts/plugin.py').exists())
+        self.assertEqual(('UNKNOWN', 'none'), (caught.exception.code, caught.exception.facts['changed']))
+        self.assertFalse((self.p / 'scripts').exists())
         self.assertFalse((self.p / LOCK).exists())
+        self.assertFalse((self.p / '.gitignore').exists())
+        self.assertFalse((self.p / '.project/operator.json').exists())
         self.assertEqual(0, self.box.call('setup')[0])
         self.assertTrue(set(FILES) <= set(self.box.lock()))
 
@@ -554,16 +556,30 @@ class TechnicalErrorTests(Base):
         self.assertIn('scripts/plugin.py', data['different'])
         self.assertNotIn('scripts/plugin.py', self.box.lock())
 
-    def test_late_gitignore_conflict_keeps_progress_report(self):
+    def test_late_gitignore_conflict_takes_the_created_folders_back(self):
         outside = self.box.base / 'ignore-target'; outside.write_text('x\n')
         failure = self.fails_with_change('t5', lambda: (self.p / '.gitignore').symlink_to(outside))
-        self.assertEqual(('link_in_path', 'unsure'), (failure.code, failure.facts['changed']))  # folders were created before the conflict
+        self.assertEqual(('link_in_path', 'none'), (failure.code, failure.facts['changed']))
         self.assertTrue(failure.facts['path'].endswith('.gitignore'))
-        self.assertTrue((self.p / 'scripts').is_dir())
+        self.assertFalse((self.p / 'scripts').exists())
         self.assertEqual('x\n', outside.read_text())
         self.assertFalse((self.p / LOCK).exists())
 
-    def test_verification_failure_after_creation_reports_unverified_file_without_hash(self):
+    def test_a_file_changed_by_others_before_the_rollback_is_kept_and_the_state_is_unsure(self):
+        ps = self.module('t9')
+        real = ps.fsafe.copy_new
+        def failing(path, data, executable):
+            if path.name == 'structure.py':
+                (self.p / 'scripts/plugin.py').write_bytes(b'foreign')
+                raise OSError('disk full')
+            return real(path, data, executable)
+        with mock.patch.object(ps.fsafe, 'copy_new', failing):
+            with self.assertRaises(Failure) as caught:
+                ps.setup(str(self.p), 'de')
+        self.assertEqual(('UNKNOWN', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))
+        self.assertEqual(b'foreign', (self.p / 'scripts/plugin.py').read_bytes())
+
+    def test_verification_failure_after_creation_takes_the_file_back(self):
         ps = self.module('t6')
         real = ps.fsafe.copy_new
         def corrupt(path, data, executable):
@@ -571,14 +587,13 @@ class TechnicalErrorTests(Base):
         with mock.patch.object(ps.fsafe, 'copy_new', corrupt):
             with self.assertRaises(Failure) as caught:
                 ps.setup(str(self.p), 'de')
-        self.assertEqual(('content_differs', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))
+        self.assertEqual(('content_differs', 'none'), (caught.exception.code, caught.exception.facts['changed']))
         self.assertTrue(caught.exception.facts['path'].endswith('scripts/verify/structure.py'))
-        self.assertEqual(b'corrupt', (self.p / 'scripts/verify/structure.py').read_bytes())
+        self.assertFalse((self.p / 'scripts/verify/structure.py').exists())
         self.assertFalse((self.p / LOCK).exists())
-        resumed = self.setup_ok()  # a later run keeps the unverified file as a plain deviation
-        self.assertIn('scripts/verify/structure.py', resumed['different'])
+        self.assertNotIn('scripts/verify/structure.py', self.setup_ok()['different'])
 
-    def test_language_save_failure_after_project_folder_creation_is_reported(self):
+    def test_language_save_failure_after_project_folder_creation_is_taken_back(self):
         shutil.rmtree(self.p / '.project')  # unconfigured: only the language step writes here (R17)
         ps = self.module('t7')
         real = ps.preferences.load_language_helper
@@ -594,10 +609,10 @@ class TechnicalErrorTests(Base):
         with mock.patch.object(ps.preferences, 'load_language_helper', loader):
             with self.assertRaises(Failure) as caught:
                 ps.language_only(str(self.p), 'de')
-        self.assertEqual(('UNKNOWN', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))
-        self.assertTrue((self.p / '.project').is_dir())
+        self.assertEqual(('UNKNOWN', 'none'), (caught.exception.code, caught.exception.facts['changed']))
+        self.assertFalse((self.p / '.project').exists())
         self.assertFalse((self.p / '.project/operator.json').exists())  # the language was not saved
-        self.assertIn('/.project/operator.json', (self.p / '.gitignore').read_text())  # ignore rule was written before the failed save
+        self.assertFalse((self.p / '.gitignore').exists())
 
     def test_status_reports_missing_management_folder(self):
         shutil.rmtree(self.p / '.project')  # no evidence yet: the management folder is missing

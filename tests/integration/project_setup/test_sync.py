@@ -299,17 +299,17 @@ class StaleAndErrorTests(SyncBase):
         self.assertEqual(1, c)
         self.assertEqual(b'x', outside.read_bytes())
 
-    def test_lock_write_failure_after_adopt_reports_actual_partial_change(self):
+    def test_lock_write_failure_after_adopt_restores_the_local_file(self):
         self.setup_all(); self.deviate()
         ps = fx.load_state(**self.box.ctx_args)
         item = self.status()['sync']['decisions'][0]
+        local, recorded = (self.p / TARGET).read_bytes(), self.lock()['files'][TARGET]
         with mock.patch.object(ps.skeleton_lock, 'write_lock', side_effect=OSError('disk full')):
             with self.assertRaises(Failure) as caught:
                 ps.sync(str(self.p), 'adopt', TARGET, item['source_hash'], item['local_hash'])
-        self.assertEqual(('UNKNOWN', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))  # a file was replaced, the lock was not written
-        self.assertEqual(ALPHA, (self.p / TARGET).read_bytes())
-        self.assertEqual(entry(ALPHA), self.lock()['files'][TARGET])  # lock untouched by the failed write
-        self.assertEqual('ready', self.status()['next'])  # the file is identical again and its earlier pair still fits
+        self.assertEqual(('UNKNOWN', 'none'), (caught.exception.code, caught.exception.facts['changed']))
+        self.assertEqual(local, (self.p / TARGET).read_bytes())
+        self.assertEqual(recorded, self.lock()['files'][TARGET])
 
 
 class ReportShapeTests(SyncBase):

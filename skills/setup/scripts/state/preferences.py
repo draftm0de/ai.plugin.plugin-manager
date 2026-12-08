@@ -5,6 +5,7 @@ import stat
 from . import detection
 from . import fsafe
 from . import inspection
+from . import journal
 from .constants import failure, failure_of, IGNORE_RULES
 
 
@@ -52,6 +53,25 @@ def add_ignore_rule(root):
     raise failure('changed_meanwhile', path, '.gitignore kept changing during setup; nothing was overwritten')
 
 
+def save_ignore_rule(root, changes):
+    path = root / '.gitignore'
+    before = journal.snapshot(path)
+    result = add_ignore_rule(root)
+    if result['changed']:
+        changes.note(path, before)
+    return result
+
+
+def save_language(helper, root, language, changes):
+    paths = (root / '.project', root / '.project/operator.json')
+    before = [journal.snapshot(path) for path in paths]
+    try:
+        helper.preference(root, language)
+    finally:  # the helper may fail after it created the folder
+        for path, old in zip(paths, before):
+            changes.note(path, old)
+
+
 def language_only(ctx, target, requested_language):
     """Save the operator language (no plugin.json, Git or origin needed): ignore rule first, then helper."""
     root, name, state = detection.detect_target(ctx, target, allow_unconfigured=True)
@@ -60,15 +80,15 @@ def language_only(ctx, target, requested_language):
     created_dirs, saved = [], False
     ignore = {'rule_present': has_rule(ignore_text), 'changed': False}
     project_existed = os.path.lexists(root / '.project')
+    changes = journal.Journal()
     try:
         if not has_rule(ignore_text):
-            ignore = add_ignore_rule(root)
+            ignore = save_ignore_rule(root, changes)
         if preference['operator_language'] is None:
-            language.preference(root, requested_language)
+            save_language(language, root, requested_language, changes)
             saved = True
     except (OSError, ValueError) as exc:  # a coded failure is a ValueError
-        wrote = bool(saved or ignore.get('changed') or (not project_existed and os.path.isdir(root / '.project')))
-        raise failure_of(exc, wrote) from exc
+        raise failure_of(exc, changes.rollback()) from exc
     if not project_existed and os.path.isdir(root / '.project'):
         created_dirs.append('.project')
     stored = preference['operator_language'] or (requested_language if saved else None)

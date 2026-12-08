@@ -5,15 +5,31 @@ import stat
 from . import detection
 from . import fsafe
 from . import inspection
+from . import journal
 from . import preferences
 from . import reporting
 from . import skeleton_lock
 from .constants import failure, failure_of
 
 
-def ensure_plugin_dir(ctx, root, created):
+def ensure_directory(path, created, changes):
+    before = journal.snapshot(path)
+    fsafe.ensure_directory(path, created)
+    changes.note(path, before)
+
+
+def ensure_plugin_dir(ctx, root, created, changes):
     for relative in ('.project', '.project/plugins', '.project/plugins/' + ctx.plugin):
-        fsafe.ensure_directory(root / relative, created)
+        ensure_directory(root / relative, created, changes)
+
+
+def write_lock(ctx, root, evidence, remove, changes):
+    path = root / ctx.lock_path
+    before = journal.snapshot(path)
+    changed = skeleton_lock.write_lock(ctx, root, evidence, remove=remove)
+    if changed:
+        changes.note(path, before)
+    return changed
 
 
 def setup(ctx, target, requested_language=None):
@@ -29,13 +45,14 @@ def setup(ctx, target, requested_language=None):
     ignore = {'rule_present': preferences.has_rule(plan['ignore_text']), 'changed': False}
     saved = lock_changed = False
     project_existed = os.path.lexists(root / '.project')
+    changes = journal.Journal()
     try:
         for relative in plan['directories']:
-            fsafe.ensure_directory(root / relative, created_dirs)
+            ensure_directory(root / relative, created_dirs, changes)
         if chosen and not preferences.has_rule(plan['ignore_text']):
-            ignore = preferences.add_ignore_rule(root)
+            ignore = preferences.save_ignore_rule(root, changes)
         if requested_language and preference['operator_language'] is None:
-            plan['language'].preference(root, requested_language)
+            preferences.save_language(plan['language'], root, requested_language, changes)
             preference = {'operator_language': requested_language, 'needs_choice': False}
             saved = True
         for relative in ctx.managed_files:
@@ -44,6 +61,7 @@ def setup(ctx, target, requested_language=None):
             data, executable = templates[relative]
             destination = root / relative
             if fsafe.copy_new(destination, data, executable):
+                changes.note(destination, None)
                 created_files.append(relative)  # created now, verified below
                 files[relative] = 'unverified'
                 unverified.append(relative)
@@ -63,8 +81,10 @@ def setup(ctx, target, requested_language=None):
                 raise failure('stale_decision', relative, 'File changed since it was checked; check status again')
             data = templates[relative][0]
             mode = stat.S_IMODE(os.lstat(root / relative).st_mode)  # modes of existing files are not changed
+            before = journal.snapshot(root / relative)
             if not fsafe.replace_if_unchanged(root / relative, data, mode, local):
                 raise failure('changed_meanwhile', root / relative, relative + ' changed while updating; nothing was replaced')
+            changes.note(root / relative, before)
             if (root / relative).read_bytes() != data:
                 raise failure('content_differs', root / relative, 'Replaced content does not match template: ' + relative)
             files[relative] = 'identical'
@@ -79,17 +99,16 @@ def setup(ctx, target, requested_language=None):
         for relative in plan['removals']['auto']:  # source removed, local file untouched since it was identical
             files[relative] = 'conflict'  # stays so if the verification below fails
             remove_managed_file(root, relative, plan['lock'][relative]['local_hash'], plan['needed_dirs'],
-                                removed_files, removed_dirs)
+                                removed_files, removed_dirs, changes)
             files[relative] = 'removed'
         drop = [*plan['removals']['lock_cleanup'], *removed_files]
         evidence = {r: skeleton_lock.pair(fsafe.sha256(templates[r][0]), fsafe.sha256(templates[r][0])) for r, file_state in files.items() if file_state == 'identical'}
         if evidence or drop:
             if evidence:
-                ensure_plugin_dir(ctx, root, created_dirs)
-            lock_changed = skeleton_lock.write_lock(ctx, root, evidence, remove=drop)
+                ensure_plugin_dir(ctx, root, created_dirs, changes)
+            lock_changed = write_lock(ctx, root, evidence, drop, changes)
     except (OSError, ValueError) as exc:  # a coded failure is a ValueError
-        wrote = bool(created_files or created_dirs or updated_files or removed_files or ignore.get('changed') or saved or lock_changed)
-        raise failure_of(exc, wrote) from exc
+        raise failure_of(exc, changes.rollback()) from exc
     if not project_existed and os.path.isdir(root / '.project') and root / '.project' not in created_dirs:
         created_dirs.append(root / '.project')  # also when only the language helper created it
     plan = dict(plan, files=files, preference=preference)
@@ -97,7 +116,7 @@ def setup(ctx, target, requested_language=None):
                             lock_changed, ignore, saved, unverified, state, removed_files, removed_dirs, updated_files)
 
 
-def remove_managed_file(root, relative, expected_hash, needed_dirs, done_files, done_dirs):
+def remove_managed_file(root, relative, expected_hash, needed_dirs, done_files, done_dirs, changes):
     """Delete one verified managed file, then empty parent folders bottom-up with rmdir.
 
     Only parents of the removed file are considered; folders that are not empty, still needed by the
@@ -105,7 +124,9 @@ def remove_managed_file(root, relative, expected_hash, needed_dirs, done_files, 
     fsafe.check_chain(root, relative, 'file')
     if fsafe.sha256(fsafe.read_regular(root, relative)) != expected_hash:
         raise failure('stale_decision', relative, 'File changed since it was checked; check status again')
+    before = journal.snapshot(root / relative)
     os.unlink(root / relative)
+    changes.note(root / relative, before)
     done_files.append(relative)
     parts = relative.split('/')[:-1]
     for count in range(len(parts), 0, -1):
@@ -114,5 +135,7 @@ def remove_managed_file(root, relative, expected_hash, needed_dirs, done_files, 
         if (folder in needed_dirs or info is None or stat.S_ISLNK(info.st_mode) or not stat.S_ISDIR(info.st_mode)
                 or os.listdir(root / folder)):
             break
+        before = journal.snapshot(root / folder)
         os.rmdir(root / folder)
+        changes.note(root / folder, before)
         done_dirs.append(folder)

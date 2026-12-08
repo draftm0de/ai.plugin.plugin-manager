@@ -168,7 +168,7 @@ Test: tests/integration/marketplace_create/test_workflows.py
 ## R21: Marketplace association is a flow of the setup skill; a plugin belongs to exactly one marketplace
 
 Status: confirmed
-Acceptance: A plugin belongs to exactly one marketplace; the association is a mandatory property of its configuration (R15): the committed configuration evidence carries the marketplace name, the ignored local file the path of the checkout on this machine. Ready includes the association. Setting, changing or moving it is a flow of the setup skill, which asks the local path of the target marketplace as an explicit choice (a suggestion is not a selection). It requires valid configuration evidence of a kind that needs a marketplace and a target that is structurally a marketplace; plugin and marketplace are separate repositories, a plugin identity may not belong to another repository, and the ignore rules must be effective. The same marketplace is idempotent (a fresh clone or moved checkout only gets its local file); a renamed marketplace at the same checkout is an identity update only. Changing to another marketplace is one rollback-capable change: entry in the new marketplace, removal of exactly this plugin's entry from the old one, regenerated host catalogs of both, identity and path. If the old marketplace is not available locally, the change is refused unless the person explicitly drops the local reference, which is reported together with the catalog line that remains to be removed there. The first association happens through plugin creation, which refuses an existing association to another marketplace. The association never commits, pushes, installs or publishes and names the changed files left unversioned. `status` reports the association read-only (ok, path missing, path invalid, mismatch, unsupported), never gates ready and treats a missing local file as a hint. A plugin repository has no local installation of its own (R43).
+Acceptance: A plugin belongs to exactly one marketplace; the association is a mandatory property of its configuration (R15): the committed configuration evidence carries the marketplace name, the ignored local file the path of the checkout on this machine. Setting, changing or moving it is a flow of the setup skill, which asks the local path of the target marketplace as an explicit choice (a suggestion is not a selection). It requires valid configuration evidence of a kind that needs a marketplace and a target that is structurally a marketplace; plugin and marketplace are separate repositories, a plugin identity may not belong to another repository, and the ignore rules must be effective. The same marketplace is idempotent (a fresh clone or moved checkout only gets its local file); a renamed marketplace at the same checkout is an identity update only. Changing to another marketplace is one rollback-capable change: entry in the new marketplace, removal of exactly this plugin's entry from the old one, regenerated host catalogs of both, identity and path. If the old marketplace is not available locally, the change is refused unless the person explicitly drops the local reference, which is reported together with the catalog line that remains to be removed there. The first association happens through plugin creation, which refuses an existing association to another marketplace. The association never commits, pushes, installs or publishes and names the changed files left unversioned. `status` reports the association read-only (ok, path missing, path invalid, mismatch, unsupported), never gates ready and treats a missing local file as a hint. A plugin repository has no local installation of its own (R43).
 Source: skills/setup/flows/associate.md
 Source: skills/setup/SKILL.md
 Source: skills/_shared/scripts/workflows.py
@@ -325,6 +325,7 @@ Source: skills/_shared/templates/plugin/sync/Makefile
 Source: skills/_shared/templates/plugin/sync/docs/standards/testing.md
 Test: tests/unit/behavior/test_run_cases.py
 Test: tests/integration/project_setup/test_manifest.py
+Test: tests/contracts/test_makefile_targets.py
 
 ## R32: verify checks the mechanical rules of the standards
 
@@ -444,6 +445,7 @@ Source: skills/_shared/templates/marketplace/sync/skills/_shared/messages/base/e
 Source: skills/_shared/templates/marketplace/sync/skills/_shared/messages/base/neutral.json
 Test: tests/contracts/verify/test_marketplace_standard.py
 Test: tests/integration/project_setup/test_manifest.py
+Test: tests/integration/project_setup/test_marketplace_standard_decision.py
 
 ## R42: The development page is generated
 

@@ -66,13 +66,11 @@ def from_language_helper(exc):
     return Failure('UNKNOWN', detail=str(exc))
 
 
-def failure_of(exc, wrote):
+def failure_of(exc, restored):
     """The failure a write phase ends with: a coded failure keeps its code and facts, anything else is not known. `changed` says
-    whether this call already wrote something ('unsure': what was written is listed nowhere), else that nothing was changed."""
+    that nothing was changed when every write of this call was taken back, else that this is not known."""
     known = exc if isinstance(exc, Failure) else from_language_helper(exc)
-    if known.code == 'UNKNOWN':
-        return Failure('UNKNOWN', **dict(known.facts, changed='unsure'))
-    return Failure(known.code, **dict(known.facts, changed='unsure' if wrote else 'none'))
+    return Failure(known.code, **dict(known.facts, changed='none' if restored else 'unsure'))
 
 
 def failure(code, path=None, detail=''):

@@ -4,6 +4,7 @@ import stat
 from . import detection
 from . import fsafe
 from . import inspection
+from . import journal
 from . import messages
 from . import skeleton
 from . import skeleton_lock
@@ -39,27 +40,30 @@ def sync(ctx, target, decision, relative, expected_source, expected_local):
     file_changed = lock_changed = False
     evidence = None
     project_existed = os.path.lexists(root / '.project')
+    changes = journal.Journal()
     try:
         if decision == 'adopt':
             template = plan['templates'][relative][0]
             local = destination.read_bytes()
             mode = stat.S_IMODE(os.lstat(destination).st_mode)  # modes of existing files are not changed
+            before = journal.snapshot(destination)
             if not fsafe.replace_if_unchanged(destination, template, mode, local):
                 raise failure('changed_meanwhile', root / relative, relative + ' changed while adopting; nothing was replaced')
+            changes.note(destination, before)
             file_changed = True
             if destination.read_bytes() != template:
                 raise failure('content_differs', root / relative, 'Replaced content does not match template: ' + relative)
             evidence = skeleton_lock.pair(item['source_hash'], item['source_hash'])
         elif decision == 'delete':
-            skeleton.remove_managed_file(root, relative, item['local_hash'], plan['needed_dirs'], removed_files, removed_dirs)
-            lock_changed = skeleton_lock.write_lock(ctx, root, {}, remove=(relative,))
+            skeleton.remove_managed_file(root, relative, item['local_hash'], plan['needed_dirs'], removed_files, removed_dirs, changes)
+            lock_changed = skeleton.write_lock(ctx, root, {}, (relative,), changes)
         else:
             evidence = skeleton_lock.pair(item['source_hash'], item['local_hash'])
         if evidence is not None:
-            skeleton.ensure_plugin_dir(ctx, root, created_dirs)
-            lock_changed = skeleton_lock.write_lock(ctx, root, {relative: evidence})
+            skeleton.ensure_plugin_dir(ctx, root, created_dirs, changes)
+            lock_changed = skeleton.write_lock(ctx, root, {relative: evidence}, (), changes)
     except (OSError, ValueError) as exc:  # a coded failure is a ValueError
-        raise failure_of(exc, file_changed or lock_changed or bool(removed_files or created_dirs)) from exc
+        raise failure_of(exc, changes.rollback()) from exc
     file_changed = file_changed or bool(removed_files)  # derived from what was actually deleted
     if not project_existed and os.path.isdir(root / '.project') and root / '.project' not in created_dirs:
         created_dirs.append(root / '.project')  # same type as ensure_directory() appends: reported once

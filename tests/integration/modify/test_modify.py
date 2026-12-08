@@ -194,6 +194,14 @@ class MarketplaceModifyTests(ModifyBase):
         self.assertEqual([{'name': 'new-plugin', 'path': os.path.relpath(self.plugin, self.market)}], result['affected_plugins'])
         self.assertEqual(plugin_before, snapshot(self.plugin))
 
+    def test_a_change_of_the_display_name_alone_lists_no_affected_plugins(self):  # R24
+        self.record_market()
+        plugin_before = snapshot(self.plugin)
+        result = self.modify.modify(self.market, display_name='Renamed Market')
+        self.assertEqual('Renamed Market', data(self.market / 'marketplace.json')['displayName'])
+        self.assertEqual([], result['affected_plugins'])
+        self.assertEqual(plugin_before, snapshot(self.plugin))
+
     def test_a_description_is_not_a_marketplace_field(self):
         self.record_market()
         before = snapshot(self.market)
