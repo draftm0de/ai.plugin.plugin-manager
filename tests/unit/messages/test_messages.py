@@ -37,7 +37,10 @@ class MessagesTests(unittest.TestCase):
             (Path(tmp) / '.project' / 'operator.json').write_text(json.dumps({'operator_language': 'de'}))
             self.assertEqual('de', self.messages.language_for(tmp))
             self.assertEqual('en', self.messages.language_for(tmp, 'en'))
-            self.assertEqual('de', self.messages.language_for(tmp, 'fr'))  # a language outside the catalogue is ignored, the saved one counts
+            self.assertEqual('en', self.messages.language_for(tmp, 'fr'))  # a passed language outside the catalogue is English
+            self.assertEqual('de', self.messages.language_for(tmp, 'de-AT'))  # of a tag the primary language counts
+            (Path(tmp) / '.project' / 'operator.json').write_text(json.dumps({'operator_language': 'de-CH'}))
+            self.assertEqual('de', self.messages.language_for(tmp))
 
 
 if __name__ == '__main__':

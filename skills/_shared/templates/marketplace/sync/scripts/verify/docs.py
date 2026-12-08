@@ -24,11 +24,12 @@ def failure(code, **facts):
 
 def finding_of(texts, error, language='en'):
     """A finding of the check for an error: a coded failure as its finished message in the message language (English unless the call
-    names another); anything else as the message "cause not known", never as its raw text."""
+    names another); anything else as the message "cause not known", never as its raw text. The check only reads. `texts.action`
+    is the action of the caller (--skill), else docs."""
     import messages_base
     if not isinstance(error, messages_base.Failure):
-        return messages_base.render_failure(texts, 'UNKNOWN', language, None, 'docs', unsure=True)
-    return messages_base.render_failure(texts, error.code, language, None, 'docs', **error.facts)
+        return messages_base.render_failure(texts, 'UNKNOWN', language, None, getattr(texts, 'action', 'docs'))
+    return messages_base.render_failure(texts, error.code, language, None, getattr(texts, 'action', 'docs'), **error.facts)
 
 
 def say(texts, language, code, /, **facts):
@@ -162,7 +163,7 @@ def read_manifest(root):
     if path.is_symlink():
         raise failure('DOCS_OUTPUT_PATH_UNSAFE', path=str(path))
     data = strict_json(path.read_text(encoding='utf-8'), str(path))
-    allowed = {'schema_version', 'extra_sources', 'open_questions', 'documentation', 'marketplace_url'}
+    allowed = {'schema_version', 'documentation', 'marketplace_url'}
     if isinstance(data, dict) and 'source_skill' in data:
         raise failure('DOCS_SETTINGS_SOURCE_SKILL', path=str(path))
     if not isinstance(data, dict) or set(data) - allowed or type(data.get('schema_version')) is not int or data.get('schema_version') != 1:
@@ -172,13 +173,6 @@ def read_manifest(root):
     if 'documentation' not in data:
         raise failure('DOCS_SETTINGS_UNSUPPORTED', path=str(path))
     check_policy(data['documentation'])
-    for key in ('extra_sources', 'open_questions'):
-        if not isinstance(data.get(key, []), list) or not all(isinstance(value, str) for value in data.get(key, [])):
-            raise failure('DOCS_SETTINGS_UNSUPPORTED', path=str(path))
-    for value in data.get('extra_sources', []):
-        target = (root / value).resolve()
-        if Path(value).is_absolute() or not target.is_relative_to(root.resolve()) or not target.exists():
-            raise failure('DOCS_SETTINGS_POINTER', path=str(path), pointer=str(value))
     return data
 
 

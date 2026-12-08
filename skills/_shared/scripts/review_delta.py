@@ -226,7 +226,8 @@ def operate(args, language, out, *, ctx):
 
 def main(argv, ctx):
     return messages_base.run('review', argv, ctx.plugin, sys.stdout, sys.stderr, add_arguments,
-                             lambda args, language, out: operate(args, language, out, ctx=ctx), ctx.texts)
+                             lambda args, language, out: operate(args, language, out, ctx=ctx), ctx.texts,
+                             saved_language=lambda args: messages_base.saved_language_in(args.target))
 
 
 if __name__ == '__main__':

@@ -83,11 +83,16 @@ def current_umask():
     return value
 
 
+def new_mode(executable=False):
+    """The mode of a file the helper creates."""
+    return (0o777 if executable else 0o666) & ~current_umask()
+
+
 def copy_new(path, data, executable):
     """Create path from data without ever replacing an existing entry.
 
     Returns True when created; False if the entry appeared meanwhile."""
-    mode = (0o777 if executable else 0o666) & ~current_umask()
+    mode = new_mode(executable)
     descriptor, temporary = tempfile.mkstemp(prefix='.setup-', dir=path.parent)
     try:
         with os.fdopen(descriptor, 'wb') as handle:

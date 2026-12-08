@@ -1,12 +1,5 @@
 {
   "schema_version": 1,
-  "extra_sources": [
-    "skills/_shared/WORKFLOWS.md",
-    "skills/_shared/references",
-    "skills/_shared/scripts",
-    "skills/_shared/templates"
-  ],
-  "open_questions": [],
   "documentation": {
     "languages": [
       "de",

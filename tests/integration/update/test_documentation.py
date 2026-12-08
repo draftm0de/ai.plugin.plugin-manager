@@ -108,7 +108,7 @@ class DocumentationTests(unittest.TestCase):
         (repo / 'docs/de').mkdir(parents=True)
         (repo / 'docs/en').mkdir()
         (repo / 'README.en.md').write_text('Existing content')
-        (repo / 'docs/documentation.json').write_text(json.dumps({'schema_version':1,'extra_sources':[]}))
+        (repo / 'docs/documentation.json').write_text(json.dumps({'schema_version':1,'extra_sources':[], 'documentation':{'languages':['en'],'default_language':'en'}}))
         before = {str(p):p.read_bytes() for p in repo.rglob('*') if p.is_file()}
         with self.assertRaisesRegex(ValueError, 'DOCS_SETTINGS_UNSUPPORTED'):
             doc.language_policy(repo)
@@ -452,7 +452,7 @@ class DocumentationTests(unittest.TestCase):
         repo = self.installation_repo()
         (repo / 'docs').mkdir()
         manifest = repo / 'docs/documentation.json'
-        base = {'schema_version': 1, 'extra_sources': [], 'open_questions': [], 'documentation': {'languages': ['en'], 'default_language': 'en'}}
+        base = {'schema_version': 1, 'documentation': {'languages': ['en'], 'default_language': 'en'}}
         manifest.write_text(json.dumps(dict(base, marketplace_url='https://github.com/other/place')))
         doc.scaffold(repo, repo)
         self.assertIn('marketplace add https://github.com/other/place', (repo / 'docs/en/installation.md').read_text())

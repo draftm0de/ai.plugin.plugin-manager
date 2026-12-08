@@ -6,7 +6,7 @@
       "executable": false
     },
     "AGENTS.md": {
-      "sha256": "0fb45c83d8e549fc598bfb6c276fddec63af33e5bdefb96f376232e4c5ff3f1a",
+      "sha256": "8500248918cb53d3797ffdf664fc2157e248eaae37d46fcc9a6ee88e6d66490f",
       "executable": false
     },
     "CLAUDE.md": {
@@ -26,11 +26,11 @@
       "executable": false
     },
     "docs/standards/documents.md": {
-      "sha256": "855e5888bf5cb7a93d35b094c0c17f0bbac1dd339b8c9f2dd111c0e6b3bedbd6",
+      "sha256": "71130ac1b43edb8c02de90f24ee6aa41e7273d9aac41dba46a3b72d58d8a90a3",
       "executable": false
     },
     "docs/standards/messages.md": {
-      "sha256": "cb786e14d2746b9e6094447d20dae770e5501264b749d05b9a4cdfcde7cb824a",
+      "sha256": "c7a77b8a655a9ac431905c50d3a6f85172d0c30cc329a27ae514a6f7bbdf33df",
       "executable": false
     },
     "docs/standards/skills.md": {
@@ -50,7 +50,7 @@
       "executable": true
     },
     "scripts/build_hashes.py": {
-      "sha256": "030e05a3d175121cb45518834ba9922396eabf6fc9eb57f40b3928e5c9123e5b",
+      "sha256": "2eef9fc74b184bc58959105ee11b0a11e4236a62f6553c6a5802294a9584c4c4",
       "executable": false
     },
     "scripts/plugin.py": {
@@ -62,11 +62,11 @@
       "executable": false
     },
     "scripts/run_tests.py": {
-      "sha256": "c4d9ad54c388e0714d40218581186cccaf0bfc5df0b748100dc111b5a1acc804",
+      "sha256": "5f84bfbdf7252fc696c9fce312cf5fb8f493b940c9482acff5bfacda93f6999a",
       "executable": false
     },
     "scripts/verify/common.py": {
-      "sha256": "a160a3c78632c4369824a831c4a2d7e573d622ae73a9517575cb7f404b17d07c",
+      "sha256": "44245f793e80b7d67b7912b16e04ede2acc57f5140d30822ab7936bb8babe534",
       "executable": false
     },
     "scripts/verify/conventions.py": {
@@ -74,7 +74,7 @@
       "executable": false
     },
     "scripts/verify/docs.py": {
-      "sha256": "1653903fd7bebd3ac3ac787f4b87e9ea28b9cc075ac911663aadb96b8f157f51",
+      "sha256": "094ac848a414371c0adaf000a47ac82417642e5e111df8602798ae912a8c0e22",
       "executable": false
     },
     "scripts/verify/hashes.py": {
@@ -90,15 +90,15 @@
       "executable": false
     },
     "scripts/verify/structure.py": {
-      "sha256": "174613e597236bda6e291e84d7ccb6f90c6695ee2fbc14bd89a485ed160156f2",
+      "sha256": "695461d22ce66c9421b3e171fc12581a3731aa50937e769e98150b3750d460da",
       "executable": false
     },
     "skills/_shared/messages/base/de.json": {
-      "sha256": "42151b2638e5bdf6b02ef13a9acfc6a085e7fef0c9e21ff27ae0d4e54582bfee",
+      "sha256": "edcb6b3656bd47a7b06232cc140c3cd6cc7a1503a02dc307617049568112be54",
       "executable": false
     },
     "skills/_shared/messages/base/en.json": {
-      "sha256": "ec486fb64f4862c71e4319fd276a90e543cfed42f2317acdd3030d9d868ef18c",
+      "sha256": "0436ef7896709718ca1d624e3ab0a806e02ebb3644a04223f2f3f5342824a007",
       "executable": false
     },
     "skills/_shared/messages/base/neutral.json": {
@@ -114,11 +114,11 @@
       "executable": false
     },
     "skills/_shared/scripts/messages_base.py": {
-      "sha256": "be7e2a3cc14d5c393a424bac291acae338ffdcbccd9d057e0a3e4a5d7f13fe3c",
+      "sha256": "d2cb111f8e651945d949f83c36df15e623722a919a75d03c19ceab59ed814401",
       "executable": false
     },
     "skills/_shared/scripts/operator_language.py": {
-      "sha256": "7e86080c50a29439b18a62b183fd2e18a082f76b0c668ba87234c6c0dc8c455f",
+      "sha256": "3b14d49dc7c06d59e1b5b2b21123f5f55ba56b399cfd41486c635b0ac08f09d9",
       "executable": false
     },
     "tests/README.md": {
@@ -126,11 +126,11 @@
       "executable": false
     },
     "tests/behavior/model_call.py": {
-      "sha256": "742734beff63a14df0c7335f21abc3551be52ddb5e0bb400511bb88031ac2fc4",
+      "sha256": "d230eb5f01f5120a9ad24097ed5140ee771a893bb8c84a5c90768b0f7948532a",
       "executable": false
     },
     "tests/behavior/run_cases.py": {
-      "sha256": "fd4c9e6e55e4715397918698d3fb5ada09a4252ddab9d86e68cf0d6825d2d825",
+      "sha256": "bed3f9a133bf55bbf153378b50e55c3de471f567e3c1805e732d959c2c329426",
       "executable": false
     },
     "tests/contracts/test_operator_language.py": {

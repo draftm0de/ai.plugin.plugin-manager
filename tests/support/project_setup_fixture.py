@@ -200,7 +200,7 @@ class FictionalSandbox(Sandbox):
 # ---- Fictional parent of both kinds for the rule tests of configuration, association and decisions -------------
 RULE_KINDS = {  # kind -> (manifest facts, files); the names are those the tests act on, the bytes are invented
     'plugin': ({'product': 'plugin.json', 'requires_marketplace': True},
-               {'CLAUDE.md': b'# invented claude file\n', 'AGENTS.md': b'# invented agent rules of a plugin\n'}),
+               {'AGENTS.md': b'# invented agent rules of a plugin\n', 'CLAUDE.md': b'# invented claude file\n'}),
     'marketplace': ({'product': 'marketplace.json', 'requires_marketplace': False},
                     {'SCOPE.md': b'# invented scope\n', 'AGENTS.md': b'# invented agent rules of a marketplace\n'}),
 }

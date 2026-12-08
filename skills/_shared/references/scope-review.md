@@ -105,7 +105,7 @@ agents, judge one after another and keep the same independence.
 - Before judging, read what all earlier reports know (`review_report.py refuted --target TARGET` and `carried --target TARGET`;
   each number counts with its newest state in any report): leave out a refuted finding whose cited files are unchanged
   (`stale` is false) and count it as known refuted; list an earlier open or confirmed finding with `stale` false again,
-  under its number and title unchanged, and judge it again; judge a `stale` one anew; a fixed or decided one is
+  under its number and title unchanged; judge an open one again, a confirmed one stays confirmed; judge a `stale` one anew; a fixed or decided one is
   not listed and not reported again; give a new finding a number that `used` does not name (`used` in the answer of `carried`
   names every number already given).
 
@@ -114,8 +114,10 @@ agents, judge one after another and keep the same independence.
 Lead with structure status, local configuration availability and review completeness (complete or partial with the count, see "Depth and parts").
 For each material finding include its size (S, M, L), the requirement ID (a finding no requirement covers names the standard, text or file instead), expected behavior, observed behavior,
 file and line evidence, why it matters, a specific proposed change and the missing or
-relevant test. Distinguish observed contradiction from absent evidence. End with a suggested order. Include the
+relevant test. A finding about something that has no file (a missing file, a missing test) has no file and line evidence
+and says what is missing. Distinguish observed contradiction from absent evidence. Include the
 reviewed source hashes of the files the findings cite (not of every file), unreviewed dependencies, tests not run and host/remote limits.
+End with a suggested order and with what was not read.
 Give every finding a fixed number `<group>.<n>` (1.1, 4.4); the number never changes and is never reused, not even in a later report:
 a finding that is listed again keeps its number and title unchanged, a new one takes a number that `used` does not name. Show only the
 confirmed and unclear findings, with their verdict, and state the number of refuted ones in the header. On a repository the
@@ -129,19 +131,19 @@ consent and a no-consent test. A matching function name alone warrants no positi
 ## Stored report
 
 Only after the gate reports the repository as ready, write the report as a draft file outside TARGET (the host's temp
-folder) and save it: `python3 -B "../_shared/scripts/review_report.py" save --target "<folder>" --input "<draft>" --message-language <language of the person's text>`.
+folder) and save it: `python3 -B "../_shared/scripts/review_report.py" save --target "<folder>" --input "<draft>" --message-language <operator language, else the language of the person's text>`.
 The draft holds `commit` (the `head` of `review_delta.py`, unchanged), `mode`, `base`, `full_base`, `delta` and `escalation`
 (each as that script answered; for a check of the changes `escalation` is an empty list, never left out), `completeness` (`checked`, `total`, `unchecked`
 ids; for a check of the changes `total` counts the requirements of `delta.requirements`), `groups` (`id` G1, G2, ..., `title`),
 `findings` and `not_read`. A finding holds `id`, `group`, `size` (S, M, L), `requirements`, `title`, `expected`, `observed`,
-`evidence` (list of `path` and `line` of public files of TARGET), `proposal`, `test`, `class` (`clear`, `open` or `test`:
+`evidence` (list of `path` and `line` of public files of TARGET; empty for a finding about something that has no file, whose `observed` then says what is missing), `proposal`, `test`, `class` (`clear`, `open` or `test`:
 the sorting of "Resolution", test gap included), `managed` (true for a file below `skills/_shared/templates/*/sync/`, a
 managed standard or a script the review may not edit), `verdict` (`confirmed`, `refuted` or `unclear`) and `reason`. The
 script computes the hashes of the cited files, sets the status from the verdict (confirmed, refuted, or open for unclear)
 and refuses a number that an earlier report gives to another finding. A report of another format than the current one is
-refused with its path and never read, migrated or overwritten. A finding listed again under its number and title
-keeps its status: without a verdict it stays as stored, a decided, fixed or refuted one is never lowered (a refuted one is
-judged anew only when `stale`). It writes one file `.project/review/<UTC time>.json`, only where `.gitignore` holds `/.project/review/` (otherwise it
+refused with its path and never read, migrated or overwritten. A new finding without a verdict is refused. A finding listed again under its number and title
+keeps its status: without a verdict it stays as stored, a decided, fixed or refuted one is never lowered, and a confirmed
+one stays confirmed (a confirmed or refuted one is judged anew only when `stale`; an open one may be judged again). It writes one file `.project/review/<UTC time>.json`, only where `.gitignore` holds `/.project/review/` (otherwise it
 stops and points to `setup`). It never writes anywhere else. `review_report.py render --target "<folder>" [--report <name>]`
 makes the Markdown view, `show [--status <status>]` the data with `stale` (a cited file changed since the report). The
 statuses are `open`, `confirmed`, `refuted`, `fixed` and `decided` (decided by the person); record later changes with
@@ -169,15 +171,16 @@ change. The fixed questions `review_start`, `review_apply` (the list of clear ch
 When in doubt, a finding is open. `SCOPE.md` changes only on an answer to such a question, never so that code merely
 passes. A draft or missing requirement is confirmed only by the person.
 
-Ask every open question at the end, after all clear changes, one after another. After a change or an answer record it:
-`set-status` to `fixed` (the change was made) or `decided` (the person's answer, as the reason). Never edit a managed file
+Ask every open question at the end, after all clear changes, one after another. Never edit a managed file
 (`docs/standards/`, `AGENTS.md`, other synced files) or a script of the Manager unless the person's order is an explicit
 development order for it; name it instead. A change that is the task of another
 skill is not made here: name `setup`, `docs` or `modify` with `/plugin-manager:<skill>` (in Codex:
 `$plugin-manager:<skill>`). Pages `docs` generates are such a task.
 
 After the changes compare the touched findings and their neighbors again. A finding is resolved only after that second
-comparison; a change that creates a new contradiction is reported and handled like any finding. Run no code or test of
+comparison; a change that creates a new contradiction is reported and handled like any finding. Only after that second
+comparison record it with `set-status`: `fixed` (the change resolved it) or `decided` (the person's answer, as the reason);
+a status `fixed` cannot be taken back. Run no code or test of
 the target; offer the tests and run them only on a separate yes. Without a run, changed code is not tested.
 
 ## Current formats only / Nur aktuelle Formate

@@ -20,6 +20,10 @@ import sys
 import tempfile
 import uuid
 
+SHARED = Path(__file__).resolve().parents[2] / 'skills/_shared'
+sys.path.insert(0, str(SHARED / 'scripts'))
+import messages_base  # noqa: E402
+
 CLIS = ('claude', 'codex')
 CLAUDE_MINIMUM = (2, 1, 314)  # older versions silently ignore the settings that confine the file tools
 CLAUDE_TOOLS = ('Skill', 'Bash', 'Read', 'Write', 'Edit')
@@ -29,9 +33,14 @@ KEPT_ENVIRONMENT = ('PATH', 'HOME', 'USER', 'LOGNAME', 'SHELL', 'LANG', 'LC_ALL'
 NOT_COPIED = ('.git', '.local', '.tmp', '.env', '.env.*', 'node_modules', '__pycache__', '.venv', '.idea', '.DS_Store')
 
 
+def failure(kind, code, **facts):
+    """A failure with a message code that callers can still catch as `kind`. Nothing of the person was changed."""
+    return type('Failure', (messages_base.Failure, kind), {})(code, changed='none', **facts)
+
+
 def _check(cli):
     if cli not in CLIS:
-        raise ValueError('Unsupported CLI: ' + str(cli))
+        raise failure(ValueError, 'TEST_CLI_UNSUPPORTED', cli=str(cli))
 
 
 def _run(args, text, cwd, timeout, env=None):
@@ -114,7 +123,7 @@ class HostRun:
 
     def __enter__(self):
         if self.cli == 'claude' and _claude_version() < CLAUDE_MINIMUM:
-            raise RuntimeError('A run with tools needs Claude Code ' + '.'.join(map(str, CLAUDE_MINIMUM)) + ' or newer')
+            raise failure(RuntimeError, 'TEST_HOST_TOO_OLD', version='.'.join(map(str, CLAUDE_MINIMUM)))
         self._directory = tempfile.TemporaryDirectory(prefix='fictional-host-')
         try:
             self._prepare(Path(self._directory.name).resolve())
@@ -133,7 +142,7 @@ class HostRun:
             skipped = ignored(folder, names + files)
             names[:] = [name for name in names if name not in skipped]
             if any((Path(folder) / name).is_symlink() for name in names + [f for f in files if f not in skipped]):
-                raise ValueError('The plugin folder holds a link: ' + folder)
+                raise failure(ValueError, 'TEST_PLUGIN_LINK', path=folder)
         shutil.copytree(self.source, self.plugin, ignore=ignored)
         self.project.mkdir()
         self.data.mkdir()

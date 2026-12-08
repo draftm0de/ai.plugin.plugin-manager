@@ -134,6 +134,10 @@
       "cause": "the change of finding {finding} needs a reason",
       "fix": "Please give the reason and repeat the change"
     },
+    "review_verdict_missing": {
+      "cause": "the new finding {finding} has no verdict",
+      "fix": "Please judge the finding first and save the report again"
+    },
     "review_report_missing": {
       "cause": "no stored report was found at {path}",
       "fix": "Please review the repository first and save the report"

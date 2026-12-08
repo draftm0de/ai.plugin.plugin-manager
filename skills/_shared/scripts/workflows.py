@@ -320,7 +320,7 @@ def marketplace_pages(root, config, url, *, ctx):
                 files[settings] = encode(dict(manifest, marketplace_url=facts['url']))
         else:
             policy = {'languages': ['de', 'en'], 'default_language': 'de'}
-            manifest = {'schema_version': 1, 'extra_sources': [], 'open_questions': [], 'documentation': policy}
+            manifest = {'schema_version': 1, 'documentation': policy}
             if facts['url']:
                 manifest['marketplace_url'] = facts['url']
             files[settings] = encode(manifest)
@@ -631,7 +631,7 @@ def creation_checks(root, market, license_decision=None, message_language=None, 
     for label, target in (('plugin', root), ('marketplace', market)):
         try:
             checks[label] = verify(target, kind=label, ctx=ctx, language=language)
-        except (ValueError, OSError, KeyError, TypeError) as exc:
+        except (ValueError, OSError, KeyError, TypeError, AttributeError, IndexError) as exc:
             checks[label] = {'structure_valid': False, 'error': said(exc)}
     try:
         errors = validate(root, language, texts=ctx.texts)

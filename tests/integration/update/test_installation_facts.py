@@ -69,7 +69,7 @@ class MarketplaceAddressIsRecorded(unittest.TestCase):
 
     def test_an_existing_settings_file_without_the_address_gets_it_once_and_keeps_the_rest(self):
         (self.market / 'docs').mkdir()
-        settings = {'schema_version': 1, 'extra_sources': [], 'open_questions': [],
+        settings = {'schema_version': 1,
                     'documentation': {'languages': ['en'], 'default_language': 'en'}}
         (self.market / 'docs/documentation.json').write_text(json.dumps(settings))
         workflows.create_marketplace(self.market, 'fictional-market', 'Fictional Market', 'Fictional Publisher')
@@ -80,7 +80,7 @@ class MarketplaceAddressIsRecorded(unittest.TestCase):
 
     def test_the_start_pages_of_a_new_marketplace_follow_existing_monolingual_settings(self):  # R54
         (self.market / 'docs').mkdir()
-        settings = {'schema_version': 1, 'extra_sources': [], 'open_questions': [],
+        settings = {'schema_version': 1,
                     'documentation': {'languages': ['en'], 'default_language': 'en'}}
         (self.market / 'docs/documentation.json').write_text(json.dumps(settings))
         workflows.create_marketplace(self.market, 'fictional-market', 'Fictional Market', 'Fictional Publisher')
@@ -94,7 +94,7 @@ class MarketplaceAddressIsRecorded(unittest.TestCase):
 
     def test_an_existing_address_is_never_replaced(self):
         (self.market / 'docs').mkdir()
-        settings = {'schema_version': 1, 'extra_sources': [], 'open_questions': [], 'marketplace_url': 'https://github.com/other/place',
+        settings = {'schema_version': 1, 'marketplace_url': 'https://github.com/other/place',
                     'documentation': {'languages': ['en'], 'default_language': 'en'}}
         (self.market / 'docs/documentation.json').write_text(json.dumps(settings))
         workflows.create_marketplace(self.market, 'fictional-market', 'Fictional Market', 'Fictional Publisher')

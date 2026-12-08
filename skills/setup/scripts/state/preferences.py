@@ -1,5 +1,6 @@
 """Operator language and the ignore rule for its preference file."""
 import importlib.util
+import json
 import os
 import stat
 from . import detection
@@ -33,7 +34,7 @@ def has_rule(text):
     return all(rule in lines for rule in IGNORE_RULES)
 
 
-def add_ignore_rule(root):
+def add_ignore_rule(root, changes):
     """Add the missing rules to the CURRENT .gitignore (re-read now, never the planning snapshot)."""
     path = root / '.gitignore'
     for _ in range(3):
@@ -48,28 +49,29 @@ def add_ignore_rule(root):
             newline = '\r\n' if '\r\n' in text else '\n'
             addition = ('' if text == '' or text.endswith('\n') else newline) + ''.join(rule + newline for rule in missing)
             body, mode = (text + addition).encode('utf-8'), stat.S_IMODE(os.stat(path).st_mode)
-        if fsafe.replace_if_unchanged(path, body, mode, None if text is None else text.encode('utf-8')):
+        replaced = None if text is None else text.encode('utf-8')
+        if fsafe.replace_if_unchanged(path, body, mode, replaced):
+            changes.note(path, None if replaced is None else journal.file(mode, replaced), journal.file(mode, body))
             return {'rule_present': True, 'changed': True, 'created': text is None}
     raise failure('changed_meanwhile', path, '.gitignore kept changing during setup; nothing was overwritten')
 
 
-def save_ignore_rule(root, changes):
-    path = root / '.gitignore'
-    before = journal.snapshot(path)
-    result = add_ignore_rule(root)
-    if result['changed']:
-        changes.note(path, before)
-    return result
-
-
 def save_language(helper, root, language, changes):
-    paths = (root / '.project', root / '.project/operator.json')
-    before = [journal.snapshot(path) for path in paths]
+    folder, path = root / '.project', root / '.project/operator.json'
+    new_folder = not os.path.lexists(folder)
+    before = journal.snapshot(path)
+    # What the helper writes (operator_language.write, into a file of mkstemp), never read back from the disk. Should the
+    # helper write otherwise, the rollback keeps the file and the message says that the state is not known.
+    body = (json.dumps({'schema_version': 1, 'operator_language': language}, indent=2) + '\n').encode('utf-8')
+    written = False
     try:
         helper.preference(root, language)
-    finally:  # the helper may fail after it created the folder
-        for path, old in zip(paths, before):
-            changes.note(path, old)
+        written = True
+    finally:  # the helper may fail after it created the folder; the folder is noted first, so it is taken back last
+        if new_folder and folder.is_dir():
+            changes.note(folder, None, journal.DIRECTORY)
+        if written:
+            changes.note(path, before, journal.file(0o600 & ~fsafe.current_umask(), body))
 
 
 def language_only(ctx, target, requested_language):
@@ -83,7 +85,7 @@ def language_only(ctx, target, requested_language):
     changes = journal.Journal()
     try:
         if not has_rule(ignore_text):
-            ignore = save_ignore_rule(root, changes)
+            ignore = add_ignore_rule(root, changes)
         if preference['operator_language'] is None:
             save_language(language, root, requested_language, changes)
             saved = True

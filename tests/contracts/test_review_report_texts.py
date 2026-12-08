@@ -59,7 +59,8 @@ class ReviewReportTexts(unittest.TestCase):
 
     def test_a_partial_run_and_the_closing_order_are_worded_in_the_reference(self):  # R62
         flat = ' '.join(REFERENCE.split())
-        for needle in ('no findings among the checked parts', 'End with a suggested order'):
+        for needle in ('no findings among the checked parts', 'End with a suggested order and with what was not read',
+                       'has no file and line evidence and says what is missing', 'A new finding without a verdict is refused'):
             self.assertIn(needle, flat, needle)
 
     def test_no_text_says_that_no_report_is_stored_any_more(self):

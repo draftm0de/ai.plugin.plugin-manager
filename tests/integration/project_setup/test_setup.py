@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from tests.support import project_setup_fixture as fx
-from tests.support.project_setup_fixture import Failure, FILES, LOCK, Sandbox, digest, pair, raw_pair, template, tree
+from tests.support.project_setup_fixture import Failure, FILES, LOCK, RuleSandbox, Sandbox, digest, pair, raw_pair, template, tree
 
 
 class Base(unittest.TestCase):
@@ -579,20 +579,6 @@ class TechnicalErrorTests(Base):
         self.assertEqual(('UNKNOWN', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))
         self.assertEqual(b'foreign', (self.p / 'scripts/plugin.py').read_bytes())
 
-    def test_verification_failure_after_creation_takes_the_file_back(self):
-        ps = self.module('t6')
-        real = ps.fsafe.copy_new
-        def corrupt(path, data, executable):
-            return real(path, b'corrupt' if path.name == 'structure.py' else data, executable)
-        with mock.patch.object(ps.fsafe, 'copy_new', corrupt):
-            with self.assertRaises(Failure) as caught:
-                ps.setup(str(self.p), 'de')
-        self.assertEqual(('content_differs', 'none'), (caught.exception.code, caught.exception.facts['changed']))
-        self.assertTrue(caught.exception.facts['path'].endswith('scripts/verify/structure.py'))
-        self.assertFalse((self.p / 'scripts/verify/structure.py').exists())
-        self.assertFalse((self.p / LOCK).exists())
-        self.assertNotIn('scripts/verify/structure.py', self.setup_ok()['different'])
-
     def test_language_save_failure_after_project_folder_creation_is_taken_back(self):
         shutil.rmtree(self.p / '.project')  # unconfigured: only the language step writes here (R17)
         ps = self.module('t7')
@@ -652,6 +638,86 @@ class TechnicalErrorTests(Base):
         answer = json.loads(out.getvalue())  # a read that cannot read answers with the conflict and the finished message
         self.assertEqual(('conflict', 'UNKNOWN'), (answer['state'], answer['conflicts'][0]['code']))
         self.assertIn('the cause is not known', answer['message'])
+
+
+class ForeignWriteRollbackTests(unittest.TestCase):
+    """What others write while setup runs survives its rollback; a rule test with an invented parent."""
+    def setUp(self):
+        self.box = RuleSandbox().make(); self.addCleanup(self.box.close)
+        self.p = self.box.project
+
+    def module(self, name):
+        return fx.load_state(**self.box.ctx_args)
+
+    def test_a_write_of_others_right_after_the_own_copy_survives_the_rollback(self):
+        ps = self.module('t6')
+        real = ps.fsafe.copy_new
+        def overtaken(path, data, executable):
+            created = real(path, data, executable)
+            if path.name == 'CLAUDE.md':
+                path.write_bytes(b'foreign')  # before the helper looks at the file again
+            return created
+        with mock.patch.object(ps.fsafe, 'copy_new', overtaken):
+            with self.assertRaises(Failure) as caught:
+                ps.setup(str(self.p), 'de')
+        self.assertEqual(('content_differs', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))
+        self.assertTrue(caught.exception.facts['path'].endswith('CLAUDE.md'))
+        self.assertEqual(b'foreign', (self.p / 'CLAUDE.md').read_bytes())
+        self.assertFalse((self.p / 'AGENTS.md').exists())  # the own files are still taken back
+        self.assertFalse((self.p / LOCK).exists())
+
+    def fail_at_the_copy(self, ps):
+        """Everything before the first copy runs for real, the .gitignore rule and the language included."""
+        return mock.patch.object(ps.fsafe, 'copy_new', side_effect=OSError('disk full'))
+
+    def test_a_line_added_while_the_ignore_rule_is_written_survives_the_rollback(self):
+        (self.p / '.gitignore').write_text('a\n')
+        ps = self.module('t10')
+        real, added = ps.fsafe.replace_if_unchanged, []
+        def replace(path, data, mode, expected):
+            if path.name == '.gitignore' and not added:
+                added.append(path.write_text('a\nforeign\n'))  # the first try fails, the second one adds to this
+            return real(path, data, mode, expected)
+        with mock.patch.object(ps.fsafe, 'replace_if_unchanged', replace), self.fail_at_the_copy(ps):
+            with self.assertRaises(Failure) as caught:
+                ps.setup(str(self.p), 'de')
+        self.assertEqual(('UNKNOWN', 'none'), (caught.exception.code, caught.exception.facts['changed']))
+        self.assertEqual('a\nforeign\n', (self.p / '.gitignore').read_text())
+        self.assertFalse((self.p / '.project/operator.json').exists())
+
+    def test_a_line_added_right_after_the_ignore_rule_was_written_survives_the_rollback(self):
+        (self.p / '.gitignore').write_text('a\n')
+        ps = self.module('t11')
+        real = ps.fsafe.replace_if_unchanged
+        def replace(path, data, mode, expected):
+            done = real(path, data, mode, expected)
+            if path.name == '.gitignore':
+                path.write_bytes(data + b'foreign\n')
+            return done
+        with mock.patch.object(ps.fsafe, 'replace_if_unchanged', replace), self.fail_at_the_copy(ps):
+            with self.assertRaises(Failure) as caught:
+                ps.setup(str(self.p), 'de')
+        self.assertEqual(('UNKNOWN', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))
+        self.assertTrue((self.p / '.gitignore').read_text().endswith('foreign\n'))
+
+    def test_a_language_written_by_others_right_after_the_own_one_survives_the_rollback(self):
+        ps = self.module('t12')
+        real = ps.preferences.load_language_helper
+        foreign = '{"schema_version": 1, "operator_language": "en"}'
+        def loader(ctx):
+            helper = real(ctx); original = helper.preference
+            def preference(root, language=None):
+                answer = original(root, language)
+                if language:
+                    (Path(root) / '.project/operator.json').write_text(foreign)
+                return answer
+            helper.preference = preference
+            return helper
+        with mock.patch.object(ps.preferences, 'load_language_helper', loader), self.fail_at_the_copy(ps):
+            with self.assertRaises(Failure) as caught:
+                ps.setup(str(self.p), 'de')
+        self.assertEqual(('UNKNOWN', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))
+        self.assertEqual(foreign, (self.p / '.project/operator.json').read_text())
 
 
 class TemplateAndIdentityTests(Base):

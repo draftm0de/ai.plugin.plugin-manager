@@ -31,6 +31,10 @@
       "cause": "the language setting {path} cannot be read or written",
       "fix": "Please make sure that {path} is a readable file and that you may write to the folder"
     },
+    "TEST_GROUP_INVALID": {
+      "cause": "the name of the test group is not valid",
+      "fix": "Please name the group after a skill or component, such as setup, and start the tests again"
+    },
     "ARGS_INVALID": {
       "cause": "the call is incomplete or contains an unknown option",
       "fix": "Please repeat the call as the skill describes it"
@@ -248,10 +252,6 @@
     "DOCS_SETTINGS_SOURCE_SKILL": {
       "cause": "{path} still holds a setting for a single source skill, which this version does not read",
       "fix": "Please remove that setting; the documentation reads every skill of the repository"
-    },
-    "DOCS_SETTINGS_POINTER": {
-      "cause": "{path} points to {pointer}, which is missing or outside the repository",
-      "fix": "Please correct or remove that pointer"
     },
     "PLUGIN_README_LINK_MISSING": {
       "cause": "the entry for the plugin {name} in {path} has no repository address, so no link to its README can be made",

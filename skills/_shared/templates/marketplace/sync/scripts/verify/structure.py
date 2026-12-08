@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 import sys
-from common import NAME, failure, findings, kind_of, read, run_command, safe, skeleton_marker
+from common import NAME, Problems, failure, findings, kind_of, read, run_command, safe, skeleton_marker
 
 
 MARKETPLACE_FILES = '.claude-plugin/marketplace.json, .agents/plugins/marketplace.json'  # the host catalogs written from marketplace.json
@@ -243,7 +243,7 @@ def verify(source, kind='auto', also=(), *, texts, language='en'):
         return dict(result, kind=selected, source=str(root), structure_valid=True,
                     local_development=local_configuration(root, selected, texts, language), target_code_executed=False,
                     limitations=[messages_base.finding_text(texts, 'structure_limitation', language)])
-    except (ValueError, OSError, KeyError, TypeError, AttributeError, IndexError) as exc:
+    except (messages_base.Failure, Problems, OSError, UnicodeError) as exc:  # anything else was not foreseen (command frame)
         return {'valid': False, 'structure_valid': False, 'kind': selected, 'source': str(root), 'errors': findings(exc, texts, language), 'target_code_executed': False}
 
 

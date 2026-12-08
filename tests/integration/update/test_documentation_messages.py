@@ -41,10 +41,7 @@ class DocumentationMessageTests(unittest.TestCase):
                   'Please select unique languages from de and en and a default language among them.'),
                  ({'schema_version': 1, 'source_skill': 'x', 'documentation': {'languages': ['en'], 'default_language': 'en'}},
                   'The docs action could not be completed, because %s still holds a setting for a single source skill, which this version does not read. Nothing was changed.\n\n'
-                  'Please remove that setting; the documentation reads every skill of the repository.' % path),
-                 ({'schema_version': 1, 'extra_sources': ['missing.md'], 'documentation': {'languages': ['en'], 'default_language': 'en'}},
-                  'The docs action could not be completed, because %s points to missing.md, which is missing or outside the repository. Nothing was changed.\n\n'
-                  'Please correct or remove that pointer.' % path))
+                  'Please remove that setting; the documentation reads every skill of the repository.' % path))
         for content, expected in cases:
             with self.subTest(content=content):
                 self.assertEqual([expected], self.check(content))

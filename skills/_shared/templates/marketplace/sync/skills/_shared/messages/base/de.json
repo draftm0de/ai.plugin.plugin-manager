@@ -31,6 +31,10 @@
       "cause": "die Spracheinstellung {path} nicht gelesen oder geschrieben werden kann",
       "fix": "Bitte stelle sicher, dass {path} eine lesbare Datei ist und du den Ordner beschreiben darfst"
     },
+    "TEST_GROUP_INVALID": {
+      "cause": "der Name der Testgruppe nicht gültig ist",
+      "fix": "Bitte nenne die Gruppe nach einem Skill oder Baustein, zum Beispiel setup, und starte die Tests erneut"
+    },
     "ARGS_INVALID": {
       "cause": "der Aufruf unvollständig ist oder eine unbekannte Option enthält",
       "fix": "Bitte wiederhole den Aufruf, wie es im Skill beschrieben ist"
@@ -248,10 +252,6 @@
     "DOCS_SETTINGS_SOURCE_SKILL": {
       "cause": "{path} noch eine Einstellung für einen einzelnen Quell-Skill enthält, die diese Version nicht liest",
       "fix": "Bitte entferne diese Einstellung; die Dokumentation liest jeden Skill des Repositorys"
-    },
-    "DOCS_SETTINGS_POINTER": {
-      "cause": "{path} auf {pointer} verweist, was fehlt oder außerhalb des Repositorys liegt",
-      "fix": "Bitte korrigiere oder entferne diesen Verweis"
     },
     "PLUGIN_README_LINK_MISSING": {
       "cause": "der Eintrag für das Plugin {name} in {path} keine Repository-Adresse hat, sodass kein Link zu seiner README entstehen kann",

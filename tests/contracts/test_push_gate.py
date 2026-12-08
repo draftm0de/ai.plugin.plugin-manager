@@ -43,6 +43,12 @@ class PushGateContracts(unittest.TestCase):
                 fix = texts.failures(language)[code]['fix']
                 self.assertRegex(fix, r'/plugin-manager:(review|verify) \((in Codex|in Codex): \$plugin-manager:(review|verify)\)', code)
 
+    def test_the_endings_say_that_after_a_commit_the_review_runs_again(self):
+        for language, words in (('en', 'run the review again'), ('de', 'Prüfung bei sauberer Arbeitskopie erneut')):
+            data = json.loads((SYNC / 'skills/_shared/messages/base' / (language + '.json')).read_text(encoding='utf-8'))
+            for code in ('PUSH_REVIEW_MISSING', 'PUSH_FINDING_CONFIRMED'):
+                self.assertIn(words, data['failures'][code]['after'], (language, code))
+
     def test_the_notice_for_open_findings_exists_in_both_languages_with_the_same_placeholder(self):
         for language in ('de', 'en'):
             data = json.loads((SYNC / 'skills/_shared/messages/base' / (language + '.json')).read_text(encoding='utf-8'))

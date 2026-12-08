@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[3]
 
 def draft(**changes):
     finding = {'id': '1.1', 'group': 'G1', 'size': 'S', 'requirements': ['R9'], 'title': 'A title', 'expected': 'E', 'observed': 'O',
-               'evidence': [{'path': 'docs/a.md', 'line': 3}], 'proposal': 'P', 'test': 'T', 'class': 'clear', 'managed': False}
+               'evidence': [{'path': 'docs/a.md', 'line': 3}], 'proposal': 'P', 'test': 'T', 'class': 'clear', 'managed': False,
+               'verdict': 'unclear', 'reason': 'R'}
     report = {'commit': None, 'mode': 'full', 'base': None, 'full_base': None, 'delta': None, 'escalation': ['no_report'],
               'completeness': {'checked': 1, 'total': 2, 'unchecked': ['R2']},
               'groups': [{'id': 'G1', 'title': 'First'}], 'findings': [finding], 'not_read': ['x.py']}
@@ -51,7 +52,7 @@ class Base(unittest.TestCase):
 class DraftTests(Base):
     def test_a_valid_draft_becomes_a_report_with_hashes_of_the_cited_files(self):
         report = rr.check_draft(draft(), self.root)
-        self.assertEqual((2, 'open', None, ''), (report['schema_version'], report['findings'][0]['status'],
+        self.assertEqual((2, 'open', 'unclear', 'R'), (report['schema_version'], report['findings'][0]['status'],
                                                  report['findings'][0]['verdict'], report['findings'][0]['reason']))
         self.assertEqual(rr.sha256(b'one\ntwo\nthree\n'), report['findings'][0]['evidence'][0]['sha256'])
 
@@ -75,8 +76,12 @@ class DraftTests(Base):
         self.assertEqual(('refuted', 'because'), (stored(verdict='refuted', reason='because')['status'], stored(verdict='refuted', reason='because')['reason']))
         self.assertEqual(('open', 'unclear'), (stored(verdict='unclear', reason='cannot tell')['status'], stored(verdict='unclear', reason='cannot tell')['verdict']))
         for verdict in ('refuted', 'unclear'):
-            self.assertEqual('review_reason_missing', self.code(stored, verdict=verdict))
+            self.assertEqual('review_reason_missing', self.code(stored, verdict=verdict, reason=''))
         self.assertEqual('review_finding_value', self.code(stored, verdict='fine'))
+
+    def test_a_new_finding_without_a_verdict_is_refused_and_nothing_is_written(self):  # R63
+        self.assertEqual('review_verdict_missing', self.code(rr.save, self.root, draft(findings=[finding('1.1', 'A title', verdict=None)])))
+        self.assertFalse((self.root / '.project').exists())
 
     def test_every_broken_part_is_refused_with_its_code(self):
         def change(**values):
@@ -235,7 +240,7 @@ class AcrossReportsTests(Base):
         rr.set_status(self.root, first, '1.1', 'confirmed', '')
         rr.set_status(self.root, first, '1.2', 'decided', 'by the person')
         rr.set_status(self.root, first, '1.3', 'refuted', 'wrong')
-        again = [finding('1.1', 'alpha'), finding('1.2', 'Beta', verdict='confirmed'), finding('1.3', 'Gamma  ', verdict='confirmed', reason='')]
+        again = [finding('1.1', 'alpha', verdict=None), finding('1.2', 'Beta', verdict='confirmed'), finding('1.3', 'Gamma  ', verdict='confirmed', reason='')]
         second = rr.save(self.root, draft(findings=again))['report']
         self.assertEqual(('confirmed', 'confirmed'), tuple(self.stored(second, '1.1')[k] for k in ('status', 'verdict')))
         self.assertEqual(('decided', 'by the person'), tuple(self.stored(second, '1.2')[k] for k in ('status', 'reason')))
@@ -247,6 +252,15 @@ class AcrossReportsTests(Base):
         rr.set_status(self.root, first, '1.1', 'fixed', 'changed on request')
         second = rr.save(self.root, draft(findings=[finding('1.1', 'Alpha', verdict='confirmed')]))['report']
         self.assertEqual(('fixed', 'changed on request'), tuple(self.stored(second, '1.1')[k] for k in ('status', 'reason')))
+
+    def test_a_confirmed_finding_stays_confirmed_while_its_cited_files_are_unchanged(self):  # R65
+        first = rr.save(self.root, draft(findings=[finding('1.1', 'Alpha', verdict='confirmed', reason='seen')]))['report']
+        second = rr.save(self.root, draft(findings=[finding('1.1', 'Alpha', verdict='refuted', reason='no')]))['report']
+        self.assertEqual(('confirmed', 'confirmed', 'seen'), tuple(self.stored(second, '1.1')[k] for k in ('status', 'verdict', 'reason')))
+        self.assertEqual(self.stored(first, '1.1')['updated_at'], self.stored(second, '1.1')['updated_at'])
+        (self.root / 'docs/a.md').write_text('changed\n')
+        third = rr.save(self.root, draft(findings=[finding('1.1', 'Alpha', verdict='refuted', reason='no')]))['report']
+        self.assertEqual('refuted', self.stored(third, '1.1')['status'])
 
     def test_a_stale_refuted_or_an_open_finding_is_judged_again_by_the_draft(self):
         first = rr.save(self.root, draft(findings=[finding('1.1', 'Alpha'), finding('1.2', 'Beta')]))['report']

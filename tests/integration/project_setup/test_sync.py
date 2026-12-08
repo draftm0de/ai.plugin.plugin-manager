@@ -311,6 +311,23 @@ class StaleAndErrorTests(SyncBase):
         self.assertEqual(local, (self.p / TARGET).read_bytes())
         self.assertEqual(recorded, self.lock()['files'][TARGET])
 
+    def test_a_write_of_others_right_after_adopt_survives_the_rollback(self):
+        self.setup_all(); self.deviate()
+        ps = fx.load_state(**self.box.ctx_args)
+        item = self.status()['sync']['decisions'][0]
+        recorded = self.lock()['files'][TARGET]
+        real = ps.fsafe.replace_if_unchanged
+        def overtaken(path, data, mode, expected):
+            done = real(path, data, mode, expected)
+            path.write_bytes(b'foreign')  # before the helper looks at the file again
+            return done
+        with mock.patch.object(ps.fsafe, 'replace_if_unchanged', overtaken):
+            with self.assertRaises(Failure) as caught:
+                ps.sync(str(self.p), 'adopt', TARGET, item['source_hash'], item['local_hash'])
+        self.assertEqual(('content_differs', 'unsure'), (caught.exception.code, caught.exception.facts['changed']))
+        self.assertEqual(b'foreign', (self.p / TARGET).read_bytes())
+        self.assertEqual(recorded, self.lock()['files'][TARGET])
+
 
 class ReportShapeTests(SyncBase):
     def test_setup_reports_target_state_not_file_state_and_refuses_unconfigured_targets(self):

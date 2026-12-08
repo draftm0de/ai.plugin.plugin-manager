@@ -9,17 +9,22 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the entry file locates its own scripts folder
 import messages_base  # noqa: E402
 import verify  # noqa: E402  (the checks as one package; puts its folder on the path)
-from common import kind_of, outcome  # noqa: E402
+from common import ACTIONS, kind_of, outcome  # noqa: E402
 from runtime_context import resolve  # noqa: E402
 
 
 def add_arguments(parser):
     parser.add_argument('--source', type=Path, default=Path.cwd(), help='Project repository root')
     parser.add_argument('--kind', choices=['auto', 'plugin', 'marketplace'], default='auto')
+    parser.add_argument('--skill', choices=ACTIONS)
 
 
 def operate(args, language, out, *, ctx):
     """Prints the result; a repository with findings is a result with exit 1, not a failure."""
+    args.changed = 'none'
+    if args.skill:
+        ctx.texts.action = args.skill
+
     def check(root):
         kind = kind_of(root, args.kind)
         verify.standards(root, kind, verify.managed_files(kind, ctx=ctx))
@@ -29,8 +34,10 @@ def operate(args, language, out, *, ctx):
 
 
 def main(argv, ctx):
-    return messages_base.run('verify', argv, ctx.plugin, sys.stdout, sys.stderr, add_arguments,
-                             lambda args, language, out: operate(args, language, out, ctx=ctx), ctx.texts)
+    skill = next((argv[i + 1] for i, item in enumerate(argv[:-1]) if item == '--skill' and argv[i + 1] in ACTIONS), 'verify')
+    return messages_base.run(skill, argv, ctx.plugin, sys.stdout, sys.stderr, add_arguments,
+                             lambda args, language, out: operate(args, messages_base.pick_language(args.message_language), out, ctx=ctx),
+                             ctx.texts, saved_language=lambda args: messages_base.saved_language_in(args.source))
 
 
 if __name__ == '__main__':

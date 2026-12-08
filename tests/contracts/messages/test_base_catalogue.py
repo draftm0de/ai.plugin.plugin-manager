@@ -31,7 +31,7 @@ class BaseCatalogueTests(unittest.TestCase):
         for code in texts.failures('en'):
             for language, headline, please, again in (('en', 'could not be completed, because', 'Please', 'Then call /demo:count (in Codex: $demo:count) again.'),
                                                       ('de', 'konnte nicht abgeschlossen werden, weil', 'Bitte', 'Rufe danach /demo:count (in Codex: $demo:count) erneut auf.')):
-                text = self.base.render_failure(texts, code, language, 'demo', 'count', path='/p', commit='abc123', findings='1.1', key='k', name='n', files='a, b', target='claude', command='claude plugin install', pointer='docs/x.md', entry='e', entry_display='E', display='D', file='f', link='l', skill_name='s', title='t', limit='200', length='201', section='S', named='N', line='L', places='p:1', codes='A, B', failure_code='C', folder='F', address='a')
+                text = self.base.render_failure(texts, code, language, 'demo', 'count', path='/p', commit='abc123', findings='1.1', key='k', name='n', files='a, b', target='claude', command='claude plugin install', pointer='docs/x.md', entry='e', entry_display='E', display='D', file='f', link='l', skill_name='s', title='t', limit='200', length='201', section='S', named='N', line='L', places='p:1', codes='A, B', failure_code='C', cli='claude', version='9.9.9', folder='F', address='a')
                 parts = text.split('\n\n')
                 if code in texts.neutral('commands', {}):  # request with colon, code block, remaining sentences
                     self.assertEqual(4, len(parts), code)

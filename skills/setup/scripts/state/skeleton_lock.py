@@ -1,6 +1,9 @@
 """Skeleton ownership evidence (skeleton.json): hash pairs and file classification."""
 import json
+import os
+import stat
 from . import fsafe
+from . import journal
 from runtime_context import Failure
 from .constants import failure, LOCK_VERSION, SHA256
 
@@ -51,7 +54,7 @@ def classify(local, template, accepted):
                                else 'source_changed' if source_changed else 'local_changed')
 
 
-def write_lock(ctx, root, evidence, remove=()):
+def write_lock(ctx, root, evidence, remove, changes):
     """Merge verified pairs into the CURRENT lock and drop `remove` entries; retry when it changed meanwhile."""
     path = root / ctx.lock_path
     for _ in range(3):
@@ -64,6 +67,9 @@ def write_lock(ctx, root, evidence, remove=()):
         if merged == lock:
             return False
         body = (json.dumps({'schema_version': LOCK_VERSION, 'files': dict(sorted(merged.items()))}, indent=2) + '\n').encode()
-        if fsafe.replace_if_unchanged(path, body, 0o666 & ~fsafe.current_umask(), expected):
+        before = None if expected is None else journal.file(stat.S_IMODE(os.stat(path).st_mode), expected)
+        mode = fsafe.new_mode()
+        if fsafe.replace_if_unchanged(path, body, mode, expected):
+            changes.note(path, before, journal.file(mode, body))
             return True
     raise failure('changed_meanwhile', path, 'Lock file kept changing during setup; nothing was overwritten')
