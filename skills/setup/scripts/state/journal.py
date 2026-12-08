@@ -4,6 +4,13 @@ import stat
 from . import fsafe
 
 
+DIRECTORY = ('dir', None)  # a folder created by the own write: its mode is not compared, and only an empty one is removed
+
+
+def file(mode, data):
+    return ('file', mode, data)
+
+
 def snapshot(path):
     """What stands at path: None (nothing), ('dir', mode), ('file', mode, bytes) or ('other', mode) for a link, a special
     or an unreadable file. It never fails on these, so that the write itself reports them."""
@@ -25,13 +32,9 @@ class Journal:
         self.entries = []
         self.complete = True
 
-    def note(self, path, before):
-        """Call after an own change of path, with the snapshot taken before it."""
-        try:
-            after = snapshot(path)
-        except OSError:
-            self.complete = False  # what was written cannot be read: it cannot be taken back safely
-            return
+    def note(self, path, before, after):
+        """Call after an own change of path, with what the write replaced and what it was meant to leave. `after` is never
+        read back from the disk: a write of others in between must not count as the own one."""
         if after != before:
             self.entries.append((path, before, after))
 
@@ -49,10 +52,11 @@ class Journal:
         current = snapshot(path)
         if current == before:
             return
-        if current != after or (before is not None and before[0] == 'other') or (after is not None and after[0] == 'other'):
+        own = current is not None and current[0] == 'dir' if after == DIRECTORY else current == after
+        if not own:
             self.complete = False
         elif before is None:
-            os.rmdir(path) if after[0] == 'dir' else os.unlink(path)
+            os.rmdir(path) if after == DIRECTORY else os.unlink(path)
         elif before[0] == 'dir':
             os.mkdir(path)
             os.chmod(path, before[1])
