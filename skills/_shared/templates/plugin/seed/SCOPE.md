@@ -35,15 +35,6 @@ festhalten. Source/Test sind Belegverweise, kein Nachweis bestandener Tests oder
 fachlicher Erfüllung. Unbekanntes bleibt draft; keine privaten Daten eintragen.
 -->
 
-## Current formats only / Nur aktuelle Formate
-
-No legacy layouts, compatibility aliases, fallback discovery or automatic migrations.
-Reject unsupported formats explicitly before writes; preserve all existing user data.
-Changes to rules may make an existing plugin fail verification. Update it only under
-an explicit implementation request; never weaken scope to accept outdated content.
-Keine Altformat-Unterstützung oder stillen Migrationen. Nicht unterstützte Daten
-mit konkretem Grund ablehnen, niemals löschen oder überschreiben.
-
 ## R1: Project-scoped operator language for generated plugins
 
 Status: confirmed

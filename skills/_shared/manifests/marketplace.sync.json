@@ -26,7 +26,7 @@
       "executable": false
     },
     "scripts/local_plugins.py": {
-      "sha256": "c2d95a82e6d5528125ca495eac6d8b0267627dd5df6e3216bfead7c9242570e9",
+      "sha256": "d7aacf0b842ebb4048f8770e4fbbc6bf5c24b6f6fdfa6c90adbdfb003ae7702f",
       "executable": false
     },
     "scripts/marketplace.py": {
@@ -46,7 +46,7 @@
       "executable": false
     },
     "scripts/verify/docs.py": {
-      "sha256": "094ac848a414371c0adaf000a47ac82417642e5e111df8602798ae912a8c0e22",
+      "sha256": "136c46d7cf84b2faa412e13e5654a5690eb252be5bfb0b3a645fe2d0de92771e",
       "executable": false
     },
     "scripts/verify/scope.py": {
@@ -58,15 +58,15 @@
       "executable": false
     },
     "scripts/verify/structure.py": {
-      "sha256": "695461d22ce66c9421b3e171fc12581a3731aa50937e769e98150b3750d460da",
+      "sha256": "4c39eb33f5c8783b4bf0b1fefc6b24587d779d0b211b543eab009a5aa7ca07b8",
       "executable": false
     },
     "skills/_shared/messages/base/de.json": {
-      "sha256": "53b82d1098a90dbd54a9a5d3e68fbc20df99f787d9b156344f1ce4fe9b2b4cec",
+      "sha256": "1ddb4aa775c5952d7814e3bb9c86ef04c62ceb77e1dc12a89bdbc6473f0b3287",
       "executable": false
     },
     "skills/_shared/messages/base/en.json": {
-      "sha256": "5b35cea8aa029c72e4bdf74d1bf74f14f9e1ad7d37c8eccc67189ef20944f43c",
+      "sha256": "0659a293e08b2d20bba9316c212fb9ba593b89fe7fb59bab30ded3a848a1eae0",
       "executable": false
     },
     "skills/_shared/messages/base/neutral.json": {
@@ -82,7 +82,7 @@
       "executable": false
     },
     "tests/contracts/test_local_plugins.py": {
-      "sha256": "ed6b0243cde97b6f21d5ef0afc0f8b3fd0e6fa1653295d5590d80b821bb405b9",
+      "sha256": "face3cca406d93987d543ecf0c2acee70de537d5554065f5eae1a2cb9e7c8c47",
       "executable": false
     },
     "tests/contracts/test_marketplace_catalogs.py": {

@@ -23,13 +23,10 @@ def failure(code, **facts):
 
 
 def finding_of(texts, error, language='en'):
-    """A finding of the check for an error: a coded failure as its finished message in the message language (English unless the call
-    names another); anything else as the message "cause not known", never as its raw text. The check only reads. `texts.action`
-    is the action of the caller (--skill), else docs."""
+    """A finding of the check for a coded failure: its finished message in the message language (English unless the call names
+    another). The check only reads. `texts.action` is the action of the caller (--skill, or set by the calling code), else verify."""
     import messages_base
-    if not isinstance(error, messages_base.Failure):
-        return messages_base.render_failure(texts, 'UNKNOWN', language, None, getattr(texts, 'action', 'docs'))
-    return messages_base.render_failure(texts, error.code, language, None, getattr(texts, 'action', 'docs'), **error.facts)
+    return messages_base.render_failure(texts, error.code, language, None, getattr(texts, 'action', 'verify'), **error.facts)
 
 
 def say(texts, language, code, /, **facts):
@@ -58,7 +55,18 @@ def strict_json(text, path):
         if Decimal(value) != Decimal(str(number)):
             raise failure('FILE_AMBIGUOUS', path=str(path))
         return number
-    return json.loads(text, object_pairs_hook=unique, parse_constant=invalid_constant, parse_float=finite_number)
+    try:
+        return json.loads(text, object_pairs_hook=unique, parse_constant=invalid_constant, parse_float=finite_number)
+    except json.JSONDecodeError as exc:
+        raise failure('FILE_FORMAT_UNSUPPORTED', path=str(path)) from exc
+
+
+def file_text(path):
+    """The text of a file of the repository; one that is no UTF-8 text is a coded failure, so the check reports it as a warning."""
+    try:
+        return path.read_text(encoding='utf-8')
+    except UnicodeError as exc:
+        raise failure('FILE_FORMAT_UNSUPPORTED', path=str(path)) from exc
 
 
 KINDS = ('plugin', 'marketplace')
@@ -162,7 +170,7 @@ def read_manifest(root):
         return None
     if path.is_symlink():
         raise failure('DOCS_OUTPUT_PATH_UNSAFE', path=str(path))
-    data = strict_json(path.read_text(encoding='utf-8'), str(path))
+    data = strict_json(file_text(path), str(path))
     allowed = {'schema_version', 'documentation', 'marketplace_url'}
     if isinstance(data, dict) and 'source_skill' in data:
         raise failure('DOCS_SETTINGS_SOURCE_SKILL', path=str(path))
@@ -213,7 +221,7 @@ def anchors(path):
     result = set()
     seen = {}
     inside = False
-    for line in path.read_text(encoding='utf-8').splitlines():
+    for line in file_text(path).splitlines():
         if line.startswith('```'):
             inside = not inside
         if not inside and re.match(r'^#{1,6} ', line):
@@ -226,7 +234,7 @@ def anchors(path):
 
 def skill_name(path):
     """The name of a skill from its frontmatter, else its folder."""
-    text = path.read_text(encoding='utf-8')
+    text = file_text(path)
     front = text.split('---', 2)[1] if text.startswith('---') and text.count('---') >= 2 else ''
     found = re.search(r'^name:\s*(.+)$', front, re.MULTILINE)
     return found.group(1).strip().strip('"\'') if found else path.parent.name
@@ -291,12 +299,13 @@ def plugin_entry_errors(name, prose, plugins, root, texts, language):
         return []  # a missing section is already reported by the heading order
     parts = re.split(r'^### (.+)$', re.split(r'^## ', section[1], flags=re.MULTILINE)[0], flags=re.MULTILINE)
     entries = dict(zip((title.strip() for title in parts[1::2]), parts[2::2]))
+    import messages_base
     titles, errors = {}, []
     for plugin in plugins:
         title = plugin.get('displayName') or plugin.get('name')
         try:
             titles[title] = readme_link(plugin, Path(root) / 'marketplace.json')
-        except ValueError as exc:  # a coded failure: the entry has no repository
+        except messages_base.Failure as exc:  # the entry has no repository
             titles[title] = None
             errors.append(finding_of(texts, exc, language))
     errors += [say(texts, language, 'docs_entry_missing', name=name, title=title) for title in titles if title not in entries]
@@ -308,11 +317,12 @@ def plugin_entry_errors(name, prose, plugins, root, texts, language):
 
 
 def validate(output, language='en', *, texts):
+    import messages_base
     root = Path(output).expanduser().resolve()
     errors = []
     try:
         policy = language_policy(root)
-    except (OSError, ValueError) as exc:
+    except messages_base.Failure as exc:  # anything else was not foreseen and is no warning
         return [finding_of(texts, exc, language)]
     kind = kind_of(root)
     pages = page_layout(policy, kind)
@@ -333,7 +343,11 @@ def validate(output, language='en', *, texts):
         if not path.is_file():
             errors.append(say(texts, language, 'docs_page_missing', name=name))
             continue
-        text = path.read_text(encoding='utf-8')
+        try:
+            text = file_text(path)
+        except messages_base.Failure as exc:  # this page is reported, the others are still checked
+            errors.append(finding_of(texts, exc, language))
+            continue
         if re.search(r'\{\{[^}]+\}\}', text):
             by_hand = name.startswith('README') or '/skills/' in name
             errors += (open_sections(name, text, page_language, kind, texts, language) if by_hand else []) or [say(texts, language, 'docs_placeholders', name=name)]
@@ -358,7 +372,7 @@ def validate(output, language='en', *, texts):
         if name.startswith('README') and kind == 'plugin' and listed:
             errors += feature_errors(name, prose, skills, page_language, texts, language)
         if name.startswith('README') and kind == 'marketplace':
-            errors += plugin_entry_errors(name, prose, strict_json((root / 'marketplace.json').read_text(encoding='utf-8'), str(root / 'marketplace.json')).get('plugins', []), root, texts, language)
+            errors += plugin_entry_errors(name, prose, strict_json(file_text(root / 'marketplace.json'), str(root / 'marketplace.json')).get('plugins', []), root, texts, language)
         if len(re.findall(r'^# ', prose, re.MULTILINE)) != 1:
             errors.append(say(texts, language, 'docs_title_count', name=name))
         if re.search(r'(?:/Users/|/home/[^/\s]+/|[A-Za-z]:\\Users\\)', text):
@@ -384,8 +398,12 @@ def validate(output, language='en', *, texts):
                 continue
             if not destination.exists():
                 errors.append(say(texts, language, 'docs_link_missing', name=name, link=link))
-            elif parsed.fragment and destination.suffix == '.md' and unquote(parsed.fragment) not in anchors(destination):
-                errors.append(say(texts, language, 'docs_anchor_missing', name=name, link=link))
+            elif parsed.fragment and destination.suffix == '.md':
+                try:
+                    if unquote(parsed.fragment) not in anchors(destination):
+                        errors.append(say(texts, language, 'docs_anchor_missing', name=name, link=link))
+                except messages_base.Failure as exc:
+                    errors.append(finding_of(texts, exc, language))
             if '.tmp' in destination.relative_to(root).parts:
                 errors.append(say(texts, language, 'docs_ignored_artifacts', name=name))
     icon = safe_target(root, 'assets/icon.png')  # the plugin's one icon (single source); the documentation only references it
@@ -393,7 +411,7 @@ def validate(output, language='en', *, texts):
         errors.append(say(texts, language, 'docs_icon_missing'))
     for name in (name for name in pages if name.startswith('README')):
         path = safe_target(root, name)
-        if path.is_file() and 'assets/icon.png' not in path.read_text(encoding='utf-8'):
+        if path.is_file() and b'assets/icon.png' not in path.read_bytes():  # a page that is no text is reported above
             errors.append(say(texts, language, 'docs_icon_unreferenced', name=name))
     return errors
 
@@ -405,9 +423,10 @@ def check(source, language='en', *, texts):
     manifest = root / 'docs/documentation.json'
     if not manifest.exists() and not manifest.is_symlink():
         return {'valid': True, 'check': 'docs', 'documentation': 'not_created', 'warnings': []}
+    import messages_base
     try:
         warnings = validate(root, language, texts=texts)
-    except (OSError, ValueError) as exc:
+    except messages_base.Failure as exc:
         warnings = [finding_of(texts, exc, language)]
     result = {'valid': True, 'check': 'docs', 'documentation': 'checked', 'warnings': warnings}
     if warnings:

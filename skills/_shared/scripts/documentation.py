@@ -3,6 +3,7 @@
 
 This helper never generates factual claims or executes the input skill.
 """
+import copy
 import json
 from pathlib import Path
 import re
@@ -21,6 +22,13 @@ def failure(code, **facts):
     """A failure with a message code (see the generator's own `failure`); imported late, the generator imports this module."""
     from workflows import failure as coded
     return coded(code, **facts)
+
+
+def texts_of(action, *, ctx):
+    """The texts for a check the calling code runs itself: its warnings name `action` (the check alone names verify)."""
+    texts = copy.copy(ctx.texts)
+    texts.action = action
+    return texts
 
 
 def one_line(text):
@@ -484,7 +492,7 @@ def run(source, output, title=None, languages=None, default_language=None, messa
     result = scaffold(source, output, title, languages, default_language, message_language, ctx=ctx)
     pages = [name for name in result['created'] if name.endswith('.md')]
     language = operator_language(root, message_language)
-    warnings = validate(root, language, texts=ctx.texts)
+    warnings = validate(root, language, texts=texts_of('docs', ctx=ctx))
     facts = result['missing_facts'] if kind_of(root) == 'plugin' else [fact for fact in result['missing_facts'] if fact != 'id']
     message = result_message(root, [name for name in pages if name not in before], [name for name in pages if name in before],
                              warnings, facts, language, ctx=ctx)
@@ -510,7 +518,7 @@ def operate(args, language, out, *, ctx):
         out.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
         return 0
     language = operator_language(args.output, language)
-    errors = validate(args.output, language, texts=ctx.texts)
+    errors = validate(args.output, language, texts=texts_of('docs', ctx=ctx))
     out.write(json.dumps({'valid': not errors, 'errors': errors,
                           'scope': ctx.texts.section('docs_notes', language)['scope']}, ensure_ascii=False, indent=2) + '\n')
     return 0  # every finding is a warning (R37, R53): it is reported in the answer, never as a failed run

@@ -363,6 +363,11 @@
       "fix": "Bitte nenne eine vorhandene öffentliche Quell- oder Testdatei des Repositorys, nie einen privaten Pfad oder einen Link"
     }
   },
+  "changed": {
+    "local_copies": "Die Entwicklungskopien unter dist/local-development wurden ersetzt, und beim Host wurde nichts installiert.",
+    "local_host_unsure": "Die Entwicklungskopien unter dist/local-development wurden ersetzt, und ob der gescheiterte Befehl beim Host etwas geändert hat, ist nicht bekannt.",
+    "local_host_partly": "Die Entwicklungskopien unter dist/local-development wurden ersetzt, und die Host-Befehle vor diesem wurden bereits ausgeführt."
+  },
   "findings": {
     "docs_skill_page_unknown": "{name}: kein Skill des Plugins trägt diesen Namen",
     "docs_former_page": "docs/{language}/{page}: Seite der früheren Struktur; entferne sie (nichts wird umgewandelt)",

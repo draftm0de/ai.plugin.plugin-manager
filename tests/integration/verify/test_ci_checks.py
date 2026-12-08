@@ -45,13 +45,21 @@ class DocumentationCheck(unittest.TestCase):
         self.assertIn('"Example" is still to be written: one fictional example',
                       ' '.join(docs.open_sections('docs/en/skills/x.md', '## Example\n\n{{SKILL_1_3}}\n', 'en', 'plugin', TEXTS, 'en')))
 
-    def test_a_settings_file_that_cannot_be_read_is_reported_as_not_known_never_as_its_raw_text(self):  # R26, R37
+    def test_a_settings_file_that_cannot_be_parsed_is_reported_with_its_code_never_as_its_raw_text(self):  # R26, R37
         (self.root / 'docs').mkdir()
         (self.root / 'docs/documentation.json').write_text('{ not json')
         warnings = ' '.join(docs.check(self.root, texts=TEXTS)['warnings'])
-        self.assertIn('the cause is not known', warnings)
+        self.assertIn('has a content this version does not read', warnings)
         self.assertNotIn('Expecting', warnings)
         self.assertNotIn('line 1 column', warnings)
+
+    def test_an_unexpected_error_is_no_warning(self):  # R26
+        (self.root / 'docs').mkdir()
+        (self.root / 'docs/documentation.json').write_text('{}')
+        for error in (ValueError('fictional'), OSError('fictional')):
+            with self.subTest(error=error), patch.object(docs, 'validate', side_effect=error):
+                with self.assertRaises(type(error)):
+                    docs.check(self.root, texts=TEXTS)
 
     def test_a_failure_of_the_settings_is_worded_in_the_message_language_of_the_call(self):  # R26, R37
         shutil.copytree(R / 'skills/_shared/messages', self.root / 'skills/_shared/messages')  # the texts of the checked repository

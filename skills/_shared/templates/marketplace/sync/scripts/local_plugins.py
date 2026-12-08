@@ -17,6 +17,15 @@ class Failure(messages_base.Failure, ValueError):
     """A failure with a message code; still a ValueError for callers that catch one."""
 
 
+class Texts(messages_base.Texts):
+    """A marketplace has no texts of its own: its sentences about what was already changed stand in the managed base texts."""
+
+    def section(self, name, language):
+        if name != 'changed':
+            return super().section(name, language)
+        return self._read('base/' + messages_base.pick_language(language) + '.json')['changed']
+
+
 MARKER = '.draftmode-local-marketplace'
 
 def strict_json(text, path):
@@ -139,12 +148,13 @@ def install_local(target, dry_run=False, root=ROOT):
                         ['claude', 'plugin', 'install', selector, '--scope', 'user'])
     if not dry_run:
         if not shutil.which(target):
-            raise Failure('LOCAL_CLI_MISSING', target=target)
-        for command in commands:
+            raise Failure('LOCAL_CLI_MISSING', target=target, changed='local_copies')
+        for number, command in enumerate(commands):
             try:
                 subprocess.run(command, check=True)
             except subprocess.CalledProcessError as exc:
-                raise Failure('LOCAL_HOST_COMMAND_FAILED', command=' '.join(command)) from exc
+                raise Failure('LOCAL_HOST_COMMAND_FAILED', command=' '.join(command),
+                              changed='local_host_partly' if number else 'local_host_unsure') from exc
     return {'marketplace': marketplace, 'path': str(destination),
             'plugins': {name: {key: value for key, value in data.items() if key != 'files'} for name, data in snapshots.items()},
             'commands': commands, 'executed': not dry_run, 'published': False,
@@ -159,7 +169,7 @@ def main(argv, out, err):
 
     def body(args, language, out):
         out.write(json.dumps(install_local(args.target, args.dry_run), indent=2) + '\n')
-    return messages_base.run('install-local', argv, None, out, err, configure, body, messages_base.Texts(ROOT / 'skills/_shared/messages'))
+    return messages_base.run('install-local', argv, None, out, err, configure, body, Texts(ROOT / 'skills/_shared/messages'))
 
 
 if __name__ == '__main__':

@@ -363,6 +363,11 @@
       "fix": "Please name an existing public source or test file of the repository, never a private path or a link"
     }
   },
+  "changed": {
+    "local_copies": "The development copies below dist/local-development were replaced, and nothing was installed with the host.",
+    "local_host_unsure": "The development copies below dist/local-development were replaced, and whether the failed command changed anything at the host is not known.",
+    "local_host_partly": "The development copies below dist/local-development were replaced, and the host commands before this one were already carried out."
+  },
   "findings": {
     "docs_skill_page_unknown": "{name}: no skill of the plugin has this name",
     "docs_former_page": "docs/{language}/{page}: page of the former structure; remove it (nothing is converted)",

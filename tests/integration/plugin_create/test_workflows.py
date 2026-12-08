@@ -187,6 +187,23 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
         self.assertFalse((destination/'plugin.json').exists())
         self.assertEqual(market_before,{p.name:p.read_bytes() for p in self.market.iterdir() if p.is_file()})
 
+    def test_a_stop_after_the_clone_says_that_the_clone_stays(self):
+        remote=self.root/'stopped.git'
+        subprocess.run(['git','init','--bare','-q',str(remote)],check=True)
+        destination=self.root/'stopped'
+        env={'GIT_CONFIG_COUNT':'2','GIT_CONFIG_KEY_0':'url.'+remote.as_uri()+'.insteadOf',
+             'GIT_CONFIG_VALUE_0':'https://github.com/example/stopped.git',
+             'GIT_CONFIG_KEY_1':'protocol.file.allow','GIT_CONFIG_VALUE_1':'always'}
+        for error, code in ((flow.failure('existing_differs', path=destination), 'existing_differs'), (KeyError('fictional'), 'UNKNOWN')):
+            with self.subTest(code=code), patch.dict(os.environ,env), patch.object(flow.wrapped,'git_repository',side_effect=error):
+                with self.assertRaises(ValueError) as caught:
+                    flow.create_plugin(destination,self.market,skeleton=True,name='stopped',display_name='Fictional',description='Fixture',repository='https://github.com/example/stopped',author='Fixture',languages=['en'], license='deferred')
+                self.assertEqual((code,'cloned'),(caught.exception.code,caught.exception.facts['changed']))
+                said=flow.messages_base.failure_message(flow.ctx.texts,caught.exception,'en',flow.ctx.plugin,'setup')
+                self.assertIn('The repository was cloned into the folder you named for the plugin, and this clone stays there.',said.split('\n\n')[0])
+                self.assertTrue((destination/'.git').is_dir())
+            shutil.rmtree(destination)
+
     def test_a_product_of_the_cloned_remote_is_refused_before_its_license_conflict(self):
         remote=self.root/'product.git'
         seed=self.root/'seed-product'
@@ -240,7 +257,7 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
 
     def test_generated_repositories_use_layered_test_commands(self):
         self.create()
-        for repository, count in ((self.plugin, 7), (self.market, 18)):  # managed tests: 5 operator-language (plugin), 17 marketplace scripts (R40); the rest is structure
+        for repository, count in ((self.plugin, 7), (self.market, 19)):  # managed tests: 5 operator-language (plugin), 18 marketplace scripts (R40); the rest is structure
             result = subprocess.run(['make', 'test', 'TEST_GROUP='], cwd=repository, capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)
             self.assertIn('Ran ' + str(count) + ' test', result.stderr)
@@ -293,6 +310,7 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
         self.assertFalse(result['published'])
         for relative in ('SCOPE.md', 'AGENTS.md', 'CLAUDE.md', 'docs/architecture.md'):
             self.assertTrue((self.plugin/relative).is_file(), relative)
+        self.assertNotIn('Current formats only', (self.plugin/'SCOPE.md').read_text())  # the rule stands in the standard
         self.assertIn('Status: draft', (self.plugin/'SCOPE.md').read_text())
         skill = (self.plugin/'skills/new-plugin/SKILL.md').read_text()
         self.assertIn('<!-- plugin-skeleton: unimplemented -->', skill)

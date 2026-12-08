@@ -1,12 +1,14 @@
 """R26: the scripts delivered to plugin and marketplace repositories end a failure as its finished message (code, both languages),
 never as raw error text, a traceback or an argparse usage. Fictional repositories in temporary folders; the real scripts run unchanged."""
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
 TEMPLATES = ROOT / 'skills/_shared/templates'
@@ -97,6 +99,31 @@ class DeliveredFailureMessageTests(unittest.TestCase):
         self.assert_finished(run(root, 'local_plugins.py', 'install-local', '--target', 'other'),
                              'The install-local action could not be completed, because the call is incomplete or contains an unknown option. Nothing was changed.',
                              'Please repeat the call as the skill describes it.')
+
+    def test_a_failing_host_command_says_that_the_copies_were_replaced(self):  # local_plugins.py
+        root = self.folder('marketplace')
+        plugin = root / 'checkout'
+        (plugin / 'skills/example').mkdir(parents=True)
+        (plugin / 'skills/example/SKILL.md').write_text('---\nname: example\ndescription: Fictional.\n---\n# Example\n')
+        repository = 'https://github.com/example/fictional-plugin'
+        (plugin / 'plugin.json').write_text(json.dumps({'name': 'fictional-plugin', 'description': 'Fictional', 'repository': repository,
+                                                        'extensions': {'io.draftmode.distribution': {'skillRoot': 'skills', 'catalogs': False}}}))
+        entry = {'name': 'fictional-plugin', 'displayName': 'Fictional', 'description': 'Fictional plugin', 'repository': repository + '.git'}
+        (root / 'marketplace.json').write_text(json.dumps({'name': 'fictional-market', 'displayName': 'Fictional Market',
+                                                           'owner': {'name': 'Fixture'}, 'plugins': [entry]}))
+        (root / '.local').mkdir()
+        (root / '.local/marketplace.json').write_text(json.dumps({'sources': {'fictional-plugin': str(plugin)}}))
+        host = root / 'bin/claude'  # a fictional host command that always fails
+        host.parent.mkdir()
+        host.write_text('#!/bin/sh\nexit 7\n')
+        host.chmod(0o755)
+        with patch.dict(os.environ, {'PATH': str(host.parent) + os.pathsep + os.environ['PATH']}):
+            result = run(root, 'local_plugins.py', 'install-local')
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertTrue(result.stderr.split('\n\n')[0].endswith(
+            'ended with an error. The development copies below dist/local-development were replaced, and whether the failed command '
+            'changed anything at the host is not known.'), result.stderr)
+        self.assertTrue((root / 'dist/local-development/claude-marketplace').is_dir())
 
     def assert_finding(self, result, message):
         """A check of a wrong or unclear repository stays a result (exit 1) whose finding is the finished message."""

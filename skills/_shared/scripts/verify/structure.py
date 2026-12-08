@@ -163,6 +163,7 @@ def marketplace(root):
 
 def local_configuration(root, kind, texts, language='en'):
     """Optional checkout availability is independent of published structure validity; its findings are finished messages."""
+    import messages_base
     found = []
     try:
         # A plugin keeps the path of its one marketplace in the ignored local file of the Manager that the texts name,
@@ -196,8 +197,10 @@ def local_configuration(root, kind, texts, language='en'):
                                   name=str(manifest['name']), display=str(display), path=str(market / 'marketplace.json'))
             mapping = market / '.local/marketplace.json'
             sources = read(market, '.local/marketplace.json').get('sources', {})
+            if not isinstance(sources, dict):
+                raise failure('LOCAL_SOURCES_INVALID', path=str(mapping))
             selected_path = sources.get(manifest['name'])
-            if not selected_path:
+            if not isinstance(selected_path, str) or not selected_path:
                 raise failure('LOCAL_CHECKOUT_MISSING', name=str(manifest['name']), path=str(mapping))
             checkout = Path(selected_path).expanduser()
             checkout = checkout if checkout.is_absolute() else market/checkout
@@ -223,10 +226,10 @@ def local_configuration(root, kind, texts, language='en'):
                     manifest = read(checkout, 'plugin.json')
                     if result['name'] != entry['name'] or manifest['repository'].removesuffix('.git') != entry['repository'].removesuffix('.git'):
                         raise failure('LOCAL_IDENTITY_MISMATCH', name=str(entry['name']), path=str(checkout))
-                except (ValueError, OSError, KeyError, TypeError, AttributeError) as exc:
+                except (messages_base.Failure, Problems, OSError, UnicodeError) as exc:
                     found += findings(exc, texts, language)
         return {'status': 'unavailable' if found else 'complete', 'complete': not found, 'findings': found}
-    except (ValueError, OSError, KeyError, TypeError, AttributeError) as exc:
+    except (messages_base.Failure, Problems, OSError, UnicodeError) as exc:  # anything else was not foreseen (command frame)
         return {'status': 'unavailable', 'complete': False, 'findings': findings(exc, texts, language)}
 
 

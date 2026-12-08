@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Create separate repositories and associate plugins with their one marketplace. Never commit or publish."""
+import contextlib
 import importlib.util
 import json
 import os
@@ -588,7 +589,7 @@ def associate(root, marketplace, repository=None, drop_missing_old=False, plan=F
 def complete_skeleton_documentation(stage, title, marketplace=None, root=None, *, ctx):
     """Replace the scaffold pages of a newly staged repository by the finished skeleton pages of
     templates/skeleton-docs (real Markdown, same layout as templates/); never touches existing user documentation."""
-    from documentation import fill_listings, installation_facts, language_policy, page_layout, skill_page, skills_info, template_text, validate, write_generated_pages
+    from documentation import fill_listings, installation_facts, language_policy, page_layout, skill_page, skills_info, template_text, texts_of, validate, write_generated_pages
     policy = language_policy(stage)
     skills = skills_info(sorted(p.parent for p in (stage/'skills').glob('*/SKILL.md')))
     facts = installation_facts(stage, marketplace=marketplace, ctx=ctx)
@@ -612,14 +613,14 @@ def complete_skeleton_documentation(stage, title, marketplace=None, root=None, *
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(skill_page(name, number, policy, language, base=ctx.templates/'skeleton-docs', text=pending, ctx=ctx), encoding='utf-8')
     write_generated_pages(stage, policy, facts, unknown=True, ctx=ctx)  # a new repository states what is open
-    errors = validate(stage, texts=ctx.texts)
+    errors = validate(stage, texts=texts_of('setup', ctx=ctx))
     if errors:
         raise failure('new_docs_incomplete', detail='Skeleton documentation validation failed: ' + '; '.join(errors), path=root or stage)
 
 
 def creation_checks(root, market, license_decision=None, message_language=None, *, ctx):
     """Read actual output using trusted helpers, without executing target code."""
-    from documentation import validate
+    from documentation import texts_of, validate
     from verify import verify
     language = state_helper(ctx).messages.language_for(root, message_language)
     import messages_base
@@ -634,7 +635,7 @@ def creation_checks(root, market, license_decision=None, message_language=None, 
         except (ValueError, OSError, KeyError, TypeError, AttributeError, IndexError) as exc:
             checks[label] = {'structure_valid': False, 'error': said(exc)}
     try:
-        errors = validate(root, language, texts=ctx.texts)
+        errors = validate(root, language, texts=texts_of('setup', ctx=ctx))
     except (ValueError, OSError, KeyError, TypeError) as exc:
         errors = [said(exc)]
     checks['documentation'] = {'valid': not errors, 'errors': errors}
@@ -650,6 +651,22 @@ def creation_checks(root, market, license_decision=None, message_language=None, 
     checks['tests'] = 'not_run'
     checks['host_acceptance'] = 'not_run'
     return checks
+
+
+@contextlib.contextmanager
+def naming_the_clone(cloned):
+    """After a clone every failure says that the clone stays, unless it already says that this is not known (R26)."""
+    try:
+        yield
+    except Exception as exc:
+        if not cloned:
+            raise
+        raised = exc if isinstance(exc, messages_base.Failure) else failure('UNKNOWN')
+        if not raised.facts.get('unsure') and raised.facts.get('changed') in (None, 'none'):
+            raised.facts['changed'] = 'cloned'
+        if raised is exc:
+            raise
+        raise raised from exc
 
 
 def create_plugin(root, marketplace, *, name=None, display_name=None, description=None, repository=None, author=None, languages=None, default_language=None, skeleton=False, license=None, license_file=None, copyright_year=None, copyright_holder=None, plan=False, message_language=None, ctx):
@@ -668,7 +685,8 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
         raise failure('facts_missing', detail='Confirmed publisher required; do not invent product facts')
     from licensing import plan as license_plan, document
     license_decision = license_plan(root, license, license_file, copyright_year, copyright_holder, ctx=ctx)
-    if not root.exists():
+    cloned = not root.exists()
+    if cloned:
         if plan:
             raise failure('folder_missing', detail='A write-free plan needs the checkout of the plugin; clone it first', path=root)
         url = repository_url(repository)
@@ -680,63 +698,65 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
             raise failure('git_missing') from None
         except subprocess.CalledProcessError:
             raise failure('clone_failed', address=url + '.git') from None
-        # A product that came with the clone is refused before the license is decided again.
-        for item, code in (('plugin.json', 'product_exists'), ('marketplace.json', 'marketplace_in_plugin_folder')):
-            if (root/item).exists():
-                raise failure(code, detail='Product already exists; an existing plugin is not created again (associate changes its marketplace)', path=root/item)
-        # A license file that came with the clone counts like one in an existing folder: decide again before any write.
-        license_decision = license_plan(root, license, license_file, copyright_year, copyright_holder, ctx=ctx)
-    origin = git_repository(root, repository)
-    for obsolete in ('.claude/skills', '.agents/skills', '.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json', '.codex-plugin/marketplace.json'):
-        if (root/obsolete).exists() or (root/obsolete).is_symlink():
-            raise failure('old_layout', detail='Unsupported host-local skill layout: ' + obsolete, path=root)
-    from documentation import language_policy
-    policy = language_policy(root, languages, default_language)
-    languages = policy['languages']
-    default_language = policy['default_language']
-    # Build in scratch first; inspect all collisions before writing either repository.
-    from plugin_audit import scaffold_plugin
-    with tempfile.TemporaryDirectory() as directory:
-        stage = Path(directory).resolve()/'plugin'
-        stub = Path(directory).resolve()/'source'/name
-        stub.mkdir(parents=True)
-        (stub/"SKILL.md").write_text((ctx.templates/'skeleton-skill/entry.md').read_text(encoding='utf-8')
-                                     .replace('{{SKILL_NAME}}', name), encoding='utf-8')
-        scaffold_plugin(stub, stage, languages, default_language, origin, author, name, ctx=ctx)
-        manifest = read(stage/'plugin.json')
-        manifest['description'] = description
-        manifest['extensions']['com.openai'] = {'interface': {'displayName': display_name}}
-        if license_decision['identifier']:
-            manifest['license'] = license_decision['identifier']
-            (stage/license_decision['file']).write_bytes(license_decision['content'])
-        (stage/'plugin.json').write_bytes(encode(manifest))
-        engine = module(ctx.templates/'plugin/sync/scripts/plugin.py', 'trusted_payload')
-        for path, data in engine.repository_files(manifest).items():
-            (stage/path).write_bytes(encode(data))
-        complete_skeleton_documentation(stage, display_name, market, root=root, ctx=ctx)
-        document(stage, license_decision, ctx=ctx)
-        files = {root/p.relative_to(stage): p.read_bytes() for p in stage.rglob('*') if p.is_file()}
-        # Managed skeleton files (common list of the kind manifest) belong to the skeleton and sync flows: an existing
-        # regular file is never judged or replaced here, a missing one is created.
-        common = json.loads((ctx.manifests/'plugin.sync.json').read_text(encoding='utf-8'))['files']
-        for relative in common:
-            existing = root/relative
-            if existing.is_file() and not existing.is_symlink():
-                files.pop(existing, None)
-        # Existing prose and licenses remain canonical; docs action can later merge them.
-        for path in list(files):
-            if (path.exists() and path not in (root/'docs/architecture.md', root/'docs/prerequisites.md', root/'docs/license.md')
-                    and (path.name.startswith('README') or path.is_relative_to(root/'docs'))):
-                del files[path]
-        association = association_files(root, market, manifest, new_plugin=True, ctx=ctx)
-        files.update(association)
-        if plan:
-            return requested('create-plugin', root, files, association.keys(), message_language, ctx=ctx)
-        existing_paths = {str(path) for path in files if path.exists()}
-        changes = apply(files, association.keys())
-        for relative, meta in common.items():  # a managed file created here keeps its executable bit
-            if meta['executable'] and str(root/relative) in changes:
-                os.chmod(root/relative, 0o777 & ~usual_umask())  # the usual mode of this machine, executable
+    with naming_the_clone(cloned):
+        if cloned:  # what came with the clone is judged first
+            # A product that came with the clone is refused before the license is decided again.
+            for item, code in (('plugin.json', 'product_exists'), ('marketplace.json', 'marketplace_in_plugin_folder')):
+                if (root/item).exists():
+                    raise failure(code, detail='Product already exists; an existing plugin is not created again (associate changes its marketplace)', path=root/item)
+            # A license file that came with the clone counts like one in an existing folder: decide again before any write.
+            license_decision = license_plan(root, license, license_file, copyright_year, copyright_holder, ctx=ctx)
+        origin = git_repository(root, repository)
+        for obsolete in ('.claude/skills', '.agents/skills', '.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json', '.codex-plugin/marketplace.json'):
+            if (root/obsolete).exists() or (root/obsolete).is_symlink():
+                raise failure('old_layout', detail='Unsupported host-local skill layout: ' + obsolete, path=root)
+        from documentation import language_policy
+        policy = language_policy(root, languages, default_language)
+        languages = policy['languages']
+        default_language = policy['default_language']
+        # Build in scratch first; inspect all collisions before writing either repository.
+        from plugin_audit import scaffold_plugin
+        with tempfile.TemporaryDirectory() as directory:
+            stage = Path(directory).resolve()/'plugin'
+            stub = Path(directory).resolve()/'source'/name
+            stub.mkdir(parents=True)
+            (stub/"SKILL.md").write_text((ctx.templates/'skeleton-skill/entry.md').read_text(encoding='utf-8')
+                                         .replace('{{SKILL_NAME}}', name), encoding='utf-8')
+            scaffold_plugin(stub, stage, languages, default_language, origin, author, name, ctx=ctx)
+            manifest = read(stage/'plugin.json')
+            manifest['description'] = description
+            manifest['extensions']['com.openai'] = {'interface': {'displayName': display_name}}
+            if license_decision['identifier']:
+                manifest['license'] = license_decision['identifier']
+                (stage/license_decision['file']).write_bytes(license_decision['content'])
+            (stage/'plugin.json').write_bytes(encode(manifest))
+            engine = module(ctx.templates/'plugin/sync/scripts/plugin.py', 'trusted_payload')
+            for path, data in engine.repository_files(manifest).items():
+                (stage/path).write_bytes(encode(data))
+            complete_skeleton_documentation(stage, display_name, market, root=root, ctx=ctx)
+            document(stage, license_decision, ctx=ctx)
+            files = {root/p.relative_to(stage): p.read_bytes() for p in stage.rglob('*') if p.is_file()}
+            # Managed skeleton files (common list of the kind manifest) belong to the skeleton and sync flows: an existing
+            # regular file is never judged or replaced here, a missing one is created.
+            common = json.loads((ctx.manifests/'plugin.sync.json').read_text(encoding='utf-8'))['files']
+            for relative in common:
+                existing = root/relative
+                if existing.is_file() and not existing.is_symlink():
+                    files.pop(existing, None)
+            # Existing prose and licenses remain canonical; docs action can later merge them.
+            for path in list(files):
+                if (path.exists() and path not in (root/'docs/architecture.md', root/'docs/prerequisites.md', root/'docs/license.md')
+                        and (path.name.startswith('README') or path.is_relative_to(root/'docs'))):
+                    del files[path]
+            association = association_files(root, market, manifest, new_plugin=True, ctx=ctx)
+            files.update(association)
+            if plan:
+                return requested('create-plugin', root, files, association.keys(), message_language, ctx=ctx)
+            existing_paths = {str(path) for path in files if path.exists()}
+            changes = apply(files, association.keys())
+            for relative, meta in common.items():  # a managed file created here keeps its executable bit
+                if meta['executable'] and str(root/relative) in changes:
+                    os.chmod(root/relative, 0o777 & ~usual_umask())  # the usual mode of this machine, executable
     checks = creation_checks(root, market, license_decision, message_language, ctx=ctx)
     words = ctx.texts.section('generator', state_helper(ctx).messages.language_for(root, message_language))
     next_step = words['create_next'].format(plugin=ctx.plugin)

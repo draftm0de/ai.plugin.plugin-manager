@@ -52,6 +52,27 @@ class CatalogIdentityTests(unittest.TestCase):
         self.catalog('demo-manager', 'Demo')
         self.assertFalse(verify.local_configuration(self.plugin, 'plugin', TEXTS)['complete'])
 
+    def test_an_unexpected_error_of_the_mapping_check_is_no_finding(self):
+        self.catalog('demo-manager', 'Demo Manager')
+
+        def unforeseen(root):
+            raise KeyError('fictional')
+        verify.structure.marketplace = unforeseen  # the plugin branch reads the marketplace first
+        with self.assertRaises(KeyError):
+            verify.local_configuration(self.plugin, 'plugin', TEXTS)
+        self.addCleanup(setattr, verify.structure, 'plugin', verify.structure.plugin)
+        verify.structure.plugin = unforeseen  # the marketplace branch reads every checkout
+        self.write(self.market/'.local/marketplace.json', sources={'demo-manager': str(self.plugin)})
+        with self.assertRaises(KeyError):
+            verify.local_configuration(self.market, 'marketplace', TEXTS)
+
+    def test_checkouts_that_are_no_mapping_are_a_coded_finding(self):
+        self.catalog('demo-manager', 'Demo Manager')
+        self.write(self.market/'.local/marketplace.json', sources=['fictional'])
+        result = verify.local_configuration(self.plugin, 'plugin', TEXTS)
+        self.assertEqual((False, 1), (result['complete'], len(result['findings'])))
+        self.assertIn('are not given as a list of plugin names with folders', result['findings'][0])
+
 
 if __name__ == '__main__':
     unittest.main()

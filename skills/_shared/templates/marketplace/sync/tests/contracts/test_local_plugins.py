@@ -93,6 +93,25 @@ class LocalPluginTests(unittest.TestCase):
         self.assertEqual('LOCAL_HOST_COMMAND_FAILED', caught.exception.code)
         self.assertTrue(caught.exception.facts['command'].startswith('claude plugin marketplace add'))
 
+    def test_a_missing_or_failing_host_command_says_what_was_already_changed(self):
+        def said(which, outcomes, language):
+            with patch.object(engine.shutil, 'which', return_value=which), \
+                    patch.object(engine.subprocess, 'run', side_effect=outcomes):
+                with self.assertRaises(ValueError) as caught:
+                    engine.install_local('claude', root=self.root)
+            texts = engine.Texts(ROOT / 'skills/_shared/messages')
+            return engine.messages_base.failure_message(texts, caught.exception, language, None, 'install-local').split('\n\n')[0]
+
+        failed = subprocess.CalledProcessError(7, ['claude'])
+        replaced = 'The development copies below dist/local-development were replaced, and '
+        self.assertTrue(said(None, [], 'en').endswith(replaced + 'nothing was installed with the host.'))
+        self.assertTrue(said('claude', [failed], 'en').endswith(
+            replaced + 'whether the failed command changed anything at the host is not known.'))
+        self.assertTrue(said('claude', [None, failed], 'en').endswith(
+            replaced + 'the host commands before this one were already carried out.'))
+        self.assertTrue(said(None, [], 'de').endswith('wurden ersetzt, und beim Host wurde nichts installiert.'))
+        self.assertTrue((self.root / 'dist/local-development/claude-marketplace').is_dir())
+
     def test_the_example_file_is_never_runtime_configuration(self):
         (self.root / 'local-marketplace.example.json').write_text('{broken optional example')
         self.assertEqual('fictional-market-dev', self.install()['marketplace'])
