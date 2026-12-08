@@ -5,7 +5,7 @@
 - `skills/<name>/SKILL.md`: public skill entry points for plugins.
 - `skills/<name>/scripts/`: distributed runtime; no imports from a developer checkout.
 - `skills/setup/scripts/`: the setup state helper, entry `setup_state.py` and package `state/` (public API in `state/__init__.py`); `prerequisites.py` is the write-free Git check at the start of setup, apart from the state helper, which runs no Git.
-- Every writing operation of the state helper notes what it changed (`state/journal.py`) and takes it back in reverse order when a later write fails. A path that others changed after the own write is left alone; then, and only then, the message says that it is not known whether anything changed.
+- Every writing operation of the state helper notes what it changed (`state/journal.py`) and takes it back in reverse order when a later write fails. A path that others changed after the own write is left alone. Then, and whenever a change cannot be taken back, the message says that it is not known whether anything changed.
 - `skills/_shared/`: optional shared runtime/rules, no extra SKILL.md.
 - `scripts/`: development, validation and distribution helpers only.
 - `tests/unit/`, `tests/integration/`, `tests/contracts/`: deterministic tests.

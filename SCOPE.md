@@ -277,6 +277,7 @@ Source: skills/_shared/manifests/plugin.sync.json
 Source: skills/_shared/scripts/verify/structure.py
 Source: skills/_shared/scripts/plugin_audit.py
 Source: skills/_shared/references/scope-review.md
+Source: skills/_shared/scripts/verify/standards.py
 Test: tests/contracts/verify/test_standards.py
 Test: tests/integration/project_setup/test_manifest.py
 Test: tests/integration/project_setup/test_setup.py
@@ -291,6 +292,7 @@ Source: skills/_shared/templates/plugin/sync/CLAUDE.md
 Source: skills/_shared/manifests/plugin.sync.json
 Source: skills/_shared/scripts/verify/structure.py
 Source: skills/_shared/scripts/plugin_audit.py
+Source: skills/_shared/scripts/verify/standards.py
 Test: tests/contracts/verify/test_standards.py
 Test: tests/integration/project_setup/test_manifest.py
 Test: tests/integration/project_setup/test_setup.py

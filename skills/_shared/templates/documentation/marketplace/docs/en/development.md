@@ -73,7 +73,7 @@ Your own commands belong into `CUSTOM.mk`.
 | `python3 -B scripts/run_tests.py` | a test fails |
 | `python3 -B scripts/marketplace.py check` | the host catalogs do not match `marketplace.json` |
 | `python3 -B scripts/verify/structure.py --source .` | manifests, catalogs, skills or the structure are invalid |
-| `python3 -B scripts/verify/standards.py --source .` | `SCOPE.md` or `AGENTS.md` differ |
+| `python3 -B scripts/verify/standards.py --source .` | `SCOPE.md` or `AGENTS.md` differ, or `CUSTOM.AGENTS.md` copies text of a standard |
 | `python3 -B scripts/verify/docs.py --source .` | never: missing pages, headings or link targets of the documentation are only warnings |
 
 Your own steps belong into another file under `.github/workflows/`. Locally you check the same with `make test check verify`.
