@@ -118,9 +118,6 @@ class TemplateHashCheck(unittest.TestCase):
         (self.base / 'manifests/thing.sync.json').unlink()
         self.finds('SYNC_LIST_MISSING', path=str(self.base / 'manifests/thing.sync.json'))
 
-    def test_the_hash_files_of_the_manager_fit(self):
-        self.assertEqual([], hashes.check(R))
-
 
 if __name__ == '__main__':
     unittest.main()

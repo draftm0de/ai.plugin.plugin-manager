@@ -13,8 +13,8 @@ from tests.support.plugin_fixture import materialize
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
 sys.path.insert(0, str(ROOT/'skills/_shared/scripts'))
-from tests.support.bound import workflows as flow
-from tests.support.bound import verify
+from tests.support.delivery import workflows as flow
+from tests.support.delivery import verify
 
 class WorkflowFixture:
     def setUp(self):

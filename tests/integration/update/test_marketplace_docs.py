@@ -8,7 +8,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
-from tests.support.bound import documentation  # noqa: E402
+from tests.support.delivery import documentation  # noqa: E402
 
 
 class MarketplaceDocs(unittest.TestCase):
@@ -81,7 +81,7 @@ class MarketplaceDocs(unittest.TestCase):
                     self.assertEqual('# old', (self.root / 'docs' / language / former).read_text())
 
     def test_a_new_marketplace_receives_a_start_page_in_the_expected_structure(self):
-        from tests.support.bound import workflows
+        from tests.support.delivery import workflows
         for language, name in (('de', 'README.md'), ('en', 'README.en.md')):
             (self.root / name).write_text(workflows.marketplace_start_page(language, name, 'Fictional', []))
         self.assertEqual([], [w for w in documentation.validate(self.root) if w.startswith('README') and 'lacks the entry' not in w])
@@ -97,7 +97,7 @@ class MarketplaceDocs(unittest.TestCase):
                              (caught.exception.code, caught.exception.facts['name'], caught.exception.facts['path']))
 
     def test_creating_and_checking_use_the_same_link_and_a_missing_repository_stops_both(self):  # R54, R37
-        from tests.support.bound import workflows
+        from tests.support.delivery import workflows
         entries = json.loads((self.root / 'marketplace.json').read_text())['plugins']
         for language, name in (('de', 'README.md'), ('en', 'README.en.md')):
             (self.root / name).write_text(workflows.marketplace_start_page(language, name, 'Fictional', entries))
@@ -124,7 +124,7 @@ class MarketplaceDocs(unittest.TestCase):
         data = json.loads((self.root / 'marketplace.json').read_text())
         data['plugins'][0]['description'] = ''
         (self.root / 'marketplace.json').write_text(json.dumps(data))
-        from tests.support.bound import workflows
+        from tests.support.delivery import workflows
         for language, name in (('de', 'README.md'), ('en', 'README.en.md')):
             (self.root / name).write_text(workflows.marketplace_start_page(language, name, 'Fictional', data['plugins']))
         found = [w for w in documentation.validate(self.root) if '"Demo Plugin" is still to be written' in w]

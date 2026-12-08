@@ -3,7 +3,7 @@ import json
 import subprocess
 import unittest
 
-from tests.support.bound import workflows as flow
+from tests.support.delivery import workflows as flow
 from tests.support.operator_language_fixture import GENERATOR, HELPER, MANAGER, REFERENCE
 from tests.support.workflow_fixture import WorkflowFixture
 

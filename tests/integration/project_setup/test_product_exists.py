@@ -1,11 +1,14 @@
 """R14: an existing root plugin.json is a stop with a finished message and a code; the folder stays unchanged."""
 import unittest
 
-from tests.integration.project_setup.test_setup import Base
-from tests.support.project_setup_fixture import tree
+from tests.support.project_setup_fixture import RuleSandbox, tree
 
 
-class ProductExistsTests(Base):
+class ProductExistsTests(unittest.TestCase):
+    def setUp(self):
+        self.box = RuleSandbox().make(); self.addCleanup(self.box.close)
+        self.p = self.box.project
+
     def test_existing_plugin_json_stops_with_the_finished_message_and_writes_nothing(self):
         self.box.unconfigure()
         (self.p / 'plugin.json').write_text('{"name": "demo-plugin"}')

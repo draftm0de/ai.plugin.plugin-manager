@@ -2,12 +2,12 @@
 import json
 import unittest
 
-from tests.support.project_setup_fixture import Sandbox
+from tests.support.project_setup_fixture import RuleSandbox
 
 
 class MarketplaceStandardDecisionTests(unittest.TestCase):
     def setUp(self):
-        self.box = Sandbox().make(name='demo-marketplace', configured=False)
+        self.box = RuleSandbox().make(name='demo-marketplace', configured=False)
         self.addCleanup(self.box.close)
         self.p = self.box.project
         (self.p / 'plugin.json').unlink()

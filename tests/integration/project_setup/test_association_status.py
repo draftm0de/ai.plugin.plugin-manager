@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from tests.support.project_setup_fixture import Sandbox, tree
+from tests.support.project_setup_fixture import RuleSandbox, tree
 
 LOCAL = '.project/plugins/plugin-manager/local.json'
 REPO = 'https://github.com/fictional/demo-plugin'
@@ -12,7 +12,7 @@ IDENTITY = {'name': 'fictional-market'}  # the identity of a marketplace is its 
 
 class AssociationStatusTests(unittest.TestCase):
     def setUp(self):
-        self.box = Sandbox().make(); self.addCleanup(self.box.close)
+        self.box = RuleSandbox().make(); self.addCleanup(self.box.close)
         self.p = self.box.project
         (self.p / 'plugin.json').write_text(json.dumps({'name': 'demo-plugin', 'repository': REPO + '.git'}))
         self.assertEqual(0, self.box.call('language', '--language', 'de')[0])

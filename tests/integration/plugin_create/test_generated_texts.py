@@ -8,11 +8,11 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
-from tests.support.bound import documentation  # noqa: E402
-from tests.support.bound import licensing  # noqa: E402
-from tests.support.bound import workflows  # noqa: E402
+from tests.support.delivery import documentation  # noqa: E402
+from tests.support.delivery import licensing  # noqa: E402
+from tests.support.delivery import workflows  # noqa: E402
 from messages_base import Texts  # noqa: E402
-from tests.support.bound import CTX, make_context  # noqa: E402
+from tests.support.delivery import CTX, make_context  # noqa: E402
 
 REAL_TEXTS = CTX.texts
 

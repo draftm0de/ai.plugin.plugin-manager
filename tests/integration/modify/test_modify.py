@@ -7,7 +7,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from tests.support.bound import Bound, said
+from tests.support.delivery import Bound, said
 from tests.support.workflow_fixture import WorkflowFixture, flow, ROOT
 
 MODIFY = ROOT / 'skills/modify/scripts/modify.py'

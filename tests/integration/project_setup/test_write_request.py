@@ -7,10 +7,10 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'skills/setup/scripts'))
 sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
 from state import messages as state_messages, reporting  # noqa: E402
-from tests.support.bound import Bound, CTX  # noqa: E402
+from tests.support.bound import Bound, rule_context  # noqa: E402
 from tests.support.project_setup_fixture import ALPHA, FICTIONAL, PLUGIN, FictionalSandbox  # noqa: E402
 
-messages = Bound(state_messages, CTX)
+messages = Bound(state_messages, rule_context())
 
 
 def plan(files=(), updates=(), auto=(), rule=False, ignore='', pending=(), cleanup=(), lock=True):

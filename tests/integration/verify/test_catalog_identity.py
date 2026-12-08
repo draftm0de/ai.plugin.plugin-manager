@@ -9,7 +9,8 @@ ROOT = next(p for p in Path(__file__).resolve().parents if (p/'Makefile').is_fil
 SPEC = importlib.util.spec_from_file_location('catalog_verifier', ROOT/'skills/_shared/scripts/verify/__init__.py')
 verify = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(verify)
-from tests.support.bound import Bound, CTX  # noqa: E402
+from tests.support.bound import Bound, rule_context  # noqa: E402
+CTX = rule_context()
 TEXTS = CTX.texts
 verify = Bound(verify, CTX)
 REPO = 'https://github.com/example/ai.plugin.demo'

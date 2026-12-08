@@ -13,8 +13,8 @@ from tests.support.plugin_fixture import materialize
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
 sys.path.insert(0, str(ROOT/'skills/_shared/scripts'))
-from tests.support.bound import workflows as flow
-from tests.support.bound import verify
+from tests.support.delivery import workflows as flow
+from tests.support.delivery import verify
 
 from tests.support.workflow_fixture import WorkflowFixture
 
@@ -191,7 +191,7 @@ class MarketplaceFlowAcceptanceTests(unittest.TestCase):
             self.assertNotIn('{{', (self.market/'docs'/language/'installation.md').read_text(encoding='utf-8'))
         self.assertTrue((self.market/'docs/style.md').is_file())  # R38: the style page is seeded
         sys.path.insert(0, str(ROOT/'skills/_shared/scripts'))
-        from tests.support.bound import documentation
+        from tests.support.delivery import documentation
         self.assertEqual([], documentation.validate(self.market))
 
     def test_starter_readmes_have_the_expected_structure(self):

@@ -11,7 +11,7 @@ from unittest.mock import patch
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
 sys.path.insert(0, str(ROOT/'skills/_shared/scripts'))
 import repository_policy as policy
-from tests.support.bound import plugin_audit as audit, CTX
+from tests.support.delivery import plugin_audit as audit, CTX
 
 WORDS = CTX.texts.section('audit', 'en')
 

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'skills/setup/scripts'))
 sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
 from state import questions  # noqa: E402
-from tests.support.bound import CTX  # noqa: E402
+from tests.support.delivery import CTX  # noqa: E402
 
 TEXTS = CTX.texts
 
@@ -120,18 +120,6 @@ class QuestionCatalogue(unittest.TestCase):
             wordings = ' '.join(item['question'] for item in catalogue['questions'].values()).casefold()
             for name in other_names[language]:
                 self.assertNotIn(name.casefold(), wordings, (language, name))
-
-    def test_the_command_answers_in_the_saved_language_and_writes_nothing(self):
-        helper = str(ROOT / 'skills/setup/scripts/setup_state.py')
-        with tempfile.TemporaryDirectory() as directory:
-            project = Path(directory)
-            (project / '.project').mkdir()
-            (project / '.project/operator.json').write_text('{"schema_version": 1, "operator_language": "de"}')
-            result = subprocess.run([sys.executable, '-B', helper, 'questions', '--target', directory, '--message-language', 'en'],
-                                    capture_output=True, text=True)
-            answer = json.loads(result.stdout)
-            self.assertEqual((0, 'de', 'Wer ist der Herausgeber?'), (result.returncode, answer['language'], answer['questions']['publisher']['question']))
-            self.assertEqual(['operator.json'], [p.name for p in (project / '.project').iterdir()])
 
 
 if __name__ == '__main__':

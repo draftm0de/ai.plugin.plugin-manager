@@ -197,6 +197,44 @@ class FictionalSandbox(Sandbox):
         self.write_sync_file()
 
 
+# ---- Fictional parent of both kinds for the rule tests of configuration, association and decisions -------------
+RULE_KINDS = {  # kind -> (manifest facts, files); the names are those the tests act on, the bytes are invented
+    'plugin': ({'product': 'plugin.json', 'requires_marketplace': True},
+               {'CLAUDE.md': b'# invented claude file\n', 'AGENTS.md': b'# invented agent rules of a plugin\n'}),
+    'marketplace': ({'product': 'marketplace.json', 'requires_marketplace': False},
+                    {'SCOPE.md': b'# invented scope\n', 'AGENTS.md': b'# invented agent rules of a marketplace\n'}),
+}
+
+
+class RuleSandbox(Sandbox):
+    """The real, unchanged setup state scripts against an invented parent with both kinds, one of which needs a marketplace."""
+
+    def make(self, name='demo-plugin', configured=True):
+        self.temp = tempfile.TemporaryDirectory(prefix='project setup rules ')
+        self.base = Path(self.temp.name).resolve()
+        self.manager = self.base / 'fictional parent'
+        self.source_root = self.manager / 'skills/_shared'
+        self.ctx_args = {'source_root': self.source_root, 'manager_root': self.manager}
+        manifests = self.source_root / 'manifests'
+        manifests.mkdir(parents=True)
+        for kind, (facts, files) in RULE_KINDS.items():
+            listed = {}
+            for path, data in files.items():
+                target = self.source_root / 'templates' / kind / 'sync' / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+                target.chmod(0o644)
+                listed[path] = {'sha256': digest(data), 'executable': False}
+            (manifests / (kind + '.json')).write_text(json.dumps({'schema_version': 1, 'derived': [], **facts}))
+            (manifests / (kind + '.sync.json')).write_text(json.dumps({'schema_version': 1, 'files': listed, 'removed': []}))
+        self.project = self.base / 'my plugin'
+        self.project.mkdir()
+        (self.project / 'plugin.json').write_text(json.dumps({'name': name}))
+        if configured:
+            self.configure(name)
+        return self
+
+
 class Loaded:
     """A fresh in-process setup state package with its Context. The public operations take the context implicitly;
     everything else (submodules for patching, Context) is the package itself."""

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import unittest
 
-from tests.support.bound import Bound, make_context
+from tests.support.delivery import Bound, make_context
 from tests.support.workflow_fixture import WorkflowFixture, flow, ROOT
 
 RUNNER = 'fictional-runner'

@@ -1,29 +1,35 @@
-"""The shared runtime modules with the context of the Manager under test bound in.
+"""Calls of the shared runtime modules with a given context, and the context of the rule tests.
 
-Runtime functions take the context as a required keyword; tests call them through these modules, which pass the real data of
-this checkout unless a test passes its own `ctx=`. Tests that need other data build a context with `make_context`."""
+Runtime functions take the context as a required keyword; nothing here passes one by default. A rule test passes
+`rule_context()`: an invented parent without manifests and templates, an invented Manager root and plugin name. Only the
+message texts are those of this checkout: they are the wording a rule test compares with, not data of the parent. A
+delivery test, whose subject is what the real parent data deliver, takes tests/support/delivery.py instead."""
 import functools
 import importlib
 import inspect
 from pathlib import Path
 import sys
+import tempfile
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
 SCRIPTS = ROOT / 'skills/_shared/scripts'
 for folder in (SCRIPTS, ROOT / 'skills/setup/scripts'):
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
+import messages_base  # noqa: E402
 import runtime_context  # noqa: E402
 
 ENTRY = SCRIPTS / 'workflows.py'
+INVENTED = tempfile.TemporaryDirectory(prefix='invented parent ')  # removed when the test process ends
+PLUGIN = 'fictional-manager'
 
 
-def make_context(**parts):
-    """A context of this checkout in which the given parts (data, manager_root, texts, plugin) are replaced."""
-    return runtime_context.resolve(ENTRY, **parts)
-
-
-CTX = make_context()
+def rule_context(**parts):
+    """The context of a rule test; the given parts (data, manager_root, texts, plugin) replace the invented ones."""
+    base = Path(INVENTED.name).resolve()
+    given = {'data': base / 'data', 'manager_root': base / 'manager', 'plugin': PLUGIN,
+             'texts': messages_base.Texts(ROOT / 'skills/_shared/messages')}
+    return runtime_context.resolve(ENTRY, **{**given, **parts})
 
 
 class Bound:
@@ -45,19 +51,11 @@ class Bound:
         return value
 
 
-def bind(name, ctx=CTX):
+def bind(name, ctx):
     return Bound(importlib.import_module(name), ctx)
 
 
-workflows = bind('workflows')
-documentation = bind('documentation')
-plugin_audit = bind('plugin_audit')
-licensing = bind('licensing')
-verify = bind('verify')
-
-
-def said(error, language='en'):
+def said(error, language='en', *, ctx):
     """The finished message a person would read for a failure (what the tests of wording compare)."""
-    import messages_base
     failure = error if isinstance(error, messages_base.Failure) else messages_base.Failure('UNKNOWN')
-    return messages_base.failure_message(CTX.texts, failure, language, CTX.plugin, 'setup')
+    return messages_base.failure_message(ctx.texts, failure, language, ctx.plugin, 'setup')

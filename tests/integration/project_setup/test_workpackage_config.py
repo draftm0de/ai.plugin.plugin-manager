@@ -3,7 +3,7 @@ import json
 import os
 import unittest
 
-from tests.support.project_setup_fixture import Sandbox, tree
+from tests.support.project_setup_fixture import RuleSandbox, tree
 
 PLUGIN = 'plugin-manager'
 EVIDENCE = '.project/plugins/' + PLUGIN + '/config.json'
@@ -13,7 +13,7 @@ OLD_LOCK = '.project/plugin.skeleton.lock.json'
 
 class WorkpackageBase(unittest.TestCase):
     def setUp(self):
-        self.box = Sandbox().make(configured=False); self.addCleanup(self.box.close)
+        self.box = RuleSandbox().make(configured=False); self.addCleanup(self.box.close)
         self.p = self.box.project
 
     def status(self, plugin=PLUGIN):

@@ -123,7 +123,7 @@ class LicensingTests(WorkflowFixture, TestCase):
         self.assertEqual('implemented',json.loads(result.stdout)['checks']['licensing']['status'])
 
     def test_checks_detect_changed_license_metadata_and_decision(self):
-        from tests.support.bound import licensing as _licensing; plan = _licensing.plan
+        from tests.support.delivery import licensing as _licensing; plan = _licensing.plan
         decision = plan(self.plugin, 'MIT', None, '2026', 'Fictional Holder')
         self.create_license(license='MIT', copyright_year='2026', copyright_holder='Fictional Holder')
         for relative, replacement in (('LICENSE', 'changed'), ('docs/license.md', '# Missing decision'),
@@ -136,7 +136,7 @@ class LicensingTests(WorkflowFixture, TestCase):
             path.write_bytes(original)
 
     def test_checks_tell_a_deferred_decision_from_an_inconsistent_one(self):  # R6
-        from tests.support.bound import licensing as _licensing; plan = _licensing.plan
+        from tests.support.delivery import licensing as _licensing; plan = _licensing.plan
         decision = plan(self.plugin, 'deferred', None, None, None)
         self.create_license(license='deferred')
         report = flow.creation_checks(self.plugin, self.market, decision)

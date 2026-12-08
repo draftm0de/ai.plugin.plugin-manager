@@ -7,7 +7,7 @@ import unittest
 
 R = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
 sys.path.insert(0, str(R / 'skills/_shared/scripts'))
-from tests.support.bound import plugin_audit as audit
+from tests.support.delivery import plugin_audit as audit
 from tests.support.marketplace_fixture import attach
 
 
@@ -96,7 +96,7 @@ class AuditTests(unittest.TestCase):
         bytecode = cache / 'fictional.cpython-312.pyc'
         bytecode.write_bytes(b'fictional bytecode fixture')
         import re
-        from tests.support.bound import documentation
+        from tests.support.delivery import documentation
         for name in documentation.page_layout(documentation.language_policy(self.output)):
             page = self.output / name
             page.write_text(re.sub(r'\{\{[^}]+\}\}', 'Fictional example.', page.read_text()))
@@ -115,7 +115,7 @@ class AuditTests(unittest.TestCase):
 
     def test_init_and_audit_accept_english_only_documentation(self):
         import re
-        from tests.support.bound import documentation
+        from tests.support.delivery import documentation
         audit.scaffold_plugin(self.source,self.output,languages=['en'])
         self.assertFalse((self.output/'docs/de').exists())
         for page in [self.output/'README.md', *(self.output/'docs').rglob('*.md')]:

@@ -255,6 +255,7 @@ Source: skills/modify/scripts/modify.py
 Source: skills/_shared/references/messages.md
 Source: skills/_shared/flows/gate.md
 Test: tests/unit/messages/test_messages.py
+Test: tests/contracts/messages/test_catalogue.py
 Test: tests/integration/plugin_create/test_prerequisites.py
 Test: tests/integration/project_setup/test_gate.py
 Test: tests/unit/behavior/test_skill_cases.py
@@ -279,6 +280,7 @@ Source: skills/_shared/scripts/plugin_audit.py
 Source: skills/_shared/references/scope-review.md
 Source: skills/_shared/scripts/verify/standards.py
 Test: tests/contracts/verify/test_standards.py
+Test: tests/integration/verify/test_standards.py
 Test: tests/integration/project_setup/test_manifest.py
 Test: tests/integration/project_setup/test_setup.py
 
@@ -293,7 +295,7 @@ Source: skills/_shared/manifests/plugin.sync.json
 Source: skills/_shared/scripts/verify/structure.py
 Source: skills/_shared/scripts/plugin_audit.py
 Source: skills/_shared/scripts/verify/standards.py
-Test: tests/contracts/verify/test_standards.py
+Test: tests/integration/verify/test_standards.py
 Test: tests/integration/project_setup/test_manifest.py
 Test: tests/integration/project_setup/test_setup.py
 Test: tests/integration/project_setup/test_sync.py
@@ -310,8 +312,10 @@ Source: skills/_shared/templates/plugin/sync/docs/standards/coding.md
 Source: skills/_shared/templates/plugin/sync/docs/standards/messages.md
 Source: skills/_shared/templates/plugin/sync/skills/_shared/references/operator-language.md
 Test: tests/unit/messages/test_messages.py
+Test: tests/contracts/messages/test_catalogue.py
 Test: tests/contracts/payload/test_payload_complete.py
 Test: tests/unit/messages/test_messages_base.py
+Test: tests/contracts/messages/test_base_catalogue.py
 Test: tests/integration/operator_language/test_cli.py
 Test: tests/unit/operator_language/test_validation.py
 Test: tests/integration/plugin_create/test_generated_texts.py
@@ -336,7 +340,7 @@ Acceptance: Besides the managed files (R27, R28), `verify` reads a plugin reposi
 Source: skills/_shared/scripts/verify/conventions.py
 Source: skills/_shared/templates/plugin/sync/docs/standards/skills.md
 Source: skills/_shared/templates/plugin/sync/docs/standards/testing.md
-Test: tests/contracts/verify/test_standards.py
+Test: tests/integration/verify/test_standards.py
 
 ## R33: The standards are checked in CI and, if the person activates it, before a commit
 
@@ -348,7 +352,7 @@ Source: skills/_shared/templates/plugin/sync/githooks/pre-commit
 Source: skills/_shared/scripts/verify/structure.py
 Source: skills/_shared/scripts/verify/conventions.py
 Source: skills/_shared/scripts/plugin_audit.py
-Test: tests/contracts/verify/test_standards.py
+Test: tests/integration/verify/test_standards.py
 Test: tests/integration/project_setup/test_manifest.py
 
 ## R34: Documentation structure by kind
@@ -374,7 +378,7 @@ The pages `plugins`, `screens`, `faq`, `usage`, `storage` and `docs/<lang>/READM
 Source: skills/_shared/scripts/verify/docs.py
 Source: skills/_shared/scripts/documentation.py
 Test: tests/integration/update/test_documentation.py
-Test: tests/contracts/verify/test_features.py
+Test: tests/unit/verify/test_features.py
 
 ## R35: The installation page comes from the repository's data
 
@@ -397,10 +401,10 @@ Test: tests/integration/update/test_documentation.py
 Status: confirmed
 Acceptance: The documentation check reads, without executing anything, that the pages of R34 for the kind exist in every selected language with their required headings, that `skills.md` has exactly one entry per skill linking its subpage and every subpage has the required headings (marketplace: the start page has one entry per listed plugin under Plugins that links its README), that no unresolved placeholder remains, that local links resolve, that the icon `assets/icon.png` exists and is referenced in every start page and that no text names a path of a machine. Pages of the former structure are reported. Whether the prose is good is not checked. It is its own script (R51) and so part of `make verify`, the CI and the verify skill. Everything it finds is a warning: it never fails `make verify`, the CI or the pre-commit hook (in GitHub Actions it is shown as a warning annotation); whether the documentation is written is the developer's decision. An empty section of a hand-written page is named with what belongs there. Without `docs/documentation.json` no language is selected yet; nothing is checked and the result says `documentation: not_created`.
 Source: skills/_shared/scripts/verify/docs.py
-Test: tests/contracts/verify/test_ci_checks.py
+Test: tests/integration/verify/test_ci_checks.py
 Test: tests/integration/update/test_documentation.py
-Test: tests/contracts/verify/test_standards.py
-Test: tests/contracts/verify/test_features.py
+Test: tests/integration/verify/test_standards.py
+Test: tests/unit/verify/test_features.py
 
 ## R38: Writing styles of a plugin
 
@@ -419,7 +423,7 @@ Source: skills/setup/scripts/state/detection.py
 Source: skills/_shared/scripts/verify/structure.py
 Source: skills/_shared/templates/marketplace/sync/scripts/marketplace.py
 Test: tests/integration/project_setup/test_setup.py
-Test: tests/contracts/verify/test_marketplace_standard.py
+Test: tests/integration/verify/test_marketplace_standard.py
 
 ## R40: The tests of the marketplace scripts are delivered with them
 
@@ -446,6 +450,7 @@ Source: skills/_shared/templates/marketplace/sync/skills/_shared/messages/base/d
 Source: skills/_shared/templates/marketplace/sync/skills/_shared/messages/base/en.json
 Source: skills/_shared/templates/marketplace/sync/skills/_shared/messages/base/neutral.json
 Test: tests/contracts/verify/test_marketplace_standard.py
+Test: tests/integration/verify/test_marketplace_standard.py
 Test: tests/integration/project_setup/test_manifest.py
 Test: tests/integration/project_setup/test_marketplace_standard_decision.py
 
@@ -480,7 +485,7 @@ Source: skills/_shared/templates/marketplace/sync/.github/workflows/dm-verify.ym
 Source: skills/_shared/manifests/plugin.sync.json
 Source: skills/_shared/templates/marketplace/sync/scripts/plugin_payload.py
 Test: tests/integration/project_setup/test_manifest.py
-Test: tests/contracts/verify/test_standards.py
+Test: tests/integration/verify/test_standards.py
 Test: tests/contracts/payload/test_payload_complete.py
 Test: tests/integration/project_setup/test_sync_files.py
 Test: tests/integration/project_setup/test_sync.py
@@ -504,6 +509,7 @@ Source: skills/_shared/scripts/documentation.py
 Source: skills/_shared/scripts/verify/docs.py
 Source: skills/_shared/templates/documentation/plugin/docs/de/files.md
 Test: tests/contracts/shared_files/test_shared_files_page.py
+Test: tests/integration/update/test_shared_files_page.py
 
 ## R47: verify checks the hash files of sync templates
 
@@ -511,7 +517,8 @@ Status: confirmed
 Acceptance: A plugin that keeps files in sync for others uses the structure `skills/<skill>/templates/<kind>/sync/` with the hash file `skills/<skill>/manifests/<kind>.sync.json`. Every plugin receives the tools as synced scripts: `scripts/build_hashes.py` (`make build-skeleton-hashes`) builds the hash files and `scripts/verify/hashes.py` fails when a file is missing in the hash file or in the folder, its hash or executable bit differs, a path is listed as file and as removed, the format is not canonical or the hash file is missing. A plugin without such a structure is not affected.
 Source: skills/_shared/scripts/verify/hashes.py
 Source: scripts/build_hashes.py
-Test: tests/contracts/verify/test_ci_checks.py
+Test: tests/integration/verify/test_ci_checks.py
+Test: tests/contracts/verify/test_check_scripts.py
 Test: tests/unit/skeleton_hashes/test_skeleton_hashes.py
 
 ## R48: The developer pages describe commands and CI
@@ -546,6 +553,7 @@ Source: skills/_shared/scripts/verify/structure.py
 Source: skills/_shared/templates/plugin/sync/Makefile
 Source: skills/_shared/templates/plugin/sync/githooks/pre-commit
 Test: tests/contracts/verify/test_check_scripts.py
+Test: tests/integration/verify/test_check_runs.py
 Test: tests/integration/project_setup/test_removal.py
 
 ## R52: Each skill loads its own rules, and instructions name only existing scripts
@@ -568,7 +576,7 @@ Source: skills/docs/references/workflow.md
 Source: skills/_shared/scripts/documentation.py
 Source: skills/_shared/messages/plugin/de.json
 Source: skills/_shared/messages/plugin/en.json
-Test: tests/contracts/verify/test_ci_checks.py
+Test: tests/integration/verify/test_ci_checks.py
 Test: tests/integration/update/test_docs_result.py
 Test: tests/integration/plugin_create/test_generated_texts.py
 
@@ -599,6 +607,7 @@ Source: skills/modify/scripts/modify.py
 Source: skills/modify/SKILL.md
 Source: skills/setup/flows/configure.md
 Test: tests/contracts/test_questions.py
+Test: tests/integration/project_setup/test_questions.py
 Test: tests/integration/modify/test_modify.py
 
 ## R56: When a skill asks before it writes
@@ -623,7 +632,7 @@ Status: confirmed
 Acceptance: The generated documentation pages name every call of a skill with plugin and skill together, in both host forms, as `messages.md` and `skills.md` state it, also for a plugin with a single skill.
 Source: skills/_shared/scripts/documentation.py
 Source: skills/_shared/templates/plugin/sync/docs/standards/skills.md
-Test: tests/contracts/verify/test_standards.py
+Test: tests/integration/verify/test_standards.py
 Test: tests/contracts/shared_files/test_development_page.py
 Test: tests/contracts/shared_files/test_shared_files_page.py
 
@@ -655,7 +664,7 @@ Source: skills/review/SKILL.md
 Source: skills/_shared/references/scope-review.md
 Source: skills/_shared/scripts/verify/scope.py
 Test: tests/contracts/test_skill_set.py
-Test: tests/contracts/verify/test_scope_evidence.py
+Test: tests/integration/verify/test_scope_evidence.py
 Test: tests/integration/project_setup/test_gate.py
 
 ## R61: Locations and plugin name come in as one explicit context

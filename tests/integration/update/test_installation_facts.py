@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-from tests.support.bound import documentation, make_context, workflows  # puts the shared scripts on the import path
+from tests.support.delivery import documentation, make_context, workflows  # puts the shared scripts on the import path
 import documentation as raw_documentation  # noqa: E402
 
 

@@ -1,14 +1,14 @@
 """R45: a file kept on purpose is listed and can be taken back by an explicit adopt for exactly that pair."""
 import unittest
 
-from tests.support.project_setup_fixture import Sandbox, tree
+from tests.support.project_setup_fixture import RuleSandbox, tree
 
 OWN = b'# own instructions\n'
 
 
 class TakeBackTests(unittest.TestCase):
     def setUp(self):
-        self.box = Sandbox().make(); self.addCleanup(self.box.close)
+        self.box = RuleSandbox().make(); self.addCleanup(self.box.close)
         self.file = self.box.project / 'CLAUDE.md'
         self.assertEqual(0, self.box.call('language', '--language', 'de')[0])
         self.assertEqual(0, self.box.call('setup')[0])

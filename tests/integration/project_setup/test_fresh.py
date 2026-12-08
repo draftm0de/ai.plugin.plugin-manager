@@ -181,7 +181,7 @@ class GuidedConfigurationTests(WorkflowFixture, unittest.TestCase):
     def test_generator_license_rules_still_apply(self):
         self.prepare()
         before = tree(self.plugin)
-        from tests.support.bound import workflows as flow
+        from tests.support.delivery import workflows as flow
         with self.assertRaises(ValueError):
             flow.create_plugin(self.plugin, self.market, skeleton=True, name='new-plugin', display_name='Fictional Plugin',
                                description='d', author='a', languages=['de'], default_language='de')  # no license decision
