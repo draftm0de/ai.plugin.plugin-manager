@@ -288,8 +288,12 @@
       "fix": "Please check the file {path}"
     },
     "language_differs": {
-      "cause": "another operator language is already saved and setup does not change it",
-      "fix": "Please call the action without naming another language, so that the saved language stays"
+      "cause": "another operator language is already saved and a call that names a language does not change it",
+      "fix": "Please either call the action without naming another language, so that the saved language stays, or ask explicitly to change the operator language of this project"
+    },
+    "language_not_saved": {
+      "cause": "no operator language is saved yet in {path}, so there is nothing to change",
+      "fix": "Please answer the question for the operator language"
     },
     "changed_meanwhile": {
       "cause": "{path} changed while it was being written",
@@ -431,6 +435,10 @@
     "cloned": "The repository was cloned into the folder you named for the plugin, and this clone stays there.",
     "created": "The files of the new plugin were created.",
     "language": "The language you chose was saved."
+  },
+  "language_change": {
+    "changed": "The operator language of this project is now {language} (before: {previous}). Content and documentation languages are unchanged.",
+    "unchanged": "The operator language of this project is already {language}. Nothing was changed."
   },
   "write": {
     "ask": "I would like to change file(s):",

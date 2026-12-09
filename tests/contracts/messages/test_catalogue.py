@@ -98,7 +98,7 @@ class CatalogueTests(unittest.TestCase):
         said = lambda code, language='en', changed='none', **facts: self.messages.render('setup', code, facts, language, changed)
         for code in ('no_decision', 'stale_decision', 'template_base', 'other_content', 'unsupported_format', 'not_configured', 'link_in_path',
                      'wrong_type', 'unreadable', 'folder_missing', 'manager_target', 'identity_differs', 'already_configured', 'not_associated',
-                     'language_differs', 'changed_meanwhile', 'content_differs', 'ARGS_INVALID'):
+                     'language_differs', 'language_not_saved', 'changed_meanwhile', 'content_differs', 'ARGS_INVALID'):
             self.assertIn(code, self.texts.failures('de'), code)
         self.assertIn('because /Users/demo/p/docs/a.md cannot be read. Nothing was changed.', said('unreadable', path='/Users/demo/p/docs/a.md'))
         self.assertIn('because /Users/demo/p/docs/a.md does not have the expected content after it was written. Whether anything was changed is not known.',

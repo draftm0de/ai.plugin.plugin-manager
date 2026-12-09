@@ -7,7 +7,8 @@ from . import detection
 from . import fsafe
 from . import inspection
 from . import journal
-from .constants import failure, failure_of, IGNORE_RULES
+from . import messages
+from .constants import failure, failure_of, from_language_helper, IGNORE_RULES
 
 
 def load_language_helper(ctx):
@@ -97,4 +98,30 @@ def language_only(ctx, target, requested_language):
     return {'operation': 'language', 'ok': True, 'state': state, 'target': str(root), 'plugin': name,
             'language': {'operator_language': stored, 'needs_choice': stored is None, 'saved': saved},
             'gitignore': ignore, 'created': {'files': [], 'directories': created_dirs},
+            'next': 'status', 'target_code_executed': False}
+
+
+def change_language(ctx, target, requested_language):
+    """R9: the explicit change of the saved operator language of this project. The preference must exist already; only
+    `.project/operator.json` is written, and an identical language writes nothing. Content languages stay untouched."""
+    root, name, state = detection.detect_target(ctx, target, allow_unconfigured=True)
+    plan = inspection.inspect(ctx, root, None)  # every technical conflict is detected before the write
+    helper, previous = plan['language'], plan['preference']['operator_language']
+    try:
+        helper.validate_language(requested_language)
+    except ValueError as exc:
+        raise from_language_helper(exc) from exc
+    if previous is None:
+        raise failure('language_not_saved', root / '.project/operator.json', 'No operator language is saved yet; setup asks for it first')
+    changed = previous != requested_language
+    if changed:
+        changes = journal.Journal()
+        try:
+            save_language(helper, root, requested_language, changes)
+        except (OSError, ValueError) as exc:  # a coded failure is a ValueError
+            raise failure_of(exc, changes.rollback()) from exc
+    words = ctx.shared.texts.section('language_change', messages.pick(requested_language))
+    return {'operation': 'change-language', 'ok': True, 'state': state, 'target': str(root), 'plugin': name, 'changed': changed,
+            'language': {'operator_language': requested_language, 'previous': previous, 'needs_choice': False},
+            'result_message': words['changed' if changed else 'unchanged'].format(language=requested_language, previous=previous),
             'next': 'status', 'target_code_executed': False}
