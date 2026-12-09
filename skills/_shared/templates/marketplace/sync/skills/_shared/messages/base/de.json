@@ -105,7 +105,7 @@
     },
     "DISTRIBUTION_SOURCE_MISSING": {
       "cause": "die Quelle {path} einer verteilten Datei nicht existiert",
-      "fix": "Bitte lege diese Datei an oder entferne den Eintrag, der sie nennt",
+      "fix": "Bitte lege diese Datei entweder an oder entferne den Eintrag, der sie nennt",
       "after": "Führe danach den Befehl erneut aus."
     },
     "DISTRIBUTION_DESTINATION_CONFLICT": {
@@ -125,7 +125,7 @@
     },
     "PAYLOAD_ASSET_MISSING": {
       "cause": "dem gepackten Plugin {name} fehlt, worauf die Plugin-Datei {path} verweist",
-      "fix": "Bitte ergänze diese Datei oder entferne den Verweis aus der Plugin-Datei",
+      "fix": "Bitte ergänze entweder diese Datei oder entferne den Verweis aus der Plugin-Datei",
       "after": "Führe danach den Befehl erneut aus."
     },
     "METADATA_STALE": {
@@ -175,12 +175,12 @@
     },
     "LOCAL_SOURCES_INVALID": {
       "cause": "die lokalen Checkouts in {path} nicht als Liste von Plugin-Namen mit Ordnern angegeben sind",
-      "fix": "Bitte korrigiere diese Datei oder lasse sie mit /plugin-manager:setup (in Codex: $plugin-manager:setup) neu schreiben",
+      "fix": "Bitte korrigiere entweder diese Datei oder lasse sie mit /plugin-manager:setup (in Codex: $plugin-manager:setup) neu schreiben",
       "after": "Führe danach den Befehl erneut aus."
     },
     "LOCAL_CHECKOUT_MISSING": {
       "cause": "für das Plugin {name} in {path} kein lokaler Ordner eingetragen ist",
-      "fix": "Bitte rufe /plugin-manager:setup (in Codex: $plugin-manager:setup) in diesem Marketplace auf, um ihn einzutragen, oder trage den Ordner selbst in dieser Datei ein",
+      "fix": "Bitte rufe entweder /plugin-manager:setup (in Codex: $plugin-manager:setup) in diesem Marketplace auf, um ihn einzutragen, oder trage den Ordner selbst in dieser Datei ein",
       "after": "Führe danach den Befehl erneut aus."
     },
     "LOCAL_IDENTITY_MISMATCH": {
@@ -205,7 +205,7 @@
     },
     "LOCAL_CLI_MISSING": {
       "cause": "der Befehl {target} nicht installiert oder nicht auffindbar ist, die vorbereiteten Kopien also nicht installiert wurden",
-      "fix": "Bitte installiere ihn oder wiederhole den Aufruf mit --dry-run, um die Kopien nur vorzubereiten",
+      "fix": "Bitte installiere ihn entweder selbst oder wiederhole den Aufruf mit --dry-run, um die Kopien nur vorzubereiten",
       "after": "Führe danach den Befehl erneut aus."
     },
     "LOCAL_HOST_COMMAND_FAILED": {
@@ -231,19 +231,19 @@
     },
     "KIND_NOT_PLUGIN": {
       "cause": "der Ordner {path} keine Plugin-Datei enthält, obwohl ein Plugin-Repository verlangt wurde",
-      "fix": "Bitte gib den Ordner eines Plugin-Repositorys an oder verlange ein Marketplace-Repository"
+      "fix": "Bitte gib entweder den Ordner eines Plugin-Repositorys an oder verlange ein Marketplace-Repository"
     },
     "KIND_NOT_MARKETPLACE": {
       "cause": "der Ordner {path} keine Marketplace-Datei enthält, obwohl ein Marketplace-Repository verlangt wurde",
-      "fix": "Bitte gib den Ordner eines Marketplace-Repositorys an oder verlange ein Plugin-Repository"
+      "fix": "Bitte gib entweder den Ordner eines Marketplace-Repositorys an oder verlange ein Plugin-Repository"
     },
     "DOCS_LANGUAGES_UNSET": {
       "cause": "für dieses Repository keine Dokumentationssprachen gewählt sind",
-      "fix": "Bitte nenne die Sprachen im Aufruf oder trage sie in {path} ein"
+      "fix": "Bitte nenne die Sprachen entweder im Aufruf oder trage sie in {path} ein"
     },
     "DOCS_LANGUAGES_CONFLICT": {
       "cause": "die gewählten Sprachen von denen in {path} abweichen",
-      "fix": "Bitte verwende die eingetragenen Sprachen oder ändere den Eintrag zuerst selbst"
+      "fix": "Bitte verwende entweder die eingetragenen Sprachen oder ändere den Eintrag zuerst selbst"
     },
     "DOCS_SETTINGS_UNSUPPORTED": {
       "cause": "die Datei {path} einen Inhalt hat, den diese Version nicht liest",
@@ -324,7 +324,7 @@
     },
     "FAILURE_RAISED_FREE": {
       "cause": "ein Fehler als freier Text statt mit einem Code ausgelöst wird ({places})",
-      "fix": "Bitte gib jedem einen Code mit Wortlaut in beiden Sprachen oder kennzeichne eine Stelle, die das eigene Skript abfängt, mit dem Kommentar „# caught here“"
+      "fix": "Bitte gib entweder jedem einen Code mit Wortlaut in beiden Sprachen oder kennzeichne eine Stelle, die das eigene Skript abfängt, mit dem Kommentar „# caught here“"
     },
     "FAILURE_WORDING_MISSING": {
       "cause": "diese Fehlercodes in den Meldungstexten keinen Wortlaut haben: {codes}, die in {path} stehen müssen",
@@ -356,7 +356,7 @@
     },
     "REVIEW_FILE_TOO_LARGE": {
       "cause": "die Datei {path} für die Prüfung zu groß ist",
-      "fix": "Bitte teile die Datei oder nenne eine andere"
+      "fix": "Bitte teile entweder die Datei oder nenne eine andere"
     },
     "REVIEW_PATH_NOT_ALLOWED": {
       "cause": "der Pfad {path} keine öffentliche Datei des Repositorys ist, die die Prüfung lesen darf",
