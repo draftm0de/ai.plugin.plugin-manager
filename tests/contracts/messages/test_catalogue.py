@@ -50,6 +50,24 @@ class CatalogueTests(unittest.TestCase):
                 self.assertRegex(fix, shape[language], (language, code))
                 self.assertEqual(1, len(re.findall(r'\b(entweder|either)\b', fix)), (language, code))
 
+    def test_a_base_fix_with_two_ways_is_worded_please_either_or_in_both_languages_of_both_kinds(self):  # R25, R30: messages.md "Two ways go in one sentence"
+        two_ways = ('TEST_CASE_UNKNOWN', 'PUSH_FINDING_CONFIRMED', 'LOCAL_SOURCES_INVALID', 'LOCAL_CHECKOUT_MISSING', 'LOCAL_CLI_MISSING', 'TEST_CLI_MISSING',
+                    'KIND_NOT_PLUGIN', 'KIND_NOT_MARKETPLACE', 'DOCS_LANGUAGES_UNSET', 'DOCS_LANGUAGES_CONFLICT', 'FAILURE_RAISED_FREE',
+                    'DISTRIBUTION_SOURCE_MISSING', 'PAYLOAD_ASSET_MISSING', 'REVIEW_FILE_TOO_LARGE', 'SYNC_FILE_SPECIAL')
+        shape = {'en': r'^Please either .+?\bor\b.+', 'de': r'^Bitte (\w+ )?.*?\bentweder\b.+?\boder\b.+'}
+        checked = 0
+        for kind in ('plugin', 'marketplace'):
+            for language in ('en', 'de'):
+                path = ROOT / 'skills/_shared/templates' / kind / 'sync/skills/_shared/messages/base' / (language + '.json')
+                failures = json.loads(path.read_text(encoding='utf-8'))['failures']
+                for code in two_ways:
+                    if code in failures:
+                        checked += 1
+                        fix = failures[code]['fix']
+                        self.assertRegex(fix, shape[language], (kind, language, code))
+                        self.assertEqual(1, len(re.findall(r'\b(entweder|either)\b', fix)), (kind, language, code))
+        self.assertEqual(52, checked)
+
     def test_no_text_a_person_reads_names_a_transaction(self):  # R25: every message file, not only the failure catalogue
         def strings(value):
             if isinstance(value, str):

@@ -70,9 +70,9 @@ def answer_command(cli, schema=None, schema_file=None, response=None):
 def ask(cli, prompt, schema=None, timeout=240):
     """One answer without tools. Returns code (124 on timeout), stdout, stderr and response (the last message Codex wrote)."""
     _check(cli)
-    with tempfile.TemporaryDirectory(prefix='fictional-model-') as directory:
-        work = Path(directory).resolve()
-        schema_file, response = work / 'schema.json', work / 'response.json'
+    with tempfile.TemporaryDirectory(prefix='fictional-model-') as directory, tempfile.TemporaryDirectory(prefix='fictional-schema-') as aside:
+        work = Path(directory).resolve()  # stays empty: the working folder of a call without tools
+        schema_file, response = Path(aside).resolve() / 'schema.json', Path(aside).resolve() / 'response.json'
         if schema:
             schema_file.write_text(json.dumps(schema))
         result = _run(answer_command(cli, schema, schema_file, response), prompt, work, timeout)

@@ -52,6 +52,21 @@ class WithoutTools(unittest.TestCase):
                 for flag in ('--ignore-user-config', '--ephemeral', 'read-only', 'shell_tool'):
                     self.assertIn(flag, args)
 
+    def test_a_call_with_a_schema_still_runs_in_an_empty_folder_and_the_schema_lies_outside_it(self):
+        schema = {'type': 'object', 'properties': {'answer': {'type': 'string'}}}
+        for cli in model_call.CLIS:
+            host = FakeHost()
+            with mock.patch.object(model_call, '_run', host):
+                model_call.ask(cli, 'invented prompt', schema)
+            call = host.calls[0]
+            self.assertEqual([], call['files'])
+            if cli == 'codex':
+                schema_path = Path(option(call['args'], '--output-schema'))
+                self.assertNotEqual(call['cwd'], schema_path.parent)
+                self.assertNotIn(call['cwd'], schema_path.parents)
+            else:
+                self.assertEqual(schema, json.loads(option(call['args'], '--json-schema')))
+
     def test_an_unknown_cli_is_rejected(self):
         with self.assertRaises(ValueError):
             model_call.ask('other', 'prompt')

@@ -62,11 +62,11 @@
       "executable": false
     },
     "skills/_shared/messages/base/de.json": {
-      "sha256": "1ddb4aa775c5952d7814e3bb9c86ef04c62ceb77e1dc12a89bdbc6473f0b3287",
+      "sha256": "0d847af630ba8f90e802867ee64c600851f0ecc63f67426fd89fa34f31fadd49",
       "executable": false
     },
     "skills/_shared/messages/base/en.json": {
-      "sha256": "0659a293e08b2d20bba9316c212fb9ba593b89fe7fb59bab30ded3a848a1eae0",
+      "sha256": "f40ba4159bb06a04e5b633cc16260772a45d2506cf845a5c5b52daede07038d6",
       "executable": false
     },
     "skills/_shared/messages/base/neutral.json": {
