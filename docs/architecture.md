@@ -20,26 +20,21 @@ Plugin repositories have plugin.json and derived host manifests, never marketpla
 catalogs. Marketplace repositories have marketplace.json and derived host catalogs,
 never new embedded plugins. GitHub repository creation is outside these tools.
 
-Runtime scripts take no location or state from module globals or `__file__`. What a script reads from
-the parent (manifests, templates, message texts), the root of the running Manager and the name of the
-running plugin come in as ONE explicit context (`runtime_context.py`) with no default value anywhere:
-- The context and its single resolver live in `skills/_shared/scripts/` (the resolver is shared code and
-  imports nothing from `setup`). It holds the data root, the Manager root, the message texts and
-  the plugin name, and no location of shared scripts: the entry file puts its scripts folders on the import path (the
-  one place that reads `__file__`) and the scripts import each other by name; `Locations`, `MessageContext` and the setup `Context` are replaced by it.
-- Only the entry files read `__file__`, once, and pass their location to the resolver: `setup_state.py`,
-  `prerequisites.py`, `modify.py`, `workflows.py`, `documentation.py`, `plugin_audit.py`, `standards_check.py`,
-  `operator_language.py`, `review_report.py`, `review_delta.py`, `messages_base.py`, `verify/__init__.py` and the command-line entries below `skills/_shared/scripts/verify/`
-  (`structure.py`, `standards.py`, `docs.py`, `conventions.py`, `hashes.py`, `scope.py`).
-- What only `setup` needs (the kinds, template base and skeleton, `lock_path`) is a layer that `setup` builds
-  on top of the shared context in `skills/setup/scripts/state/context.py`.
-- `messages_base.py` takes the texts folder and plugin name as required parameters.
-- Shared scripts are code, never part of the context, and the shipped command line has no option for it.
-  Code callers, tests included, pass their own data. A contract test checks the `__file__` rule.
-
-Failures have one path (R26, R30): every entry file starts its work through `messages_base.run`, and code below it raises
-`Failure` with a message code and facts. Nothing prints a failure itself: there is no per-script error mapping, no
-`parser.error` text and no JSON `ok: false`/`message` answer for a failed state helper operation.
+The rules for the context and for failures are those of `docs/standards/coding.md` ("Context instead of globals", "Failures")
+and `docs/standards/messages.md`. How this plugin meets them:
+- The one explicit context is `runtime_context.py`, with its single resolver, in `skills/_shared/scripts/` (shared code that
+  imports nothing from `setup`). It holds the data root, the Manager root, the message texts and the plugin name; the entry
+  file puts its scripts folders on the import path and the scripts import each other by name. `Locations`, `MessageContext`
+  and the setup `Context` are replaced by it.
+- The entry files read `__file__` once and pass their location to the resolver: `setup_state.py`, `prerequisites.py`,
+  `modify.py`, `workflows.py`, `documentation.py`, `plugin_audit.py`, `standards_check.py`, `operator_language.py`,
+  `review_report.py`, `review_delta.py`, `messages_base.py`, `verify/__init__.py` and the command-line entries below
+  `skills/_shared/scripts/verify/` (`structure.py`, `standards.py`, `docs.py`, `conventions.py`, `hashes.py`, `scope.py`).
+  A contract test checks this.
+- What only `setup` needs (the kinds, template base and skeleton, `lock_path`) is a layer that `setup` builds on top of the
+  shared context in `skills/setup/scripts/state/context.py`.
+- Every entry file starts its work through `messages_base.run` (R26, R30); there is no per-script error mapping, no
+  `parser.error` text and no JSON `ok: false`/`message` answer for a failed state helper operation.
 - The answers of `status`, `gate` and `questions` are results (JSON); a check that finds problems (`plugin_audit verify`,
   `standards_check`) answers with its result and exit 1; the findings of `documentation.py validate` are warnings and it
   answers with exit 0 (R37, R53).
@@ -160,7 +155,7 @@ The independent check solves R63; the stored report and the carrying over of fin
 - One run is one call of `/plugin-manager:review`: the fixed question `review_cost` once at the start (one helper agent per group, or sequence), the comparison group after group, the blind check of every finding, then the save, then the resolution. There is no separate call for the check.
 - The check gives a checker, per group, only the cited places (file and line, read at that time) and the text of the requirement or standard; title, observation, proposal and conclusion stay with the comparison. Its result per finding is `verdict` confirmed, refuted or unclear with a reason. The draft handed to `save` carries `verdict` and `reason`; the report shown holds only confirmed and unclear findings and the number of refuted ones.
 - One report is one file `<UTC time>.json`, written atomically; a file with another name in the folder is foreign and untouched. The format is `{schema_version: 2, created_at, commit, mode, base, full_base, delta, escalation, completeness: {checked, total, unchecked}, groups: [{id, title}], findings, not_read}`; only version 2 is read, a report of another format (version 1 included) is refused with its path and never read, migrated or overwritten (R66). A hook reads this file directly, because a plugin does not receive `review_report.py`; the fields it may rely on are those of R66 below. A finding is `{id, group, size, requirements, title, expected, observed, evidence: [{path, line, sha256}], proposal, test, class, managed, status, verdict, reason, updated_at}`. The number `id` is `<group>.<n>`, fixed over all reports of the folder (see below). `class` is clear, open or test; `managed` marks files the review may only name.
-- Saving sets the status from the verdict: confirmed gives `confirmed`, refuted gives `refuted` (reason required), unclear gives `open` (reason required), no verdict gives `open`. The hash of each cited file is taken at saving; `show`, `refuted` and `carried` report `stale` when a cited file now differs or is gone.
+- Saving sets the status from the verdict, which needs its reason in every case: confirmed gives `confirmed`, refuted gives `refuted`, unclear gives `open`. A new finding without a verdict is refused (`review_verdict_missing`); a finding that is stored already and listed again keeps its stored state without a verdict. The hash of each cited file is taken at saving; `show`, `refuted` and `carried` report `stale` when a cited file now differs or is gone.
 - A number belongs to one finding in all reports of the folder. The state of a number is its entry in the newest report that holds it. "The same finding" means the same number and the same title (compared without case and white space); a draft that gives a stored number to a finding with another title is refused with `review_finding_number_taken`, before any write. A finding listed again under its number keeps its stored status: without a verdict it stays as stored; a verdict of the draft judges it anew only when it is open, confirmed or refuted with a `stale` cited file; a `decided`, `fixed` or unchanged `refuted` finding keeps status, verdict, reason and time whatever the draft says, and a decided or fixed one stays so even when its files changed (a new problem is a new finding with a new number and title). Reworded titles therefore count as a new finding: a review that lists a finding again copies number and title from `carried`.
 - Later status changes (`set-status`): `open` to `open` (unclear, reason required), `confirmed`, `refuted` or `decided` (reasons required for the last two); `confirmed` to `fixed` or `decided`; `refuted`, `fixed` and `decided` are final.
 - A later run asks `refuted` and `carried` before it reports; both read every stored report and use the newest state per number. A refuted finding with `stale: false` is left out; an open or confirmed finding of any report with `stale: false` is listed again (and checked again); a stale one is examined anew; a fixed or decided one is not listed. `carried` also returns `used`, every number ever stored with title, status and `stale`, from which a new finding takes a free number and which keeps decided, fixed and refuted findings from being reported as new. `show` and `render` stay per report (the newest by default). `set-status` without `--report` changes the newest report that holds the finding; the newest state per number is the one read afterwards.

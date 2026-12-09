@@ -100,8 +100,8 @@ anything is shown. With a yes use one checker per group (never one per finding);
 agents, judge one after another and keep the same independence.
 - The checker receives only the cited places (file and line, read now) and the text of the requirement or standard the
   finding names. It never receives the title, the observed behavior, the proposal or the conclusion of the comparison.
-- Its result per finding is `confirmed`, `refuted` or `unclear`, with a reason that names file and line. A refuted or
-  unclear result needs the reason. Count each result.
+- Its result per finding is `confirmed`, `refuted` or `unclear`, with a reason that names file and line. Every
+  result needs the reason. Count each result.
 - Before judging, read what all earlier reports know (`review_report.py refuted --target TARGET` and `carried --target TARGET`;
   each number counts with its newest state in any report): leave out a refuted finding whose cited files are unchanged
   (`stale` is false) and count it as known refuted; list an earlier open or confirmed finding with `stale` false again,

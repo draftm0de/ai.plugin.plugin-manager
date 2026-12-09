@@ -211,7 +211,7 @@ def check_draft(draft, root):
                 or item.get('verdict') not in (None,) + VERDICTS):
             raise Failure('review_finding_value', finding=identity)
         verdict, reason = item.get('verdict'), item.get('reason', '')
-        if not isinstance(reason, str) or (verdict in ('refuted', 'unclear') and not reason.strip()):
+        if not isinstance(reason, str) or (verdict is not None and not reason.strip()):
             raise Failure('review_reason_missing', finding=identity)
         evidence = item.get('evidence', [])
         if not isinstance(evidence, list):

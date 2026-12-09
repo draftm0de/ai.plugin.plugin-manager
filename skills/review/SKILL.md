@@ -35,7 +35,7 @@ Finds contradictions between target, code and texts, then resolves them with the
 
 1. With no finding, say so. Then run the gate (step 2); with the gate open save the report with an empty list of findings (step 3) so that the next check of the changes starts from it, and end.
 2. Run `python3 -B "../setup/scripts/setup_state.py" gate --target "<folder>" --action review --message-language <operator language, else the language of the person's text>`. When it is closed, follow `../_shared/flows/gate.md`, which for this skill leaves the report in place: this skill writes nothing and points to `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`).
-3. With the gate open, save the report with every finding, refuted ones with their reason, as `scope-review.md` ("Stored report") says: `python3 -B "../_shared/scripts/review_report.py" save --target "<folder>" --input "<draft outside TARGET>" --message-language <operator language, else the language of the person's text>`. It writes only below `.project/review/`; a failure is shown as the helper printed it.
+3. With the gate open, save the report with every finding with the reason of its verdict, as `scope-review.md` ("Stored report") says: `python3 -B "../_shared/scripts/review_report.py" save --target "<folder>" --input "<draft outside TARGET>" --message-language <operator language, else the language of the person's text>`. It writes only below `.project/review/`; a failure is shown as the helper printed it.
 
 ### Resolution (writes after a yes or an answer)
 

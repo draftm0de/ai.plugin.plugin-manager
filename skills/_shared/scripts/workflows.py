@@ -423,6 +423,17 @@ def plugin_entry(manifest, url):
             'description': manifest['description'], 'repository': url + '.git'}
 
 
+def marketplace_local(market):
+    """The ignored checkout mapping of a marketplace with its `sources` (plugin name to folder); another form is rejected
+    before any write, as `verify` does."""
+    path = market/'.local/marketplace.json'
+    local = read(path, {})
+    sources = local.get('sources', {})
+    if not isinstance(sources, dict) or not all(isinstance(value, str) and value for value in sources.values()):
+        raise failure('LOCAL_SOURCES_INVALID', path=path)
+    return local, sources
+
+
 def association_files(plugin_root, market, manifest, new_plugin=False, allow_change=False, same_marketplace=False, *, ctx):
     market = safe_path(market)
     git_root(market)
@@ -449,8 +460,8 @@ def association_files(plugin_root, market, manifest, new_plugin=False, allow_cha
     previous = plugin_local_association(plugin_root, ctx=ctx)
     if previous and not allow_change and checkout_path(plugin_root, previous).resolve() != market.resolve():
         raise failure('already_associated', detail='Plugin is already associated with another marketplace (' + previous + '); a plugin belongs to exactly one marketplace, use associate to change it', name=previous)
-    local = read(market/'.local/marketplace.json', {})
-    sources = local.setdefault('sources', {})
+    local, sources = marketplace_local(market)
+    local['sources'] = sources
     if name in sources and not same_marketplace:  # the same marketplace at a moved checkout only gets its path rewritten (R21)
         known = checkout_path(market, sources[name])
         if known.resolve() != plugin_root.resolve():
@@ -483,8 +494,7 @@ def release_old_marketplace(old, plugin_root, manifest, *, ctx):
         kept.append(entry)
     config['plugins'] = kept
     files = {old/'marketplace.json': encode(config)}
-    local = read(old/'.local/marketplace.json', {})
-    sources = local.get('sources', {})
+    local, sources = marketplace_local(old)
     if name in sources and checkout_path(old, sources[name]).resolve() == plugin_root.resolve():
         del sources[name]
         files[old/'.local/marketplace.json'] = encode(local)
@@ -594,6 +604,8 @@ def associate(root, marketplace, repository=None, drop_missing_old=False, plan=F
     existing_paths = {str(path) for path in files if path.exists()}
     changed = apply(files, list(files))
     language = state_helper().messages.language_for(root, message_language)
+    unversioned = {str(root/local_path(ctx)), str(market/'.local/marketplace.json')} | ({str(old/'.local/marketplace.json')} if old is not None else set())
+    texts = ctx.texts.section('generator', language)
     return {'action': 'associate', 'changed': changed, 'published': False,
             'result_message': written(root, changed, existing_paths, message_language, ctx=ctx),
             'from': {'name': declared['name'], 'path': previous},
@@ -601,7 +613,7 @@ def associate(root, marketplace, repository=None, drop_missing_old=False, plan=F
             'old_catalog_entry_remains': (not same) and (not renamed) and old is None,
             'old_catalog_entry': ({'marketplace': declared['name'], 'plugin': manifest['name']} if (not same) and (not renamed) and old is None else None),
             'renamed': renamed,
-            'next': ctx.texts.section('generator', language)['associate_next']}
+            'next': texts['associate_next'] if any(str(path) not in unversioned for path in changed) else texts['associate_next_local']}
 
 
 def complete_skeleton_documentation(stage, title, marketplace=None, root=None, *, ctx):

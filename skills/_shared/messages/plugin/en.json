@@ -5,6 +5,7 @@
     "area_documentation": "documentation",
     "area_licensing": "license",
     "associate_next": "Committed files changed and are unversioned: config.json of the plugin, on a change also its docs/documentation.json with the recorded marketplace address, marketplace.json and the host catalogs of the marketplaces involved. Review, commit and push them in their repositories yourself. Nothing was committed, pushed, installed or published.",
+    "associate_next_local": "No committed file changed: only the local mapping of the checkout on this computer was written, and Git ignores it. Nothing was committed, pushed, installed or published.",
     "create_next": "Confirm SCOPE.md, implement agreed behavior under skills/, add tests, then run /{plugin}:review (in Codex: ${plugin}:review). No functional acceptance is claimed.",
     "create_attention": "Resolve the reported creation checks before claiming completion. ",
     "skeleton_description": "Unimplemented plugin skeleton; domain requirements are pending.",

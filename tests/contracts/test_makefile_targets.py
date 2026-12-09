@@ -69,5 +69,14 @@ class MakefileTargetContracts(unittest.TestCase):
         self.assertIn('install-local', targets(read('marketplace')))
 
 
+    def test_every_python_call_of_the_own_targets_runs_with_dash_b(self):  # coding.md: run scripts with python3 -B
+        text = (ROOT / 'CUSTOM.mk').read_text(encoding='utf-8')
+        calls = re.findall(r'\$\(PYTHON\)[^\n]*', text)
+        self.assertTrue(calls)
+        for call in calls:
+            with self.subTest(call=call[:60]):
+                self.assertRegex(call, r'^\$\(PYTHON\) -B ')
+
+
 if __name__ == '__main__':
     unittest.main()

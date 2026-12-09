@@ -69,14 +69,16 @@ class DraftTests(Base):
         carried = rr.carried(self.root)['carried']
         self.assertEqual((['1.1'], [False]), ([f['id'] for f in carried], [f['stale'] for f in carried]))
 
-    def test_a_verdict_in_the_draft_sets_the_status_and_needs_a_reason_when_refuted_or_unclear(self):
+    def test_a_verdict_in_the_draft_sets_the_status_and_needs_a_reason(self):
         def stored(**values):
             return rr.check_draft(draft(findings=[dict(draft()['findings'][0], **values)]), self.root)['findings'][0]
         self.assertEqual(('confirmed', 'confirmed'), (stored(verdict='confirmed')['status'], stored(verdict='confirmed')['verdict']))
         self.assertEqual(('refuted', 'because'), (stored(verdict='refuted', reason='because')['status'], stored(verdict='refuted', reason='because')['reason']))
         self.assertEqual(('open', 'unclear'), (stored(verdict='unclear', reason='cannot tell')['status'], stored(verdict='unclear', reason='cannot tell')['verdict']))
-        for verdict in ('refuted', 'unclear'):
-            self.assertEqual('review_reason_missing', self.code(stored, verdict=verdict, reason=''))
+        for verdict in ('confirmed', 'refuted', 'unclear'):  # R63: every verdict carries its reason
+            for reason in ('', '  '):
+                self.assertEqual('review_reason_missing', self.code(stored, verdict=verdict, reason=reason))
+        self.assertEqual('fine', stored(verdict='confirmed', reason='fine')['reason'])
         self.assertEqual('review_finding_value', self.code(stored, verdict='fine'))
 
     def test_a_new_finding_without_a_verdict_is_refused_and_nothing_is_written(self):  # R63
@@ -240,7 +242,7 @@ class AcrossReportsTests(Base):
         rr.set_status(self.root, first, '1.1', 'confirmed', '')
         rr.set_status(self.root, first, '1.2', 'decided', 'by the person')
         rr.set_status(self.root, first, '1.3', 'refuted', 'wrong')
-        again = [finding('1.1', 'alpha', verdict=None), finding('1.2', 'Beta', verdict='confirmed'), finding('1.3', 'Gamma  ', verdict='confirmed', reason='')]
+        again = [finding('1.1', 'alpha', verdict=None), finding('1.2', 'Beta', verdict='confirmed'), finding('1.3', 'Gamma  ', verdict='confirmed', reason='seen again')]
         second = rr.save(self.root, draft(findings=again))['report']
         self.assertEqual(('confirmed', 'confirmed'), tuple(self.stored(second, '1.1')[k] for k in ('status', 'verdict')))
         self.assertEqual(('decided', 'by the person'), tuple(self.stored(second, '1.2')[k] for k in ('status', 'reason')))

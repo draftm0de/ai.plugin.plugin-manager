@@ -123,6 +123,7 @@ class PluginModifyTests(ModifyBase):
         market_before = snapshot(self.market)
         result = self.modify.modify(self.plugin, description='Changed while the marketplace is away')
         self.assertTrue(result['catalog_entry_remains'])
+        self.assertIn('change the catalog entry of the plugin there (name, display name, description)', result['follow_up'][0])  # R24: names the values to change
         self.assertEqual('Changed while the marketplace is away', data(self.plugin / 'plugin.json')['description'])
         self.assertEqual(market_before, snapshot(self.market))
 
@@ -201,6 +202,27 @@ class MarketplaceModifyTests(ModifyBase):
         self.assertEqual('Renamed Market', data(self.market / 'marketplace.json')['displayName'])
         self.assertEqual([], result['affected_plugins'])
         self.assertEqual(plugin_before, snapshot(self.plugin))
+
+    def test_a_marketplace_dry_run_asks_with_the_files_and_writes_nothing(self):  # R24, R55
+        self.record_market()
+        before = snapshot(self.plugin, self.market)
+        result = self.modify.modify(self.market, name='renamed-market', dry_run=True, message_language='en')
+        self.assertEqual((True, []), (result['dry_run'], result['changed']))
+        request = result['write_request']
+        for relative in ('marketplace.json', '.claude-plugin/marketplace.json', CONFIG):
+            self.assertIn('* %s (change)' % relative, request)
+        self.assertEqual(before, snapshot(self.plugin, self.market))
+
+    def test_same_marketplace_values_change_nothing_and_ask_for_nothing(self):  # R24
+        self.record_market()
+        before = snapshot(self.plugin, self.market)
+        config = data(self.market / 'marketplace.json')
+        for dry_run in (True, False):
+            with self.subTest(dry_run=dry_run):
+                result = self.modify.modify(self.market, name=config['name'], display_name=config['displayName'], dry_run=dry_run)
+                self.assertEqual(([], []), (result['changed'], result['would_change']))
+                self.assertIsNone(result.get('write_request'))
+                self.assertEqual(before, snapshot(self.plugin, self.market))
 
     def test_a_description_is_not_a_marketplace_field(self):
         self.record_market()
