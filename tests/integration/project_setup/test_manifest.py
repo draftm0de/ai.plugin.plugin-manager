@@ -91,6 +91,14 @@ class ManifestTests(unittest.TestCase):
             self.assertIn(derived['generate'].split()[2], sync['files'])
             self.assertNotIn(derived['path'], set(sync['files']) | seed)
 
+    def test_a_new_plugin_gets_empty_own_message_files_once_in_every_language(self):  # R30
+        folder = TEMPLATES / 'plugin/seed/skills/_shared/messages/plugin'
+        self.assertEqual({'de.json': {'failures': {}}, 'en.json': {'failures': {}}, 'neutral.json': {'commands': {}}},
+                         {path.name: json.loads(path.read_text(encoding='utf-8')) for path in folder.glob('*.json')})
+        sync = load('plugin.sync.json')
+        for name in ('de.json', 'en.json', 'neutral.json'):
+            self.assertNotIn('skills/_shared/messages/plugin/' + name, set(sync['files']) | set(sync['removed']))  # never synchronized
+
     def test_plugin_classes_follow_the_scope(self):
         sync = set(load('plugin.sync.json')['files'])
         self.assertTrue({'CLAUDE.md', 'Makefile', 'scripts/plugin.py', 'scripts/build_hashes.py', 'scripts/verify/common.py', 'scripts/verify/structure.py', 'scripts/verify/standards.py', 'scripts/verify/conventions.py', 'scripts/verify/docs.py', 'scripts/verify/hashes.py', 'scripts/run_tests.py',

@@ -183,7 +183,8 @@ class StandardsTests(unittest.TestCase):
         (scripts / 'work.py').write_text("from messages_base import Failure\nraise Failure('NO_ENTRY_FOR_THIS')\n")
         self.assertIn('have no wording in the message texts: NO_ENTRY_FOR_THIS', self.errors())
         own = self.plugin / 'skills/_shared/messages/plugin'
-        own.mkdir(parents=True)
+        own.mkdir(parents=True, exist_ok=True)
+        (own / 'de.json').unlink()  # a new plugin starts with empty files; the missing language is the case here
 
         def word(language, **data):
             (own / (language + '.json')).write_text(json.dumps(data))

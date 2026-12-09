@@ -311,7 +311,7 @@ Test: tests/integration/project_setup/test_sync.py
 ## R30: Shared failure messages for plugins
 
 Status: confirmed
-Acceptance: Every plugin receives, as managed files, the shared message module, the base texts in German and English, the base file for what is the same in every language (`neutral.json`) and a language helper whose failures carry codes. Where texts stand and where the layout is built is stated in `docs/standards/messages.md`; only that format is read, a catalogue in code is not supported.
+Acceptance: Every plugin receives, as managed files, the shared message module, the base texts in German and English, the base file for what is the same in every language (`neutral.json`) and a language helper whose failures carry codes. Where texts stand and where the layout is built is stated in `docs/standards/messages.md`; only that format is read, a catalogue in code is not supported. A new plugin also receives its own text files once, empty and in every language (`plugin/de.json`, `plugin/en.json`, `plugin/neutral.json`), which it fills with the wording of its own failure codes and which are never synchronized.
 - The base texts hold the layout sentences and the failures every plugin has (the failures of the language helper: invalid tag, missing project folder, a link in the path, a path that is no folder, an unsupported saved setting, an unsupported saved language value included, a saved setting that cannot be read or written; invalid call arguments; the "not known" failure; the failures of the mechanical checks of `verify`, whose findings are the finished messages of coded failures in both languages) and the notices a command prints beside its result.
 - Every script of a skill, the Manager's included, reports through the shared module: it accepts `--message-language` (anything but German or English falls back to English), answers a bad call with `ARGS_INVALID`, prints a failure as its finished message and reports anything else as not known, never as raw text or a traceback. A message names the plugin as its `plugin.json` does.
 - The language helper prints its failures as finished messages (options `--skill` and `--message-language`), never raw error text or a traceback.
@@ -332,6 +332,10 @@ Test: tests/contracts/messages/test_base_catalogue.py
 Test: tests/integration/operator_language/test_cli.py
 Test: tests/unit/operator_language/test_validation.py
 Test: tests/integration/plugin_create/test_generated_texts.py
+Source: skills/_shared/templates/plugin/seed/skills/_shared/messages/plugin/de.json
+Source: skills/_shared/templates/plugin/seed/skills/_shared/messages/plugin/en.json
+Source: skills/_shared/templates/plugin/seed/skills/_shared/messages/plugin/neutral.json
+Test: tests/integration/project_setup/test_manifest.py
 
 ## R31: Model tests of a plugin: the managed runner and its own runners
 

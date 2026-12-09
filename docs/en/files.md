@@ -124,6 +124,13 @@ In a plugin the synced files provide shared rules, checks and CI. `skills/_share
 ├── docs/
 │   ├── architecture.md
 │   └── style.md
+├── skills/
+│   └── _shared/
+│       └── messages/
+│           └── plugin/
+│               ├── de.json
+│               ├── en.json
+│               └── neutral.json
 ├── tests/
 │   ├── contracts/
 │   │   ├── __init__.py

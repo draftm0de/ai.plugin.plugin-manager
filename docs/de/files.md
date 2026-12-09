@@ -124,6 +124,13 @@ In einem Plugin sorgen die Sync-Dateien für gemeinsame Regeln, Prüfungen und C
 ├── docs/
 │   ├── architecture.md
 │   └── style.md
+├── skills/
+│   └── _shared/
+│       └── messages/
+│           └── plugin/
+│               ├── de.json
+│               ├── en.json
+│               └── neutral.json
 ├── tests/
 │   ├── contracts/
 │   │   ├── __init__.py
