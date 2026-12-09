@@ -329,6 +329,16 @@ class EntryTextTests(unittest.TestCase):
             self.assertNotIn('skills/configure/SKILL.md', text, path)
             self.assertNotIn('/plugin-manager:configure', text, path)
 
+    def test_setup_routes_the_explicit_language_change_to_its_own_flow(self):  # R9
+        skill = (ROOT / 'skills/setup/SKILL.md').read_text()
+        flow = (ROOT / 'skills/setup/flows/change-language.md').read_text()
+        for needle in ('flows/change-language.md', 'explicit change of the saved operator language', 'is no such request'):
+            self.assertIn(needle, skill)
+        for needle in ('change-language --target', 'only when the person explicitly asks', 'question `language`', 'only that project',
+                       'writes only `.project/operator.json`', '`result_message` unchanged', 'Content and documentation languages stay independent'):
+            self.assertIn(needle, flow)
+        self.assertLess(flow.index('Run `status`'), flow.index('change-language --target'))
+
     def test_boundaries_and_no_host_claim(self):
         for needle in ('Never the installed Manager', 'Never the installed plugin directory', 'marketplace', 'untested', 'installs nothing',
                        'never open `.git` or `.idea`', 'documented prerequisites', 'reads Git metadata',

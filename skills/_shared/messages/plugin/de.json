@@ -288,8 +288,12 @@
       "fix": "Bitte prüfe die Datei {path}"
     },
     "language_differs": {
-      "cause": "schon eine andere Bediensprache gespeichert ist und setup sie nicht ändert",
-      "fix": "Bitte rufe die Aktion ohne eine andere Sprache auf, die gespeicherte Sprache bleibt dann bestehen"
+      "cause": "schon eine andere Bediensprache gespeichert ist und ein Aufruf, der eine Sprache nennt, sie nicht ändert",
+      "fix": "Bitte rufe die Aktion entweder ohne eine andere Sprache auf, die gespeicherte Sprache bleibt dann bestehen, oder bitte ausdrücklich darum, die Bediensprache dieses Projekts zu ändern"
+    },
+    "language_not_saved": {
+      "cause": "in {path} noch keine Bediensprache gespeichert ist und es nichts zu ändern gibt",
+      "fix": "Bitte beantworte die Frage nach der Bediensprache"
     },
     "changed_meanwhile": {
       "cause": "sich {path} während des Schreibens geändert hat",
@@ -431,6 +435,10 @@
     "cloned": "Das Repository wurde in den für das Plugin genannten Ordner geklont, und dieser Klon bleibt dort liegen.",
     "created": "Die Dateien des neuen Plugins wurden angelegt.",
     "language": "Die Sprache, die du gewählt hast, wurde gespeichert."
+  },
+  "language_change": {
+    "changed": "Die Bediensprache dieses Projekts ist jetzt {language} (vorher: {previous}). Inhalts- und Dokumentationssprachen bleiben unverändert.",
+    "unchanged": "Die Bediensprache dieses Projekts ist schon {language}. Es wurde nichts geändert."
   },
   "write": {
     "ask": "Ich möchte Datei(en) ändern:",

@@ -12,7 +12,7 @@ The state-guided skill of the Plugin Manager: it brings a repository into the co
 - Follow `flows/entry.md` with `plugin = plugin-manager` (the helper takes the name of the running plugin from its `plugin.json`; no call passes it).
 - The rules every action shares are in `../_shared/WORKFLOWS.md`. Specialised actions stay in their own skills.
 - Helper: `scripts/setup_state.py`.
-- Language rules: `../_shared/references/operator-language.md`, which applies only where it does not conflict with the entry flow. Precedence: the entry's read-only rule and flow order win. In particular its direct `--set` before continuing does not apply here.
+- Language rules: `../_shared/references/operator-language.md`, which applies only where it does not conflict with the entry flow. Precedence: the entry's read-only rule and flow order win. In particular its direct `--set` before continuing does not apply here; the explicit change goes through `flows/change-language.md`.
 - Resolve paths from this loaded SKILL.md; never search host caches.
 
 ## Start
@@ -26,6 +26,7 @@ No gate: `setup` is the skill that opens the gate of the others. The status answ
 | `flows/skeleton.md` | missing or outdated shared files |
 | `flows/sync.md` | a decision about a differing file |
 | `flows/associate.md` | only on request: the one marketplace of a plugin |
+| `flows/change-language.md` | only on request: the explicit change of the saved operator language |
 
 ## Steps
 
@@ -48,6 +49,10 @@ No gate: `setup` is the skill that opens the gate of the others. The status answ
 - A request to set, change or move the marketplace of a plugin ("change the marketplace association") goes after the language gate directly to `flows/associate.md`; it needs the configuration evidence of the kind `plugin`.
 - A plugin belongs to exactly one marketplace (R21): the status answer reports `association` (`marketplace`, `path`, `state`) as a read-only hint for a plugin, never as a gate for `ready`.
 - A missing local path (`path_missing`, for example on a fresh clone) is only mentioned when installation, publication or association is asked for.
+
+### Operator language change
+
+- A request to change the saved operator language goes after the language gate directly to `flows/change-language.md`. Writing in another language is no such request, and the language of a call that names another one never replaces the saved one.
 
 ### Ready
 
