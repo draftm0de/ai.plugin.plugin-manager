@@ -90,8 +90,8 @@
       "local_hash": "5b588b47989477bc00f759c435c2129032bdd03bb620fedf14cb510f9f13980e"
     },
     "scripts/verify/docs.py": {
-      "source_hash": "136c46d7cf84b2faa412e13e5654a5690eb252be5bfb0b3a645fe2d0de92771e",
-      "local_hash": "136c46d7cf84b2faa412e13e5654a5690eb252be5bfb0b3a645fe2d0de92771e"
+      "source_hash": "bfe239c90a8bc9c024aeb29c299dbca64b3089e9be7c43321b93abed31374338",
+      "local_hash": "bfe239c90a8bc9c024aeb29c299dbca64b3089e9be7c43321b93abed31374338"
     },
     "scripts/verify/hashes.py": {
       "source_hash": "42c144a2542af1944807ec1a2969b0a6fe5faf77651e4901d8178e7424124208",
