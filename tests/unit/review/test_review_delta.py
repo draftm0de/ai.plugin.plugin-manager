@@ -47,7 +47,7 @@ class RequirementTests(unittest.TestCase):
 
 def context(plugin):
     """A context of an invented plugin; only its name matters here."""
-    return Context('/fictional/skills/_shared/scripts', '/fictional/skills/_shared', '/fictional', None, plugin)
+    return Context('/fictional/skills/_shared', '/fictional', None, plugin)
 
 
 class LockTests(unittest.TestCase):

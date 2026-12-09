@@ -28,7 +28,7 @@ def check_values(name, display_name, description):
 def modify(root, *, name=None, display_name=None, description=None, dry_run=False, message_language=None, ctx):
     """Change name, display name and/or description. A dry run answers with the question that names every file
     (write_request, as the generators do); the writing run lists what it wrote (result_message)."""
-    messages = flow.state_helper(ctx).messages
+    messages = flow.state_helper().messages
     language = messages.language_for(root, message_language)
     values = dict(name=name, display_name=display_name, description=description, language=language, ctx=ctx)
     planned = change(root, dry_run=True, **values)
@@ -90,7 +90,7 @@ def structure_checked(check, root):
 
 
 def modify_plugin(root, evidence, name, display_name, description, language, dry_run=False, *, ctx):
-    verifier = flow.module(ctx.scripts / 'verify/__init__.py', 'trusted_verify')
+    verifier = flow.trusted_verify()
     flow.check_distribution(root)
     structure_checked(lambda: verifier.plugin(root, ctx=ctx), root)
     manifest = flow.read(root / 'plugin.json')
@@ -129,7 +129,7 @@ def modify_plugin(root, evidence, name, display_name, description, language, dry
 
 def catalog_update(root, market, old, new, *, ctx):
     """Files that carry the changed identity into the catalog entry of the plugin and the local checkout mapping."""
-    verifier = flow.module(ctx.scripts / 'verify/__init__.py', 'trusted_verify')
+    verifier = flow.trusted_verify()
     structure_checked(lambda: verifier.marketplace(market), market)
     if flow.git_tracked(market, '.local'):
         raise flow.failure('private_file_tracked', detail='Local configuration is tracked; review before writing private checkout mappings', path=market / '.local')
@@ -165,7 +165,7 @@ def catalog_update(root, market, old, new, *, ctx):
 def modify_marketplace(root, evidence, name, display_name, description, language, dry_run=False, *, ctx):
     if description is not None:
         raise flow.failure('description_marketplace', detail='A marketplace has no description; change its name or display name')
-    verifier = flow.module(ctx.scripts / 'verify/__init__.py', 'trusted_verify')
+    verifier = flow.trusted_verify()
     structure_checked(lambda: verifier.marketplace(root), root)
     config = flow.read(root / 'marketplace.json')
     if config['name'] != evidence['artifact']:
@@ -214,7 +214,7 @@ def operate(args, language, out, *, ctx):
 def main(argv, ctx):
     return messages_base.run('modify', argv, ctx.plugin, sys.stdout, sys.stderr, add_arguments,
                              lambda args, language, out: operate(args, language, out, ctx=ctx), ctx.texts,
-                             saved_language=lambda args: flow.state_helper(ctx).messages.saved_language(args.root))
+                             saved_language=lambda args: flow.state_helper().messages.saved_language(args.root))
 
 
 if __name__ == '__main__':

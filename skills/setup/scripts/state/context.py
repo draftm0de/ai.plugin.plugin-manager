@@ -8,7 +8,7 @@ from . import fsafe
 from .constants import failure, HASH_HINT, MANIFEST_KEYS, NAME, SHA256, SKELETON_PATH, SYNC_KEYS
 
 class Context:
-    """shared: the shared context (data of the parent, shared scripts, the Manager itself that is never a target, texts);
+    """shared: the shared context (data of the parent, the Manager itself that is never a target, texts);
     plugin: the running plugin that owns the evidence; kinds: read from the data; the active skeleton follows the
     kind that detect_target finds (use_kind)."""
 
@@ -19,7 +19,6 @@ class Context:
         self.plugin = plugin
         self.lock_path = SKELETON_PATH.format(plugin=plugin)
         self.source_root = shared.data
-        self.scripts_root = shared.scripts  # shared scripts (operator_language.py) are code, never mock data
         self.manager_root = shared.manager_root
         self.kinds = read_kinds(self.source_root)
         self.use_kind(None)

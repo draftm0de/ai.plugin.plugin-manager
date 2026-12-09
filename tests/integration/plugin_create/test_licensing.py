@@ -1,3 +1,4 @@
+from tests.support.bound import SCRIPTS
 """Licensing acceptance using disposable, fictional repositories only."""
 import json
 import os
@@ -115,7 +116,7 @@ class LicensingTests(WorkflowFixture, TestCase):
         self.assertTrue(result['checks']['documentation']['valid'])
 
     def test_cli_accepts_explicit_mit_inputs(self):
-        result=subprocess.run([sys.executable,'-B',str(flow.ctx.scripts/'workflows.py'),'create','--kind','plugin',
+        result=subprocess.run([sys.executable,'-B',str(SCRIPTS/'workflows.py'),'create','--kind','plugin',
             '--root',str(self.plugin),'--marketplace',str(self.market),'--skeleton','--name','new-plugin',
             '--display-name','Fixture','--author','Fixture','--languages','en','--license','MIT',
             '--copyright-year','2026','--copyright-holder','Fictional Holder'],capture_output=True,text=True)

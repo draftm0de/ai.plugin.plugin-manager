@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from tests.support.bound import SCRIPTS, SETUP_SCRIPTS
 from unittest.mock import patch
 from tests.support.plugin_fixture import materialize
 
@@ -29,10 +30,10 @@ class MarketplaceCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
     def test_no_embedded_new_plugins_or_automatic_init(self):
         with self.assertRaisesRegex(ValueError,'separate'):
             flow.create_plugin(self.market/'plugins/new',self.market,skeleton=True, license='deferred')
-        result=subprocess.run([sys.executable,'-B',str(flow.ctx.scripts/'workflows.py'),'init'],cwd=self.root,capture_output=True,text=True,check=False)
+        result=subprocess.run([sys.executable,'-B',str(SCRIPTS/'workflows.py'),'init'],cwd=self.root,capture_output=True,text=True,check=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.root/'plugin.json').exists())
-        result=subprocess.run([sys.executable,'-B',str(flow.ctx.scripts/'plugin_audit.py'),'init','--source',str(self.source),'--output',str(self.root/'never-created')],cwd=self.root,capture_output=True,text=True,check=False)
+        result=subprocess.run([sys.executable,'-B',str(SCRIPTS/'plugin_audit.py'),'init','--source',str(self.source),'--output',str(self.root/'never-created')],cwd=self.root,capture_output=True,text=True,check=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.root/'never-created').exists())
 
@@ -45,7 +46,7 @@ class MarketplaceFlowAcceptanceTests(unittest.TestCase):
         self.market = self.root/'catalog'; self.market.mkdir()
         subprocess.run(['git', 'init', '-q', str(self.market)], check=True)
         subprocess.run(['git', '-C', str(self.market), 'remote', 'add', 'origin', 'https://github.com/example/catalog.git'], check=True)
-        self.helper = flow.ctx.setup_scripts/'setup_state.py'
+        self.helper = SETUP_SCRIPTS/'setup_state.py'
 
     def call(self, operation, *args):
         result = subprocess.run([sys.executable, '-B', '-I', str(self.helper), operation, '--target', str(self.market),

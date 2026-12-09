@@ -11,7 +11,7 @@ from .constants import failure, failure_of, IGNORE_RULES
 
 
 def load_language_helper(ctx):
-    spec = importlib.util.spec_from_file_location('operator_language_for_setup', ctx.scripts_root / 'operator_language.py')
+    spec = importlib.util.find_spec('operator_language')  # found on the path the entry file set; a fresh instance per call
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

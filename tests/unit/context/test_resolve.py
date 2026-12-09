@@ -24,11 +24,9 @@ class Resolve(unittest.TestCase):
 
     def test_every_part_comes_from_the_location_of_the_entry_file(self):
         found = runtime_context.resolve(self.entry)
-        self.assertEqual(self.plugin / 'skills/_shared/scripts', found.scripts)
         self.assertEqual(self.plugin / 'skills/_shared', found.data)
         self.assertEqual(self.plugin / 'skills/_shared/templates', found.templates)
         self.assertEqual(self.plugin / 'skills/_shared/manifests', found.manifests)
-        self.assertEqual(self.plugin / 'skills/setup/scripts', found.setup_scripts)
         self.assertEqual(self.plugin, found.manager_root)
         self.assertEqual(self.plugin / 'skills/_shared/messages', found.texts.folder)
         self.assertEqual('fictional-plugin', found.plugin)
@@ -37,11 +35,14 @@ class Resolve(unittest.TestCase):
         other = self.plugin / 'elsewhere'
         found = runtime_context.resolve(self.entry, data=other, manager_root=other / 'm', texts=messages_base.Texts(other / 't'), plugin='given')
         self.assertEqual((other, other / 'm', other / 't', 'given'), (found.data, found.manager_root, found.texts.folder, found.plugin))
-        self.assertEqual(self.plugin / 'skills/_shared/scripts', found.scripts)
+
+    def test_the_context_carries_no_location_of_shared_scripts(self):
+        found = runtime_context.resolve(self.entry)
+        self.assertEqual({'data', 'templates', 'manifests', 'manager_root', 'texts', 'plugin'}, set(vars(found)))
 
     def test_the_context_itself_has_no_defaults(self):
         with self.assertRaises(TypeError):
-            runtime_context.Context(self.plugin, self.plugin, self.plugin, None)
+            runtime_context.Context(self.plugin, self.plugin, None)
         with self.assertRaises(TypeError):
             messages_base.Texts()
 

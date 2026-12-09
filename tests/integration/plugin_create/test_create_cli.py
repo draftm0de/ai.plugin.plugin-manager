@@ -4,13 +4,14 @@ import json
 import subprocess
 import sys
 import unittest
+from tests.support.bound import SCRIPTS
 
 from tests.support.workflow_fixture import WorkflowFixture, flow
 
 
 class UniformOperationTests(WorkflowFixture, unittest.TestCase):
     def cli(self, *args):
-        return subprocess.run([sys.executable, '-B', str(flow.ctx.scripts/'workflows.py'), *args],
+        return subprocess.run([sys.executable, '-B', str(SCRIPTS/'workflows.py'), *args],
                               capture_output=True, text=True, cwd=self.root)
 
     def snapshot(self):

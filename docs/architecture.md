@@ -24,8 +24,9 @@ Runtime scripts take no location or state from module globals or `__file__`. Wha
 the parent (manifests, templates, message texts), the root of the running Manager and the name of the
 running plugin come in as ONE explicit context (`runtime_context.py`) with no default value anywhere:
 - The context and its single resolver live in `skills/_shared/scripts/` (the resolver is shared code and
-  imports nothing from `setup`). It holds the data root, the scripts folder, the Manager root, the message texts and
-  the plugin name; `Locations`, `MessageContext` and the setup `Context` are replaced by it.
+  imports nothing from `setup`). It holds the data root, the Manager root, the message texts and
+  the plugin name, and no location of shared scripts: the entry file puts its scripts folders on the import path (the
+  one place that reads `__file__`) and the scripts import each other by name; `Locations`, `MessageContext` and the setup `Context` are replaced by it.
 - Only the entry files read `__file__`, once, and pass their location to the resolver: `setup_state.py`,
   `prerequisites.py`, `modify.py`, `workflows.py`, `documentation.py`, `plugin_audit.py`, `standards_check.py`,
   `operator_language.py`, `review_report.py`, `review_delta.py`, `messages_base.py`, `verify/__init__.py` and the command-line entries below `skills/_shared/scripts/verify/`

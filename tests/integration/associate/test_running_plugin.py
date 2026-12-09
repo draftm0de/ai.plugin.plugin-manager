@@ -20,7 +20,7 @@ class RunningPluginName(WorkflowFixture, unittest.TestCase):
         self.created = flow.create_plugin(self.plugin, self.market, skeleton=True, name='new-plugin', display_name='Fictional Plugin',
                                           description='Fictional acceptance capability', author='Fictional Publisher', languages=['de', 'en'],
                                           default_language='de', license='deferred', message_language='de', ctx=self.other)
-        helper = flow.state_helper(self.other)
+        helper = flow.state_helper()
         result = helper.record(helper.Context(self.other, RUNNER), str(self.plugin), 'plugin', 'new-plugin')
         self.assertTrue(result['ok'], result)
 

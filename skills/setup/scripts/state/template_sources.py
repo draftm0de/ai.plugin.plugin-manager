@@ -2,7 +2,6 @@
 import importlib.util
 import os
 from pathlib import Path
-import sys
 from runtime_context import Failure
 from . import fsafe
 from .constants import failure, HASH_HINT
@@ -11,10 +10,7 @@ from .constants import failure, HASH_HINT
 def template_rule(ctx):
     """The rule `counts(parts)` of the check script `verify/hashes.py`, the one place that says which entries of sync/ are template
     files, so that setup and verify never judge the folder differently."""
-    folder = ctx.scripts_root / 'verify'
-    if str(folder) not in sys.path:
-        sys.path.insert(0, str(folder))
-    spec = importlib.util.spec_from_file_location('template_hashes_rule', folder / 'hashes.py')
+    spec = importlib.util.find_spec('verify.hashes')  # found on the path the entry file set; a fresh instance per call
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module.counts

@@ -35,7 +35,7 @@ def operate(args, language, out):
 
 def main(argv, ctx):
     return messages_base.run('setup', argv, ctx.plugin, sys.stdout, sys.stderr, add_arguments,
-                             operate, ctx.texts, saved_language=lambda args: flow.state_helper(ctx).messages.saved_language(args.root))
+                             operate, ctx.texts, saved_language=lambda args: flow.state_helper().messages.saved_language(args.root))
 
 
 if __name__ == '__main__':

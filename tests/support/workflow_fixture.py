@@ -42,7 +42,7 @@ class WorkflowFixture:
     def record(self, root=None):
         """Configuration evidence (schema 2) of the central entry, written only after a passed creation (record)."""
         root = root or self.plugin
-        helper = flow.state_helper(flow.ctx)
+        helper = flow.state_helper()
         result = helper.record(helper.Context(flow.ctx, 'plugin-manager'), str(root), 'plugin', root.name)
         assert result['ok'], result
         return result

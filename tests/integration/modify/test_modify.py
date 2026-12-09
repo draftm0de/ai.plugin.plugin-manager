@@ -38,7 +38,7 @@ class ModifyBase(WorkflowFixture, unittest.TestCase):
         return next(e for e in data(self.market / 'marketplace.json')['plugins'] if e.get('name') == name)
 
     def record_market(self):
-        helper = flow.state_helper(flow.ctx)
+        helper = flow.state_helper()
         result = helper.record(helper.Context(flow.ctx, 'plugin-manager'), str(self.market), 'marketplace', 'fictional-market')
         self.assertTrue(result['ok'], result)
 

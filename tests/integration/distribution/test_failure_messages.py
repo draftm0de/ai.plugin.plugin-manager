@@ -87,6 +87,21 @@ class DeliveredFailureMessageTests(unittest.TestCase):
                              'Die Aktion check konnte nicht abgeschlossen werden, weil die Datei %s einen Inhalt hat, den diese Version nicht liest. Es wurde nichts geändert.' % (root / 'marketplace.json'),
                              'Bitte bringe die Datei auf das aktuelle Format (sie wird nie automatisch umgewandelt).')
 
+    def test_a_catalog_field_of_the_wrong_type_is_stopped_with_its_message_not_as_an_unknown_cause(self):  # marketplace.py
+        root = self.folder('marketplace')
+        path = root / 'marketplace.json'
+        entry = {'name': 'fictional-plugin', 'displayName': 'Fictional', 'description': 'Fictional',
+                 'repository': 'https://github.com/example/fictional-plugin.git'}
+        base = {'name': 'fictional-market', 'displayName': 'Fictional Market', 'owner': {'name': 'Fixture'}, 'plugins': [entry]}
+        for config in ({**base, 'plugins': 'fictional-plugin'}, {**base, 'name': 7}, {**base, 'plugins': [dict(entry, name=['x'])]},
+                       {**base, 'plugins': [dict(entry, description=3)]}, {**base, 'plugins': ['fictional-plugin']}, ['not', 'an', 'object']):
+            path.write_text(json.dumps(config))
+            self.assert_finished(run(root, 'marketplace.py', 'check'),
+                                 'The check action could not be completed, because the file %s has a content this version does not read. Nothing was changed.' % path,
+                                 'Please bring the file to the current format (it is never converted automatically). Then run the command again.')
+        path.write_text(json.dumps({**base, 'plugins': [dict(entry, repository=5)]}))
+        self.assertIn('no GitHub clone address', run(root, 'marketplace.py', 'check').stderr)
+
     def test_a_missing_local_checkout_is_stopped_with_its_message(self):  # local_plugins.py
         root = self.folder('marketplace')
         entry = {'name': 'fictional-plugin', 'displayName': 'Fictional', 'description': 'Fictional plugin',

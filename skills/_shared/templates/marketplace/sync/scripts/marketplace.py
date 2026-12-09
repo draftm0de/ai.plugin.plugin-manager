@@ -41,11 +41,16 @@ def strict_json(text, path):
 def expected(root=ROOT, config=None):
     where = str(root/'marketplace.json')
     config = config if config is not None else strict_json((root/'marketplace.json').read_text(), where)
+    if not isinstance(config, dict):
+        raise Failure('FILE_FORMAT_UNSUPPORTED', path=where)
     for key in ('name', 'owner', 'displayName', 'plugins'):  # what the catalogs are made of
         if key not in config:
             raise Failure('FILE_FORMAT_UNSUPPORTED', path=where)
     if 'version' in config:
         raise Failure('MARKETPLACE_VERSION_PINNED', path=where)
+    if not (isinstance(config['name'], str) and isinstance(config['displayName'], str) and isinstance(config['owner'], dict)
+            and isinstance(config['plugins'], list) and all(isinstance(entry, dict) for entry in config['plugins'])):
+        raise Failure('FILE_FORMAT_UNSUPPORTED', path=where)  # a field of the wrong type is a content this version does not read
     if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', config['name']):
         raise Failure('MARKETPLACE_NAME_INVALID', path=where)
     claude = {'name':config['name'], 'owner':config['owner'], 'metadata':{'description':config['displayName']}, 'plugins':[]}
@@ -61,6 +66,8 @@ def expected(root=ROOT, config=None):
         if 'repository' not in entry:
             raise Failure('MARKETPLACE_ENTRY_REPOSITORY', path=where)
         repository=entry['repository']
+        if not isinstance(repository, str):
+            raise Failure('MARKETPLACE_ENTRY_REPOSITORY', path=where)
         if not re.fullmatch(r'https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.git', repository):
             raise Failure('MARKETPLACE_ENTRY_REPOSITORY', path=where)
         if any(key not in entry for key in ('name', 'description', 'displayName')):
@@ -68,6 +75,8 @@ def expected(root=ROOT, config=None):
         name=entry['name']
         description=entry['description']
         display_name=entry['displayName']
+        if not all(isinstance(value, str) for value in (name, description, display_name)):
+            raise Failure('FILE_FORMAT_UNSUPPORTED', path=where)
         claude_source={'source':'url','url':repository}
         codex_source={'source':'url','url':repository}
         if name in seen or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', name):

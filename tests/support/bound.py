@@ -13,7 +13,8 @@ import tempfile
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
 SCRIPTS = ROOT / 'skills/_shared/scripts'
-for folder in (SCRIPTS, ROOT / 'skills/setup/scripts'):
+SETUP_SCRIPTS = ROOT / 'skills/setup/scripts'
+for folder in (SCRIPTS, SETUP_SCRIPTS):
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
 import messages_base  # noqa: E402
