@@ -84,6 +84,6 @@ Checks, read-only, that structure, standards and documentation follow the rules.
 
 ### :review
 
-Finds contradictions between requirements, code and texts and leads you through resolving them. Nothing changes before your yes or answer.
+Finds contradictions between requirements, code and texts and leads you through resolving them. Only its report is saved on its own; nothing else changes before your yes or answer.
 
 📖 [/plugin-manager:review – More](docs/en/skills/review.md)

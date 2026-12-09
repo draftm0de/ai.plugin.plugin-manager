@@ -129,7 +129,7 @@
     },
     "review_status_change": {
       "cause": "sich der Status des Befunds {finding} so nicht ändern lässt",
-      "fix": "Bitte wähle eine Änderung, die der Befund zulässt, oder lass ihn, wie er ist"
+      "fix": "Bitte wähle entweder eine Änderung, die der Befund zulässt, oder lass ihn, wie er ist"
     },
     "review_reason_missing": {
       "cause": "die Änderung des Befunds {finding} eine Begründung braucht",
@@ -157,7 +157,7 @@
     },
     "link_in_path": {
       "cause": "{path} eine Verknüpfung ist oder über eine führt",
-      "fix": "Bitte wähle den echten Ordner oder ersetze die Verknüpfung durch die echte Datei"
+      "fix": "Bitte wähle entweder den echten Ordner oder ersetze die Verknüpfung durch die echte Datei"
     },
     "wrong_type": {
       "cause": "{path} nicht die erwartete Art von Eintrag ist (Datei statt Ordner oder umgekehrt)",
@@ -169,7 +169,7 @@
     },
     "folder_missing": {
       "cause": "es den Ordner {path} nicht gibt",
-      "fix": "Bitte wähle einen vorhandenen Ordner oder klone das Repository zuerst"
+      "fix": "Bitte wähle entweder einen vorhandenen Ordner oder klone das Repository zuerst"
     },
     "manager_target": {
       "cause": "{path} die Installation des laufenden Plugin Managers ist",
@@ -245,7 +245,7 @@
     },
     "old_marketplace_missing": {
       "cause": "der bisherige Marketplace {name} auf diesem Rechner fehlt und sein Eintrag nicht entfernt werden kann",
-      "fix": "Bitte klone ihn wieder oder bestätige, dass sein Eintrag dort stehen bleibt"
+      "fix": "Bitte klone ihn entweder wieder oder bestätige, dass sein Eintrag dort stehen bleibt"
     },
     "not_listed": {
       "cause": "der Marketplace in {path} dieses Plugin nicht führt",
@@ -261,7 +261,7 @@
     },
     "repository_listed": {
       "cause": "dieses Repository im Marketplace schon unter einem anderen Namen steht",
-      "fix": "Bitte verwende diesen Namen oder entferne den alten Eintrag"
+      "fix": "Bitte verwende entweder diesen Namen oder entferne den alten Eintrag"
     },
     "checkout_differs": {
       "cause": "der Marketplace für dieses Plugin schon einen anderen Ordner führt",
@@ -313,7 +313,7 @@
     },
     "license_missing": {
       "cause": "noch keine Lizenz gewählt ist",
-      "fix": "Bitte nenne eine Lizenz oder verschiebe die Entscheidung ausdrücklich"
+      "fix": "Bitte nenne entweder eine Lizenz oder verschiebe die Entscheidung ausdrücklich"
     },
     "license_conflict": {
       "cause": "die Lizenz in {path} nicht zu deiner Wahl passt",
@@ -359,7 +359,7 @@
     },
     "address_differs": {
       "cause": "die angegebene Adresse {address} von der GitHub-Adresse des Ordners ({origin}) abweicht",
-      "fix": "Bitte verwende die Adresse des Ordners oder ändere zuerst die GitHub-Adresse des Ordners"
+      "fix": "Bitte verwende entweder die Adresse des Ordners oder ändere zuerst die GitHub-Adresse des Ordners"
     },
     "other_content": {
       "cause": "der Ordner {path} bereits andere Dateien enthält, die nicht zu einem Plugin gehören",
@@ -367,11 +367,11 @@
     },
     "page_not_generated": {
       "cause": "die Seite {path} schon vorhanden ist, aber nicht von der Dokumentationsaktion erstellt wurde und ersetzt würde",
-      "fix": "Bitte verschiebe deinen Text auf eine andere Seite oder lösche {path}, falls die Aktion die Seite erstellen soll"
+      "fix": "Bitte verschiebe deinen Text entweder auf eine andere Seite oder lösche {path}, falls die Aktion die Seite erstellen soll"
     },
     "existing_differs": {
       "cause": "einige Dateien in {path} bereits mit anderem Inhalt vorhanden sind",
-      "fix": "Bitte behalte sie, wie sie sind, oder entscheide von Hand, welche Fassung bleibt (das Setup fragt bei jeder Datei nach)"
+      "fix": "Bitte behalte sie entweder, wie sie sind, oder entscheide von Hand, welche Fassung bleibt (das Setup fragt bei jeder Datei nach)"
     },
     "unsupported_format": {
       "cause": "die Datei {path} ein Format hat, das diese Version nicht liest",

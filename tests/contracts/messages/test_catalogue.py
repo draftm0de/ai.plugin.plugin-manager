@@ -39,6 +39,17 @@ class CatalogueTests(unittest.TestCase):
                 self.assertIsNone(FORBIDDEN.search(text), (code, lang, text))
                 self.assertNotRegex(text, r'^(Why|Warum|Solution|L[öo]sung)', code)
 
+    def test_a_fix_with_two_ways_is_worded_please_either_or_in_both_languages(self):  # R25: messages.md "Two ways go in one sentence"
+        two_ways = ('existing_differs', 'address_differs', 'license_missing', 'repository_listed', 'old_marketplace_missing', 'page_not_generated',
+                    'folder_missing', 'link_in_path', 'review_status_change', 'product_exists', 'other_content', 'not_a_repository')
+        shape = {'en': r'^Please either .+?\bor\b.+', 'de': r'^Bitte (\w+ )?.*?\bentweder\b.+?\boder\b.+'}
+        for language in ('en', 'de'):
+            failures = self.texts.failures(language)
+            for code in two_ways:
+                fix = failures[code]['fix']
+                self.assertRegex(fix, shape[language], (language, code))
+                self.assertEqual(1, len(re.findall(r'\b(entweder|either)\b', fix)), (language, code))
+
     def test_no_text_a_person_reads_names_a_transaction(self):  # R25: every message file, not only the failure catalogue
         def strings(value):
             if isinstance(value, str):

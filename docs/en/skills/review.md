@@ -6,7 +6,7 @@
 
 ## Description
 
-`review` looks for contradictions between `SCOPE.md`, source code, skill texts and documentation and leads you through resolving them. First you get the report, and nothing changes. Then it fixes the clear findings after your yes and asks you one by one where it is unsure. It runs no code of your repository and commits nothing.
+`review` looks for contradictions between `SCOPE.md`, source code, skill texts and documentation and leads you through resolving them. First you get the report. The only thing saved on its own is that report, in the ignored folder `.project/review/`; nothing else changes before your yes. Then it fixes the clear findings after your yes and asks you one by one where it is unsure. It runs no code of your repository and commits nothing.
 
 ## Workflow
 

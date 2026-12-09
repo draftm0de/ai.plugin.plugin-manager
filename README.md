@@ -86,6 +86,6 @@ Prüft nur lesend, ob Aufbau, Standards und Dokumentation den Regeln entsprechen
 
 ### :review
 
-Findet Widersprüche zwischen Anforderungen, Code und Texten und führt dich durch die Auflösung. Geändert wird erst nach deinem Ja oder deiner Antwort.
+Findet Widersprüche zwischen Anforderungen, Code und Texten und führt dich durch die Auflösung. Von allein wird nur der Bericht gespeichert; sonst wird erst nach deinem Ja oder deiner Antwort etwas geändert.
 
 📖 [/plugin-manager:review – Mehr dazu](docs/de/skills/review.md)

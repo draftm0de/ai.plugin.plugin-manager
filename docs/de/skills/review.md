@@ -6,7 +6,7 @@
 
 ## Beschreibung
 
-`review` sucht Widersprüche zwischen `SCOPE.md`, Quellcode, Skill-Texten und Dokumentation und führt dich durch die Auflösung. Zuerst bekommst du den Bericht, dabei ändert sich nichts. Danach behebt es die eindeutigen Befunde nach deinem Ja und fragt dich einzeln, wo es unsicher ist. Es führt keinen Code deines Repositorys aus und committet nichts.
+`review` sucht Widersprüche zwischen `SCOPE.md`, Quellcode, Skill-Texten und Dokumentation und führt dich durch die Auflösung. Zuerst bekommst du den Bericht. Von allein gespeichert wird nur dieser Bericht, im ignorierten Ordner `.project/review/`; sonst ändert sich bis zu deinem Ja nichts. Danach behebt es die eindeutigen Befunde nach deinem Ja und fragt dich einzeln, wo es unsicher ist. Es führt keinen Code deines Repositorys aus und committet nichts.
 
 ## Ablauf
 

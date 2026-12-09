@@ -129,7 +129,7 @@
     },
     "review_status_change": {
       "cause": "the status of finding {finding} cannot be changed that way",
-      "fix": "Please choose a change that the finding allows, or leave it as it is"
+      "fix": "Please either choose a change that the finding allows or leave it as it is"
     },
     "review_reason_missing": {
       "cause": "the change of finding {finding} needs a reason",
@@ -157,7 +157,7 @@
     },
     "link_in_path": {
       "cause": "{path} is a link or leads through one",
-      "fix": "Please select the real folder or replace the link with the real file"
+      "fix": "Please either select the real folder or replace the link with the real file"
     },
     "wrong_type": {
       "cause": "{path} is not the expected kind of entry (a file instead of a folder or the reverse)",
@@ -169,7 +169,7 @@
     },
     "folder_missing": {
       "cause": "the folder {path} does not exist",
-      "fix": "Please select an existing folder or clone the repository first"
+      "fix": "Please either select an existing folder or clone the repository first"
     },
     "manager_target": {
       "cause": "{path} is the installation of the running Plugin Manager",
@@ -245,7 +245,7 @@
     },
     "old_marketplace_missing": {
       "cause": "the previous marketplace {name} is missing on this computer and its entry cannot be removed",
-      "fix": "Please clone it again or confirm that its entry stays there"
+      "fix": "Please either clone it again or confirm that its entry stays there"
     },
     "not_listed": {
       "cause": "the marketplace in {path} does not list this plugin",
@@ -261,7 +261,7 @@
     },
     "repository_listed": {
       "cause": "this repository is already listed in the marketplace under another name",
-      "fix": "Please use that name or remove the old entry"
+      "fix": "Please either use that name or remove the old entry"
     },
     "checkout_differs": {
       "cause": "the marketplace already records another folder for this plugin",
@@ -313,7 +313,7 @@
     },
     "license_missing": {
       "cause": "no license is chosen yet",
-      "fix": "Please name a license or defer the decision explicitly"
+      "fix": "Please either name a license or defer the decision explicitly"
     },
     "license_conflict": {
       "cause": "the license in {path} does not match your choice",
@@ -359,7 +359,7 @@
     },
     "address_differs": {
       "cause": "the given address {address} differs from the GitHub address of the folder ({origin})",
-      "fix": "Please use the address of the folder, or change the GitHub address of the folder first"
+      "fix": "Please either use the address of the folder or change the GitHub address of the folder first"
     },
     "other_content": {
       "cause": "the folder {path} already holds other files that are not part of a plugin",
@@ -367,11 +367,11 @@
     },
     "page_not_generated": {
       "cause": "the page {path} already exists but was not created by the documentation action, and it would be replaced",
-      "fix": "Please move your text to another page or delete {path} if it is meant to be created by the action"
+      "fix": "Please either move your text to another page or delete {path} if it is meant to be created by the action"
     },
     "existing_differs": {
       "cause": "some files in {path} already exist with other content",
-      "fix": "Please keep them as they are, or choose by hand which version stays (the setup asks for each file)"
+      "fix": "Please either keep them as they are or choose by hand which version stays (the setup asks for each file)"
     },
     "unsupported_format": {
       "cause": "the file {path} has a format this version does not read",
