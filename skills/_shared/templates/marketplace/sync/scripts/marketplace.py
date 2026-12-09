@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Generate or validate host catalogs from marketplace.json and local plugin manifests."""
 import json
+import os
 from pathlib import Path
 import re
 import sys
+import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
 import messages_base  # noqa: E402
@@ -82,15 +84,68 @@ def sync(check=False):
         path=ROOT/relative
         if any(part.is_symlink() for part in (path,*path.parents)):
             raise Failure('CATALOG_LINK', path=str(path))
+        if not check:  # every target is judged before the first write
+            for parent in path.parents:
+                if parent.exists() and not parent.is_dir():
+                    raise Failure('LANGUAGE_PATH_CONFLICT', path=str(parent))
+            if path.exists() and not path.is_file():
+                raise Failure('SOURCE_NOT_REGULAR', path=str(path))
         if not path.is_file() or strict_json(path.read_text(), str(path)) != data:
             drift.append(relative)
     if check and drift:
         raise Failure('CATALOG_STALE', files=', '.join(drift))
     if not check:
-        for relative in drift:
-            path=ROOT/relative;path.parent.mkdir(parents=True,exist_ok=True)
-            path.write_text(json.dumps(files[relative],ensure_ascii=False,indent=2)+'\n')
+        write([(ROOT/relative, (json.dumps(files[relative],ensure_ascii=False,indent=2)+'\n').encode('utf-8')) for relative in drift])
     return {'valid':True,'updated':drift}
+
+
+def replace(path, content):
+    """Write a file in one step through a temporary file beside it, which never stays; an existing file keeps its mode."""
+    if path.exists():
+        mode = path.stat().st_mode & 0o777
+    else:
+        mask = os.umask(0)
+        os.umask(mask)
+        mode = 0o666 & ~mask
+    handle = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    temp = Path(handle.name)
+    try:
+        with handle:
+            handle.write(content)
+        os.chmod(temp, mode)
+        os.replace(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+def write(contents):
+    """Write all catalogs or none: when a write fails, the former contents come back and the folders this call created go."""
+    done, created = [], []
+    try:
+        for path, content in contents:
+            previous = path.read_bytes() if path.exists() else None
+            created += [folder for folder in reversed(path.parents) if not folder.exists()]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            replace(path, content)
+            done.append((path, previous))
+    except OSError as exc:
+        restored = True
+        for path, previous in reversed(done):
+            try:
+                if previous is None:
+                    path.unlink()
+                else:
+                    replace(path, previous)
+            except OSError:
+                restored = False
+        for folder in reversed(created):
+            try:
+                folder.rmdir()
+            except FileNotFoundError:
+                pass
+            except OSError:
+                restored = False
+        raise Failure('UNKNOWN', changed='none' if restored else 'unsure') from exc
 
 def main(argv, out, err):
     """The command frame prints a failure as its finished message; this tool is no skill, so the message names no call."""

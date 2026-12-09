@@ -164,6 +164,27 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
         self.assertEqual('clone_failed',caught.exception.code)
         self.assertFalse(destination.exists())
 
+    def test_a_clone_that_fails_takes_back_the_parent_folders_it_created(self):  # R26: nothing was changed
+        (self.root/'kept').mkdir()
+        destination=self.root/'kept/absent-parent/inner/not-cloned'
+        env={'GIT_CONFIG_COUNT':'2','GIT_CONFIG_KEY_0':'url.'+(self.root/'absent.git').as_uri()+'.insteadOf',
+             'GIT_CONFIG_VALUE_0':'https://github.com/example/absent.git',
+             'GIT_CONFIG_KEY_1':'protocol.file.allow','GIT_CONFIG_VALUE_1':'always'}
+        with patch.dict(os.environ,env):
+            with self.assertRaises(ValueError) as caught:
+                flow.create_plugin(destination,self.market,skeleton=True,name='absent',display_name='Fictional',description='Fixture',repository='https://github.com/example/absent',author='Fixture',languages=['en'], license='deferred')
+        self.assertEqual('clone_failed',caught.exception.code)
+        self.assertEqual([],list((self.root/'kept').iterdir()))  # the folder that existed before stays
+        said=flow.messages_base.failure_message(flow.ctx.texts,caught.exception,'en',flow.ctx.plugin,'setup')
+        self.assertTrue(said.split('\n\n')[0].endswith('Nothing was changed.'), said)
+
+    def test_a_check_that_fails_after_the_creation_says_that_the_files_were_created(self):  # R26
+        with patch('verify.verify',side_effect=flow.failure('wrong_type',path=self.plugin)):
+            result=self.create()
+        self.assertEqual('needs_attention',result['checks']['status'])
+        first=result['checks']['plugin']['error'].split('\n\n')[0]
+        self.assertTrue(first.endswith('The files of the new plugin were created.') or first.endswith('Die Dateien des neuen Plugins wurden angelegt.'), first)
+
     def test_a_license_file_of_the_cloned_remote_conflicts_before_any_write(self):
         remote=self.root/'licensed.git'
         seed=self.root/'seed'

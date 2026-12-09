@@ -151,6 +151,20 @@ class AssociateTests(AssociateBase):
         self.assertGreater(calls['n'], 3)
         self.assertEqual(before, snapshot(self.plugin, self.market, second))  # config.json and local.json included
 
+    def test_a_change_of_the_marketplace_replaces_the_recorded_address(self):  # R35
+        self.configured()
+        settings = self.plugin / 'docs/documentation.json'
+        recorded = lambda: json.loads(settings.read_text()).get('marketplace_url')
+        self.assertEqual('https://github.com/example/market', recorded())
+        second = self.second_market()
+        result = flow.associate(self.plugin, second)
+        self.assertEqual('https://github.com/example/second-market', recorded())
+        self.assertIn(str(settings), result['changed'])
+        third = self.second_market('third-market')
+        subprocess.run(['git', '-C', str(third), 'remote', 'remove', 'origin'], check=True)
+        flow.associate(self.plugin, third)
+        self.assertNotIn('marketplace_url', json.loads(settings.read_text()))  # docs then states the address as open
+
     def test_missing_old_marketplace_is_refused_unless_dropped_explicitly(self):
         self.configured()
         second = self.second_market()

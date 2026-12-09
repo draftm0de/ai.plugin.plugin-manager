@@ -192,10 +192,11 @@ def apply(files, replace=(), plan=False):
                 missing.append(parent)
             path.parent.mkdir(parents=True, exist_ok=True)
             created.extend(reversed(missing))
-            with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
-                temp = Path(handle.name)
-                handle.write(content)
-            try:
+            handle = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+            temp = Path(handle.name)
+            try:  # from here on the temporary file goes again, also when writing it fails
+                with handle:
+                    handle.write(content)
                 os.chmod(temp, file_mode(path, previous[path] is not None))  # a temporary file is private; the result is not
                 os.replace(temp, path)
             finally:
@@ -516,6 +517,23 @@ def load_evidence(root, *, ctx):
     return evidence_files.read_evidence(setup, root), setup.kinds
 
 
+def recorded_address(plugin_root, market):
+    """The settings file of the documentation with the address of the marketplace a plugin moves to: the recorded address of
+    the old one is replaced by the origin of the new checkout, or removed when that has none, so that `docs` states it as open
+    (R35). A repository without settings or without a recorded address stays as it is."""
+    from documentation import origin_of, read_manifest
+    manifest = read_manifest(plugin_root)
+    if not manifest or 'marketplace_url' not in manifest:
+        return {}
+    updated = dict(manifest)
+    url = origin_of(market)
+    if url:
+        updated['marketplace_url'] = url
+    else:
+        del updated['marketplace_url']
+    return {} if updated == manifest else {plugin_root/'docs/documentation.json': encode(updated)}
+
+
 def associate(root, marketplace, repository=None, drop_missing_old=False, plan=False, message_language=None, *, ctx):
     """Set or change the one marketplace a plugin belongs to, in one rollback-capable transaction.
 
@@ -569,6 +587,8 @@ def associate(root, marketplace, repository=None, drop_missing_old=False, plan=F
         files = association_files(root, market, manifest, allow_change=True, same_marketplace=same, ctx=ctx)
         if old is not None:
             files.update(release_old_marketplace(old, root, manifest, ctx=ctx))
+        if not same:
+            files.update(recorded_address(root, market))
     updated = dict(evidence); updated['marketplace'] = target
     files[root/evidence_path(ctx)] = encode(updated)
     if plan:
@@ -627,7 +647,7 @@ def creation_checks(root, market, license_decision=None, message_language=None, 
 
     def said(exc):  # a failure of a check as its finished message in the language of the person; anything else is not known
         raised = exc if isinstance(exc, messages_base.Failure) else messages_base.Failure('UNKNOWN')
-        return messages_base.failure_message(ctx.texts, raised, language, ctx.plugin, 'setup')
+        return messages_base.failure_message(ctx.texts, raised, language, ctx.plugin, 'setup', changed='created')  # the checks run after the writes
     checks = {}
     for label, target in (('plugin', root), ('marketplace', market)):
         try:
@@ -651,6 +671,34 @@ def creation_checks(root, market, license_decision=None, message_language=None, 
     checks['tests'] = 'not_run'
     checks['host_acceptance'] = 'not_run'
     return checks
+
+
+def clone(address, root):
+    """Clone into the new folder `root`. A failed clone takes back the parent folders this call created for it; where one
+    cannot be removed, the message says that it is not known whether anything changed (R26)."""
+    missing = []  # the parents that do not exist yet, an inner one first
+    for parent in root.parents:
+        if parent.exists():
+            break
+        missing.append(parent)
+    try:
+        root.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            subprocess.run(['git', '-c', 'core.hooksPath=/dev/null', '-c', 'init.templateDir=', 'clone', '--', address, str(root)],
+                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except FileNotFoundError:
+            raise failure('git_missing') from None
+        except subprocess.CalledProcessError:
+            raise failure('clone_failed', address=address) from None
+    except Exception as exc:
+        for folder in missing:
+            try:
+                folder.rmdir()
+            except OSError:
+                pass
+        if isinstance(exc, messages_base.Failure) and any(folder.exists() for folder in missing):
+            exc.facts['unsure'] = True
+        raise
 
 
 @contextlib.contextmanager
@@ -694,14 +742,7 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
         if plan:
             raise failure('folder_missing', detail='A write-free plan needs the checkout of the plugin; clone it first', path=root)
         url = repository_url(repository)
-        root.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            subprocess.run(['git', '-c', 'core.hooksPath=/dev/null', '-c', 'init.templateDir=', 'clone', '--', url + '.git', str(root)],
-                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        except FileNotFoundError:
-            raise failure('git_missing') from None
-        except subprocess.CalledProcessError:
-            raise failure('clone_failed', address=url + '.git') from None
+        clone(url + '.git', root)
     with naming_the_clone(cloned) as progress:
         if cloned:  # what came with the clone is judged first
             # A product that came with the clone is refused before the license is decided again.

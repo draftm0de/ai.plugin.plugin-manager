@@ -270,15 +270,48 @@ HINTS = {'intro': 'docs_hint_intro', 'quick': 'docs_hint_quick', 'market_intro':
          'feature': 'docs_hint_feature', 0: 'docs_hint_skill_0', 1: 'docs_hint_skill_1', 2: 'docs_hint_skill_2', 3: 'docs_hint_skill_3'}
 
 
+def holds_text(section, decorated):
+    """Whether a section says something. Headings, rules and comments are no text; in a `decorated` section (the introduction
+    of a start page, the entry of a plugin) a line of only links, images, HTML tags and the language switch is none either."""
+    for line in re.sub(r'<!--.*?-->', '', section, flags=re.DOTALL).split('\n'):
+        if re.match(r'#{1,6} ', line) or re.fullmatch(r'\s*(?:-{3,}|\*{3,}|_{3,}|<hr\s*/?>)\s*', line):
+            continue
+        if decorated:
+            line, found = re.sub(r'<[^>]*>|\*\*(?:Deutsch|English)\*\*', '', line), 1
+            while found:  # a linked image is a link around a link
+                line, found = re.subn(r'!?\[[^\[\]]*\]\([^)]*\)', '', line)
+            if re.search(r'\w', line):
+                return True
+        elif line.strip():
+            return True
+    return False
+
+
 def open_sections(name, prose, language, kind, texts, message_language):
-    """The sections of a hand-written page that still hold a placeholder, each with what belongs there."""
+    """The sections of a hand-written page that still hold a placeholder or that were emptied, each with what belongs there."""
     result = []
+    # a line of a code block that starts with # is no heading
+    prose = re.sub(r'(?ms)^```.*?^```', lambda block: re.sub(r'(?m)^#', ' #', block[0]), prose)
     parts = re.split(r'(?m)^(##+ .+)$', prose)
+    levels = [0] + [len(parts[index]) - len(parts[index].lstrip('#')) for index in range(1, len(parts), 2)]
     for index in range(0, len(parts), 2):
         heading = parts[index - 1].lstrip('# ').strip() if index else ''
-        if not re.search(r'\{\{[^}]+\}\}', parts[index]):
-            continue
         bare = re.sub(r'^[^\w:]+', '', heading)
+        level = levels[index // 2]
+        # which sections a person has to fill: the lists of features and plugins and their feature entries are checked on their own
+        if '/skills/' in name:
+            required, decorated = level == 2 and bare in SECTION_LABELS[language], False
+        elif kind == 'marketplace':
+            required, decorated = level in (0, 3), True
+        else:
+            required, decorated = level == 0 or (level == 2 and bare != 'Features'), level == 0
+        section = parts[index]
+        for later in range(index + 2, len(parts), 2) if level else ():  # its sub-sections belong to a section
+            if levels[later // 2] <= level:
+                break
+            section += parts[later]
+        if not re.search(r'\{\{[^}]+\}\}', parts[index]) and not (required and not holds_text(section, decorated)):
+            continue
         if '/skills/' in name:
             hint = HINTS.get(list(SECTION_LABELS[language]).index(bare)) if bare in SECTION_LABELS[language] else None
         elif kind == 'marketplace':  # the start page has an introduction and one entry per plugin, no quick start (R54)
@@ -348,9 +381,12 @@ def validate(output, language='en', *, texts):
         except messages_base.Failure as exc:  # this page is reported, the others are still checked
             errors.append(finding_of(texts, exc, language))
             continue
-        if re.search(r'\{\{[^}]+\}\}', text):
-            by_hand = name.startswith('README') or '/skills/' in name
-            errors += (open_sections(name, text, page_language, kind, texts, language) if by_hand else []) or [say(texts, language, 'docs_placeholders', name=name)]
+        by_hand = name.startswith('README') or '/skills/' in name
+        if by_hand:
+            errors += open_sections(name, text, page_language, kind, texts, language)
+        # a placeholder in no section of a hand-written page (in a heading) or on a generated page is reported for the page
+        if re.search(r'\{\{[^}]+\}\}', text) and not (by_hand and re.search(r'\{\{[^}]+\}\}', re.sub(r'(?m)^##+ .+$', '', text))):
+            errors.append(say(texts, language, 'docs_placeholders', name=name))
         if text.count('```') % 2:
             errors.append(say(texts, language, 'docs_fence_unclosed', name=name))
         prose = re.sub(r'```.*?```', '', text, flags=re.DOTALL)

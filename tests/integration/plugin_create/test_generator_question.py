@@ -109,6 +109,19 @@ class GeneratorQuestionTests(WorkflowFixture, unittest.TestCase):
         self.assertEqual(2, calls['n'])
         self.assertFalse((self.root / 'fresh').exists())
 
+    def test_a_temporary_file_that_cannot_be_written_does_not_stay(self):  # coding.md: roll back when a write fails
+        from unittest.mock import Mock, patch
+        real = flow.tempfile.NamedTemporaryFile
+
+        def full(*args, **options):
+            handle = real(*args, **options)
+            handle.write = Mock(side_effect=OSError('forced failure'))
+            return handle
+        with patch.object(flow.tempfile, 'NamedTemporaryFile', side_effect=full):
+            with self.assertRaises(OSError):
+                flow.apply({self.root / 'fresh/inner/one.txt': b'one'})
+        self.assertFalse((self.root / 'fresh').exists())
+
 
 if __name__ == '__main__':
     unittest.main()

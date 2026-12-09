@@ -56,6 +56,14 @@ class DocsResult(unittest.TestCase):
         self.assertIn('docs/de/skills.md: nicht ersetzte Platzhalter der Vorlage', text)  # another open section does not
         self.assertIn('2 Warnungen', text)
 
+    def test_an_emptied_description_is_listed_beside_an_open_one(self):  # R53
+        warnings = ['docs/de/skills/x.md: „Beschreibung“ ist noch zu schreiben: was x tut',
+                    'docs/de/skills/y.md: „Beschreibung“ ist noch zu schreiben: was y tut',
+                    'docs/de/skills.md: nicht ersetzte Platzhalter der Vorlage']
+        text = self.message(warnings=warnings)
+        self.assertIn('docs/de/skills/x.md: "Beschreibung"', text)
+        self.assertIn('docs/de/skills/y.md: "Beschreibung"', text)
+
     def test_every_finding_text_the_check_asks_for_is_worded_in_both_languages_with_the_same_placeholders(self):
         tree = ast.parse((ROOT / 'skills/_shared/scripts/verify/docs.py').read_text(encoding='utf-8'))
         codes = {node.args[2].value for node in ast.walk(tree) if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
