@@ -246,8 +246,8 @@ def scaffold_plugin(source, output, languages=None, default_language=None, repos
 
 def add_arguments(parser):
     sub = parser.add_subparsers(dest='command', required=True)
-    verify = sub.add_parser('verify')
-    verify.add_argument('--source', type=Path, required=True)
+    verify_parser = sub.add_parser('verify')
+    verify_parser.add_argument('--source', type=Path, required=True)
 
 
 def operate(args, language, out, *, ctx):

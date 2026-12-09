@@ -28,7 +28,7 @@ and `docs/standards/messages.md`. How this plugin meets them:
   and the setup `Context` are replaced by it.
 - The entry files read `__file__` once and pass their location to the resolver: `setup_state.py`, `prerequisites.py`,
   `modify.py`, `workflows.py`, `documentation.py`, `plugin_audit.py`, `standards_check.py`, `operator_language.py`,
-  `review_report.py`, `review_delta.py`, `messages_base.py`, `verify/__init__.py` and the command-line entries below
+  `review_report.py`, `review_delta.py`, `messages_base.py` and the command-line entries below
   `skills/_shared/scripts/verify/` (`structure.py`, `standards.py`, `docs.py`, `conventions.py`, `hashes.py`, `scope.py`).
   A contract test checks this.
 - What only `setup` needs (the kinds, template base and skeleton, `lock_path`) is a layer that `setup` builds on top of the

@@ -415,6 +415,8 @@ def add_arguments(parser):
 
 def operate(args, language, out, *, ctx):
     root = args.target
+    if args.command not in ('save', 'set-status'):
+        args.changed = 'none'  # these commands only read
     if args.command == 'save':
         try:
             draft = json.loads(args.input.read_text(encoding='utf-8'))
