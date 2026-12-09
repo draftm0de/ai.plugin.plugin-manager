@@ -70,7 +70,7 @@ def audit(root, *, ctx, language=None):
     portable = root / 'plugin.json'
     if portable.is_file():
         try:
-            extensions = json.loads(portable.read_text()).get('extensions', {})
+            extensions = json.loads(portable.read_text(encoding='utf-8')).get('extensions', {})
             layout_issues.extend(words['layout_key'].format(key=key) for key in sorted(extensions)
                                  if key.endswith('.distribution') and key != 'io.draftmode.distribution')
             config = extensions.get('io.draftmode.distribution', {})

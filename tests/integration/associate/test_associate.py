@@ -54,6 +54,8 @@ class AssociateTests(AssociateBase):
         self.assertEqual(([], False, False), (result['changed'], result['published'], result['old_catalog_entry_remains']))
         self.assertEqual(('fictional-market', 'fictional-market'), (result['from']['name'], result['to']['name']))
         self.assertEqual(before, snapshot(self.plugin, self.market))
+        self.assertIn('No committed file changed', result['next'])  # nothing versioned was written, so none is claimed (R21)
+        self.assertNotIn('config.json', result['next'])
 
     def test_fresh_clone_writes_only_the_local_path_and_no_tools(self):
         self.configured()
@@ -68,6 +70,8 @@ class AssociateTests(AssociateBase):
         self.assertEqual(before_config, (self.plugin / CONFIG).read_bytes())  # identity is already committed
         self.assertEqual('custom-check:\n\t@echo preserved\n', (self.plugin / 'Makefile').read_text())  # no tools are written
         self.assertEqual(os.path.relpath(self.market, self.plugin), self.local()['marketplace_path'])
+        self.assertIn('No committed file changed', result['next'])  # only the ignored local.json (and the ignored mapping) were written
+        self.assertNotIn('marketplace.json', result['next'])
 
     def test_moved_checkout_of_the_same_marketplace_only_updates_the_path(self):
         self.configured()
@@ -354,6 +358,25 @@ class AssociateTests(AssociateBase):
         subprocess.run(['git', '-C', str(self.plugin), 'add', '-f', LOCAL], check=True)  # the machine path must never be committed
         with self.assertRaisesRegex(ValueError, 'tracked'):
             flow.associate(self.plugin, second)
+
+    def test_unsuitable_marketplace_side_mapping_is_refused_with_its_code_before_any_write(self):  # R21, R1
+        self.configured()
+        second = self.second_market()
+        (second / '.local').mkdir(exist_ok=True)
+        for content in ({'sources': []}, {'sources': None}, {'sources': 'x'}, {'sources': {'new-plugin': 5}}, {'sources': {'other': ''}}):
+            with self.subTest(content=content):
+                (second / '.local/marketplace.json').write_bytes(flow.encode(content))
+                self.assert_refused_with('LOCAL_SOURCES_INVALID', second)
+
+    def test_unsuitable_mapping_of_the_previous_marketplace_is_refused_before_any_write(self):  # R21, R1
+        self.configured()
+        second = self.second_market()
+        (self.market / '.local/marketplace.json').write_bytes(flow.encode({'sources': ['new-plugin']}))
+        before = snapshot(self.plugin, self.market, second)
+        with self.assertRaises(ValueError) as caught:
+            flow.associate(self.plugin, second)
+        self.assertEqual('LOCAL_SOURCES_INVALID', caught.exception.code)
+        self.assertEqual(before, snapshot(self.plugin, self.market, second))
 
     def test_unsupported_local_formats_are_refused_and_never_migrated(self):
         self.configured()

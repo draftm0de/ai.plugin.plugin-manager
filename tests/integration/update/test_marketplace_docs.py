@@ -36,6 +36,10 @@ class MarketplaceDocs(unittest.TestCase):
         install = (self.root / 'docs/de/installation.md').read_text()
         self.assertIn('Das installiert noch kein Plugin', install)
         self.assertNotIn('plugin install', install)
+        english = (self.root / 'docs/en/installation.md').read_text()  # R54: the English page says it too
+        self.assertIn('That installs no plugin yet', english)
+        self.assertNotIn('plugin install', english)
+        self.assertNotIn('codex plugin add', english)
         for name in self.pages():
             self.assertNotIn('files.md', (self.root / name).read_text(), name)
 

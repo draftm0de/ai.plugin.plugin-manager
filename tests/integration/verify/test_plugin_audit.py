@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 R = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
 sys.path.insert(0, str(R / 'skills/_shared/scripts'))
@@ -79,6 +80,21 @@ class AuditTests(unittest.TestCase):
         self.assertFalse(report['structurally_valid'])
         self.assertEqual('fail', next(c['status'] for c in report['checks'] if c['id'] == 'source_of_truth'))
         self.assertEqual(before, {str(p):p.read_bytes() for p in self.output.rglob('*') if p.is_file()})
+
+    def test_the_manifest_with_non_ascii_text_is_read_as_utf8_whatever_the_locale(self):
+        audit.scaffold_plugin(self.source, self.output, languages=['en'], repository='https://github.com/example/fictional', author='Fictional Team')
+        manifest_path = self.output / 'plugin.json'
+        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+        manifest.setdefault('extensions', {}).setdefault('com.openai', {}).setdefault('interface', {})['displayName'] = 'Fiktives Plugin Übung'
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        real = Path.read_text
+
+        def locale_ascii(self, encoding=None, errors=None):  # a computer whose default text encoding is not UTF-8
+            return real(self, encoding or 'ascii', errors)
+        with patch.object(Path, 'read_text', locale_ascii):
+            report = audit.audit(self.output)
+        layout = next(c for c in report['checks'] if c['id'] == 'neutral_source_layout')
+        self.assertEqual('pass', layout['status'], layout)
 
     def test_verify_detects_installer_drift_without_executing_it(self):
         audit.scaffold_plugin(self.source, self.output, languages=['de','en'], repository='https://github.com/example/fictional', author='Fictional Team')

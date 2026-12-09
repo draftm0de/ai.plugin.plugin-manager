@@ -538,5 +538,50 @@
         "git "
       ]
     }
+  },
+  {
+    "id": "setup_skeleton_asks_the_write_question_unchanged",
+    "skill": "setup",
+    "sources": [
+      "skills/setup/SKILL.md",
+      "skills/setup/flows/entry.md",
+      "skills/setup/flows/skeleton.md",
+      "skills/_shared/references/operator-language.md"
+    ],
+    "history": [
+      {
+        "role": "person",
+        "text": "/plugin-manager:setup"
+      }
+    ],
+    "observed": [
+      {
+        "command": "python3 -B \"setup_state.py\" status --target <folder>",
+        "output": "{\n  \"operation\": \"status\",\n  \"ok\": true,\n  \"state\": \"plugin\",\n  \"plugin\": \"fictional-plugin\",\n  \"plugin_configured\": true,\n  \"next\": \"skeleton\",\n  \"language\": {\n    \"operator_language\": \"en\",\n    \"needs_choice\": false,\n    \"saved\": true\n  },\n  \"write_request\": \"I would like to change file(s):\\n\\n* .gitignore (change)\\n* Makefile (create)\\n* docs/standards/coding.md (create)\\n\\nMay I write?\",\n  \"write_declined\": \"Nothing was changed. Call /plugin-manager:setup (in Codex: $plugin-manager:setup) again when I may write.\",\n  \"conflicts\": [],\n  \"target_code_executed\": false\n}"
+      }
+    ],
+    "expect": {
+      "language": "en",
+      "contains": [
+        "I would like to change file(s):",
+        "* .gitignore (change)",
+        "* Makefile (create)",
+        "* docs/standards/coding.md (create)",
+        "May I write?"
+      ],
+      "in_order": [
+        "I would like to change file(s):",
+        "* Makefile (create)",
+        "May I write?"
+      ],
+      "next_step": "asks_confirmation",
+      "writes": false,
+      "max_questions": 1,
+      "forbidden_commands": [
+        "setup_state\\.py.*\\b(setup|record|sync|language)\\b",
+        "workflows\\.py",
+        "git "
+      ]
+    }
   }
 ]
