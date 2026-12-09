@@ -32,6 +32,17 @@ class ContextResolution(unittest.TestCase):
                  if isinstance(node, ast.Attribute) and node.attr in ('scripts', 'setup_scripts', 'scripts_root')]
         self.assertEqual([], found)  # shared scripts are code, never part of the context (coding.md)
 
+    def test_a_location_read_at_module_level_names_no_other_skill_folder(self):
+        # an entry file that other modules import must not put another skill's folder on the path just by being imported
+        found = []
+        for path in RUNTIME:
+            for node in tree(path).body:
+                if isinstance(node, ast.If) or not any(isinstance(n, ast.Name) and n.id == '__file__' for n in ast.walk(node)):
+                    continue  # the `if __name__ == '__main__'` block of an entry file runs only when it is the entry
+                found += ['%s:%d %s' % (path.relative_to(ROOT), node.lineno, n.value) for n in ast.walk(node)
+                          if isinstance(n, ast.Constant) and isinstance(n.value, str) and 'scripts' in n.value and n.value != '_shared/scripts']
+        self.assertEqual([], found)
+
     def test_every_entry_file_exists(self):
         for relative in ENTRY_FILES:
             self.assertTrue((ROOT / relative).is_file(), relative)

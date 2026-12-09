@@ -12,7 +12,6 @@ import sys
 import tempfile
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the entry file locates its own scripts folder
-sys.path.insert(1, str(Path(__file__).resolve().parents[2] / 'setup/scripts'))  # and the setup package it imports (state)
 import messages_base  # noqa: E402
 from runtime_context import Failure, resolve  # noqa: E402
 
@@ -878,4 +877,5 @@ def main(argv, ctx):
 
 
 if __name__ == '__main__':
+    sys.path.insert(1, str(Path(__file__).resolve().parents[2] / 'setup/scripts'))  # the entry file makes the setup package (state) importable
     sys.exit(main(sys.argv[1:], resolve(__file__)))

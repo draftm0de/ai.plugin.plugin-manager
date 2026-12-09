@@ -265,4 +265,5 @@ def main(argv, ctx):
 
 
 if __name__ == '__main__':
+    sys.path.insert(1, str(Path(__file__).resolve().parents[2] / 'setup/scripts'))  # the entry file makes the setup package (state) importable
     sys.exit(main(sys.argv[1:], resolve(__file__)))
