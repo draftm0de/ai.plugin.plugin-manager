@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the entry file locates its own scripts folder
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'verify'))  # and the folder of the checks it imports as a package
 import messages_base  # noqa: E402
 import verify  # noqa: E402  (the checks as one package; puts its folder on the path)
 from common import ACTIONS, kind_of, outcome  # noqa: E402

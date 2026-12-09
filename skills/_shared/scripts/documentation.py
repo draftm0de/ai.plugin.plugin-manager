@@ -11,6 +11,7 @@ import subprocess
 import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'verify'))  # the folder of the checks it imports as a package
 import messages_base  # noqa: E402
 from messages_base import LANGUAGES  # noqa: E402
 from runtime_context import resolve  # noqa: E402
@@ -507,8 +508,8 @@ def add_arguments(parser):
     create.add_argument('--title')
     create.add_argument('--languages', nargs='+', choices=('de','en'))
     create.add_argument('--default-language', choices=('de','en'))
-    verify = sub.add_parser('validate')
-    verify.add_argument('--output', type=Path, required=True)
+    check_parser = sub.add_parser('validate')
+    check_parser.add_argument('--output', type=Path, required=True)
 
 
 def operate(args, language, out, *, ctx):

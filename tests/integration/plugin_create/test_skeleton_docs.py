@@ -8,6 +8,7 @@ import unittest
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
 SHARED = ROOT / 'skills/_shared'
 sys.path.insert(0, str(SHARED / 'scripts'))
+sys.path.insert(0, str(SHARED / 'scripts/verify'))
 from verify.docs import OUTLINE  # noqa: E402
 
 
