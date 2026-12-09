@@ -77,6 +77,14 @@ class BuildSafetyTests(ToolBase):
         self.build_ok()
         self.assertEqual(0o640, self.sync_path().stat().st_mode & 0o777)
 
+    def test_a_new_hash_file_gets_the_usual_mode_of_the_machine(self):  # R47
+        old = os.umask(0o027)
+        try:
+            self.build_ok()
+        finally:
+            os.umask(old)
+        self.assertEqual(0o640, self.sync_path().stat().st_mode & 0o777)
+
 
 class BuildTests(ToolBase):
     def test_build_lists_only_sync_files_sorted_with_hash_and_executable_and_is_deterministic(self):

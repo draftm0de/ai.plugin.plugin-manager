@@ -103,6 +103,15 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
         self.assertEqual('existing_differs', caught.exception.code)
         self.assertEqual(before, {str(p):p.read_bytes() for base in (self.plugin,self.market) for p in base.rglob('*') if p.is_file()})
 
+    def test_an_existing_page_under_docs_other_than_the_three_named_is_kept_and_stops_nothing(self):  # R4, R17
+        (self.plugin/'docs').mkdir()
+        page = self.plugin/'docs/notes.md'
+        page.write_bytes(b'# Fictional notes of the person\n\n{{PLACEHOLDER}}\n')
+        before = page.read_bytes()
+        result = self.create()
+        self.assertTrue((self.plugin/'plugin.json').is_file())
+        self.assertEqual(before, page.read_bytes())
+
     def test_boolean_documentation_schema_rejected_before_creation(self):
         (self.plugin/'docs').mkdir()
         (self.plugin/'docs/documentation.json').write_text(json.dumps({'schema_version':True,'documentation':{'languages':['en'],'default_language':'en'}}))

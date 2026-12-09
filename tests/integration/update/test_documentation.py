@@ -400,6 +400,19 @@ class DocumentationTests(unittest.TestCase):
         subpage.write_text(subpage.read_text() + '\n## Invented section\n\nText.\n')
         self.assertIn('docs/en/skills/one.md: level-two headings must match outline order', doc.validate(repo))
 
+    def test_the_skills_page_takes_over_the_description_of_the_subpage_up_to_its_first_sub_heading(self):  # R34
+        repo = self.installation_repo()
+        (repo / 'docs/en/skills').mkdir(parents=True)
+        (repo / 'docs/en/skills/one.md').write_text(
+            '# One\n\n## Description\n\nFictional own description of one.\n\n### Detail\n\nNot part of the entry.\n\n## Workflow\n\nOther text.\n')
+        entry = doc.skill_entries(repo, 'en', 'demo', ['one'])
+        self.assertIn('Fictional own description of one.', entry)
+        self.assertNotIn('Not part of the entry.', entry)
+        self.assertNotIn('Other text.', entry)
+        self.assertNotIn('{{SKILL_1_1}}', entry)
+        self.assertIn('`/demo:one` · Codex: `$demo:one`', entry)
+        self.assertIn('(skills/one.md)', entry)
+
     def test_a_skill_subpage_without_a_skill_of_the_plugin_is_reported(self):  # R37
         repo = self.written_plugin()
         (repo / 'docs/en/skills/ghost.md').write_text('# Ghost\n')

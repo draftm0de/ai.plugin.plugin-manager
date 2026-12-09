@@ -37,7 +37,7 @@ You add the marketplace once and install Plugin Manager from it.
 
 Your folder has to be a Git repository with a GitHub address (`origin`). The easiest way is to create an empty repository on GitHub and clone it; `setup` stops at other content in the folder and does not take it over.
 
-Run `:setup` to configure your connected folder as a plugin or a marketplace. The skill guides you through the configuration with questions.
+Run `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) to configure your connected folder as a plugin or a marketplace. The skill guides you through the configuration with questions.
 
 In Claude Code you call the skills as above. In Codex write `$` instead of `/`, for example `$plugin-manager:setup`. In ChatGPT you describe the task or pick the skill.
 
