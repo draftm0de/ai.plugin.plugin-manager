@@ -26,7 +26,7 @@ and `docs/standards/messages.md`. How this plugin meets them:
   file puts its scripts folders on the import path and the scripts import each other by name. `Locations`, `MessageContext`
   and the setup `Context` are replaced by it.
 - The entry files read `__file__` once and pass their location to the resolver: `setup_state.py`, `prerequisites.py`,
-  `modify.py`, `workflows.py`, `documentation.py`, `plugin_audit.py`, `standards_check.py`, `operator_language.py`,
+  `modify.py`, `skill.py`, `workflows.py`, `documentation.py`, `plugin_audit.py`, `standards_check.py`, `operator_language.py`,
   `messages_base.py` and the command-line entries below
   `skills/_shared/scripts/verify/` (`structure.py`, `standards.py`, `docs.py`, `conventions.py`, `hashes.py`).
   A contract test checks this.
@@ -121,6 +121,12 @@ The command line is `skills/_shared/scripts/workflows.py`; the Python operations
 - The catalog entry of the plugin is updated in the same rollback-capable transaction when the checkout named by the ignored `local.json` is available (R21); otherwise the answer carries `catalog_entry_remains: true` with the values to change there.
 - For a marketplace the affected plugins, listed only on a change of the name, are the checkouts listed in its ignored `.local/marketplace.json` (name, path). A plugin repository takes a new marketplace name through `associate` (identity update, R21).
 - The answer has `action: "modify"`, the kind, `changed`, `from`, `to`, `published: false`, `catalog_entry_remains` and `affected_plugins`; call forms are `/<name>:<skill>` and `<name>@<marketplace>`.
+
+### R62: Skill
+
+- `skills/skill/scripts/skill.py` has `list`, `add` and `describe` (`describe --dry-run` answers with the write question). It has no gate: it checks the folder itself, and writes through `apply` of `workflows.py`, so a failed write is rolled back.
+- The new files come from `skills/skill/templates/`; `references.json` names per section the files of the target a new skill may refer to, and a line is used only when its file exists.
+- `list` answers with name and description only, so that the model reads no skill file.
 
 ### R26: Failures
 

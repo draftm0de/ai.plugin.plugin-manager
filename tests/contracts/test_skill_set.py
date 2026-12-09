@@ -1,11 +1,11 @@
-"""R23: the Manager has exactly the public skills setup, docs, modify and verify; the call selects the instructions."""
+"""R23: the Manager has exactly the public skills setup, docs, modify, skill and verify; the call selects the instructions."""
 
 import re
 import unittest
 from pathlib import Path
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
-SKILLS = {"setup", "docs", "modify", "verify"}
+SKILLS = {"setup", "docs", "modify", "skill", "verify"}
 REMOVED_SKILLS = ("plugin-manager", "update", "publish")
 REMOVED_COMMANDS = ("plugin-manager", "update", "publish", "plugin-verify", "marketplace-verify")
 GATED = ("docs", "modify")  # stop with a pointer to setup when `next` is not ready
@@ -42,7 +42,7 @@ class SkillSetTests(unittest.TestCase):
             self.assertIn("never the installed plugin directory", text("commands/%s.md" % name))
 
     def test_the_kind_is_never_a_call_argument(self):
-        for name in ("setup", "docs", "modify"):
+        for name in ("setup", "docs", "modify", "skill"):
             head = text("commands/%s.md" % name).split("---")[1]
             self.assertNotIn("kind", head.lower(), name)
         verify = text("skills/verify/SKILL.md")
@@ -108,6 +108,12 @@ class SkillSetTests(unittest.TestCase):
         ):
             self.assertIn(needle, gate)
 
+    def test_skill_has_no_gate_because_its_helper_checks_the_folder_itself(self):  # R62
+        skill = text("skills/skill/SKILL.md")
+        self.assertIn("scripts/skill.py", skill)
+        self.assertNotIn('setup_state.py" gate', skill)
+        self.assertNotIn("flows/gate.md", skill)
+
     def test_verify_stays_read_only_and_reports_pending_setup_as_finding(self):
         verify = text("skills/verify/SKILL.md")
         for needle in ("read-only", "No repairs, code execution or tests during verify", "finding"):
@@ -116,7 +122,7 @@ class SkillSetTests(unittest.TestCase):
             self.assertNotIn(writer, verify)
 
     def test_only_setup_writes_configuration_skeleton_and_sync(self):
-        for name in ("docs", "modify", "verify"):
+        for name in ("docs", "modify", "skill", "verify"):
             skill = text("skills/%s/SKILL.md" % name)
             for writer in (
                 'setup_state.py" setup',

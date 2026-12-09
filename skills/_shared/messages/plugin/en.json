@@ -84,6 +84,18 @@
     "plugins_keep_name": "Plugin repositories keep the old marketplace name in their configuration; in each, run /{plugin}:setup (in Codex: ${plugin}:setup) (association) so associate takes the new name. They were not changed."
   },
   "failures": {
+    "no_plugin_repository": {
+      "cause": "{path} is not a plugin repository (the file that describes a plugin is missing or not valid)",
+      "fix": "Please select the folder of your plugin"
+    },
+    "skill_exists": {
+      "cause": "{path} already exists",
+      "fix": "Please give the new skill another name"
+    },
+    "skill_missing": {
+      "cause": "the skill does not exist ({path} is missing)",
+      "fix": "Please select an existing skill"
+    },
     "link_in_path": {
       "cause": "{path} is a link or leads through one",
       "fix": "Please either select the real folder or replace the link with the real file"
@@ -388,6 +400,25 @@
     "sync": "a shared file needs your decision"
   },
   "questions": {
+    "skill_task": {
+      "question": "What should I work on?",
+      "choices": [
+        "Add a new skill",
+        "Change the description of an existing skill"
+      ]
+    },
+    "skill_name": {
+      "question": "What should the skill be called?",
+      "choices": []
+    },
+    "skill_description": {
+      "question": "What does the skill do, in one sentence?",
+      "choices": []
+    },
+    "skill_choose": {
+      "question": "Which skill should I change?",
+      "choices": []
+    },
     "kind": {
       "question": "Plugin or marketplace?",
       "choices": [

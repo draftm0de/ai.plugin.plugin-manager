@@ -11,7 +11,7 @@ Plugin Manager is a plugin that lets you create, develop and maintain, in one st
 - **plugins** and
 - **marketplaces**.
 
-Its own skills (`:setup`, `:docs`, `:modify`, `:verify`) guide you through each step.
+Its own skills (`:setup`, `:docs`, `:modify`, `:skill`, `:verify`) guide you through each step.
 
 The manager also rolls out what your repository needs: shared files and folders, standards, check scripts, a `Makefile` and the GitHub CI. Before it writes, it names the files and asks you.
 
@@ -75,6 +75,12 @@ Checks the structure of the documentation, writes the generated pages anew and c
 Changes the name, display name and description. Shows the changes first and writes only after your yes.
 
 📖 [/plugin-manager:modify – More](docs/en/skills/modify.md)
+
+### :skill
+
+Adds a new skill to your plugin or changes the description of an existing one. It does not write what the skill does.
+
+📖 [/plugin-manager:skill – More](docs/en/skills/skill.md)
 
 ### :verify
 

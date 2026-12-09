@@ -1,0 +1,15 @@
+{
+  "READ_FIRST": {
+    "files": {
+      "skills/_shared/references/operator-language.md": "- `../_shared/references/operator-language.md` for the language of everything the person reads; before any interaction.",
+      "skills/_shared/references/style.md": "- `../_shared/references/style.md` for how this plugin talks with its user."
+    },
+    "none": "Nothing to read before this skill starts."
+  },
+  "MESSAGES": {
+    "files": {
+      "docs/standards/messages.md": "Failures and stops follow `../../docs/standards/messages.md`."
+    },
+    "none": "Say in plain words what happened and what was changed."
+  }
+}

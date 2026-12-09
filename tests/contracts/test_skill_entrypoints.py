@@ -9,7 +9,7 @@ from pathlib import Path
 from tests.support.plugin_fixture import materialize
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
-NAMES = {"setup", "docs", "modify", "verify"}
+NAMES = {"setup", "docs", "modify", "skill", "verify"}
 
 
 class SkillEntrypointTests(unittest.TestCase):

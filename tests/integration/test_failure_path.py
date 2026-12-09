@@ -13,6 +13,7 @@ ENTRIES = {
         "skills/setup/scripts/setup_state.py",
     ),
     "modify": ("skills/modify/scripts/modify.py",),
+    "skill": ("skills/skill/scripts/skill.py",),
     "docs": ("skills/_shared/scripts/documentation.py",),
     "verify": (
         "skills/_shared/scripts/plugin_audit.py",

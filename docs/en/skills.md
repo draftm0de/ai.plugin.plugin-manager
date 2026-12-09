@@ -38,6 +38,14 @@ You start here. `setup` configures your cloned repository as a plugin or a marke
 
 📖 [/plugin-manager:setup – More](skills/setup.md)
 
+### skill
+
+`/plugin-manager:skill` · Codex: `$plugin-manager:skill`
+
+With `skill` you add a new skill to your plugin or change the description of an existing one. A new skill gets its files with the fixed layout; what it should do you write afterwards yourself, or describe it to the assistant.
+
+📖 [/plugin-manager:skill – More](skills/skill.md)
+
 ### verify
 
 `/plugin-manager:verify` · Codex: `$plugin-manager:verify`

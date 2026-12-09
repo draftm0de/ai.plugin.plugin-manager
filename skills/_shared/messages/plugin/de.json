@@ -84,6 +84,18 @@
     "plugins_keep_name": "Plugin-Repositories behalten den alten Marketplace-Namen in ihrer Konfiguration; rufe in jedem /{plugin}:setup (in Codex: ${plugin}:setup) auf (Zuordnung), damit die Zuordnung den neuen Namen übernimmt. Sie wurden nicht geändert."
   },
   "failures": {
+    "no_plugin_repository": {
+      "cause": "{path} kein Plugin-Repository ist (die Datei, die ein Plugin beschreibt, fehlt oder ist ungültig)",
+      "fix": "Bitte wähle den Ordner deines Plugins"
+    },
+    "skill_exists": {
+      "cause": "es {path} bereits gibt",
+      "fix": "Bitte gib dem neuen Skill einen anderen Namen"
+    },
+    "skill_missing": {
+      "cause": "es den Skill nicht gibt ({path} fehlt)",
+      "fix": "Bitte wähle einen vorhandenen Skill"
+    },
     "link_in_path": {
       "cause": "{path} eine Verknüpfung ist oder über eine führt",
       "fix": "Bitte wähle entweder den echten Ordner oder ersetze die Verknüpfung durch die echte Datei"
@@ -388,6 +400,25 @@
     "sync": "eine gemeinsame Datei braucht deine Entscheidung"
   },
   "questions": {
+    "skill_task": {
+      "question": "Woran soll ich arbeiten?",
+      "choices": [
+        "Neuen Skill anlegen",
+        "Beschreibung eines bestehenden Skills ändern"
+      ]
+    },
+    "skill_name": {
+      "question": "Wie soll der Skill heißen?",
+      "choices": []
+    },
+    "skill_description": {
+      "question": "Was tut der Skill, in einem Satz?",
+      "choices": []
+    },
+    "skill_choose": {
+      "question": "Welchen Skill soll ich ändern?",
+      "choices": []
+    },
     "kind": {
       "question": "Plugin oder Marketplace?",
       "choices": [

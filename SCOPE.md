@@ -191,20 +191,22 @@ Source: skills/setup/flows/marketplace.md
 Test: tests/integration/plugin_create/test_create_cli.py
 Test: tests/integration/plugin_create/test_missing_facts.py
 
-## R23: Skill set of the Manager: setup, docs, modify, verify
+## R23: Skill set of the Manager: setup, docs, modify, skill, verify
 
 Status: confirmed
-Acceptance: The Manager offers exactly four public skills, each invoked as `/plugin-manager:<skill>`; the call selects the instructions, no first-argument routing exists. A skill never performs the task of another one. No skill commits, pushes or publishes: the person does that. The kind (plugin or marketplace) is never a call argument: `setup` asks it once (R17), `modify` reads it from the configuration evidence (R15), `docs` from the files of the repository (marketplace.json without plugin.json is a marketplace, otherwise a plugin) and runs only on a repository the gate reports as configured, `verify` detects it (`--kind auto`, ambiguous roots are rejected) and pass no `--kind` themselves; only the check scripts `structure.py`, `standards.py` and `standards_check.py` accept an explicit `--kind` as a development option.
+Acceptance: The Manager offers exactly five public skills, each invoked as `/plugin-manager:<skill>`; the call selects the instructions, no first-argument routing exists. A skill never performs the task of another one. No skill commits, pushes or publishes: the person does that. The kind (plugin or marketplace) is never a call argument: `setup` asks it once (R17), `modify` reads it from the configuration evidence (R15), `docs` from the files of the repository (marketplace.json without plugin.json is a marketplace, otherwise a plugin) and runs only on a repository the gate reports as configured, `verify` detects it (`--kind auto`, ambiguous roots are rejected) and pass no `--kind` themselves; only the check scripts `structure.py`, `standards.py` and `standards_check.py` accept an explicit `--kind` as a development option.
 - `setup`: the state-guided skill (R11, R12, R17, R18, R21). It is the only skill that brings a repository into the configured state: operator language, configuration, skeleton, template sync, marketplace association. It may be called repeatedly; on a configured and synchronous repository it only prints the ready line (R18).
 - `docs`: creates the documentation structure in the repository-selected languages, writes the generated pages anew and reports what is still open; it writes no texts of a person (R53), invents no capabilities or test results and generates no screenshots.
 - `modify`: changes name, display name and description of a plugin or marketplace (R24).
+- `skill`: adds a skill to a plugin or changes the description of one (R62).
 - `verify`: read-only structural verification; no writing helper, no target code execution. A passed check is no product acceptance.
-- State rule: every skill first runs the read-only `status`. `setup` runs the open flow. `docs` and `modify` stop with the reason and a pointer to `/plugin-manager:setup` when `next` is not `ready`, in the message layout of R25 and the language of R26, and write nothing; when the host offers a structured question tool, they ask once whether to run `/plugin-manager:setup` now: on yes the skill hands over to `setup` and ends, on no or without an answer it ends, and it never runs a setup flow itself. The gate stores nothing, asks no language and never guesses one (R9, R10). `verify` continues and reports a pending setup or sync as a finding. Only `setup` writes the configuration evidence, skeleton files and sync decisions.
+- State rule: every skill except `skill`, which checks the folder itself (R62), first runs the read-only `status`. `setup` runs the open flow. `docs` and `modify` stop with the reason and a pointer to `/plugin-manager:setup` when `next` is not `ready`, in the message layout of R25 and the language of R26, and write nothing; when the host offers a structured question tool, they ask once whether to run `/plugin-manager:setup` now: on yes the skill hands over to `setup` and ends, on no or without an answer it ends, and it never runs a setup flow itself. The gate stores nothing, asks no language and never guesses one (R9, R10). `verify` continues and reports a pending setup or sync as a finding. Only `setup` writes the configuration evidence, skeleton files and sync decisions.
 - The five skill descriptions name their task and boundary; `setup` states that it brings a repository up to date and may be called repeatedly.
 - Generated plugins receive no setup flow and no setup_state.py; each plugin defines its own skills.
 Source: skills/setup/SKILL.md
 Source: skills/docs/SKILL.md
 Source: skills/modify/SKILL.md
+Source: skills/skill/SKILL.md
 Source: skills/verify/SKILL.md
 Source: skills/_shared/flows/gate.md
 Source: skills/setup/scripts/setup_state.py
@@ -680,3 +682,18 @@ Test: tests/contracts/test_context_resolution.py
 Test: tests/unit/context/test_resolve.py
 Test: tests/integration/project_setup/test_setup.py
 Test: tests/unit/messages/test_messages_base.py
+
+## R62: Skill skill
+
+Status: confirmed
+Acceptance: `/plugin-manager:skill` works on the plugin repository of the person (current folder or given path), never on the installed Manager, and needs no setup state. A call without a request asks what to work on: add a skill, or change the description of one of the listed skills. A call with a request is the order; only missing facts are asked for and none is invented.
+- Add (name and a description in one sentence): creates `skills/<name>/SKILL.md` with the frontmatter, the sections of a skill and references only to files the repository has, `skills/<name>/requires.json` with `{}` and `commands/<name>.md`; command files the other skills lack are added. The created files are named. What the new skill does is not written.
+- Change a description: shows the current one, proposes the new text and writes it only after a yes, into `SKILL.md` and, when it exists, `commands/<name>.md`; nothing else changes.
+- Refused without writing anything: a folder without a valid `plugin.json`, the installed Manager, an invalid name or `_shared`, an existing skill or target file, a skill to change that does not exist, an empty description, a link in a target path. A failed write leaves the repository as it was.
+Source: skills/skill/SKILL.md
+Source: skills/skill/scripts/skill.py
+Source: skills/skill/templates/skill.md
+Source: skills/skill/templates/command.md
+Source: skills/skill/templates/references.json
+Test: tests/integration/skill/test_skill.py
+Test: tests/contracts/test_skill_set.py

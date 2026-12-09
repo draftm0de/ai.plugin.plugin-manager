@@ -12,6 +12,7 @@ ENTRY_FILES = (
     "_shared/scripts/plugin_audit.py",
     "_shared/scripts/standards_check.py",
     "modify/scripts/modify.py",
+    "skill/scripts/skill.py",
     "setup/scripts/prerequisites.py",
     "setup/scripts/state/cli.py",
 )

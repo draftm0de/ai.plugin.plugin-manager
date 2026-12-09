@@ -17,13 +17,14 @@ All paths in this document are relative to `skills/_shared/` unless explicitly r
 | **setup** | `../setup/SKILL.md` and its flows (helper `../setup/scripts/setup_state.py`); plugin creation is an internal flow of setup, using the `create --kind plugin` Python operation |
 | **docs** | `../docs/SKILL.md` and `../docs/references/workflow.md` |
 | **modify** | `../modify/SKILL.md` |
+| **skill** | `../skill/SKILL.md` |
 | **verify** | `../verify/SKILL.md` |
 
 How the repositories are laid out, distributed and installed locally: `references/repository-layout.md`, read only when a task needs it.
 
 ## Calling an action
 
-- Claude commands use `/plugin-manager:ACTION` for setup, docs, modify and verify.
+- Claude commands use `/plugin-manager:ACTION` for setup, docs, modify, skill and verify.
 - In Codex or ChatGPT request the action naturally or select its bundled skill; do not promise identical slash-command UI.
 - `make install-local` in the marketplace builds and refreshes local plugin snapshots; **docs** refreshes target documentation.
 
