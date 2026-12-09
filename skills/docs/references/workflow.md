@@ -36,7 +36,7 @@ Add `--languages` and `--default-language` only for the first run. The command
 
 Write `result_message` of the answer unchanged as the whole final answer: no added sentences, no closing-summary or next-step card. On a failure follow the message rules instead.
 
-Fix nothing by hand and offer no text. When the person asks for texts afterwards, that is ordinary work outside this action. Never commit, push, publish or install. Only when the person asks what belongs into an open section, say it (`warnings` of the answer name it).
+Fix nothing by hand and offer no text. When the person asks for texts afterwards, that is ordinary work outside this action. Never commit, push, publish or install. The answer already names with each open section what belongs into it; add nothing to it.
 
 ## Pages
 

@@ -739,6 +739,8 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
     if cloned:
         if plan:
             raise failure('folder_missing', detail='A write-free plan needs the checkout of the plugin; clone it first', path=root)
+        from documentation import language_policy
+        language_policy(root, languages, default_language)  # the documentation languages are a fact of the call: missing ones stop before the clone
         url = repository_url(repository)
         clone(url + '.git', root)
     with naming_the_clone(cloned) as progress:

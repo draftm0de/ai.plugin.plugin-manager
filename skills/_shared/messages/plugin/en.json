@@ -117,7 +117,7 @@
     },
     "review_finding_number_taken": {
       "cause": "the number {finding} already belongs to another finding in the earlier report {path}",
-      "fix": "Please give the finding a free number, or the number and title of the earlier finding if it is the same one, and save the report again"
+      "fix": "Please either give the finding a free number or, if it is the same finding, the number and title of the earlier finding; then save the report again"
     },
     "review_finding_value": {
       "cause": "finding {finding} has a value that is not allowed",
@@ -145,7 +145,7 @@
     },
     "review_report_unsupported": {
       "cause": "the stored report {path} has a format this version does not read",
-      "fix": "Please move the file away or review again; it is neither read nor changed"
+      "fix": "Please move the file {path} out of the folder, because no report can be saved while it lies there; it is neither read nor changed"
     },
     "review_delta_target_invalid": {
       "cause": "{path} is not a folder",
@@ -370,8 +370,8 @@
       "fix": "Please either move your text to another page or delete {path} if it is meant to be created by the action"
     },
     "existing_differs": {
-      "cause": "some files in {path} already exist with other content",
-      "fix": "Please either keep them as they are or choose by hand which version stays (the setup asks for each file)"
+      "cause": "the file {path} already exists with other content",
+      "fix": "Please move the file {path} out of the folder (the setup creates it anew; afterwards take over by hand what you need from it)"
     },
     "unsupported_format": {
       "cause": "the file {path} has a format this version does not read",

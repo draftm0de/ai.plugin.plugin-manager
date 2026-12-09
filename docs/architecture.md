@@ -129,7 +129,7 @@ The command line is `skills/_shared/scripts/workflows.py`; the Python operations
 
 ### R26: Failures
 
-- Every command of R26 starts through the command frame `run` of `messages_base.py`. These are the entry files of the skills and shared scripts, the check scripts of `scripts/verify/`, `scripts/plugin.py` of a plugin, `scripts/marketplace.py` and `scripts/local_plugins.py` of a marketplace, `scripts/run_tests.py`, `tests/behavior/run_cases.py`, `tests/behavior/model_call.py` and `operator_language.py`.
+- Every command of R26 starts through the command frame `run` of `messages_base.py`. These are the entry files of the skills and shared scripts, the check scripts of `scripts/verify/`, `scripts/plugin.py` of a plugin, `scripts/marketplace.py` and `scripts/local_plugins.py` of a marketplace, `scripts/run_tests.py`, `tests/behavior/run_cases.py` and `operator_language.py`. `tests/behavior/model_call.py` is no entry file but a building block that the model test runners import; it has no command frame of its own, and a failure of the model call reaches the person through the frame of the runner that started it.
 - The closed gate is an answer of the state helper. A conflict of `status` holds its technical detail only in the field `reason`, which the question `technical_details` shows on request.
 
 ### R30: Shared message module

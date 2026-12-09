@@ -40,7 +40,7 @@ class CatalogueTests(unittest.TestCase):
                 self.assertNotRegex(text, r'^(Why|Warum|Solution|L[öo]sung)', code)
 
     def test_a_fix_with_two_ways_is_worded_please_either_or_in_both_languages(self):  # R25: messages.md "Two ways go in one sentence"
-        two_ways = ('existing_differs', 'address_differs', 'license_missing', 'repository_listed', 'old_marketplace_missing', 'page_not_generated',
+        two_ways = ('review_finding_number_taken', 'address_differs', 'license_missing', 'repository_listed', 'old_marketplace_missing', 'page_not_generated',
                     'folder_missing', 'link_in_path', 'review_status_change', 'product_exists', 'other_content', 'not_a_repository')
         shape = {'en': r'^Please either .+?\bor\b.+', 'de': r'^Bitte (\w+ )?.*?\bentweder\b.+?\boder\b.+'}
         for language in ('en', 'de'):
@@ -49,6 +49,14 @@ class CatalogueTests(unittest.TestCase):
                 fix = failures[code]['fix']
                 self.assertRegex(fix, shape[language], (language, code))
                 self.assertEqual(1, len(re.findall(r'\b(entweder|either)\b', fix)), (language, code))
+
+    def test_a_fix_that_names_the_one_real_way_says_so_in_both_languages(self):  # R17, R65: no way that does not exist is offered
+        for language, move in (('en', 'Please move the file {path} out of the folder'), ('de', 'Bitte verschiebe die Datei {path} aus dem Ordner')):
+            failures = self.texts.failures(language)
+            for code in ('existing_differs', 'review_report_unsupported'):
+                self.assertTrue(failures[code]['fix'].startswith(move), (language, code))
+                self.assertNotRegex(failures[code]['fix'], r'\b(either|entweder|oder|or)\b', (language, code))
+                self.assertIn('{path}', failures[code]['cause'] + failures[code]['fix'])
 
     def test_no_text_a_person_reads_names_a_transaction(self):  # R25: every message file, not only the failure catalogue
         def strings(value):

@@ -104,7 +104,7 @@ The GitHub repository already exists. Reuse origin or supply --repository for cl
 --description is optional only for skeletons; the default explicitly says unimplemented.
 No domain requirements, license or behavior are invented. SCOPE.md begins draft;
 AGENTS.md, CLAUDE.md and docs/architecture.md keep common development rules available
-in later chats. An existing synced skeleton file is neither judged nor replaced (the sync flow decides later); only a differing seed file aborts preflight rather than being overwritten.
+in later chats. An existing synced skeleton file is neither judged nor replaced (the sync flow decides later); only a differing seed file or, for a plugin, a differing `docs/architecture.md` or `docs/license.md` aborts preflight rather than being overwritten.
 The result reports implementation_status=skeleton; structural validity is independent.
 
 New skeleton documentation is filled with localized scaffold facts and validated in staging before target writes. Existing prose is preserved; post-write `checks` report actual plugin/marketplace structure and documentation errors, including errors in preserved pages. `checks.status=passed` covers these checks plus technical consistency of the explicit licensing decision, files and documentation. It does not establish legal suitability, domain acceptance, executed tests or host acceptance. `needs_attention` means the creation workflow is not complete: report the findings and resolve them within authorization before claiming completion. The final agent report must state structure, documentation, the separately confirmed licensing decision and actual license files, pending implementation/acceptance, and actual test/host evidence separately.

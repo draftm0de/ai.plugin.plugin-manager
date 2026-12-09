@@ -30,14 +30,14 @@ class DocsResult(unittest.TestCase):
                             warnings=['docs/de/skills/x.md: „Ablauf“ ist noch zu schreiben: die Schritte',
                                       'docs/de/skills/x.md: „Beispiel“ ist noch zu schreiben: eines'])
         self.assertEqual('Neu geschrieben:\n- docs/de/skills.md\n\nNeu angelegt:\n- docs/de/skills/x.md\n\n'
-                         'Noch zu schreiben:\n- docs/de/skills/x.md: "Ablauf", "Beispiel"\n\nPlugin fictional Doku: 2 Warnungen', text)
+                         'Noch zu schreiben:\n- docs/de/skills/x.md: "Ablauf" (die Schritte); "Beispiel" (eines)\n\nPlugin fictional Doku: 2 Warnungen', text)
 
     def test_the_blocks_follow_the_fixed_order_and_missing_facts_come_before_the_other_warnings(self):  # R53
         text = self.message(created=['docs/de/skills/x.md'], updated=['docs/de/skills.md'],
                             warnings=['README.md: kaputt', 'docs/de/skills/x.md: „Ablauf“ ist noch zu schreiben: die Schritte'],
                             facts=['url'])
         self.assertEqual('Neu geschrieben:\n- docs/de/skills.md\n\nNeu angelegt:\n- docs/de/skills/x.md\n\n'
-                         'Noch zu schreiben:\n- docs/de/skills/x.md: "Ablauf"\n\nFehlende Angaben:\n- Adresse des Marketplace\n\n'
+                         'Noch zu schreiben:\n- docs/de/skills/x.md: "Ablauf" (die Schritte)\n\nFehlende Angaben:\n- Adresse des Marketplace\n\n'
                          'Warnungen:\n- README.md: kaputt\n\nPlugin fictional Doku: 3 Warnungen', text)
 
     def test_every_warning_is_shown_and_counted(self):
@@ -61,8 +61,8 @@ class DocsResult(unittest.TestCase):
                     'docs/de/skills/y.md: „Beschreibung“ ist noch zu schreiben: was y tut',
                     'docs/de/skills.md: nicht ersetzte Platzhalter der Vorlage']
         text = self.message(warnings=warnings)
-        self.assertIn('docs/de/skills/x.md: "Beschreibung"', text)
-        self.assertIn('docs/de/skills/y.md: "Beschreibung"', text)
+        self.assertIn('docs/de/skills/x.md: "Beschreibung" (was x tut)', text)
+        self.assertIn('docs/de/skills/y.md: "Beschreibung" (was y tut)', text)
 
     def test_every_finding_text_the_check_asks_for_is_worded_in_both_languages_with_the_same_placeholders(self):
         tree = ast.parse((ROOT / 'skills/_shared/scripts/verify/docs.py').read_text(encoding='utf-8'))

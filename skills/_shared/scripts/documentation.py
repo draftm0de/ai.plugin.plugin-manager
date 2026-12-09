@@ -473,10 +473,11 @@ def result_message(root, created, updated, warnings, missing_facts, language, *,
     sections, notes = {}, []
     for warning in warnings:
         found = opened.match(warning)
-        sections.setdefault(found[1], []).append('"%s"' % found[2]) if found else notes.append(warning)
+        hint = warning[found.end():].lstrip(':').strip() if found else ''  # what belongs into the section (R37), as the check words it
+        sections.setdefault(found[1], []).append('"%s"' % found[2] + (' (%s)' % hint if hint else '')) if found else notes.append(warning)
     blocks = [words[key] + '\n' + '\n'.join('- ' + line for line in lines) for key, lines in (
         ('updated', sorted(updated)), ('created', sorted(created)),
-        ('open', [page + ': ' + ', '.join(names) for page, names in sections.items()]),
+        ('open', [page + ': ' + '; '.join(names) for page, names in sections.items()]),
         ('facts', [own['fact_names'].get(fact, fact) for fact in missing_facts]), ('notes', notes)) if lines]
     count = len(warnings) + len(missing_facts)
     status = words['complete' if not count else 'one' if count == 1 else 'many']

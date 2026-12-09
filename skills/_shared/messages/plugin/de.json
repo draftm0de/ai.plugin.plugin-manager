@@ -117,7 +117,7 @@
     },
     "review_finding_number_taken": {
       "cause": "die Nummer {finding} im früheren Bericht {path} schon zu einem anderen Befund gehört",
-      "fix": "Bitte gib dem Befund eine freie Nummer, oder Nummer und Titel des früheren Befunds, wenn es derselbe ist, und speichere den Bericht erneut"
+      "fix": "Bitte gib dem Befund entweder eine freie Nummer oder, wenn es derselbe Befund ist, Nummer und Titel des früheren Befunds; speichere den Bericht danach erneut"
     },
     "review_finding_value": {
       "cause": "der Befund {finding} einen Wert hat, der nicht erlaubt ist",
@@ -145,7 +145,7 @@
     },
     "review_report_unsupported": {
       "cause": "der gespeicherte Bericht {path} ein Format hat, das diese Version nicht liest",
-      "fix": "Bitte verschiebe die Datei oder prüfe neu; sie wird weder gelesen noch geändert"
+      "fix": "Bitte verschiebe die Datei {path} aus dem Ordner, denn solange sie dort liegt, kann kein Bericht gespeichert werden; sie wird weder gelesen noch geändert"
     },
     "review_delta_target_invalid": {
       "cause": "{path} kein Ordner ist",
@@ -370,8 +370,8 @@
       "fix": "Bitte verschiebe deinen Text entweder auf eine andere Seite oder lösche {path}, falls die Aktion die Seite erstellen soll"
     },
     "existing_differs": {
-      "cause": "einige Dateien in {path} bereits mit anderem Inhalt vorhanden sind",
-      "fix": "Bitte behalte sie entweder, wie sie sind, oder entscheide von Hand, welche Fassung bleibt (das Setup fragt bei jeder Datei nach)"
+      "cause": "die Datei {path} bereits mit anderem Inhalt vorhanden ist",
+      "fix": "Bitte verschiebe die Datei {path} aus dem Ordner (das Setup legt sie neu an; übernimm danach von Hand, was du daraus brauchst)"
     },
     "unsupported_format": {
       "cause": "die Datei {path} ein Format hat, das diese Version nicht liest",

@@ -45,6 +45,15 @@ class MissingFactTests(WorkflowFixture, unittest.TestCase):
                 self.assertEqual(code, caught.exception.code)
                 self.assertFalse(target.exists())
 
+    def test_missing_documentation_languages_stop_before_the_clone_creates_the_folder(self):  # R14, R22
+        for label, changes in (('none given', {'languages': None, 'default_language': None}), ('empty', {'languages': [], 'default_language': None})):
+            with self.subTest(label):
+                target = self.root/('not-cloned-languages-' + label.replace(' ', '-'))
+                with self.assertRaises(ValueError) as caught:
+                    self.plugin_call(root=target, name='not-cloned', repository='https://example.invalid/nothing', **changes)
+                self.assertIn(caught.exception.code, ('DOCS_LANGUAGES_UNSET', 'DOCS_POLICY_INVALID'))
+                self.assertFalse(target.exists())
+
     def test_a_missing_description_is_replaced_by_the_default_text_of_the_skeleton(self):
         self.plugin_call(description=None)
         written = json.loads((self.plugin/'plugin.json').read_text(encoding='utf-8'))['description']

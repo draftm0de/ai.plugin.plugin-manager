@@ -17,7 +17,7 @@ from . import syncing
 def add_arguments(parser):
     commands = parser.add_subparsers(dest='operation', required=True)
     read = commands.add_parser('status', help='Write-free inspection of language and development files')
-    add = commands.add_parser('setup', help='Add missing files, ignore rule, language and ownership lock')
+    add = commands.add_parser('setup', help='Add missing files and the two ignore rules, update untouched copies, remove owned files whose source is gone, record language and ownership lock')
     only = commands.add_parser('language', help='Fresh folder without plugin.json: save the operator language')
     only.add_argument('--language', required=True, help='Explicitly selected operator language tag')
     mark = commands.add_parser('record', help='Write the configuration evidence after a successful configuration run')
