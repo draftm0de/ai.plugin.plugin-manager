@@ -27,6 +27,11 @@ class ContextResolution(unittest.TestCase):
                    if any(isinstance(node, ast.Name) and node.id == '__file__' for node in ast.walk(tree(path)))}
         self.assertEqual(set(), readers - ENTRY_FILES)
 
+    def test_no_runtime_module_takes_a_scripts_location_from_the_context(self):
+        found = ['%s:%d' % (path.relative_to(ROOT), node.lineno) for path in RUNTIME for node in ast.walk(tree(path))
+                 if isinstance(node, ast.Attribute) and node.attr in ('scripts', 'setup_scripts', 'scripts_root')]
+        self.assertEqual([], found)  # shared scripts are code, never part of the context (coding.md)
+
     def test_every_entry_file_exists(self):
         for relative in ENTRY_FILES:
             self.assertTrue((ROOT / relative).is_file(), relative)

@@ -18,7 +18,6 @@ class ContextTests(unittest.TestCase):
         ps = fx.load_state(**self.box.ctx_args)
         self.assertEqual(self.box.source_root, ps.ctx.source_root)
         self.assertEqual(self.box.manager, ps.ctx.manager_root)
-        self.assertEqual(fx.SHARED / 'scripts', ps.ctx.scripts_root)  # code is never mock data
         self.assertEqual({'plugin'}, set(ps.ctx.kinds))  # the mock parent knows exactly one kind
         self.assertEqual('language', ps.status(str(self.box.project))['next'])
         self.assertTrue(ps.language_only(str(self.box.project), 'de')['ok'])

@@ -203,7 +203,7 @@ class AssociateTests(AssociateBase):
     def rename_market(self):
         """The marketplace is renamed in place (R24), the way a person does it."""
         from tests.integration.modify.test_modify import load_modify
-        helper = flow.state_helper(flow.ctx)
+        helper = flow.state_helper()
         helper.record(helper.Context(flow.ctx, 'plugin-manager'), str(self.market), 'marketplace', 'fictional-market')
         load_modify().modify(self.market, name='renamed-market')
 

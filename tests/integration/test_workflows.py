@@ -1,3 +1,4 @@
+from tests.support.bound import SCRIPTS
 from tests.support.workflows_fixture import (
     importlib, json, os, Path, shutil, subprocess, sys, tempfile, unittest, patch, materialize, ROOT, flow, verify, WorkflowFixture, IntegrationWorkflowTestsFixture
 )
@@ -17,7 +18,7 @@ class IntegrationWorkflowTests(IntegrationWorkflowTestsFixture, unittest.TestCas
         self.assertEqual([], flow.associate(existing,self.market)['changed'])
         self.assertEqual('Existing project introduction\n',(self.plugin/'README.md').read_text())
         self.assertEqual('Fictional licensing decision preserved\n',(self.plugin/'LICENSE').read_text())
-        self.assertTrue(flow.module(flow.ctx.scripts/'verify/docs.py', 'docs_check').check(self.plugin, texts=flow.ctx.texts)['warnings'])  # R37: own README
+        self.assertTrue(flow.module(SCRIPTS/'verify/docs.py', 'docs_check').check(self.plugin, texts=flow.ctx.texts)['warnings'])  # R37: own README
         flow.complete_skeleton_documentation(self.plugin, 'Fictional Plugin')
         for path in (self.market,self.plugin,existing):
             result=verify.verify(path)

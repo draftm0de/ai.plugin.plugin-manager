@@ -12,6 +12,7 @@ import sys
 import tempfile
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the entry file locates its own scripts folder
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / 'setup/scripts'))  # and the setup package it imports (state)
 import messages_base  # noqa: E402
 from runtime_context import Failure, resolve  # noqa: E402
 
@@ -42,6 +43,12 @@ def strict_json(text):
             raise ValueError('Unsupported JSON numeric precision: ' + value)  # caught here
         return number
     return json.loads(text, object_pairs_hook=unique, parse_constant=invalid_constant, parse_float=finite_number)
+
+
+def trusted_verify():
+    """The verify package of this plugin's shared scripts, which the entry file put on the path (never a target's copy)."""
+    import verify
+    return verify
 
 
 def module(path, name):
@@ -153,13 +160,13 @@ def usual_umask():
 def written(root, changed, previous, message_language, *, ctx):
     """The finished list of what was written, with paths relative to the folder of the call (R50)."""
     relative = {path: os.path.relpath(path, root) for path in changed}
-    return state_helper(ctx).messages.write_result(updated=[relative[p] for p in changed if p in previous],
+    return state_helper().messages.write_result(updated=[relative[p] for p in changed if p in previous],
                                                    created=[relative[p] for p in changed if p not in previous], language=message_language, context=ctx)
 
 
 def requested(action, root, files, replace, message_language, *, ctx):
     """The write-free answer of a --plan call: the question that names every file about to be written (R50)."""
-    messages = state_helper(ctx).messages
+    messages = state_helper().messages
     entries = [(os.path.relpath(path, root), 'change' if Path(path).exists() else 'create') for path in apply(files, replace, plan=True)]
     return {'action': action, 'changed': [], 'published': False,
             'write_request': messages.write_request(entries, message_language, context=ctx), 'write_declined': messages.write_declined(message_language, context=ctx)}
@@ -421,7 +428,7 @@ def association_files(plugin_root, market, manifest, new_plugin=False, allow_cha
     market = safe_path(market)
     git_root(market)
     market_identity(market)  # a marketplace file and a name at the root, checked before any file of this change is written
-    verifier = module(ctx.scripts/'verify/__init__.py', 'trusted_verify')
+    verifier = trusted_verify()
     verifier.marketplace(market)
     config = read(market/'marketplace.json')
     name = manifest['name']
@@ -462,7 +469,7 @@ def association_files(plugin_root, market, manifest, new_plugin=False, allow_cha
 def release_old_marketplace(old, plugin_root, manifest, *, ctx):
     """Files that remove exactly this plugin from its previous marketplace checkout (name and repository must match)."""
     git_root(old)
-    verifier = module(ctx.scripts/'verify/__init__.py', 'trusted_verify')
+    verifier = trusted_verify()
     verifier.marketplace(old)
     if git_tracked(old, '.local'):
         raise failure('private_file_tracked', detail='Local configuration is tracked; review before writing private checkout mappings', path=old/'.local')
@@ -486,16 +493,8 @@ def release_old_marketplace(old, plugin_root, manifest, *, ctx):
     return files
 
 
-def state_helper(ctx):
+def state_helper():
     """The setup state package (skills/setup/scripts/state), imported from its own folder like its command line does."""
-    scripts = ctx.setup_scripts
-    loaded = sys.modules.get('state')
-    if loaded is not None and [Path(folder).resolve() for folder in getattr(loaded, '__path__', [])] != [scripts / 'state']:
-        for name in [n for n in sys.modules if n == 'state' or n.startswith('state.')]:
-            del sys.modules[name]  # another package of that name was imported first: use this plugin's own
-    for folder in (scripts, ctx.scripts):  # the package and the shared messages_base it imports
-        if str(folder) not in sys.path:
-            sys.path.insert(0, str(folder))
     import state
     return state
 
@@ -511,7 +510,7 @@ def check_distribution(root):
 
 def load_evidence(root, *, ctx):
     """Valid configuration evidence (schema 2) of the running plugin through the central helper; a failure carries its code."""
-    helper = state_helper(ctx)
+    helper = state_helper()
     from state import evidence_files
     setup = helper.Context(ctx, ctx.plugin)
     return evidence_files.read_evidence(setup, root), setup.kinds
@@ -548,7 +547,7 @@ def associate(root, marketplace, repository=None, drop_missing_old=False, plan=F
         raise failure('not_configured')
     if not kinds[evidence['kind']]['requires_marketplace']:
         raise failure('not_a_plugin', detail='Only a plugin belongs to a marketplace; this workpackage is configured as ' + evidence['kind'], path=root)
-    verifier = module(ctx.scripts/'verify/__init__.py', 'trusted_verify')
+    verifier = trusted_verify()
     check_distribution(root)
     verifier.plugin(root, ctx=ctx)
     manifest = read(root/'plugin.json')
@@ -595,7 +594,7 @@ def associate(root, marketplace, repository=None, drop_missing_old=False, plan=F
         return requested('associate', root, files, list(files), message_language, ctx=ctx)
     existing_paths = {str(path) for path in files if path.exists()}
     changed = apply(files, list(files))
-    language = state_helper(ctx).messages.language_for(root, message_language)
+    language = state_helper().messages.language_for(root, message_language)
     return {'action': 'associate', 'changed': changed, 'published': False,
             'result_message': written(root, changed, existing_paths, message_language, ctx=ctx),
             'from': {'name': declared['name'], 'path': previous},
@@ -642,7 +641,7 @@ def creation_checks(root, market, license_decision=None, message_language=None, 
     """Read actual output using trusted helpers, without executing target code."""
     from documentation import texts_of, validate
     from verify import verify
-    language = state_helper(ctx).messages.language_for(root, message_language)
+    language = state_helper().messages.language_for(root, message_language)
     import messages_base
 
     def said(exc):  # a failure of a check as its finished message in the language of the person; anything else is not known
@@ -732,7 +731,7 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
     if root == market or root.is_relative_to(market) or market.is_relative_to(root):
         raise failure('same_repository', detail='Use separate plugin and marketplace repositories')
     identity(name, display_name)
-    description = description or ctx.texts.section('generator', state_helper(ctx).messages.language_for(root, message_language))['skeleton_description']
+    description = description or ctx.texts.section('generator', state_helper().messages.language_for(root, message_language))['skeleton_description']
     if not author:  # the facts are checked before the first write, the clone included
         raise failure('facts_missing', detail='Confirmed publisher required; do not invent product facts')
     from licensing import plan as license_plan, document
@@ -804,7 +803,7 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
                 if meta['executable'] and str(root/relative) in changes:
                     os.chmod(root/relative, 0o777 & ~usual_umask())  # the usual mode of this machine, executable
     checks = creation_checks(root, market, license_decision, message_language, ctx=ctx)
-    words = ctx.texts.section('generator', state_helper(ctx).messages.language_for(root, message_language))
+    words = ctx.texts.section('generator', state_helper().messages.language_for(root, message_language))
     next_step = words['create_next'].format(plugin=ctx.plugin)
     result = {'action': 'create-plugin', 'changed': changes, 'repository': origin, 'published': False,
               'result_message': written(root, changes, existing_paths, message_language, ctx=ctx),
@@ -815,7 +814,7 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
                                             ('area_documentation', checks['documentation']['valid']), ('area_licensing', not isinstance(checks['licensing'], dict) or checks['licensing']['valid']))
                  if not ok]
         result['attention_message'] = messages_base.failure_message(ctx.texts, failure('checks_need_attention', path=root, file=root/'plugin.json', areas=', '.join(areas)),
-                                                                    state_helper(ctx).messages.language_for(root, message_language), ctx.plugin, 'setup', changed='created')
+                                                                    state_helper().messages.language_for(root, message_language), ctx.plugin, 'setup', changed='created')
     return result
 
 
@@ -875,7 +874,7 @@ def operate(parsed, language, out, *, ctx):
 def main(argv, ctx):
     return messages_base.run('setup', argv, ctx.plugin, sys.stdout, sys.stderr, add_arguments,
                              lambda parsed, language, out: operate(parsed, language, out, ctx=ctx), ctx.texts,
-                             saved_language=lambda parsed: state_helper(ctx).messages.saved_language(args_root(vars(parsed))))
+                             saved_language=lambda parsed: state_helper().messages.saved_language(args_root(vars(parsed))))
 
 
 if __name__ == '__main__':

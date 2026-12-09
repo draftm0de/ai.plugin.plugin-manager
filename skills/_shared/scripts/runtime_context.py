@@ -3,21 +3,18 @@ the name of the running plugin.
 
 No script keeps a location in a module global and none has a default context: every function that needs it receives it
 as a required parameter `ctx`. The entry file of a command line resolves it once through `resolve`, from its own
-location; code callers, tests included, build their own. The shipped command lines have no option for it. The scripts
-folders are code and always belong to this plugin, never to the data given."""
+location; code callers, tests included, build their own. The shipped command lines have no option for it. Shared scripts
+are code, never part of the context: the entry file makes its scripts folders importable and the scripts import each other."""
 from pathlib import Path
 
 import messages_base
 
 
 class Context:
-    """scripts: the code of the shared scripts; data: the parent data (manifests, templates), `skills/_shared` in production;
-    manager_root: the root of the running Manager (never a target); texts: the message texts; plugin: the name of the
-    running plugin. Every part is required."""
+    """data: the parent data (manifests, templates), `skills/_shared` in production; manager_root: the root of the running
+    Manager (never a target); texts: the message texts; plugin: the name of the running plugin. Every part is required."""
 
-    def __init__(self, scripts, data, manager_root, texts, plugin):
-        self.scripts = Path(scripts).resolve()
-        self.setup_scripts = self.scripts.parents[1] / 'setup' / 'scripts'
+    def __init__(self, data, manager_root, texts, plugin):
         self.data = Path(data).resolve()
         self.templates = self.data / 'templates'
         self.manifests = self.data / 'manifests'
@@ -43,7 +40,7 @@ def resolve(entry_file, data=None, manager_root=None, texts=None, plugin=None):
     here = Path(entry_file).resolve()
     skills = next(folder for folder in here.parents if (folder / '_shared' / 'scripts').is_dir())
     shared = skills / '_shared'
-    return Context(shared / 'scripts', data if data is not None else shared,
+    return Context(data if data is not None else shared,
                    manager_root if manager_root is not None else skills.parent,
                    texts if texts is not None else messages_base.Texts(shared / 'messages'),
                    plugin if plugin is not None else messages_base.plugin_name_from(here))

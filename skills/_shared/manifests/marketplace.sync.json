@@ -30,7 +30,7 @@
       "executable": false
     },
     "scripts/marketplace.py": {
-      "sha256": "e49035191b8cd9459bd1e05eb1f47e838423a50d6a4c8a985243085c84cca3cf",
+      "sha256": "ec611e55a3ebeee443d634c3ff5971d175e4d646d64d6043b9e7c3c33eecae98",
       "executable": false
     },
     "scripts/plugin_payload.py": {

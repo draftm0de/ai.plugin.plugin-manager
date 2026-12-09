@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from tests.support.bound import SCRIPTS
 from unittest.mock import patch
 from tests.support.plugin_fixture import materialize
 
@@ -65,7 +66,7 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
     def test_cli_existing_target_is_detected_without_license_arguments(self):
         self.create()
         before = (self.plugin/'plugin.json').read_bytes(), (self.market/'marketplace.json').read_bytes()
-        result = subprocess.run([sys.executable, '-B', str(flow.ctx.scripts/'workflows.py'),
+        result = subprocess.run([sys.executable, '-B', str(SCRIPTS/'workflows.py'),
             'create','--kind','plugin', '--root', str(self.plugin), '--marketplace', str(self.market), '--skeleton'],
             capture_output=True, text=True)
         self.assertEqual(1, result.returncode)
@@ -75,7 +76,7 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
 
     def test_cli_new_target_still_requires_explicit_license(self):
         before = (self.market/'marketplace.json').read_bytes()
-        result = subprocess.run([sys.executable, '-B', str(flow.ctx.scripts/'workflows.py'),
+        result = subprocess.run([sys.executable, '-B', str(SCRIPTS/'workflows.py'),
             'create','--kind','plugin', '--root', str(self.plugin), '--marketplace', str(self.market), '--skeleton',
             '--name', 'new-plugin', '--display-name', 'Fictional Plugin', '--author', 'Fixture', '--languages', 'en'],
             capture_output=True, text=True)
@@ -367,7 +368,7 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
         review = verify.scope_review(self.plugin)
         self.assertEqual('needs_attention', review['status'])
         self.assertEqual('unverified', review['semantic_status'])
-        cli = subprocess.run([sys.executable, '-B', str(flow.ctx.scripts/'verify/scope.py'),
+        cli = subprocess.run([sys.executable, '-B', str(SCRIPTS/'verify/scope.py'),
                               '--source', str(self.plugin)], capture_output=True, text=True)
         self.assertEqual(1, cli.returncode)
         cli_report = json.loads(cli.stdout)
@@ -380,7 +381,7 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
         original = 'User-owned instructions must be preserved\n'
         (self.plugin/'CUSTOM.AGENTS.md').write_text(original)
         before = (self.market/'marketplace.json').read_bytes()
-        args = [sys.executable, '-B', str(flow.ctx.scripts/'workflows.py'), 'create','--kind','plugin', '--license', 'deferred',
+        args = [sys.executable, '-B', str(SCRIPTS/'workflows.py'), 'create','--kind','plugin', '--license', 'deferred',
                 '--root', str(self.plugin), '--marketplace', str(self.market), '--skeleton',
                 '--name', 'new-plugin', '--display-name', 'Fictional Plugin', '--author', 'Fixture', '--languages', 'en']
         result = subprocess.run(args, capture_output=True, text=True)
@@ -406,7 +407,7 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
         for option in ('--source', '--import'):
             for mode in ([], ['--skeleton']):
                 with self.subTest(option=option, mode=mode):
-                    result = subprocess.run([sys.executable, '-B', str(flow.ctx.scripts/'workflows.py'),
+                    result = subprocess.run([sys.executable, '-B', str(SCRIPTS/'workflows.py'),
                         'create','--kind','plugin', '--root', str(self.plugin), '--marketplace', str(self.market),
                         '--name', 'new-plugin', '--display-name', 'Fixture', '--author', 'Fixture',
                         '--license', 'deferred', '--languages', 'en', option, str(self.source), *mode],

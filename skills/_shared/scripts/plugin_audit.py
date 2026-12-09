@@ -261,7 +261,7 @@ def main(argv, ctx):
     from workflows import state_helper  # imported late, workflows imports this module
     return messages_base.run('verify', argv, ctx.plugin, sys.stdout, sys.stderr, add_arguments,
                              lambda args, language, out: operate(args, language, out, ctx=ctx), ctx.texts,
-                             saved_language=lambda args: state_helper(ctx).messages.saved_language(args.source))
+                             saved_language=lambda args: state_helper().messages.saved_language(args.source))
 
 
 if __name__ == '__main__':
