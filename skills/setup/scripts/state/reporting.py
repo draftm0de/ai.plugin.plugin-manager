@@ -129,7 +129,7 @@ def read_status(shared, plugin, target, language=None):
 
 
 def gate(ctx, target, action, language=None):
-    """Write-free answer to: may a writing skill other than setup (docs, modify, review) start? Open means the
+    """Write-free answer to: may a writing skill other than setup (docs, modify) start? Open means the
     state is not ready; the caller stops and points to the setup call of the running plugin. Never writes and runs no flow.
     The stop message comes from messages.py, in `language` (else the saved operator language, else English)."""
     lang = messages.language_for(target, language)

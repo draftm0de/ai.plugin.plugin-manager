@@ -40,7 +40,7 @@ class CliTests(unittest.TestCase):
     def test_save_read_same_value_and_targeted_change(self):
         result = self.call('--set', 'de')
         self.assertEqual((0, {'operator_language': 'de', 'needs_choice': False}), (result.returncode, json.loads(result.stdout)))
-        self.assertEqual({'schema_version': 1, 'operator_language': 'de'}, json.loads(self.stored().read_text()))
+        self.assertEqual({'version': 1, 'language': 'de'}, json.loads(self.stored().read_text()))
         self.assertEqual('de', json.loads(self.call().stdout)['operator_language'])
         inode, content = self.stored().stat().st_ino, self.stored().read_bytes()
         self.assertEqual(0, self.call('--set', 'de').returncode)
@@ -53,7 +53,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(1, self.call('--set', 'Deutsch!').returncode)
         self.assertEqual({}, tree(self.project))
         self.stored().parent.mkdir()
-        for content in ('{', '{"schema_version": 2, "operator_language": "de"}', '{"schema_version": 1, "operator_language": ""}'):
+        for content in ('{', '{"version": 2, "language": "de"}', '{"version": 1, "language": ""}'):
             self.stored().write_text(content)
             before = tree(self.project)
             for args in ((), ('--set', 'en'), ('--set', '!')):
@@ -79,11 +79,11 @@ class CliTests(unittest.TestCase):
             self.assertEqual(1, self.call(*args).returncode)
         self.assertEqual({}, tree(target))
         (self.project / '.project').unlink(); (self.project / '.project').mkdir()
-        (target / 'file.json').write_text('{"schema_version": 1, "operator_language": "fr"}')
+        (target / 'file.json').write_text('{"version": 1, "language": "fr"}')
         self.stored().symlink_to(target / 'file.json')
         for args in ((), ('--set', 'de')):
             self.assertEqual(1, self.call(*args).returncode)
-        self.assertEqual('{"schema_version": 1, "operator_language": "fr"}', (target / 'file.json').read_text())
+        self.assertEqual('{"version": 1, "language": "fr"}', (target / 'file.json').read_text())
         link = self.box.base / 'linked project'; link.symlink_to(self.project, target_is_directory=True)
         self.assertEqual(1, self.call('--set', 'de', root=link).returncode)
 

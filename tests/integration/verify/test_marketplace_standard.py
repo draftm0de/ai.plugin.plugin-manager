@@ -1,4 +1,4 @@
-"""R41: every marketplace has the same managed SCOPE.md; verify reports deviations, and its review is complete."""
+"""R41: every marketplace has the same managed SCOPE.md; verify reports deviations."""
 import importlib.util
 import json
 from pathlib import Path
@@ -88,11 +88,6 @@ class MarketplaceStandardTests(unittest.TestCase):
                 self.assertFalse(report['valid'], report)
                 self.assertNotIn('cause is not known', ' '.join(report['errors']))
                 self.assertIn(reason, ' '.join(report['errors']))
-
-    def test_the_review_of_a_new_marketplace_has_no_findings(self):
-        review = verify.scope_review(self.market)
-        self.assertEqual([], review['findings'])
-        self.assertEqual(['R1', 'R2', 'R3', 'R4'], [item['id'] for item in review['requirements']])
 
     def test_the_copy_inside_the_marketplace_compares_with_the_committed_lock(self):  # as in its CI
         lock = self.market / '.project/plugins/plugin-manager/skeleton.json'

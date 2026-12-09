@@ -58,14 +58,14 @@ Alle Befehle laufen im Stamm des Repositorys. `make help` listet sie auch.
 | `make sync` | Host-Manifest aus `plugin.json` erzeugen | |
 | `make check` | Prüfen, ob das Host-Manifest dazu passt | |
 | `make test` | Deterministische Tests | `TEST_GROUP=<name>`: nur eine Komponente |
-| `make verify` | Struktur nur lesend prüfen | `SOURCE=<ordner>`; `REVIEW=1`: zusätzlich die Nachweise sammeln, die `SCOPE.md` nennt (kein Abgleich) |
+| `make verify` | Struktur nur lesend prüfen | `SOURCE=<ordner>` |
 | `make lint` | Ruff-Regeln prüfen (`ruff check`) | `RUFF=<befehl>`: ein anderes ruff |
 | `make ruff` | Ruff-Formatierung prüfen (`ruff format --check`) | `RUFF=<befehl>` |
 | `make quality` | `make lint` und `make ruff` | |
 | `make quality-fix` | `ruff check --fix` und `ruff format` anwenden | |
 | `make build-skeleton-hashes` | Hash-Dateien der Sync-Vorlagen neu erzeugen; ohne solche Vorlagen passiert nichts | |
 | `make test-behavior` | Optionale Modellfälle, kann Credits kosten | `CLI=claude` oder `codex` |
-| `make install-hooks` | Prüfungen vor jedem Commit und vor jedem Push für diesen Klon aktivieren | |
+| `make install-hooks` | Prüfungen vor jedem Commit für diesen Klon aktivieren | |
 | `make help` | Befehle anzeigen | |
 
 Eigene Befehle stehen in `CUSTOM.mk`.

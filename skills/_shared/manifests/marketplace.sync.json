@@ -6,7 +6,7 @@
       "executable": false
     },
     "AGENTS.md": {
-      "sha256": "e60d5fdde653f879d19b2becaf7156c270d8d4060a36f36e189286dc43ddf61e",
+      "sha256": "f4be5d0c3e4820b8b60ae294397fa78bc20c6f37d2c5a2433947697c85c923e3",
       "executable": false
     },
     "CLAUDE.md": {
@@ -14,7 +14,7 @@
       "executable": false
     },
     "Makefile": {
-      "sha256": "a7a36ffaa170a64857c43077f148a5b6c229e652ecc474d4e08520305f266d34",
+      "sha256": "7f12a135a27da5a27b473cee6e3392dfffbbc04e4f9610953105142e0650f0dc",
       "executable": false
     },
     "SCOPE.md": {
@@ -22,7 +22,7 @@
       "executable": false
     },
     "docs/prerequisites.md": {
-      "sha256": "5e83809f05eee3b27d2f6b5daf8aad8d3a3308f7190259ef44c9227aea01ac07",
+      "sha256": "b0b5f57fd252147fb53e0a1063961c7b161a1f374d4deb42ec12d785c5ce3115",
       "executable": false
     },
     "scripts/local_plugins.py": {
@@ -42,15 +42,11 @@
       "executable": false
     },
     "scripts/verify/common.py": {
-      "sha256": "44245f793e80b7d67b7912b16e04ede2acc57f5140d30822ab7936bb8babe534",
+      "sha256": "f4fa19442a35e652c53f3088ccdf7ab21163e660ff62b7fb49e3be4635af47a7",
       "executable": false
     },
     "scripts/verify/docs.py": {
       "sha256": "bfe239c90a8bc9c024aeb29c299dbca64b3089e9be7c43321b93abed31374338",
-      "executable": false
-    },
-    "scripts/verify/scope.py": {
-      "sha256": "9d18f1f76110586239b709510c028a6f6555b27e2d4118238e79892a5e683e6a",
       "executable": false
     },
     "scripts/verify/standards.py": {
@@ -62,11 +58,11 @@
       "executable": false
     },
     "skills/_shared/messages/base/de.json": {
-      "sha256": "0d847af630ba8f90e802867ee64c600851f0ecc63f67426fd89fa34f31fadd49",
+      "sha256": "cc5e9e6588157d8eb8bf0fb24a34e8e0178154dae0e6a0074992f96aa2686b15",
       "executable": false
     },
     "skills/_shared/messages/base/en.json": {
-      "sha256": "f40ba4159bb06a04e5b633cc16260772a45d2506cf845a5c5b52daede07038d6",
+      "sha256": "f2d432994f229b36a9fdbd794b0517f0f6a26db76ce430e5b7a7daae006cf3c8",
       "executable": false
     },
     "skills/_shared/messages/base/neutral.json": {
@@ -74,7 +70,7 @@
       "executable": false
     },
     "skills/_shared/scripts/messages_base.py": {
-      "sha256": "d2cb111f8e651945d949f83c36df15e623722a919a75d03c19ceab59ed814401",
+      "sha256": "48958d4f9b57061c216568a44d7909b518d1cded2854b474f2cf9729afa0a72c",
       "executable": false
     },
     "tests/README.md": {
@@ -100,6 +96,7 @@
   },
   "removed": [
     "scripts/docs_rules.py",
-    "scripts/verify.py"
+    "scripts/verify.py",
+    "scripts/verify/scope.py"
   ]
 }

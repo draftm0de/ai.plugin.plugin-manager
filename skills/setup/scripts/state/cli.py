@@ -27,7 +27,7 @@ def add_arguments(parser):
     mark.add_argument('--artifact', required=True, help='Name of the created plugin or marketplace')
     product = commands.add_parser('product', help='Write-free: stop with the finished message when the folder already holds a plugin.json')
     closed = commands.add_parser('gate', help='Write-free: is the workpackage ready for a writing skill other than setup (exit 1 if not)')
-    closed.add_argument('--action', required=True, choices=('docs', 'modify', 'review'), help='The gated skill; names it in the stop message')
+    closed.add_argument('--action', required=True, choices=('docs', 'modify'), help='The gated skill; names it in the stop message')
     catalogue = commands.add_parser('questions', help='Write-free: every question of the skills with its choices, in one language')
     catalogue.add_argument('--target', required=True, help='Folder whose saved operator language counts')
     decide = commands.add_parser('sync', help='Apply one explicit keep/adopt decision for a deviating managed file')

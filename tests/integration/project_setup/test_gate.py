@@ -1,4 +1,4 @@
-"""R23 state rule: the read-only `gate` answers whether a writing skill (docs, modify, review) may start."""
+"""R23 state rule: the read-only `gate` answers whether a writing skill (docs, modify) may start."""
 import json
 import re
 import subprocess
@@ -20,28 +20,6 @@ class GateTests(SyncBase):
         self.assertTrue(data['reason'])
         self.assertEqual('The docs action was stopped, because this folder is not set up yet, or only partly (the language is not set yet). Nothing was changed.\n\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first. Then call /plugin-manager:docs (in Codex: $plugin-manager:docs) again.', data['message'])
         self.assertEqual(before, tree(self.box.project))
-
-    def test_review_writes_nothing_while_the_gate_is_closed(self):  # R64
-        self.box.unconfigure()
-        before = tree(self.box.project)
-        code, data, result = self.box.call('gate', '--action', 'review')
-        self.assertEqual((1, False), (code, data['ready']), result.stderr + result.stdout)
-        self.assertTrue(data['message'].startswith('The review action was stopped'))
-        self.assertIn('/plugin-manager:setup', data['message'])
-        self.assertEqual(before, tree(self.box.project))
-
-    def test_review_may_write_when_the_gate_is_open(self):  # R64
-        self.setup_all()
-        code, data, result = self.box.call('gate', '--action', 'review')
-        self.assertEqual((0, True), (code, data['ready']), result.stderr + result.stdout)
-
-    def test_review_never_resolves_in_the_installation_of_the_running_manager(self):  # R60
-        root = Path(__file__).resolve().parents[3]
-        done = subprocess.run([sys.executable, '-B', str(root / 'skills/setup/scripts/setup_state.py'), 'gate', '--target', str(root),
-                               '--action', 'review'], capture_output=True, text=True)
-        data = json.loads(done.stdout)
-        self.assertEqual((1, False, 'stop'), (done.returncode, data['ready'], data['next']))
-        self.assertIn('installation of the running Plugin Manager', data['detail'])
 
     def test_gate_names_the_open_flow_for_every_state_before_ready(self):
         self.assertEqual(0, self.box.call('language', '--language', 'de')[0])
@@ -65,7 +43,7 @@ class GateTests(SyncBase):
 
     def test_the_message_names_the_gated_skill_and_has_the_same_structure_for_every_cause(self):
         shapes = set()
-        for action in ('docs', 'modify', 'review'):  # R64: review asks the gate before it writes
+        for action in ('docs', 'modify'):
             code, data, _ = self.box.call('gate', '--action', action)
             self.assertEqual(1, code)
             self.assertTrue(data['message'].startswith('The ' + action + ' action was stopped, because this folder is not set up yet'))

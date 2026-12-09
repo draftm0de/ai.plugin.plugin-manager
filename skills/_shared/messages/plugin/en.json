@@ -6,7 +6,7 @@
     "area_licensing": "license",
     "associate_next": "Committed files changed and are unversioned: config.json of the plugin, on a change also its docs/documentation.json with the recorded marketplace address, marketplace.json and the host catalogs of the marketplaces involved. Review, commit and push them in their repositories yourself. Nothing was committed, pushed, installed or published.",
     "associate_next_local": "No committed file changed: only the local mapping of the checkout on this computer was written, and Git ignores it. Nothing was committed, pushed, installed or published.",
-    "create_next": "Confirm SCOPE.md, implement agreed behavior under skills/, add tests, then run /{plugin}:review (in Codex: ${plugin}:review). No functional acceptance is claimed.",
+    "create_next": "Confirm SCOPE.md, implement agreed behavior under skills/, add tests, then run /{plugin}:verify (in Codex: ${plugin}:verify). No functional acceptance is claimed.",
     "create_attention": "Resolve the reported creation checks before claiming completion. ",
     "skeleton_description": "Unimplemented plugin skeleton; domain requirements are pending.",
     "licensing_not_assessed": "not_assessed; report the separately confirmed decision and actual license files"
@@ -24,7 +24,7 @@
     "agents_ok": "Matches the managed AGENTS.md",
     "agents_fix": "Missing or changed; plugin-specific instructions belong into CUSTOM.AGENTS.md, run /{plugin}:setup (in Codex: ${plugin}:setup) to bring the managed file back",
     "scope_copy": "SCOPE.md or CUSTOM.AGENTS.md copies standard text (keep only the plugin goal there): {line}...",
-    "scope_ok": "SCOPE.md and CUSTOM.AGENTS.md hold no copy of a standard; contradictions with the standards need /{plugin}:review (in Codex: ${plugin}:review)",
+    "scope_ok": "SCOPE.md and CUSTOM.AGENTS.md hold no copy of a standard; contradictions with the standards are not checked mechanically",
     "make_ok": "Matches the managed Makefile",
     "make_fix": "Missing or changed; own targets belong into CUSTOM.mk, run /{plugin}:setup (in Codex: ${plugin}:setup) to bring the managed file back",
     "manifest_fields": "name and description are required",
@@ -84,78 +84,6 @@
     "plugins_keep_name": "Plugin repositories keep the old marketplace name in their configuration; in each, run /{plugin}:setup (in Codex: ${plugin}:setup) (association) so associate takes the new name. They were not changed."
   },
   "failures": {
-    "review_ignore_missing": {
-      "cause": "the rule that keeps stored reports out of Git is missing in {path}",
-      "fix": "Please run /{plugin}:setup (in Codex: ${plugin}:setup) first, which adds it"
-    },
-    "review_link_in_path": {
-      "cause": "{path} is a link or leads through one",
-      "fix": "Please replace the link with the real folder"
-    },
-    "review_not_a_folder": {
-      "cause": "{path} is a file, but a folder is needed",
-      "fix": "Please move or rename the file"
-    },
-    "review_evidence_invalid": {
-      "cause": "the report cites {path}, which is not a public file inside the repository",
-      "fix": "Please cite only files inside the repository and save the report again"
-    },
-    "review_evidence_missing": {
-      "cause": "the report cites {path}, which does not exist or cannot be read",
-      "fix": "Please cite an existing file and save the report again"
-    },
-    "review_report_incomplete": {
-      "cause": "the report to save is incomplete or cannot be read",
-      "fix": "Please complete the report and save it again"
-    },
-    "review_finding_incomplete": {
-      "cause": "finding {finding} of the report lacks a required part",
-      "fix": "Please complete the finding and save the report again"
-    },
-    "review_finding_duplicate": {
-      "cause": "the number {finding} is used by two findings",
-      "fix": "Please give every finding its own number and save the report again"
-    },
-    "review_finding_number_taken": {
-      "cause": "the number {finding} already belongs to another finding in the earlier report {path}",
-      "fix": "Please either give the finding a free number or, if it is the same finding, the number and title of the earlier finding; then save the report again"
-    },
-    "review_finding_value": {
-      "cause": "finding {finding} has a value that is not allowed",
-      "fix": "Please correct the finding and save the report again"
-    },
-    "review_finding_unknown": {
-      "cause": "the stored report has no finding {finding}",
-      "fix": "Please name a number that stands in the report"
-    },
-    "review_status_change": {
-      "cause": "the status of finding {finding} cannot be changed that way",
-      "fix": "Please either choose a change that the finding allows or leave it as it is"
-    },
-    "review_reason_missing": {
-      "cause": "the change of finding {finding} needs a reason",
-      "fix": "Please give the reason and repeat the change"
-    },
-    "review_verdict_missing": {
-      "cause": "the new finding {finding} has no verdict",
-      "fix": "Please judge the finding first and save the report again"
-    },
-    "review_report_missing": {
-      "cause": "no stored report was found at {path}",
-      "fix": "Please review the repository first and save the report"
-    },
-    "review_report_unsupported": {
-      "cause": "the stored report {path} has a format this version does not read",
-      "fix": "Please move the file {path} out of the folder, because no report can be saved while it lies there; it is neither read nor changed"
-    },
-    "review_delta_target_invalid": {
-      "cause": "{path} is not a folder",
-      "fix": "Please name the folder of the repository to review"
-    },
-    "review_write_failed": {
-      "cause": "the report could not be written to {path}",
-      "fix": "Please check the access rights and the free space of the folder"
-    },
     "link_in_path": {
       "cause": "{path} is a link or leads through one",
       "fix": "Please either select the real folder or replace the link with the real file"
@@ -542,34 +470,6 @@
         "Delete file"
       ]
     },
-    "review_cost": {
-      "question": "Shall one helper agent per group check the findings independently? Each agent costs extra.",
-      "choices": [
-        "Yes, use agents",
-        "No, check one after another"
-      ]
-    },
-    "review_start": {
-      "question": "Shall I start resolving the findings?",
-      "choices": [
-        "Yes, start",
-        "No, the report is enough"
-      ]
-    },
-    "review_apply": {
-      "question": "Shall I make these clear changes?",
-      "choices": [
-        "Yes, make them",
-        "No, change nothing"
-      ]
-    },
-    "review_tests": {
-      "question": "Shall the tests run?",
-      "choices": [
-        "Yes, run the tests",
-        "No, not yet"
-      ]
-    },
     "technical_details": {
       "question": "Show technical details?",
       "choices": [
@@ -624,46 +524,6 @@
     "more": "More",
     "not_set": "(not set yet)",
     "wanted_plugin": "the plugin you want"
-  },
-  "review_report": {
-    "title": "Review report {report} ({created})",
-    "depth": "Checked {checked} of {total} confirmed requirements; not checked: {unchecked}",
-    "depth_delta": "Check of the changes since {base} (the last full check was at {full_base}): checked {checked} of {total} requirements of the changes; not checked: {unchecked}. This is not a complete review.",
-    "escalated": "The whole repository was checked, because: {reasons}.",
-    "refuted_hidden": "Refuted findings not shown: {count}.",
-    "reasons": {
-      "full_requested": "a full check was asked for",
-      "no_git": "there is no Git answer for the folder",
-      "no_report": "there is no stored report yet",
-      "base_missing": "the newest report names no base state",
-      "base_unreachable": "the base state of the newest report is not available in this repository",
-      "standards_changed": "a standard changed",
-      "agents_changed": "the agent rules changed",
-      "managed_changed": "a shared file changed",
-      "review_rules_changed": "the rules of the review changed"
-    },
-    "none": "none",
-    "status": {
-      "open": "open",
-      "confirmed": "confirmed",
-      "refuted": "refuted",
-      "fixed": "fixed",
-      "decided": "decided by the person"
-    },
-    "class": {
-      "clear": "clear",
-      "open": "open question",
-      "test": "test gap"
-    },
-    "managed": "shared file",
-    "stale": "cited file changed since the report",
-    "expected": "Expected",
-    "observed": "Observed",
-    "evidence": "Evidence",
-    "proposal": "Proposed change",
-    "test": "Test",
-    "reason": "Reason",
-    "not_read": "Not read"
   },
   "status": {
     "update": "An untouched copy whose source changed is updated after the yes to the write question; any other deviating file is replaced only by an explicit adopt decision (sync) and otherwise only reported.",

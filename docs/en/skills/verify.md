@@ -6,7 +6,7 @@
 
 ## Description
 
-`verify` tells you whether your repository follows the rules. It detects by itself whether it is a plugin or a marketplace and checks structure, shared standards and documentation. Contradictions in content are the task of `review`. It only reads: it changes nothing and runs no code of your repository.
+`verify` tells you whether your repository follows the rules. It detects by itself whether it is a plugin or a marketplace and checks structure, shared standards and documentation. It only reads: it changes nothing and runs no code of your repository.
 
 ## Workflow
 

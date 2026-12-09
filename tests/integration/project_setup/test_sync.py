@@ -406,12 +406,12 @@ class RoutingTests(SyncBase):
 
     def test_stored_language_with_missing_ignore_rule_routes_to_skeleton(self):
         (self.p / '.project').mkdir(exist_ok=True)
-        (self.p / '.project/operator.json').write_text('{"schema_version": 1, "operator_language": "de"}')
+        (self.p / '.project/operator.json').write_text('{"version": 1, "language": "de"}')
         (self.p / '.gitignore').write_text('build/\n')
         data = self.status()
         self.assertEqual(('skeleton', True), (data['next'], data['skeleton']['ignore_rule_pending']))
         self.assertEqual(0, self.box.call('setup')[0])
-        self.assertEqual('build/\n/.project/operator.json\n/.project/review/\n', (self.p / '.gitignore').read_text())
+        self.assertEqual('build/\n/.project/operator.json\n', (self.p / '.gitignore').read_text())
 
     def test_existing_plugin_deviation_is_ready_after_a_keep_decision_but_never_matches(self):
         self.setup_all()

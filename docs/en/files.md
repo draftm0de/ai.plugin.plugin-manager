@@ -78,20 +78,17 @@ In a plugin the synced files provide shared rules, checks and CI. `skills/_share
 │   │   └── testing.md
 │   └── prerequisites.md
 ├── githooks/
-│   ├── pre-commit
-│   └── pre-push
+│   └── pre-commit
 ├── scripts/
 │   ├── verify/
 │   │   ├── common.py
 │   │   ├── conventions.py
 │   │   ├── docs.py
 │   │   ├── hashes.py
-│   │   ├── scope.py
 │   │   ├── standards.py
 │   │   └── structure.py
 │   ├── build_hashes.py
 │   ├── plugin.py
-│   ├── push_gate.py
 │   └── run_tests.py
 ├── skills/
 │   └── _shared/
@@ -155,7 +152,6 @@ In a marketplace the synced files provide catalog generation, local installation
 │   ├── verify/
 │   │   ├── common.py
 │   │   ├── docs.py
-│   │   ├── scope.py
 │   │   ├── standards.py
 │   │   └── structure.py
 │   ├── local_plugins.py

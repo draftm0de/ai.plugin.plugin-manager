@@ -2,9 +2,9 @@
 
 Ergänzt die verwaltete [README.md](README.md). / Adds to the managed [README.md](README.md).
 
-Im Manager wählt `make test TEST_GROUP=plugin-create` eine Komponente aus. `make test-native` (aus `CUSTOM.mk`) führt die Hosttests aus, ohne persönliche Installationen zu verändern. Modelltests: `make test-behavior`, `make test-behavior-review` und `make test-behavior-skills`; sie können Credits verbrauchen und laufen nie mit dem normalen Testlauf.
+Im Manager wählt `make test TEST_GROUP=plugin-create` eine Komponente aus. `make test-native` (aus `CUSTOM.mk`) führt die Hosttests aus, ohne persönliche Installationen zu verändern. Modelltests: `make test-behavior` und `make test-behavior-skills`; sie können Credits verbrauchen und laufen nie mit dem normalen Testlauf.
 
-In the Manager, `make test TEST_GROUP=plugin-create` selects a component. `make test-native` (from `CUSTOM.mk`) runs the host tests without changing personal installations. Model tests: `make test-behavior`, `make test-behavior-review` and `make test-behavior-skills`; they may consume credits and never run with the default suite.
+In the Manager, `make test TEST_GROUP=plugin-create` selects a component. `make test-native` (from `CUSTOM.mk`) runs the host tests without changing personal installations. Model tests: `make test-behavior` and `make test-behavior-skills`; they may consume credits and never run with the default suite.
 
 Native selection uses only `--kind native` / `make test-native`; the runner sets `AI_PLUGIN_TEST_NATIVE`. Previous native gate names are not consumed.
 

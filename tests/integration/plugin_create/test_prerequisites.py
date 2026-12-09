@@ -42,7 +42,7 @@ class PrerequisitesTests(unittest.TestCase):
     def test_the_language_of_the_call_wins_and_the_saved_operator_language_is_the_fallback(self):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / '.project').mkdir()
-            (Path(tmp) / '.project/operator.json').write_text('{"schema_version": 1, "operator_language": "de"}')
+            (Path(tmp) / '.project/operator.json').write_text('{"version": 1, "language": "de"}')
             self.assertIn('The setup action', run('--root', tmp, '--message-language', 'en').stderr)
             self.assertIn('Die Aktion setup', run('--root', tmp).stderr)
 

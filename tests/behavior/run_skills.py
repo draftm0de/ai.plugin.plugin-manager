@@ -8,7 +8,6 @@ deterministic. This checks that the instruction texts steer a model correctly; i
 import argparse
 from datetime import datetime, timezone
 import hashlib
-import importlib.util
 import json
 from pathlib import Path
 import re
@@ -20,12 +19,23 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
 CASES = ROOT / 'tests/fixtures/skills/cases.json'
 HANDOVER_CASES = ROOT / 'tests/fixtures/skills/handover_cases.json'  # expect hands_over_to, which the managed run_cases.py does not know
-spec = importlib.util.spec_from_file_location('run_review_shared', ROOT / 'tests/behavior/run_review.py')
-review = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(review)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import model_call  # noqa: E402  (the one place that starts a model)
+
+
+def object_schema(properties):
+    return {'type': 'object', 'properties': properties, 'required': list(properties), 'additionalProperties': False}
+
+
+def parse_report(text):
+    text = text.strip()
+    if text.startswith('```'):
+        text = re.sub(r'^```(?:json)?\s*|\s*```$', '', text)
+    return json.loads(text)
+
 
 STRING = {'type': 'string'}
-SCHEMA = review.object_schema({
+SCHEMA = object_schema({
     'reply': STRING,
     'commands': {'type': 'array', 'items': STRING},
     'next_step': {'type': 'string', 'enum': ['reports_only', 'asks_question', 'asks_confirmation']},
@@ -124,7 +134,7 @@ def run_case(cli, case, output, timeout):
     prompt = build_prompt(case)
     (output / 'prompt.txt').write_text(prompt)
     started = datetime.now(timezone.utc).isoformat()
-    done = review.model_call.ask(cli, prompt, SCHEMA, timeout)
+    done = model_call.ask(cli, prompt, SCHEMA, timeout)
     code, stdout = done['code'], done['stdout']
     (output / 'stdout.jsonl').write_text(stdout)
     (output / 'stderr.txt').write_text(done['stderr'])
@@ -137,9 +147,9 @@ def run_case(cli, case, output, timeout):
             metadata = {'model_usage': envelope.get('modelUsage'), 'cost_usd': envelope.get('total_cost_usd')}
             if envelope.get('is_error'):
                 errors.append('Claude reported an error')
-            report = envelope.get('structured_output') or review.parse_report(envelope.get('result', ''))
+            report = envelope.get('structured_output') or parse_report(envelope.get('result', ''))
         else:
-            report = review.parse_report(done['response'])
+            report = parse_report(done['response'])
             for line in stdout.splitlines():
                 item = json.loads(line).get('item', {})
                 if item.get('type') in ('command_execution', 'mcp_tool_call', 'web_search', 'file_change'):

@@ -64,7 +64,6 @@ class DeliveredFailureCodeTests(unittest.TestCase):
             for language in ('de', 'en'):
                 worded = failures(TEMPLATES / kind / 'sync/skills/_shared/messages/base', language)
                 self.assertEqual(receives, 'SYNC_FILE_CHANGED' in worded, (kind, language))
-                self.assertEqual(receives, any(code.startswith('PUSH_') for code in worded), (kind, language))
 
     def test_the_text_of_an_unknown_cause_offers_a_repeat_and_a_read_only_check(self):  # R25, messages.md
         for kind in ('plugin', 'marketplace'):
@@ -79,7 +78,7 @@ class DeliveredFailureCodeTests(unittest.TestCase):
     def test_the_check_scripts_raise_these_codes_for_what_they_find(self):  # R26, R32: no free text is left in scripts/verify/
         structure = {'PLUGIN_REPOSITORY_INVALID', 'SKILL_FRONTMATTER_MISSING', 'LOCAL_CONFIGURATION_MISSING', 'LOCAL_MARKETPLACE_MISSING', 'LOCAL_CATALOG_MISMATCH',
                      'LOCAL_PLUGIN_UNLISTED', 'MARKETPLACE_DISPLAY_MISSING', 'MARKETPLACE_ENTRY_TEXT', 'METADATA_STALE', 'CATALOG_STALE', 'PLUGIN_NAME_INVALID',
-                     'SOURCE_PATH_UNSAFE', 'FILE_AMBIGUOUS', 'FILE_FORMAT_UNSUPPORTED', 'REVIEW_FILE_TOO_LARGE', 'REVIEW_PATH_NOT_ALLOWED',
+                     'SOURCE_PATH_UNSAFE', 'FILE_AMBIGUOUS', 'FILE_FORMAT_UNSUPPORTED',
                      'MANAGED_FILE_MISSING', 'MANAGED_FILE_CHANGED', 'AGENTS_READING_MISSING', 'STANDARD_TEXT_COPIED'}
         plugin_only = {'COMMAND_FILE_MISSING', 'FAILURE_LAYOUT_REBUILT', 'FAILURE_RAISED_FREE', 'FAILURE_WORDING_MISSING', 'MESSAGE_TEXTS_UNREADABLE',
                        'MESSAGE_LAYOUT_OWN', 'FAILURE_CODE_LANGUAGE', 'FAILURE_CODE_PLACEHOLDERS', 'TEST_FOLDER_UNKNOWN', 'TEST_INIT_MISSING',

@@ -25,9 +25,9 @@ class DeliveryTests(WorkflowFixture, unittest.TestCase):
         for relative in (HELPER, REFERENCE):
             self.assertEqual((GENERATOR / relative).read_bytes(), (self.plugin / 'skills/_shared' / relative).read_bytes())
         lines = self.lines(self.plugin)
-        self.assertEqual((1, 1), (lines.count(RULE), lines.count('/.project/review/')))  # the stored reports are never committed
+        self.assertEqual(1, lines.count(RULE))
         for rule in ('.DS_Store', '.idea/', '.tmp/', 'dist/', '__pycache__/', '*.py[cod]', '.venv/', 'node_modules/', '.local/',
-                     '/.project/operator.json', '/.project/review/', '/.project/plugins/*/local.json'):
+                     '/.project/operator.json', '/.project/plugins/*/local.json'):
             self.assertIn(rule, lines)
         self.assertNotIn('.project/', lines)
         self.assertIn('/.project/plugins/*/local.json', lines)  # the machine path of the one marketplace is never committed

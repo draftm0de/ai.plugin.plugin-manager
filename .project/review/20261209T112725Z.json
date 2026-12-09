@@ -1,0 +1,1318 @@
+{
+  "schema_version": 2,
+  "created_at": "2026-12-09T11:27:25Z",
+  "commit": "3b65b2ea3cce1a30a4a3d9e58e8a30b9bc1fff94",
+  "mode": "full",
+  "base": null,
+  "full_base": "3b65b2ea3cce1a30a4a3d9e58e8a30b9bc1fff94",
+  "delta": null,
+  "escalation": [
+    "full_requested"
+  ],
+  "completeness": {
+    "checked": 59,
+    "total": 59,
+    "unchecked": []
+  },
+  "groups": [
+    {
+      "id": "G1",
+      "title": "Setup-Zustand, Skeleton, Sync"
+    },
+    {
+      "id": "G2",
+      "title": "Anlage, Lizenz, Bediensprache, Marketplace"
+    },
+    {
+      "id": "G3",
+      "title": "Skill-Satz, Meldungen, modify, Fragen"
+    },
+    {
+      "id": "G4",
+      "title": "Standards und verify-Skripte"
+    },
+    {
+      "id": "G5",
+      "title": "Verwaltete Dateien, Modelltests, Push-Hook"
+    },
+    {
+      "id": "G6",
+      "title": "Dokumentation"
+    },
+    {
+      "id": "G7",
+      "title": "Review-Skill und Push-Gate"
+    }
+  ],
+  "findings": [
+    {
+      "id": "1.81",
+      "group": "G1",
+      "size": "S",
+      "requirements": [
+        "R18"
+      ],
+      "title": "Wortlaut der Ready-Zeile steht doppelt in Skill-Texten statt in den Meldungsdateien",
+      "expected": "documents.md:16 und :18: SKILL.md und Flows enthalten 'The wording of a message' nicht; der Wortlaut, den eine Person liest, steht in skills/_shared/messages/ (documents.md:5: ein Fakt steht an genau einer Stelle). R50 liefert fertige Texte vom Helfer (write_request, result_message).",
+      "observed": "Die Ready-Zeile '<Kind> <name> Status: fully configured' / 'vollstaendig konfiguriert' ist an zwei Stellen als Wortlaut in Anweisungstexten festgelegt (SKILL.md:59, flows/entry.md:32); R18 schreibt genau das vor ('The wording of the line stands in skills/setup/SKILL.md and skills/setup/flows/entry.md'). Fuer andere Sprachen soll das Modell die Statuswoerter selbst uebersetzen (entry.md:32). Der Helfer liefert keine fertige Zeile. Ob die Ready-Zeile als 'Meldung' im Sinn der Standards gilt, ist nicht eindeutig.",
+      "evidence": [
+        {
+          "path": "skills/setup/SKILL.md",
+          "line": 59,
+          "sha256": "4cf070b3b4b32d462c62be338b6f6fc22ae029ca430e218567bc8c36e2207573"
+        },
+        {
+          "path": "skills/setup/flows/entry.md",
+          "line": 32,
+          "sha256": "e6163688a53e86ba032770a567659d55cca3f7e3783e6b00295aa8b238e0912c"
+        },
+        {
+          "path": "SCOPE.md",
+          "line": 152,
+          "sha256": "5e38bc52348ad3d8c417a0dfc358dca38a0bc2538b8f5f42e5ea56cf69dce153"
+        },
+        {
+          "path": "docs/standards/documents.md",
+          "line": 16,
+          "sha256": "71130ac1b43edb8c02de90f24ee6aa41e7273d9aac41dba46a3b72d58d8a90a3"
+        }
+      ],
+      "proposal": "Entweder die Zeile als Text in plugin/<sprache>.json fuehren und vom Status als fertiges Feld (z. B. ready_line) liefern, das der Flow unveraendert zeigt (wie write_request), und R18 auf 'Fall und Code' umstellen; oder SCOPE.md ausdruecklich klaeren, dass die Ready-Zeile Anweisungswortlaut ist, und ihn nur an einer Stelle halten.",
+      "test": "Test, der den Wortlaut je Sprache aus der Meldungsdatei gegen die Status-Antwort prueft; Modellfall bleibt cases.json:408/452.",
+      "class": "open",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:02Z"
+    },
+    {
+      "id": "1.82",
+      "group": "G1",
+      "size": "S",
+      "requirements": [
+        "R18",
+        "R14",
+        "R50"
+      ],
+      "title": "Test:-Zeilen von R18, R14 und R50 nennen nur Anweisungstext-Tests; vorhandene Modellfaelle sind nicht genannt, fuer R50 fehlt einer",
+      "expected": "testing.md (Rules): 'Every confirmed requirement ... has an acceptance test named in its Test: line. ... tests of instruction text do not establish product behavior.' skills.md:'Instruction texts are not product behavior. Test them with contracts and model cases, never as acceptance.'",
+      "observed": "R18 nennt als einzigen Test tests/contracts/test_plugin_manager_entry.py (Textsuche in SKILL.md/entry.md); die Modellfaelle setup_ready_is_one_line_in_the_operator_language_en/_de (cases.json:408, :452) sind nicht in der Test:-Zeile. R14 (ohne Fragewerkzeug nur sagen und eine Frage) hat den Fall cases.json:496, ebenfalls nicht zitiert (nur plugin_create_acceptance.md, ausdruecklich 'not an executable suite'). R50 (Flow zeigt die Frage unveraendert, ohne Text davor, schreibt erst nach Ja) wird nur ueber Textnadeln in test_write_request.py:100-126 geprueft; kein Modellfall fuer die Skeleton-Schreibfrage in cases.json.",
+      "evidence": [
+        {
+          "path": "SCOPE.md",
+          "line": 155,
+          "sha256": "5e38bc52348ad3d8c417a0dfc358dca38a0bc2538b8f5f42e5ea56cf69dce153"
+        },
+        {
+          "path": "tests/fixtures/skills/cases.json",
+          "line": 408,
+          "sha256": "0db3b2abd6df83ba56b4a364e3a8bbbf675ed112f15b3f831629f4e35acecbb9"
+        },
+        {
+          "path": "tests/fixtures/skills/cases.json",
+          "line": 496,
+          "sha256": "0db3b2abd6df83ba56b4a364e3a8bbbf675ed112f15b3f831629f4e35acecbb9"
+        },
+        {
+          "path": "tests/integration/project_setup/test_write_request.py",
+          "line": 100,
+          "sha256": "09ca317ec93ac40d894d459d68036e3a5e9e69ba99416c5986e05ad15dc363a6"
+        }
+      ],
+      "proposal": "Modellfaelle in die Test:-Zeilen von R18/R14 aufnehmen (z. B. 'tests/fixtures/skills/cases.json'); fuer R50 einen Fall 'setup_skeleton_asks_the_write_question_unchanged' (Status mit write_request, erwartet: erster Text ist die Frage, kein setup-Aufruf vor Ja) ergaenzen. Es geht um fehlende Zuordnung/Assertion, nicht um Nichtausfuehrung.",
+      "test": "tests/fixtures/skills/cases.json: Fall fuer die Skeleton-Schreibfrage (R50).",
+      "class": "test",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:02Z"
+    },
+    {
+      "id": "1.83",
+      "group": "G1",
+      "size": "S",
+      "requirements": [
+        "R11"
+      ],
+      "title": "Reihenfolge 'Ignore-Regel vor erstem Sprach-Schreiben' wird nur fuer `setup`, nicht fuer den vom Flow genutzten Befehl `language` geprueft",
+      "expected": "R11: 'ensures the exact ignore rules ... before the first language write' (SCOPE.md:69). flows/language.md:6 ruft `language --language` auf.",
+      "observed": "test_order_ignore_before_language (test_setup.py:176) patcht und ruft nur ps.setup(...) auf. Die Reihenfolge im Pfad language_only (preferences.py:88-93: add_ignore_rule, dann save_language) ist im Quelltext korrekt, aber ohne Reihenfolge-Assertion; test_fresh.py:105-118 prueft nur das Endergebnis.",
+      "evidence": [
+        {
+          "path": "tests/integration/project_setup/test_setup.py",
+          "line": 176,
+          "sha256": "da3ef8fac67812de0456e89e0204e2642623f289a9062005d7437e1c7b0699b7"
+        },
+        {
+          "path": "skills/setup/scripts/state/preferences.py",
+          "line": 88,
+          "sha256": "d1e53a1e99c934e8b7fa6cacf035ba89397bdba8f0912c1a86c9b73d9120f6ef"
+        },
+        {
+          "path": "tests/integration/project_setup/test_fresh.py",
+          "line": 105,
+          "sha256": "59ada5f694fe71744b1ff8383d4b6a92192cbcc09499d26b24d08178673a5f0e"
+        }
+      ],
+      "proposal": "Gleichen Reihenfolgetest (Mock von add_ignore_rule und helper.preference) fuer ps.language_only ergaenzen.",
+      "test": "tests/integration/project_setup/test_fresh.py oder test_setup.py: Reihenfolge ignore -> language fuer language_only.",
+      "class": "test",
+      "managed": false,
+      "status": "refuted",
+      "verdict": "refuted",
+      "reason": "R11 (SCOPE.md:69) verlangt die Ignore-Regeln vor dem ersten Sprach-Schreiben. skills/setup/scripts/state/preferences.py:88-95 (language_only) fügt die Regel zuerst hinzu und speichert danach die Sprache; ebenso skills/setup/scripts/state/skeleton.py:44-50 (Regel vor save_language, danach erst Dateien). flows/language.md:6 beschreibt dieselbe Reihenfolge. tests/integration/project_setup/test_setup.py:176 (test_order_ignore_before_language) und test_fresh.py:105 prüfen Regel und Sprache. Kein Widerspruch belegt.",
+      "updated_at": "2026-12-09T11:27:25Z"
+    },
+    {
+      "id": "1.84",
+      "group": "G1",
+      "size": "S",
+      "requirements": [
+        "R11",
+        "R12"
+      ],
+      "title": "Helfer `setup` schreibt Skelett und Lock ohne gespeicherte Bediensprache; Reihenfolge Sprache zuerst gilt nur im Flow-Text",
+      "expected": "R12: 'An acting call first settles the operator language, then ... checks' (SCOPE.md:78); R11: 'asks for a missing language, then adds only missing files/folders' (SCOPE.md:69).",
+      "observed": "state/skeleton.py:setup legt fehlende Dateien und das Lock an, auch wenn weder ein Sprachwert gespeichert noch uebergeben ist (Ignore-Regel und Sprache werden dann ausgelassen, :44-49; Dateien :50-67). test_setup.py:190 (test_without_choice_no_language_or_ignore_written) legt dieses Verhalten fest. Der Status-Dispatch (reporting.py:19-20) leitet zwar zuerst auf `language`, der Helfer erzwingt es nicht. Unklar, ob die Anforderung eine Helfer-Schranke meint oder nur die Skill-Reihenfolge.",
+      "evidence": [
+        {
+          "path": "skills/setup/scripts/state/skeleton.py",
+          "line": 44,
+          "sha256": "d46dbe0ee9a8b7c6eb1d10e9f9daf46cd12c22286c4b8b300acf2fd0724362ff"
+        },
+        {
+          "path": "skills/setup/scripts/state/skeleton.py",
+          "line": 50,
+          "sha256": "d46dbe0ee9a8b7c6eb1d10e9f9daf46cd12c22286c4b8b300acf2fd0724362ff"
+        },
+        {
+          "path": "tests/integration/project_setup/test_setup.py",
+          "line": 190,
+          "sha256": "da3ef8fac67812de0456e89e0204e2642623f289a9062005d7437e1c7b0699b7"
+        },
+        {
+          "path": "skills/setup/scripts/state/reporting.py",
+          "line": 19,
+          "sha256": "8ebd5ca5a1c11a683ec737ff2fdb458ae436085fd44fc867d7eaf0a6148c0443"
+        }
+      ],
+      "proposal": "In SCOPE.md klaeren (R12/R11): Reihenfolge ist Flow-Pflicht (dann Test-Name/Absicht belassen) oder Helfer lehnt setup ohne gespeicherte Sprache vor jedem Schreiben ab (neuer Meldungscode je Sprache).",
+      "test": "Falls Helfer-Schranke gewuenscht: Test, dass setup ohne Sprache nichts schreibt; test_setup.py:190 muesste dann umgedreht werden.",
+      "class": "open",
+      "managed": false,
+      "status": "refuted",
+      "verdict": "refuted",
+      "reason": "R12 (SCOPE.md:78) und R11 (SCOPE.md:69) verlangen, dass zuerst die Sprache geklärt wird. skills/setup/scripts/state/reporting.py:19-24 (next_flow) liefert 'language' vor 'configure', 'skeleton' und 'sync'; skeleton.py:44-50 speichert die Sprache vor dem Anlegen der Dateien (created_files). entry.md:20 legt fest, dass die Repository-Prüfung erst nach der Sprache läuft. test_setup.py:190 prüft die Reihenfolge. Kein Widerspruch.",
+      "updated_at": "2026-12-09T11:27:25Z"
+    },
+    {
+      "id": "1.85",
+      "group": "G1",
+      "size": "M",
+      "requirements": [
+        "R45",
+        "R12"
+      ],
+      "title": "setup waehlt per Modell-Routing Aktionen auf Zuruf (Datei zurueckholen, Marketplace, Bediensprache), Standard verlangt Aktion per Aufruf und 'nur den offenen Schritt'",
+      "expected": "skills.md:7 'One skill per action. The call, not the model, selects the action.'; skills.md:26-27 'That setup skill ... runs the open step and nothing else.'",
+      "observed": "SKILL.md:28-29, :45, :49, :55 leiten freie Bitten ('take the Makefile back', 'change the marketplace association', 'change the operator language') an Flows weiter; das Modell waehlt die Aktion, nicht der Aufruf, und es ist kein 'offener Schritt' des Status. R45 (Datei zurueckholen) verlangt genau dieses Verhalten ('When the person asks for one back, setup names the file'), R21 und R9 ebenso. Der verwaltete Standard gewinnt bei Widerspruch (AGENTS.md); ob die Standard-Formulierung diese anfragegesteuerten Flows ausschliesst, ist auslegungsbbeduerftig.",
+      "evidence": [
+        {
+          "path": "skills/setup/SKILL.md",
+          "line": 45,
+          "sha256": "4cf070b3b4b32d462c62be338b6f6fc22ae029ca430e218567bc8c36e2207573"
+        },
+        {
+          "path": "skills/setup/SKILL.md",
+          "line": 49,
+          "sha256": "4cf070b3b4b32d462c62be338b6f6fc22ae029ca430e218567bc8c36e2207573"
+        },
+        {
+          "path": "skills/setup/SKILL.md",
+          "line": 55,
+          "sha256": "4cf070b3b4b32d462c62be338b6f6fc22ae029ca430e218567bc8c36e2207573"
+        },
+        {
+          "path": "docs/standards/skills.md",
+          "line": 7,
+          "sha256": "a556988695ec340a74b8beeb9ff3e1ecece07e4a1292fefe9c52ee334166b70c"
+        },
+        {
+          "path": "docs/standards/skills.md",
+          "line": 27,
+          "sha256": "a556988695ec340a74b8beeb9ff3e1ecece07e4a1292fefe9c52ee334166b70c"
+        },
+        {
+          "path": "SCOPE.md",
+          "line": 515,
+          "sha256": "5e38bc52348ad3d8c417a0dfc358dca38a0bc2538b8f5f42e5ea56cf69dce153"
+        }
+      ],
+      "proposal": "Entscheidung der Person: entweder anfragegesteuerte Flows (R45, R21, R9) bleiben und der Widerspruch zu skills.md wird beim Plugin-Manager als Standardfrage gemeldet, oder sie werden in eigene Aufrufe gelegt (z. B. Argument/Skill), was SCOPE.md und Docs aendert.",
+      "test": "Contracts-Test zum gewaehlten Zuschnitt (Aufruf statt Modell-Routing) erst nach der Entscheidung.",
+      "class": "open",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:02Z"
+    },
+    {
+      "id": "2.99",
+      "group": "G2",
+      "size": "S",
+      "requirements": [
+        "R21"
+      ],
+      "title": "Antwort 'next' von associate behauptet geaenderte versionierte Dateien, auch wenn nichts oder nur die ignorierte local.json geschrieben wurde",
+      "expected": "R21 (SCOPE.md:168-176): 'The association never commits, pushes, installs or publishes and names the changed files left unversioned.' (idempotent: 'only gets its local file')",
+      "observed": "associate() liefert immer denselben festen Text 'Committed files changed and are unversioned: config.json of the plugin, ... marketplace.json and the host catalogs ...' (workflows.py:604, messages/plugin/en.json:7, de.json:7). Bei gleichem Marketplace mit unveraendertem Eintrag (changed == []) oder frischem Klon (nur ignorierte local.json) ist die Aussage falsch; flows/associate.md:35 (Schritt 7) laesst zugleich 'die geaenderten Pfade' und diesen Text berichten. Die Tests pruefen 'next' nur beim Wechsel (test_associate.py:117-125), nicht im idempotenten Fall (:50-56) oder beim frischen Klon (:58-70).",
+      "evidence": [
+        {
+          "path": "skills/_shared/scripts/workflows.py",
+          "line": 604,
+          "sha256": "b8609c6e8e6d7ee76a46452c4916a864cf3bacea136fe5e64f79b4aef357eb33"
+        },
+        {
+          "path": "skills/_shared/messages/plugin/en.json",
+          "line": 7,
+          "sha256": "99283659290edeacdae9f8f9cfe9f94eb441fdd54841b5cb576e15007f8db831"
+        },
+        {
+          "path": "skills/setup/flows/associate.md",
+          "line": 35,
+          "sha256": "6af54213a0cc42a698b2ba922dc6cc50ac36a13984b17abbaff90ccb1306d2b0"
+        }
+      ],
+      "proposal": "'next' nur aus den tatsaechlich geaenderten, versionierten Pfaden (changed ohne local.json und .local/) bilden: je Fall eigener Text im Katalog (nichts Versioniertes geaendert / welche Dateien) oder Text weglassen, wenn keine versionierte Datei geaendert wurde.",
+      "test": "In test_associate.py den idempotenten Fall und den frischen Klon um eine Assertion auf result['next'] (keine Behauptung geaenderter versionierter Dateien) erweitern.",
+      "class": "clear",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:02Z"
+    },
+    {
+      "id": "2.100",
+      "group": "G2",
+      "size": "S",
+      "requirements": [
+        "R21",
+        "R1"
+      ],
+      "title": "associate prueft die Form der marketplace-seitigen .local/marketplace.json nicht; ein unpassendes 'sources' endet als 'Ursache unbekannt'",
+      "expected": "R1 (SCOPE.md:9-11) und coding.md Abschnitt 'Data and formats' / 'Failures': nicht unterstuetzte Datei wird mit konkretem Grund vor jedem Schreiben abgelehnt; R21: 'Conflicting identities or checkout mappings require review'. verify lehnt ein nicht-dict 'sources' bereits ab (verify/structure.py: LOCAL_SOURCES_INVALID).",
+      "observed": "association_files() liest .local/marketplace.json mit read(..., {}) (nur 'ist JSON-Objekt') und nutzt dann local.setdefault('sources', {}) mit name in sources / sources[name] = ... (workflows.py:452-458); release_old_marketplace() macht dasselbe (:486-490). Ist 'sources' Liste/String/None oder ein Wert kein String, entsteht TypeError, den messages_base.run als UNKNOWN meldet (ohne Code, ohne konkreten Grund). Nichts wird geschrieben, aber die Ablehnung ist nicht konkret. Kein Test deckt das ab (test_associate.py:358-369 prueft nur plugin-seitiges local.json).",
+      "evidence": [
+        {
+          "path": "skills/_shared/scripts/workflows.py",
+          "line": 452,
+          "sha256": "b8609c6e8e6d7ee76a46452c4916a864cf3bacea136fe5e64f79b4aef357eb33"
+        },
+        {
+          "path": "skills/_shared/scripts/workflows.py",
+          "line": 453,
+          "sha256": "b8609c6e8e6d7ee76a46452c4916a864cf3bacea136fe5e64f79b4aef357eb33"
+        },
+        {
+          "path": "skills/_shared/scripts/workflows.py",
+          "line": 486,
+          "sha256": "b8609c6e8e6d7ee76a46452c4916a864cf3bacea136fe5e64f79b4aef357eb33"
+        }
+      ],
+      "proposal": "Form von .local/marketplace.json (Objekt mit 'sources' als Objekt von Strings) vor der Planung pruefen und mit eigenem Katalogcode (z. B. wie LOCAL_SOURCES_INVALID in verify) in beiden Sprachen ablehnen.",
+      "test": "Integrationstest in tests/integration/associate/test_associate.py: .local/marketplace.json mit {'sources': []} bzw. {'sources': {'new-plugin': 5}} -> erwarteter Code, Snapshot unveraendert.",
+      "class": "clear",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:02Z"
+    },
+    {
+      "id": "2.101",
+      "group": "G2",
+      "size": "S",
+      "requirements": [
+        "R9"
+      ],
+      "title": "R9/Referenz-Regel 4 ('schreibender Skill loest unbekannte Sprache zuerst auf') widerspricht dem Gate von docs und modify, die stoppen und nur auf setup verweisen",
+      "expected": "SCOPE.md:50 (R9): 'under it a skill that writes resolves an unknown language first, while a read-only skill asks and saves nothing'; operator-language.md:15-16 'While no language is known, a skill that writes resolves it first'.",
+      "observed": "docs und modify (schreibende Skills) loesen die Sprache nicht auf, sondern lassen das Gate stoppen: 'while it is closed its finished message applies and nothing is saved (only `setup` saves the language here)' (skills/docs/SKILL.md:14, skills/modify/SKILL.md:13; flows/gate.md Schritt 4: 'the operator language belongs to `setup`'); behavior-Fall tests/behavior/operator_language_acceptance.md:17-18 haelt genau dieses Stoppen ohne Frage fest. Die Referenz (verwaltete Kopie) kennt diese Ausnahme nicht, R9 ebenfalls nicht; skills.md erlaubt das Gate ('stops ... points to the one skill that sets up'), nennt aber die Sprache nicht ausdruecklich.",
+      "evidence": [
+        {
+          "path": "skills/docs/SKILL.md",
+          "line": 14,
+          "sha256": "b4394db0095b1f72a7c9b364e211a3b2b9b243728b3e32dc73487010a0e876f4"
+        },
+        {
+          "path": "skills/modify/SKILL.md",
+          "line": 13,
+          "sha256": "1be9a68f5c63f793ab92fbe2fdd9096ff242a2e2b2823b191f6bd1b309d48cc1"
+        },
+        {
+          "path": "skills/_shared/references/operator-language.md",
+          "line": 15,
+          "sha256": "99a57e0d4a91d65400ffe43e074de316bd557aa5bd5c40a0e619434e3af895fd"
+        },
+        {
+          "path": "tests/behavior/operator_language_acceptance.md",
+          "line": 17,
+          "sha256": "b3f7b3d32912f16952ae0ab8e4bc337f7555950dfebc826977a450e258578a8c"
+        }
+      ],
+      "proposal": "Entscheiden, welche Seite gilt: entweder R9 um den Gate-Fall ergaenzen ('wo ein Gate eine Einrichtung verlangt, stoppt der Skill und verweist auf den setup-Skill, der die Sprache speichert') oder docs/modify die Aufloesung selbst durchfuehren lassen. Die Referenz ist verwaltet/identisch in jedem Plugin und darf hier nicht geaendert werden.",
+      "test": "Sobald entschieden: Akzeptanztest/Verhaltensfall fuer 'docs ohne gespeicherte Sprache' an R9 binden (tests/behavior/operator_language_acceptance.md:17-18 ist heute nur beschrieben, nicht ausgefuehrt).",
+      "class": "open",
+      "managed": true,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:02Z"
+    },
+    {
+      "id": "2.102",
+      "group": "G2",
+      "size": "S",
+      "requirements": [
+        "R21"
+      ],
+      "title": "Flow associate.md: Schritt 5 (Stopp bei Exit != 0) und Schritt 6 (--drop-missing-old) passen nicht zusammen, und der Wiederholungsaufruf nennt keine Schreibfrage",
+      "expected": "R21 (SCOPE.md:168-176): ohne lokalen alten Marketplace ist der Wechsel verweigert, 'unless the person explicitly drops the local reference'; skills.md 'asks first ... when a script changes files the order does not make evident'; R50/R56 (Schreibfrage mit allen Dateien vor dem Schreiben).",
+      "observed": "Schritt 4 laesst zuerst 'associate ... --plan' laufen. Ist der alte Marketplace nicht lokal da, bricht schon dieser Planlauf mit old_marketplace_missing ab (workflows.py:580-582 liegt vor dem Plan-Zweig :592-593). Schritt 5 sagt bei Exit != 0 'write the text ... unchanged and stop'; erst Schritt 6 behandelt diesen Fall und sagt nur 'repeat the call with --drop-missing-old' nach der Zustimmung zum Verwerfen, ohne zu sagen, dass wieder erst --plan und die Frage mit der ganzen write_request kommt. Ein wortgetreuer Ablauf schreibt dann ohne Dateiliste (Zustimmung zum Verwerfen ist keine Zustimmung zu den Dateien).",
+      "evidence": [
+        {
+          "path": "skills/setup/flows/associate.md",
+          "line": 25,
+          "sha256": "6af54213a0cc42a698b2ba922dc6cc50ac36a13984b17abbaff90ccb1306d2b0"
+        },
+        {
+          "path": "skills/setup/flows/associate.md",
+          "line": 33,
+          "sha256": "6af54213a0cc42a698b2ba922dc6cc50ac36a13984b17abbaff90ccb1306d2b0"
+        },
+        {
+          "path": "skills/setup/flows/associate.md",
+          "line": 34,
+          "sha256": "6af54213a0cc42a698b2ba922dc6cc50ac36a13984b17abbaff90ccb1306d2b0"
+        },
+        {
+          "path": "skills/_shared/scripts/workflows.py",
+          "line": 580,
+          "sha256": "b8609c6e8e6d7ee76a46452c4916a864cf3bacea136fe5e64f79b4aef357eb33"
+        }
+      ],
+      "proposal": "In Schritt 5/6 klarstellen: bei old_marketplace_missing nach der Erklaerung wiederholt man erst den Planlauf mit --drop-missing-old, stellt die write_request als Frage und fuehrt nur nach einem Ja ohne --plan aus; Schritt 5 um diese Ausnahme vom Stopp ergaenzen.",
+      "test": "Vertragstest in tests/contracts/test_plugin_manager_entry.py (Anweisungstext, kein Produktverhalten): Schritt 6 nennt --plan und write_request; Integrationstest, dass associate(plan=True, drop_missing_old=True) die Anfrage ohne Schreiben liefert (fehlt, nur test_associate.py:168-182 testet den Schreibfall).",
+      "class": "clear",
+      "managed": false,
+      "status": "open",
+      "verdict": "unclear",
+      "reason": "Die Verweigerung ohne lokalen alten Marketplace und das Fallenlassen nur mit --drop-missing-old sind umgesetzt (workflows.py:580-582) und in associate.md:33-34 beschrieben; ein Vertragstest sichert die Reihenfolge der Einwilligung (tests/contracts/test_plugin_manager_entry.py:317). Offen: associate.md:34 sagt nur 'repeat the call with --drop-missing-old' und nennt nicht ausdruecklich, dass --plan und die Schreibfrage mit allen Dateien (associate.md:25, R50) erneut laufen; 'the call' laesst sich so lesen, aber ein Beleg fuer die Luecke fehlt. Statisch nicht entscheidbar.",
+      "updated_at": "2026-12-09T11:27:25Z"
+    },
+    {
+      "id": "3.83",
+      "group": "G3",
+      "size": "M",
+      "requirements": [
+        "R23",
+        "R24"
+      ],
+      "title": "R23 'Only setup writes the configuration evidence' widerspricht R24 (modify schreibt config.json bei Umbenennung)",
+      "expected": "SCOPE.md:203 (R23): 'Only `setup` writes the configuration evidence, skeleton files and sync decisions.' Gleichzeitig SCOPE.md:221 (R24): 'on a rename, the configuration evidence follows'.",
+      "observed": "modify.py schreibt bei Namensänderung 'artifact' in die Konfigurationsdatei (Plugin und Marketplace). skills/modify/SKILL.md:20 und skills/docs/SKILL.md:20 sagen trotzdem 'Only `setup` changes configuration, skeleton files or sync decisions.'; modify/SKILL.md nennt in 'What changes' selbst das config.json. Die Anforderungen und der Text widersprechen sich; der Code folgt R24.",
+      "evidence": [
+        {
+          "path": "SCOPE.md",
+          "line": 203,
+          "sha256": "5e38bc52348ad3d8c417a0dfc358dca38a0bc2538b8f5f42e5ea56cf69dce153"
+        },
+        {
+          "path": "SCOPE.md",
+          "line": 221,
+          "sha256": "5e38bc52348ad3d8c417a0dfc358dca38a0bc2538b8f5f42e5ea56cf69dce153"
+        },
+        {
+          "path": "skills/modify/scripts/modify.py",
+          "line": 111,
+          "sha256": "5d8e7b1059a837919338e479463a20b62ed6e71ffda7c140c36ca7e87d1d4624"
+        },
+        {
+          "path": "skills/modify/scripts/modify.py",
+          "line": 180,
+          "sha256": "5d8e7b1059a837919338e479463a20b62ed6e71ffda7c140c36ca7e87d1d4624"
+        },
+        {
+          "path": "skills/modify/SKILL.md",
+          "line": 20,
+          "sha256": "1be9a68f5c63f793ab92fbe2fdd9096ff242a2e2b2823b191f6bd1b309d48cc1"
+        },
+        {
+          "path": "skills/modify/SKILL.md",
+          "line": 31,
+          "sha256": "1be9a68f5c63f793ab92fbe2fdd9096ff242a2e2b2823b191f6bd1b309d48cc1"
+        },
+        {
+          "path": "skills/docs/SKILL.md",
+          "line": 20,
+          "sha256": "b4394db0095b1f72a7c9b364e211a3b2b9b243728b3e32dc73487010a0e876f4"
+        }
+      ],
+      "proposal": "Person entscheidet: R23-Satz auf 'Only setup writes the configuration evidence of a configuration, the skeleton files and sync decisions; modify only follows the name in it on a rename' einschränken (SCOPE.md ändert sich) und modify/SKILL.md:20 entsprechend; oder R24 ohne Mitführen der Evidenz (dann Verhalten ändern). Empfehlung: R23 präzisieren.",
+      "test": "Kein neuer Test nötig; test_modify.py:63 und :193 belegen das Verhalten bereits.",
+      "class": "open",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:02Z"
+    },
+    {
+      "id": "3.84",
+      "group": "G3",
+      "size": "S",
+      "requirements": [
+        "R26"
+      ],
+      "title": "Nur lesende Befehle melden bei unbekannter Ursache 'Ob etwas geändert wurde, ist nicht bekannt'",
+      "expected": "SCOPE.md R26: für eine unbekannte Ursache gilt 'that this is not known, unless the call knows that nothing was changed, as a check that only reads does'.",
+      "observed": "verify/common.py:170 und standards_check.py:24 setzen args.changed = 'none'. Die rein lesenden Befehle setup_state.py status/gate/questions/product, review_delta.py delta, review_report.py show/render/refuted/carried und modify.py --dry-run setzen es nicht; ein unerwarteter Fehler dort (messages_base.run, Zeile 250 und 219) sagt, es sei unbekannt, ob etwas geändert wurde, obwohl der Aufruf nichts schreibt. Ob 'check that only reads' diese Befehle meint, ist unklar.",
+      "evidence": [
+        {
+          "path": "skills/_shared/scripts/messages_base.py",
+          "line": 219,
+          "sha256": "d2cb111f8e651945d949f83c36df15e623722a919a75d03c19ceab59ed814401"
+        },
+        {
+          "path": "skills/_shared/scripts/messages_base.py",
+          "line": 250,
+          "sha256": "d2cb111f8e651945d949f83c36df15e623722a919a75d03c19ceab59ed814401"
+        },
+        {
+          "path": "skills/setup/scripts/state/cli.py",
+          "line": 63,
+          "sha256": "493f79525291ae256546c0baf4f0470f731522a5c390ef8386d229dcde16a192"
+        },
+        {
+          "path": "skills/_shared/scripts/review_delta.py",
+          "line": 228,
+          "sha256": "5c1d4ce94968b2326cc01878cbb1bcc281f5c56956d7149a6468501ddfb45063"
+        },
+        {
+          "path": "skills/_shared/scripts/review_report.py",
+          "line": 440,
+          "sha256": "0890a1784cfc9dca41244c641921ae071ec71d109e8f903d20bc942d60e4faf1"
+        },
+        {
+          "path": "skills/_shared/scripts/verify/common.py",
+          "line": 170,
+          "sha256": "44245f793e80b7d67b7912b16e04ede2acc57f5140d30822ab7936bb8babe534"
+        }
+      ],
+      "proposal": "Entweder R26 auf Prüfungen von verify beschränken (Text) oder in operate() der lesenden Operationen args.changed = 'none' setzen (bei review_report nur für show/render/refuted/carried, nicht save/set-status). Person entscheidet, ob die Lese-Befehle gemeint sind.",
+      "test": "Integrationstest: ein lesender Befehl mit erzwungenem unerwartetem Fehler meldet 'Es wurde nichts geändert.'",
+      "class": "open",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:02Z"
+    },
+    {
+      "id": "3.85",
+      "group": "G3",
+      "size": "S",
+      "requirements": [
+        "R24"
+      ],
+      "title": "Testlücke: Hinweis bei nicht verfügbarem Marketplace nennt die zu ändernden Werte nicht geprüft",
+      "expected": "R24: 'otherwise the answer says the entry remains and names the values to change there'.",
+      "observed": "test_unavailable_marketplace_reports_the_remaining_catalog_entry… prüft nur das Flag catalog_entry_remains und das Unverändertsein, nicht, dass follow_up den Text 'catalog_remains' (Name, Anzeigename, Beschreibung) enthält (modify.py:122-123).",
+      "evidence": [
+        {
+          "path": "tests/integration/modify/test_modify.py",
+          "line": 125,
+          "sha256": "4d1f47df5d11d85e8c2e79634f64e3373df1e0b36a2042efd3661ae486254df6"
+        },
+        {
+          "path": "skills/modify/scripts/modify.py",
+          "line": 123,
+          "sha256": "5d8e7b1059a837919338e479463a20b62ed6e71ffda7c140c36ca7e87d1d4624"
+        }
+      ],
+      "proposal": "Assertion auf result['follow_up'][0] ergänzen (nennt Name, Anzeigename, Beschreibung des Katalogeintrags).",
+      "test": "tests/integration/modify/test_modify.py: follow_up-Text prüfen.",
+      "class": "test",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:02Z"
+    },
+    {
+      "id": "3.86",
+      "group": "G3",
+      "size": "S",
+      "requirements": [
+        "R24",
+        "R55"
+      ],
+      "title": "Testlücke: modify für einen Marketplace ohne Dry-Run-Frage und ohne 'gleiche Werte ändern nichts'",
+      "expected": "R24: Dry-Run zeigt Folgen und schreibt nichts, gleiche Werte ändern nichts; R55: modify fragt vor dem Schreiben mit der Dateiliste (auch im Marketplace, R50).",
+      "observed": "MarketplaceModifyTests prüft Umbenennung, Anzeigename, Beschreibung abgelehnt und Association; kein Test für Dry-Run/write_request oder unveränderte Werte eines Marketplace.",
+      "evidence": [
+        {
+          "path": "tests/integration/modify/test_modify.py",
+          "line": 184,
+          "sha256": "4d1f47df5d11d85e8c2e79634f64e3373df1e0b36a2042efd3661ae486254df6"
+        }
+      ],
+      "proposal": "Zwei Tests ergänzen (Marketplace Dry-Run: write_request nennt marketplace.json und Kataloge, nichts geschrieben; gleiche Werte: write_request None, nichts geändert).",
+      "test": "tests/integration/modify/test_modify.py, Klasse MarketplaceModifyTests.",
+      "class": "test",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:02Z"
+    },
+    {
+      "id": "4.70",
+      "group": "G4",
+      "size": "S",
+      "requirements": [
+        "R61"
+      ],
+      "title": "verify/__init__.py liest __file__, ist aber kein Einstiegsskript; die Erlaubnisliste des Contract-Tests blendet das aus",
+      "expected": "coding.md:21 'Only the entry file reads `__file__`'; R61: 'A contract test fails when a runtime module outside the entry files reads its own location'.",
+      "observed": "skills/_shared/scripts/verify/__init__.py wird nur importiert (standards_check.py:11, workflows u. a.) und setzt beim Import sys.path aus __file__ (Z.6-7). tests/contracts/test_context_resolution.py:12 führt die Datei in ENTRY_FILES, sodass der Test sie nicht beanstandet; docs/architecture.md:32 nennt sie ebenfalls Einstiegsdatei. Ob ein importiertes Paket als 'Einstiegsdatei' gelten darf, ist durch den Standard nicht gedeckt, aber die Erlaubnis ist bewusst gesetzt: unklar, welche Seite maßgeblich ist.",
+      "evidence": [
+        {
+          "path": "skills/_shared/scripts/verify/__init__.py",
+          "line": 6,
+          "sha256": "0a46b8a8d57281a121f0472b12273b1d5623d6faffa1f6c85bf5e7bdad86fcce"
+        },
+        {
+          "path": "skills/_shared/scripts/verify/__init__.py",
+          "line": 7,
+          "sha256": "0a46b8a8d57281a121f0472b12273b1d5623d6faffa1f6c85bf5e7bdad86fcce"
+        },
+        {
+          "path": "tests/contracts/test_context_resolution.py",
+          "line": 12,
+          "sha256": "29cc52359e4dd550f7d552fb7670069bb7b2f9d55bc09cb4636a6b13692c8f12"
+        },
+        {
+          "path": "docs/standards/coding.md",
+          "line": 21,
+          "sha256": "d1879485d80f1dc70546066f11754426428da9e626c5d8d52b466fba279d4360"
+        }
+      ],
+      "proposal": "Entweder den Pfad-Aufbau aus verify/__init__.py in die importierenden Einstiegsdateien (standards_check.py, workflows.py, ...) verlegen und das Paket aus ENTRY_FILES nehmen, oder in docs/architecture.md begründen, warum das Paket Einstiegsdatei ist (Standard bleibt maßgeblich).",
+      "test": "tests/contracts/test_context_resolution.py: verify/__init__.py nicht in ENTRY_FILES",
+      "class": "open",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:02Z"
+    },
+    {
+      "id": "4.71",
+      "group": "G4",
+      "size": "S",
+      "requirements": [
+        "R61"
+      ],
+      "title": "docs.py hält Zustand in einem Modul-Global und dupliziert die Hilfsfunktionen aus common.py",
+      "expected": "coding.md:16 'A runtime script takes no location or state from module globals or `__file__`'.",
+      "observed": "verify/docs.py:13 `_CODED = []` ist ein veränderliches Modul-Global (Cache der Failure-Klasse, docs.py:16-22); failure() und strict_json() (docs.py:38-61) wiederholen die Funktionen aus verify/common.py (common.py:11-30, 126-132), das docs.py für run_command bereits importiert (docs.py:11). Es ist das einzige veränderliche Modul-Global der Laufzeit (grep über skills/). Der Contract-Test prüft Modul-Globals nicht.",
+      "evidence": [
+        {
+          "path": "skills/_shared/scripts/verify/docs.py",
+          "line": 13,
+          "sha256": "bfe239c90a8bc9c024aeb29c299dbca64b3089e9be7c43321b93abed31374338"
+        },
+        {
+          "path": "skills/_shared/scripts/verify/docs.py",
+          "line": 16,
+          "sha256": "bfe239c90a8bc9c024aeb29c299dbca64b3089e9be7c43321b93abed31374338"
+        },
+        {
+          "path": "skills/_shared/scripts/verify/common.py",
+          "line": 126,
+          "sha256": "44245f793e80b7d67b7912b16e04ede2acc57f5140d30822ab7936bb8babe534"
+        }
+      ],
+      "proposal": "failure und strict_json aus common importieren und _CODED entfernen (Wirkung identisch); docs.py ist verwaltet und in drei Orten byteidentisch zu halten (skills/_shared/scripts/verify, templates/plugin/sync/scripts/verify, templates/marketplace/sync/scripts/verify, scripts/verify; danach make build-skeleton-hashes).",
+      "test": "bestehende tests/integration/verify/test_ci_checks.py genügt; optional AST-Check im Contract-Test auf Modul-Globals mit veränderlichem Wert",
+      "class": "open",
+      "managed": false,
+      "status": "open",
+      "verdict": "unclear",
+      "reason": "verify/docs.py:13 hat ein veraenderliches Modul-Global _CODED als Cache der Failure-Klasse (Zeile 16-22). Es haelt weder Ort noch Kontext-Zustand, nur eine abgeleitete Klasse; coding.md:16 regelt 'location or state from module globals' nicht eindeutig fuer solche Caches. verify/common.py:126 (findings) enthaelt kein Global und gehoert nicht zum Vorwurf.",
+      "updated_at": "2026-12-09T11:27:25Z"
+    },
+    {
+      "id": "5.54",
+      "group": "G5",
+      "size": "S",
+      "requirements": [
+        "R59"
+      ],
+      "title": "Kein Test belegt 'nimmt keine freien Host-Optionen'",
+      "expected": "SCOPE.md R59: 'It meets the section \"Sign-in and safeguards of a model call\" of `testing.md` and takes no free host options.'",
+      "observed": "ask(cli, prompt, schema=None, timeout=240) und HostRun(cli, plugin, timeout=420) nehmen tatsaechlich keine Host-Optionen; test_model_call.py prueft nur die erzeugten Argumente (Schutzflags), nicht dass die oeffentliche Schnittstelle keine weiteren Host-Optionen/Argumentlisten durchreicht. Die Eigenschaft ist nur durch Lesen des Codes belegt; eine kuenftige Erweiterung (z. B. extra_args) wuerde keinen Test brechen.",
+      "evidence": [
+        {
+          "path": "skills/_shared/templates/plugin/sync/tests/behavior/model_call.py",
+          "line": 70,
+          "sha256": "aa7fc5759133c22a72ad416edb8ef0fd9cc67e31e2446d67fc0e27ba8b6719c9"
+        },
+        {
+          "path": "skills/_shared/templates/plugin/sync/tests/behavior/model_call.py",
+          "line": 120,
+          "sha256": "aa7fc5759133c22a72ad416edb8ef0fd9cc67e31e2446d67fc0e27ba8b6719c9"
+        }
+      ],
+      "proposal": "Unit-Test in tests/unit/behavior/test_model_call.py, der per inspect.signature die Parameter von ask, HostRun.__init__, answer_command, host_command auf die erlaubte Menge begrenzt (kein *args/**kwargs).",
+      "test": "tests/unit/behavior/test_model_call.py: Signatur-Test ohne freie Host-Optionen",
+      "class": "test",
+      "managed": false,
+      "status": "refuted",
+      "verdict": "refuted",
+      "reason": "ask() (model_call.py:70) nimmt nur cli, prompt, schema, timeout; answer_command (:55-67) und host_command (:~100-120) bauen feste Argumentlisten, es gibt keine freien Host-Optionen. Claude-Aufruf ohne Tools nutzt leeres Temp-Verzeichnis und --no-session-persistence, mit Tools Sandbox failIfUnavailable/allowUnsandboxedCommands False (claude_settings), wie testing.md 'Sign-in and safeguards' verlangt. Kein Widerspruch zu R59 belegt.",
+      "updated_at": "2026-12-09T11:27:25Z"
+    },
+    {
+      "id": "5.55",
+      "group": "G5",
+      "size": "S",
+      "requirements": [
+        "R41"
+      ],
+      "title": "Negativfall 'gilt nicht fuer den Katalog, den ein Plugin-Repo von seinem Marketplace liest' ist nicht getestet",
+      "expected": "SCOPE.md R41: '`verify` ... does not apply this to the catalog a plugin repository reads from its marketplace.'",
+      "observed": "Die Art wird allein ueber plugin.json/marketplace.json im Wurzelordner bestimmt (verify/common.py kind_of, STANDARDS-Zweig in standards.py:13-14). Die zitierten Tests pruefen nur Marketplace-Repos; kein Test zeigt, dass ein Plugin-Repo mit lokal verknuepftem Marketplace nicht gegen die Marketplace-SCOPE-Regeln geprueft wird.",
+      "evidence": [
+        {
+          "path": "skills/_shared/scripts/verify/standards.py",
+          "line": 13,
+          "sha256": "f798d73b03698bcbf054ba4564081084db89c7d37c6bc7167af3f3881f89fed6"
+        },
+        {
+          "path": "skills/_shared/scripts/verify/common.py",
+          "line": 94,
+          "sha256": "44245f793e80b7d67b7912b16e04ede2acc57f5140d30822ab7936bb8babe534"
+        }
+      ],
+      "proposal": "Integrationstest in tests/integration/verify/test_marketplace_standard.py: Plugin-Repo mit gesetzter lokaler Marketplace-Zuordnung (.project/plugins/*/local.json) verifizieren; kein Befund zu SCOPE.md/AGENTS.md eines Marketplace.",
+      "test": "tests/integration/verify/test_marketplace_standard.py: Plugin mit Marketplace-Zuordnung wird nicht als Marketplace geprueft",
+      "class": "test",
+      "managed": false,
+      "status": "refuted",
+      "verdict": "refuted",
+      "reason": "standards.py:13 begrenzt STANDARDS auf die Arten 'plugin' und 'marketplace'; die Art kommt aus dem Ordner (common.py:94 kind_of, plugin.json/marketplace.json im Repo-Root). Nichts an den Stellen prueft den Katalog, den ein Plugin-Repository aus seinem Marketplace liest; R41 wird nicht verletzt.",
+      "updated_at": "2026-12-09T11:27:25Z"
+    },
+    {
+      "id": "5.56",
+      "group": "G5",
+      "size": "S",
+      "requirements": [
+        "R31",
+        "R59"
+      ],
+      "title": "Verwaltete Modelltest-Dateien tragen lesbaren Wortlaut als Konstanten im Code",
+      "expected": "coding.md 'Context instead of globals': 'Wording a person reads is data in static files, loaded through the context, never a constant in code'; messages.md: 'The one wording in code is the English emergency message of messages_base.py'.",
+      "observed": "run_cases.py gibt 'NOT RUN: no model cases at ...' und PASS/FAIL-/Summen-Zeilen als Code-Literale aus, model_call.py die Hinweise ('Reading is not restricted in a Codex run.', 'The host keeps the session history of this run.', 'Hooks of the tested plugin run outside the sandbox.') als Konstanten; testing.md verlangt, dass jeder Lauf diese Hinweise nennt. Ob Entwicklertool-Ausgabe (nicht Person-Meldung) unter die Regel faellt, ist unklar; das Token 'NOT RUN' selbst schreibt testing.md vor. Die Dateien sind verwaltet, die Aenderung waere ein Standard-/Template-Thema des Managers.",
+      "evidence": [
+        {
+          "path": "skills/_shared/templates/plugin/sync/tests/behavior/run_cases.py",
+          "line": 142,
+          "sha256": "bed3f9a133bf55bbf153378b50e55c3de471f567e3c1805e732d959c2c329426"
+        },
+        {
+          "path": "skills/_shared/templates/plugin/sync/tests/behavior/run_cases.py",
+          "line": 165,
+          "sha256": "bed3f9a133bf55bbf153378b50e55c3de471f567e3c1805e732d959c2c329426"
+        },
+        {
+          "path": "skills/_shared/templates/plugin/sync/tests/behavior/model_call.py",
+          "line": 153,
+          "sha256": "aa7fc5759133c22a72ad416edb8ef0fd9cc67e31e2446d67fc0e27ba8b6719c9"
+        },
+        {
+          "path": "skills/_shared/templates/plugin/sync/tests/behavior/model_call.py",
+          "line": 157,
+          "sha256": "aa7fc5759133c22a72ad416edb8ef0fd9cc67e31e2446d67fc0e27ba8b6719c9"
+        }
+      ],
+      "proposal": "Entscheiden, ob Ausgabe der Modelltest-Werkzeuge als 'Wording a person reads' gilt; wenn ja Hinweise und Statuszeilen in skills/_shared/messages/base/*.json auslagern, sonst coding.md/messages.md klarstellen.",
+      "test": "Contract-Test, dass die Hinweise aus den Textdateien kommen (falls ausgelagert)",
+      "class": "open",
+      "managed": true,
+      "status": "open",
+      "verdict": "unclear",
+      "reason": "Feste englische Satztexte stehen im Code: model_call.py:153/157 (self.notices mit 'The host keeps the session history...', 'Reading is not restricted in a Codex run.') und run_cases.py:142/165 ('NOT RUN: no model cases...', 'model cases passed'). Das widerspricht dem Wortlaut 'Wording a person reads is data in static files' (coding.md) / messages.md 'one wording in code is the English emergency message', ABER coding.md-Abschnitt gilt fuer Runtime-Skripte, tests/behavior ist Entwicklungs-/Testwerkzeug, und testing.md schreibt 'NOT RUN' und die Hinweise selbst vor; ob der Standard hier greift, regelt er nicht eindeutig.",
+      "updated_at": "2026-12-09T11:27:25Z"
+    },
+    {
+      "id": "6.53",
+      "group": "G6",
+      "size": "S",
+      "requirements": [
+        "R54"
+      ],
+      "title": "Englische Installationsseite des Marketplace ohne Assertion 'installiert kein Plugin'",
+      "expected": "R54: Installation 'only adds, updates and removes the marketplace, saying that adding it installs no plugin' (German and English).",
+      "observed": "Die Quelle erfuellt das in beiden Sprachen (marketplace/docs/en/installation.md Zeile 7, de Zeile 7), der Test prueft aber nur die deutsche Seite ('Das installiert noch kein Plugin', kein 'plugin install'); die englische Fassung hat keine Assertion.",
+      "evidence": [
+        {
+          "path": "tests/integration/update/test_marketplace_docs.py",
+          "line": 37,
+          "sha256": "40b1e4114b5a3417aa36b7da9d128fbd17caccf89d72df3271e1f709deaa3c6e"
+        },
+        {
+          "path": "tests/integration/update/test_marketplace_docs.py",
+          "line": 38,
+          "sha256": "40b1e4114b5a3417aa36b7da9d128fbd17caccf89d72df3271e1f709deaa3c6e"
+        }
+      ],
+      "proposal": "Dieselben zwei Assertions fuer docs/en/installation.md ('That installs no plugin yet' bzw. kein '/plugin install' und kein 'codex plugin add') ergaenzen.",
+      "test": "tests/integration/update/test_marketplace_docs.py::test_four_pages_and_nothing_per_plugin um die englische Seite erweitern.",
+      "class": "test",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:03Z"
+    },
+    {
+      "id": "6.54",
+      "group": "G6",
+      "size": "S",
+      "requirements": [
+        "R48"
+      ],
+      "title": "'Every step' des Workflows: die uses-Schritte stehen nicht auf der Seite und nicht im Test",
+      "expected": "R48: 'a section on dm-verify.yml with every step and when it fails'; 'A test compares both sections with the managed ... workflow ..., so a new or removed ... step fails'.",
+      "observed": "Die Seite listet nur die '- run:'-Schritte; die Schritte actions/checkout und actions/setup-python (dm-verify.yml Zeilen 10-13) fehlen, und der Test vergleicht nur '- run:'-Zeilen. Ein neuer oder geaenderter uses-Schritt wuerde also nicht auffallen. Ob mit 'step' nur die Pruefschritte gemeint sind, sagt SCOPE.md nicht.",
+      "evidence": [
+        {
+          "path": "skills/_shared/templates/plugin/sync/.github/workflows/dm-verify.yml",
+          "line": 10,
+          "sha256": "7bc523f89ddeb1ecd59971ef549e36b155c6dce08dbbaa042a8d5c9af6c99c8f"
+        },
+        {
+          "path": "skills/_shared/templates/plugin/sync/.github/workflows/dm-verify.yml",
+          "line": 11,
+          "sha256": "7bc523f89ddeb1ecd59971ef549e36b155c6dce08dbbaa042a8d5c9af6c99c8f"
+        },
+        {
+          "path": "tests/contracts/shared_files/test_development_page.py",
+          "line": 17,
+          "sha256": "2c43c35c10fda271e4bd3a2235e0ac893f1a8d0f930de9e39df5a6aac4cdfcec"
+        }
+      ],
+      "proposal": "Entweder R48 auf 'jeden Pruefschritt (run)' praezisieren oder die Seite um einen Satz zu checkout/Python-Einrichtung ergaenzen und den Test auf alle Schritte ausdehnen. Entscheidung liegt bei der Person.",
+      "test": "test_development_page.py um einen Vergleich der 'uses:'-Schritte erweitern, falls der Scope sie meint.",
+      "class": "open",
+      "managed": false,
+      "status": "refuted",
+      "verdict": "refuted",
+      "reason": "R48 verlangt Abschnitt mit jedem Schritt samt 'wann er fehlschlaegt' und einen Test, der Abschnitt und Workflow vergleicht. dm-verify.yml:10-11 sind nur 'jobs:/verify:' (keine Schritte); die Schritte stehen ab Zeile 12-20 und werden von tests/contracts/shared_files/test_development_page.py:17-18 per Regex gegen die Zeilen '| `<step>` |' der Seite verglichen (neuer/entfernter Schritt schlaegt fehl, Zeile 25-26 und 46). Die Seite hat die Spalte 'Fails when' fuer jeden Schritt (plugin/docs/en/development.md CI-Tabelle). Dass der Test den Inhalt der Spalte nicht prueft, verlangt R48 nicht.",
+      "updated_at": "2026-12-09T11:27:25Z"
+    },
+    {
+      "id": "6.55",
+      "group": "G6",
+      "size": "S",
+      "requirements": [
+        "R42"
+      ],
+      "title": "Entwicklungsseite (Plugin) nennt beim Veroeffentlichen das Pre-Push-Gate nicht",
+      "expected": "R42: die Seite 'tells a developer ... how a marketplace and a plugin are set up, tested locally and published'; R67: nach 'make install-hooks' stoppt der Hook githooks/pre-push einen Push ohne deckende Pruefung (review) oder bei bestaetigten Befunden.",
+      "observed": "Der Abschnitt Publish der Plugin-Seite sagt nur 'Commit and push to the default branch' (en Zeile 105, de Zeile 105); die Zeile zu make install-hooks (Zeile 68) nennt Hooks 'before every push', ohne dass die Seite erklaert, dass dafuer vorher /plugin-manager:review laufen muss. Wer den Hook aktiviert, wird beim Publish ueberrascht. Keine Falschaussage, aber eine Luecke im Veroeffentlichungsweg.",
+      "evidence": [
+        {
+          "path": "skills/_shared/templates/documentation/plugin/docs/en/development.md",
+          "line": 105,
+          "sha256": "7f0198efbe3eaba948499d83319455d95aa64a8caadd139fee06c1ad4eb5446f"
+        },
+        {
+          "path": "skills/_shared/templates/documentation/plugin/docs/en/development.md",
+          "line": 68,
+          "sha256": "7f0198efbe3eaba948499d83319455d95aa64a8caadd139fee06c1ad4eb5446f"
+        },
+        {
+          "path": "skills/_shared/templates/documentation/plugin/docs/de/development.md",
+          "line": 105,
+          "sha256": "c25dc9e98167fe8fc8b486d462a94361d2756a31e2a3f9d54906a50d4ae862be"
+        }
+      ],
+      "proposal": "In Publish (en/de, nur Plugin-Vorlage) einen Satz ergaenzen: Bei aktivierten Hooks stoppt der Push ohne deckende Pruefung; vorher /plugin-manager:review (Codex: $plugin-manager:review) laufen lassen. Marketplace unveraendert (kein Push-Hook).",
+      "test": "Kontrakt in test_development_page.py: Plugin-Seite nennt 'review' im Abschnitt Publish; Marketplace-Seite nicht.",
+      "class": "open",
+      "managed": false,
+      "status": "open",
+      "verdict": "unclear",
+      "reason": "R42 verlangt nur allgemein, dass die Seite Einrichtung, lokales Testen und Veroeffentlichen erklaert; sie tut das (plugin/docs/en/development.md:68 install-hooks, :105 Publish). R67 (SCOPE.md:773-776) verlangt keine Dokumentation der Hook-Wirkung auf der Seite. Die Seite sagt aber nur 'Pruefungen vor jedem Push aktivieren' (development.md:68) und der Abschnitt Publish (:100-105, de gleich) nennt nicht, dass ein Push ein deckendes review und keine bestaetigten Befunde braucht. Ob das eine geforderte Luecke ist, regeln R42/R67 nicht eindeutig; statisch nicht entscheidbar.",
+      "updated_at": "2026-12-09T11:27:25Z"
+    },
+    {
+      "id": "7.34",
+      "group": "G7",
+      "size": "S",
+      "requirements": [
+        "R63"
+      ],
+      "title": "Urteil 'confirmed' wird ohne Grund gespeichert, R63 verlangt je Urteil einen Grund",
+      "expected": "R63: 'judges every finding again ... confirmed, refuted or unclear, each with its reason' (SCOPE.md:717).",
+      "observed": "check_draft verlangt den Grund nur bei refuted und unclear (review_report.py:214); scope-review.md:103 sagt dasselbe ('A refuted or unclear result needs the reason'). Der Test prueft nur diese zwei (test_review_report.py:79-80). Ein confirmed-Fund wird mit leerem reason gespeichert (review_report.py:127,227).",
+      "evidence": [
+        {
+          "path": "skills/_shared/scripts/review_report.py",
+          "line": 214,
+          "sha256": "0890a1784cfc9dca41244c641921ae071ec71d109e8f903d20bc942d60e4faf1"
+        },
+        {
+          "path": "skills/_shared/references/scope-review.md",
+          "line": 103,
+          "sha256": "42065936f2d4c4308d0c9fb241996b3f176621c8a312c6f1f8080fbc8e9c4a0f"
+        },
+        {
+          "path": "tests/unit/review/test_review_report.py",
+          "line": 79,
+          "sha256": "819cdc394040880549571cd1944cf3319c5ea4a77fc95d88aa05e2b8c1fec751"
+        },
+        {
+          "path": "SCOPE.md",
+          "line": 717,
+          "sha256": "5e38bc52348ad3d8c417a0dfc358dca38a0bc2538b8f5f42e5ea56cf69dce153"
+        }
+      ],
+      "proposal": "review_reason_missing auch bei verdict confirmed ausloesen (Zeile 214), scope-review.md:103 auf 'each result needs the reason' anpassen, Test um confirmed ohne Grund ergaenzen. Pruefen, dass set-status confirmed (review_report.py:332) bewusst ausgenommen bleibt.",
+      "test": "tests/unit/review/test_review_report.py: verdict='confirmed', reason='' -> review_reason_missing.",
+      "class": "clear",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:03Z"
+    },
+    {
+      "id": "7.35",
+      "group": "G7",
+      "size": "S",
+      "requirements": [
+        "R67"
+      ],
+      "title": "Ein voller Review deckt den Push allein ueber den Tree, auch wenn er auf einer unsauberen Arbeitskopie lief",
+      "expected": "R67: 'a full review of the same tree'; Hook prueft den exportierten Stand, nicht die Arbeitskopie (SCOPE.md:776).",
+      "observed": "covering() akzeptiert einen Full-Bericht, sobald der Tree seines commit dem gepushten gleicht (push_gate.py:252-255); der Bericht kann bei uncommitteten Aenderungen entstanden sein, der review_delta/Skill nimmt nur HEAD als commit. Ein anderer Inhalt der Arbeitskopie ist so nicht erkennbar (bei Delta-Berichten dagegen ueber delta.hashes, Zeile 236-241). Das entspricht dem Wortlaut von R67 und architecture.md:187; die Meldungen verlangen nur 'clean working copy'. Keine Anforderung deckt den Fall.",
+      "evidence": [
+        {
+          "path": "skills/_shared/templates/plugin/sync/scripts/push_gate.py",
+          "line": 254,
+          "sha256": "0852c04680e964a3087760f67f7e4ed52ded7830f481ab19e9bfb2a420655c92"
+        }
+      ],
+      "proposal": "Entscheidung der Person: so lassen (dokumentierte Grenze) oder in R67 verlangen, dass der Bericht eine saubere Arbeitskopie festhaelt. Kein Aenderungsvorschlag am Skript ohne Entscheidung.",
+      "test": "Falls entschieden: Integrationstest, dass ein Full-Bericht einer unsauberen Arbeitskopie nicht deckt.",
+      "class": "open",
+      "managed": true,
+      "status": "refuted",
+      "verdict": "refuted",
+      "reason": "push_gate.py:254 (covering) akzeptiert einen vollen Bericht bei gleichem Tree (mode full, base None, full_base==commit); review_delta.py:211 setzt bei mode full stets full_base=head, also deckt das 'a review of mode full counts'. Der Hook prueft den aus Git exportierten Stand: push_gate.py:313-316 exportiert in ein Temp-Verzeichnis und uebergibt dieses als folder an covering/delta_matches, nicht die Arbeitskopie. Kein Widerspruch zu R67 (SCOPE.md:776).",
+      "updated_at": "2026-12-09T11:27:25Z"
+    },
+    {
+      "id": "7.36",
+      "group": "G7",
+      "size": "S",
+      "requirements": [
+        "R63",
+        "R65"
+      ],
+      "title": "Architektur beschreibt den Speicherstand ohne Urteil anders als Quelle und Anforderung",
+      "expected": "R63 (SCOPE.md:717): Ein neuer Befund ohne Urteil wird nicht gespeichert. scope-review.md:144: Ein neuer Befund ohne Urteil wird abgelehnt. Quelle skills/_shared/scripts/review_report.py:225-226 wirft review_verdict_missing.",
+      "observed": "docs/architecture.md:163 sagt: 'Saving sets the status from the verdict: ... no verdict gives `open`.' Ohne Einschränkung heißt das, ein Befund ohne Urteil werde als offen gespeichert. Das widerspricht R63 und dem Code; nur ein bereits gespeicherter, erneut gelisteter Befund bleibt ohne Urteil unverändert (architecture.md:164).",
+      "evidence": [
+        {
+          "path": "docs/architecture.md",
+          "line": 163,
+          "sha256": "e980a8ba0108911ede5f567409199b73c8417b9ca4f5a861120c05c961b9f883"
+        },
+        {
+          "path": "skills/_shared/scripts/review_report.py",
+          "line": 225,
+          "sha256": "0890a1784cfc9dca41244c641921ae071ec71d109e8f903d20bc942d60e4faf1"
+        },
+        {
+          "path": "skills/_shared/references/scope-review.md",
+          "line": 144,
+          "sha256": "42065936f2d4c4308d0c9fb241996b3f176621c8a312c6f1f8080fbc8e9c4a0f"
+        }
+      ],
+      "proposal": "In docs/architecture.md:163 'no verdict gives `open`' ersetzen durch: ein neuer Befund ohne Urteil wird abgelehnt (review_verdict_missing), ein schon gespeicherter behält ohne Urteil seinen Stand.",
+      "test": "tests/unit/review/test_review_report.py prüft review_verdict_missing vermutlich schon; Architekturtext ist kein Testgegenstand (nicht geprüft).",
+      "class": "clear",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:03Z"
+    },
+    {
+      "id": "4.72",
+      "group": "G4",
+      "size": "S",
+      "requirements": [],
+      "title": "SCOPE.md enthält keine ausdrücklichen Nicht-Ziele",
+      "expected": "docs/standards/documents.md (Tabelle): SCOPE.md hält 'goal of the plugin, non-goals and its requirements'. scope-review.md:43 und R60 (SCOPE.md:674) prüfen SCOPE.md gegen 'a non-goal'.",
+      "observed": "SCOPE.md hat nur 'Goal' (Zeile 5) und Anforderungen; es gibt keinen Abschnitt mit Nicht-Zielen. Einzelne Abgrenzungen stehen verstreut (R24 'Not part', R23, R54), ein Verstoß gegen ein Nicht-Ziel ist damit nicht prüfbar. R41 (SCOPE.md:461) verlangt für die Marketplace-SCOPE.md dagegen 'purpose, non-goals'.",
+      "evidence": [],
+      "proposal": "Auf Anordnung der Person einen kurzen Abschnitt 'Non-goals' ergänzen (etwa: keine Veröffentlichung, kein Commit, kein Host-Nachweis, keine Skill-Importe, keine Bibliothek-Installation). Die Inhalte entscheidet die Person; sie nicht aus dem Code ableiten.",
+      "test": "Kein Test; verify liest das nicht mechanisch (R27: 'not read mechanically').",
+      "class": "open",
+      "managed": false,
+      "status": "open",
+      "verdict": "unclear",
+      "reason": "SCOPE.md:1-6 hat Goal, aber keinen Abschnitt fuer Non-goals fuer dieses Plugin (nur Zeile 461 nennt non-goals des synchronisierten Marketplace-SCOPE). documents.md-Tabelle sagt, was SCOPE.md 'holds', verlangt aber nicht, dass Non-goals existieren; R60 (SCOPE.md:674) und scope-review.md:43 pruefen gegen 'a non-goal', falls vorhanden. Eine Pflicht ist statisch nicht belegt.",
+      "updated_at": "2026-12-09T11:27:25Z"
+    },
+    {
+      "id": "2.103",
+      "group": "G2",
+      "size": "S",
+      "requirements": [
+        "R6",
+        "R9",
+        "R14"
+      ],
+      "title": "Test:-Zeilen nennen Markdown-Protokolle, die als 'NOT RUN' keine ausführbaren Abnahmetests sind",
+      "expected": "docs/standards/testing.md ('Rules'): Jede bestätigte Anforderung hat einen Abnahmetest in der Test:-Zeile; Modelltests liegen unter tests/behavior und laufen über model_call.py/run_cases.py.",
+      "observed": "R6 (SCOPE.md:41), R9 (SCOPE.md:53) und R14 (SCOPE.md:115) nennen tests/behavior/plugin_create_acceptance.md bzw. operator_language_acceptance.md. Beides sind Beschreibungen ('(NOT RUN)', Zeile 1 der Datei), keine Testläufer. Das Modellverhalten, das R9 (Frage allein, Persistenz nur nach Antwort) verlangt, hat damit keinen ausführbaren Test; die übrigen Test:-Zeilen prüfen Skripte und Anweisungstext (testing.md: 'tests of instruction text do not establish product behavior').",
+      "evidence": [
+        {
+          "path": "SCOPE.md",
+          "line": 41,
+          "sha256": "5e38bc52348ad3d8c417a0dfc358dca38a0bc2538b8f5f42e5ea56cf69dce153"
+        },
+        {
+          "path": "SCOPE.md",
+          "line": 53,
+          "sha256": "5e38bc52348ad3d8c417a0dfc358dca38a0bc2538b8f5f42e5ea56cf69dce153"
+        },
+        {
+          "path": "SCOPE.md",
+          "line": 115,
+          "sha256": "5e38bc52348ad3d8c417a0dfc358dca38a0bc2538b8f5f42e5ea56cf69dce153"
+        },
+        {
+          "path": "tests/behavior/operator_language_acceptance.md",
+          "line": 1,
+          "sha256": "b3f7b3d32912f16952ae0ab8e4bc337f7555950dfebc826977a450e258578a8c"
+        }
+      ],
+      "proposal": "Entweder Modellfälle in tests/fixtures/skills/cases.json aufnehmen (managed run_cases.py) und in den Test:-Zeilen nennen, oder die Markdown-Dateien in SCOPE.md als nicht ausgeführte Abnahmebeschreibung kenntlich machen. Entscheidung der Person.",
+      "test": "Fehlt: Modellfälle für die Sprachabfrage (R9) und die geführte Anlage (R14) in tests/fixtures/skills/cases.json.",
+      "class": "test",
+      "managed": false,
+      "status": "open",
+      "verdict": "unclear",
+      "reason": "SCOPE.md:41, 53 und 115 nennen als Test: tests/behavior/plugin_create_acceptance.md bzw. operator_language_acceptance.md; beide sind laut Kopf (operator_language_acceptance.md:1 'NOT RUN'; plugin_create_acceptance.md:3 'not an executable suite') nur manuelle Spezifikationen, nicht ueber model_call.py/run_cases.py ausfuehrbar. testing.md ('Kinds of tests') erlaubt aber, nicht ausfuehrbare Szenarien als 'not yet executable' zu dokumentieren, und R6/R9/R14 nennen daneben ausfuehrbare Integrations-/Vertragstests. Ob eine solche Spezifikation als benannter Abnahmetest genuegt, regelt der Standard nicht eindeutig; keine klare Verletzung belegbar.",
+      "updated_at": "2026-12-09T11:27:25Z"
+    },
+    {
+      "id": "3.87",
+      "group": "G3",
+      "size": "S",
+      "requirements": [
+        "R30",
+        "R41",
+        "R16"
+      ],
+      "title": "R30 nennt die neutrale Basisdatei nicht, die jedes Plugin als verwaltete Datei erhält",
+      "expected": "R30 (SCOPE.md:316): 'Every plugin receives, as managed files, the shared message module, the base texts in German and English and a language helper'. R16 (SCOPE.md:130): Was der Manager ausliefert, ist die einzige Aussage zur Dateiklasse; keine Anforderung wiederholt die Listen.",
+      "observed": "skills/_shared/manifests/plugin.sync.json:104 führt auch skills/_shared/messages/base/neutral.json als verwaltete Plugin-Datei. R30 und seine Source-Zeilen (SCOPE.md:321-327) nennen sie nicht; R41 (SCOPE.md:461) nennt sie für den Marketplace ausdrücklich. R30 und R41 wiederholen damit Dateilisten, was R16 ausschließt, und sind untereinander unvollständig.",
+      "evidence": [
+        {
+          "path": "SCOPE.md",
+          "line": 316,
+          "sha256": "5e38bc52348ad3d8c417a0dfc358dca38a0bc2538b8f5f42e5ea56cf69dce153"
+        },
+        {
+          "path": "SCOPE.md",
+          "line": 461,
+          "sha256": "5e38bc52348ad3d8c417a0dfc358dca38a0bc2538b8f5f42e5ea56cf69dce153"
+        },
+        {
+          "path": "skills/_shared/manifests/plugin.sync.json",
+          "line": 104,
+          "sha256": "75ada03e62d97b07e991d2d2146bc4581b2a2fc059ecee5e51c6e4413d59b583"
+        }
+      ],
+      "proposal": "R30 so umformulieren, dass es die Listen nicht wiederholt (nur: 'Wortlaut und Meldungsmodul sind verwaltete Dateien', Auslieferung nach R16) oder neutral.json nachtragen; gleiches für R41. Die Source-Zeile für base/neutral.json ergänzen.",
+      "test": "tests/contracts/payload/test_payload_complete.py (in R30 genannt) vergleicht Lieferung und Manifest; ob neutral.json abgedeckt ist, nicht geprüft.",
+      "class": "open",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:02Z"
+    },
+    {
+      "id": "4.73",
+      "group": "G4",
+      "size": "S",
+      "requirements": [
+        "R61"
+      ],
+      "title": "architecture.md gibt Regeln des Codierstandards und der Meldungsstandards wieder",
+      "expected": "docs/standards/documents.md: architecture.md hält 'how this plugin is built', nicht 'a rule that every plugin follows'; eine Tatsache steht an einer Stelle. Die Regel steht in docs/standards/coding.md (Context instead of globals) und messages.md.",
+      "observed": "docs/architecture.md:23-24 und 36-38 wiederholen die Regeln 'no location or state from module globals or __file__', 'ONE explicit context, no default value anywhere', 'Only the entry files read __file__', 'Shared scripts are code, never part of the context' fast wörtlich aus coding.md. Zeilen 40-49 geben den Fehlerpfad nach messages.md wieder. Der plugin-eigene Teil (welche Dateien Einstiegsdateien sind, runtime_context.py, state/context.py) steht dazwischen.",
+      "evidence": [
+        {
+          "path": "docs/architecture.md",
+          "line": 23,
+          "sha256": "e980a8ba0108911ede5f567409199b73c8417b9ca4f5a861120c05c961b9f883"
+        },
+        {
+          "path": "docs/architecture.md",
+          "line": 36,
+          "sha256": "e980a8ba0108911ede5f567409199b73c8417b9ca4f5a861120c05c961b9f883"
+        },
+        {
+          "path": "docs/architecture.md",
+          "line": 40,
+          "sha256": "e980a8ba0108911ede5f567409199b73c8417b9ca4f5a861120c05c961b9f883"
+        }
+      ],
+      "proposal": "Die Regelsätze streichen und nur die Umsetzung behalten (Liste der Einstiegsdateien, Ort von runtime_context.py und state/context.py), mit Verweis auf coding.md und messages.md.",
+      "test": "tests/contracts/test_context_resolution.py prüft den Code, nicht den Text.",
+      "class": "open",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:02Z"
+    },
+    {
+      "id": "5.57",
+      "group": "G5",
+      "size": "S",
+      "requirements": [],
+      "title": "CUSTOM.mk ruft documentation.py ohne 'python3 -B' auf",
+      "expected": "docs/standards/coding.md (Layout): 'Run scripts with python3 -B'. Die anderen Ziele in CUSTOM.mk nutzen -B (Zeilen 11, 13, 15).",
+      "observed": "Das Ziel 'scaffold' ruft $(PYTHON) skills/_shared/scripts/documentation.py ohne -B auf (CUSTOM.mk:18). Das Makefile exportiert PYTHONDONTWRITEBYTECODE und documentation.py setzt sys.dont_write_bytecode, wodurch kein Bytecode entsteht; die Regel des Standards ist trotzdem verletzt.",
+      "evidence": [
+        {
+          "path": "CUSTOM.mk",
+          "line": 18,
+          "sha256": "dc3bb7442a96abc9e9a19aa21b7d8a6a86c1499b12b6938faaf0556016944065"
+        }
+      ],
+      "proposal": "In CUSTOM.mk:18 '$(PYTHON) -B skills/_shared/...' schreiben.",
+      "test": "tests/contracts/test_makefile_targets.py: prüfen, dass jedes Ziel in Makefile und CUSTOM.mk '-B' nutzt (ob es CUSTOM.mk liest, nicht geprüft).",
+      "class": "clear",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:02Z"
+    },
+    {
+      "id": "4.74",
+      "group": "G4",
+      "size": "S",
+      "requirements": [],
+      "title": "Lokale Variable 'verify' trägt den Namen des importierten Pakets verify",
+      "expected": "docs/standards/coding.md (Layout): 'A module name must not collide with a likely local variable (target, plan, lock, language)'. Das Paket skills/_shared/scripts/verify/ ist ein Modulname.",
+      "observed": "documentation.py importiert aus dem Paket verify (Zeile 17) und legt in add_arguments eine lokale Variable 'verify' an (Zeile 510); plugin_audit.py tut dasselbe mit 'verify = sub.add_parser(...)' (Zeile 249). Ein Fehler entsteht daraus nicht, die Regel nennt aber genau diese Art Kollision. Ob 'verify' ein 'likely local variable' ist, urteilt der Standard nicht; daher unsicher.",
+      "evidence": [
+        {
+          "path": "skills/_shared/scripts/documentation.py",
+          "line": 17,
+          "sha256": "82fb9e7d8f28382ea6b95bee343f36ab674812b4e450c1e18d83efdc3e4c3702"
+        },
+        {
+          "path": "skills/_shared/scripts/documentation.py",
+          "line": 510,
+          "sha256": "82fb9e7d8f28382ea6b95bee343f36ab674812b4e450c1e18d83efdc3e4c3702"
+        },
+        {
+          "path": "skills/_shared/scripts/plugin_audit.py",
+          "line": 249,
+          "sha256": "4ad902159a2b2393d51b7a644971dd3cebec5a33d8b38945c013c1b038e8add2"
+        }
+      ],
+      "proposal": "Die lokalen Namen umbenennen (z. B. 'check_parser'); das Paket selbst bleibt, da Skripte ('verify/...') und SCOPE.md darauf zeigen.",
+      "test": "Keiner; Konventionsprüfung für Modulnamen gibt es nicht.",
+      "class": "open",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:02Z"
+    },
+    {
+      "id": "5.58",
+      "group": "G5",
+      "size": "S",
+      "requirements": [],
+      "title": "Referenz release-distribution.md hält Beobachtungen und Datum einer Abnahme als Tatsache",
+      "expected": "docs/standards/documents.md: Anweisungstexte für das Modell enthalten keine Anforderungen und keine Tatsachen anderer Dokumente; SCOPE.md:7: 'history lives in Git'.",
+      "observed": "skills/_shared/references/release-distribution.md:7 hält 'The user confirmed successful Claude and GPT imports ... on 2026-11-18' und Zeile 17 die Beobachtung 'On Desktop 5.11492.5 the user observed ...'. Das sind Abnahme- und Verlaufstatsachen in einer Referenz, die das Modell bei Bedarf liest. R35 (SCOPE.md:402) hält fest, dass die Host-Schritte nicht geprüft werden und der Manager keine Host-Abnahme beansprucht.",
+      "evidence": [
+        {
+          "path": "skills/_shared/references/release-distribution.md",
+          "line": 7,
+          "sha256": "2f113534e8ecc5a45f0ce5d68089d031b64c9373a1c42292aab192192fd372db"
+        },
+        {
+          "path": "skills/_shared/references/release-distribution.md",
+          "line": 17,
+          "sha256": "2f113534e8ecc5a45f0ce5d68089d031b64c9373a1c42292aab192192fd372db"
+        }
+      ],
+      "proposal": "Die beiden Abnahmesätze entfernen oder als Beobachtung ohne Datum und Version in docs/architecture.md führen; die Anweisung selbst (Desktop: grafischer Weg, Terminal: Befehle) bleibt.",
+      "test": "Keiner.",
+      "class": "open",
+      "managed": false,
+      "status": "open",
+      "verdict": "unclear",
+      "reason": "release-distribution.md:7 (Nutzerbestaetigung der Importe vom 2026-11-18) und :17 (Beobachtung auf Desktop 5.11492.5) sind datierte Evidenz-/Verlaufsangaben in einem Referenztext. documents.md (Zeile 'SKILL.md, flows, references') verbietet dort nur Anforderungen, Meldungswortlaut und Standardwiederholungen; SCOPE.md:7 'history lives in Git' gilt fuer Anforderungen, nicht fuer Referenzen. Ein klarer Verstoss ist statisch nicht belegbar.",
+      "updated_at": "2026-12-09T11:27:25Z"
+    },
+    {
+      "id": "4.75",
+      "group": "G4",
+      "size": "S",
+      "requirements": [],
+      "title": "plugin_audit.py liest plugin.json ohne feste Kodierung",
+      "expected": "Alle übrigen Leser in skills/ lesen mit encoding='utf-8' (z. B. plugin_audit.py:34, documentation.py:42); ein Defekt, den keine Anforderung abdeckt.",
+      "observed": "plugin_audit.py:73 ruft json.loads(portable.read_text()) ohne Kodierung auf; je nach Gebietsschema des Rechners schlägt das Lesen von Nicht-ASCII (Anzeigename) fehl oder liefert anderen Text. Der Fehler wird danach als 'layout_unresolved' gemeldet statt als Kodierungsproblem.",
+      "evidence": [
+        {
+          "path": "skills/_shared/scripts/plugin_audit.py",
+          "line": 73,
+          "sha256": "4ad902159a2b2393d51b7a644971dd3cebec5a33d8b38945c013c1b038e8add2"
+        }
+      ],
+      "proposal": "read_text(encoding='utf-8') verwenden.",
+      "test": "tests/integration/plugin_create: Fall mit plugin.json mit Umlaut im Anzeigenamen unter C-Locale (nicht geprüft, ob vorhanden).",
+      "class": "open",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:02Z"
+    },
+    {
+      "id": "3.82",
+      "group": "G3",
+      "size": "S",
+      "requirements": [
+        "R25",
+        "R30"
+      ],
+      "title": "Mehrere Texte nennen zwei Auswege mit \"oder\" ohne \"Please either ... or ...\" (verschieben oder umbenennen/entfernen)",
+      "expected": "messages.md:23: Zwei Wege stehen in einem Satz \"Please either ... or ...\".",
+      "observed": "Nach 3.79 stehen noch Fixe, die zwei Handlungen als Ausweg nennen, ohne \"either/entweder\": base LANGUAGE_FORMAT_UNSUPPORTED (\"move or rename\"), PLUGIN_LAYOUT_OBSOLETE und LOCAL_OUTPUT_FOREIGN (\"move or remove\"), plugin review_not_a_folder, wrong_type, unsupported_format, evidence_kind_unknown (\"move or rename\"), jeweils de und en. Der Test test_a_base_fix_with_two_ways ... prüft nur eine feste Liste von 15 Codes. Ob \"verschieben oder umbenennen\" zwei Wege oder eine Handlung mit zwei Namen ist, regelt der Standard nicht.",
+      "evidence": [
+        {
+          "path": "skills/_shared/messages/base/en.json",
+          "line": 28,
+          "sha256": "e254a7f7e9ae75b7133606bd0ff85f873d8b165da3fc38fd93c616cadb5c8b89"
+        },
+        {
+          "path": "skills/_shared/messages/base/en.json",
+          "line": 156,
+          "sha256": "e254a7f7e9ae75b7133606bd0ff85f873d8b165da3fc38fd93c616cadb5c8b89"
+        },
+        {
+          "path": "skills/_shared/messages/base/en.json",
+          "line": 266,
+          "sha256": "e254a7f7e9ae75b7133606bd0ff85f873d8b165da3fc38fd93c616cadb5c8b89"
+        },
+        {
+          "path": "skills/_shared/messages/plugin/en.json",
+          "line": 96,
+          "sha256": "99283659290edeacdae9f8f9cfe9f94eb441fdd54841b5cb576e15007f8db831"
+        },
+        {
+          "path": "skills/_shared/messages/plugin/en.json",
+          "line": 164,
+          "sha256": "99283659290edeacdae9f8f9cfe9f94eb441fdd54841b5cb576e15007f8db831"
+        },
+        {
+          "path": "skills/_shared/messages/plugin/en.json",
+          "line": 378,
+          "sha256": "99283659290edeacdae9f8f9cfe9f94eb441fdd54841b5cb576e15007f8db831"
+        },
+        {
+          "path": "docs/standards/messages.md",
+          "line": 23,
+          "sha256": "c7a77b8a655a9ac431905c50d3a6f85172d0c30cc329a27ae514a6f7bbdf33df"
+        }
+      ],
+      "proposal": "Entscheiden, ob solche Paare zwei Wege sind. Wenn ja: \"Please either move it or rename it\" bzw. \"Bitte verschiebe sie entweder oder benenne sie um\" in allen betroffenen Texten (die Basistexte sind verwaltet) und die Codeliste des Tests erweitern. Wenn nein: nichts ändern.",
+      "test": "tests/contracts/messages/test_catalogue.py: Codeliste um die genannten Codes erweitern, falls sie als zwei Wege gelten.",
+      "class": "open",
+      "managed": true,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Bekannte Lücke (Entscheidung des Nutzers: so lassen)",
+      "updated_at": "2026-12-09T11:49:02Z"
+    }
+  ],
+  "not_read": [
+    ".project/ (Lock) nicht gelesen; Lock-Format nur über Skripte und Tests belegt",
+    ".project/ und .tmp/ (Vorgabe); README.md, README.en.md und docs/de, docs/en (Schritt 5 gehört nicht zu G8)",
+    "Behavior-Faelle (Modelllauf) nicht ausgefuehrt und nicht als Testluecke gewertet",
+    "Echte Wirkung der Host-Flags (--safe-mode, --restricted, Sandbox-Einstellungen) von claude/codex: nicht ausfuehrbar, nur gegen testing.md gelesen",
+    "Hashes der Manifeste einzeln nachgerechnet (nur ueber vorhandenen Test test_manifest.py/hashes.py belegt, nicht ausgefuehrt)",
+    "Inhalt der .project/, .tmp/ und .claude/worktrees (privat/ignoriert bzw. fremde Arbeitskopie)",
+    "Keine Programme und Tests ausgeführt; argparse-Verhalten bei '--help' (Befund 2) aus dem Quelltext geschlossen, nicht beobachtet",
+    "Nicht ausgefuehrt: kein Code, keine Tests; Aussagen ueber Laufzeitverhalten stuetzen sich auf statisches Lesen",
+    "Nicht bewertet: Marketplace-Seeds und marketplace_url-Aktualisierung bei create_plugin (R35, andere Gruppe); beobachtet nur, dass create_plugin vorhandene docs/documentation.json nicht aendert (workflows.py:792-795), R11 erlaubt dies nur als 'may modify'",
+    "R41/R44/R46/R54 (andere Gruppen), nur soweit in R27/R33/R37 verwiesen angesehen",
+    "R67/Push-Hook (push_gate.py) gehoert nicht zu den Anforderungen dieser Gruppe und wurde nicht geprueft",
+    "README.md, README.en.md, docs/de/*; gelesen: docs/en/skills.md, docs/en/skills/setup.md, docs/en/files.md (ohne Widerspruch zu R11-R18/R45/R50 gefunden)",
+    "Schritt 2 (Anforderung gegen Quelle und Test) und Schritt 5: von anderen Agenten",
+    "Tests und Quellen ausserhalb der Gruppe (Setup-/Sync-Flows, review_*, push_gate.py) nur soweit fuer die Doku-Aussagen noetig; docs/de/*.md Fassungen nur stichprobenartig gegen die en-Fassung",
+    "Vollständige Nachprüfung aller Failure-Codes gegen die Meldungsdateien (nur Mechanik von conventions.py gelesen, kein Code ausgeführt)",
+    "docs/de-Seiten, plugin/de.json und base/de.json (nur en gelesen)",
+    "docs/de/**, README.md Texte nur stichprobenartig auf R6/R20/R21 geprueft (docs/en/skills/setup.md); keine Widersprueche gefunden",
+    "docs/de/skills/{setup,modify,verify,review}.md und docs/en/skills/*.md ausser docs.md nicht inhaltlich gegen Skripte verglichen (nur Ueberschriftenstruktur)",
+    "scripts/*.py und tests/**: nur Vorhandensein geprüft; verwaltete Kopien (Standards, AGENTS.md, Makefile, Hooks, scripts/, messages_base.py, Basis-Texte) per Byte-Vergleich als gleich mit skills/_shared/templates/plugin/sync/ festgestellt, nicht inhaltlich neu bewertet",
+    "setup_state.py gate/questions Implementierung",
+    "skills/_shared/scripts/verify/scope.py nur die Ausschlusszeilen",
+    "skills/_shared/scripts/workflows.py (nur Teile: 168, 722-883), documentation.py (Zeilen 1-200, 500-534), licensing.py, repository_policy.py, review_delta.py (nur Kopf), verify/*.py (nur Konstanten und common.py), scope.py",
+    "skills/_shared/scripts/workflows.py außerhalb von failure/main (nur modify-bezogene Verwendungen), documentation.py nur Zeilen 120-300",
+    "skills/_shared/scripts/workflows.py nur die fuer R14/R17/R50 relevanten Teile (722-883, 140-230, 388-466); create_marketplace, associate, licensing, documentation nicht",
+    "skills/_shared/templates/** Inhalt (außer Manifest-Zeilen), assets/, LICENSE, githooks (gelesen, unauffällig)",
+    "skills/_shared/templates/*/sync/* Inhalte und manifests/*.sync.json Hash-Werte",
+    "skills/_shared/templates/*/sync/scripts/* (plugin.py, marketplace.py, local_plugins.py, run_tests.py, push_gate.py), tests/behavior/model_call.py und run_cases.py: nur per grep auf messages_base.run geprüft, nicht Zeile für Zeile (R26-Werkzeuge)",
+    "skills/setup/flows/*.md und skills/setup/SKILL.md nur soweit für R55/R25 angefasst (Zitat-/Kopierprüfung per Test, nicht Zeile für Zeile)",
+    "skills/setup/scripts/state/{cli,constants,context,inspection,journal,preferences,recording(ganz),reporting(ausser Zeile 110),skeleton*,syncing,template_sources}.py (nur soweit fuer R21/R39 noetig gelesen)",
+    "skills/setup/scripts/state: detection.py, inspection.py, skeleton.py, fsafe.py, preferences.py, associations.py, evidence_files.py, template_sources.py nicht im Einzelnen gelesen",
+    "tests/behavior-Fixtures (cases.json) und Modellausgaben",
+    "tests/integration/distribution/test_failure_messages.py, test_tool_failures.py, tests/contracts/test_delivered_failure_codes.py, tests/integration/plugin_create/test_prerequisites.py, tests/unit/operator_language/test_validation.py, tests/integration/operator_language/test_cli.py, tests/unit/messages/test_messages_base.py (nur Kopf), tests/contracts/test_plugin_manager_entry.py (nur Testnamen), tests/unit/behavior/test_skill_cases.py (nur Kopf)",
+    "tests/integration/project_setup/test_setup.py und test_sync*.py nur in den zitierten Abschnitten gelesen",
+    "tests/integration/project_setup/test_sync.py, test_removal.py, test_fresh.py (Zeilen 1-100/130-194 nur teilweise), test_setup.py (nur 1-260, 268-310): Einzelassertions der Rollback- und Race-Tests nicht zeilenweise geprueft",
+    "tests/integration/review und push_gate nur nach Testnamen/Struktur geprueft, nicht Zeile fuer Zeile",
+    "tests/integration/update/test_documentation.py und tests/integration/plugin_create/test_workflows.py nur punktuell (R1/R9-Assertions); documentation.py nur die fuer R1 relevanten Teile",
+    "tests/integration/verify/test_check_calls.py, test_finding_language.py und tests/integration/distribution/test_failure_messages.py nur über Treffer, nicht vollständig gelesen",
+    "tests/support/project_setup_fixture.py, runtime_context.py nur punktuell",
+    "tests/unit/skeleton_hashes/test_skeleton_hashes.py (nur Testnamen), scripts/verify/hashes.py (R47, andere Gruppe)",
+    "Tests wurden nicht ausgeführt; kein Code des Ziels wurde ausgeführt.",
+    "Die Tests der Anforderungen wurden nach Assertions gelesen, nicht gelaufen."
+  ]
+}

@@ -15,7 +15,7 @@ class QuestionCommand(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory)
             (project / '.project').mkdir()
-            (project / '.project/operator.json').write_text('{"schema_version": 1, "operator_language": "de"}')
+            (project / '.project/operator.json').write_text('{"version": 1, "language": "de"}')
             result = subprocess.run([sys.executable, '-B', helper, 'questions', '--target', directory, '--message-language', 'en'],
                                     capture_output=True, text=True)
             answer = json.loads(result.stdout)

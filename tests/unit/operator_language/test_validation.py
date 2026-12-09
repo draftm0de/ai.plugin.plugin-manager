@@ -29,15 +29,15 @@ class ValidationTests(unittest.TestCase):
 
     def test_wrong_json_types_and_formats_are_rejected(self):
         cases = ('[]', '"de"', 'null', '1', '{}', '{"schema_version": 1}',
-                 '{"schema_version": "1", "operator_language": "de"}',
-                 '{"schema_version": true, "operator_language": "de"}',
-                 '{"schema_version": 1.0, "operator_language": "de"}',
-                 '{"schema_version": 2, "operator_language": "de"}',
-                 '{"schema_version": 0, "operator_language": "de"}',
-                 '{"schema_version": 1, "operator_language": 7}',
-                 '{"schema_version": 1, "operator_language": null}',
-                 '{"schema_version": 1, "operator_language": "de", "extra": 1}',
-                 '{"schema_version": 1, "operator_language": "not valid"}')
+                 '{"version": "1", "language": "de"}',
+                 '{"version": true, "language": "de"}',
+                 '{"version": 1.0, "language": "de"}',
+                 '{"version": 2, "language": "de"}',
+                 '{"version": 0, "language": "de"}',
+                 '{"version": 1, "language": 7}',
+                 '{"version": 1, "language": null}',
+                 '{"version": 1, "language": "de", "extra": 1}',
+                 '{"version": 1, "language": "not valid"}')
         for content in cases:
             with self.subTest(content=content):
                 self.write(content)
@@ -47,7 +47,7 @@ class ValidationTests(unittest.TestCase):
                 self.assertEqual(content, (self.root / '.project/operator.json').read_text())
 
     def test_an_unsupported_saved_value_is_an_unsupported_setting_with_its_path(self):  # R30
-        self.write('{"schema_version": 1, "operator_language": "not valid"}')
+        self.write('{"version": 1, "language": "not valid"}')
         with self.assertRaises(ValueError) as caught:
             self.module.preference(self.root)
         self.assertEqual('LANGUAGE_FORMAT_UNSUPPORTED', caught.exception.code)
@@ -63,7 +63,7 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual({'operator_language': None, 'needs_choice': True}, self.module.preference(self.root))
         self.assertEqual({'operator_language': 'pt-BR', 'needs_choice': False}, self.module.preference(self.root, 'pt-BR'))
         self.assertEqual({'operator_language': 'pt-BR', 'needs_choice': False}, self.module.preference(self.root))
-        self.assertEqual('{\n  "schema_version": 1,\n  "operator_language": "pt-BR"\n}\n',
+        self.assertEqual('{\n  "version": 1,\n  "language": "pt-BR"\n}\n',
                          (self.root / '.project/operator.json').read_text())
 
     def test_missing_project_is_rejected(self):

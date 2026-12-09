@@ -36,8 +36,8 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
         module.preference(first, 'en')
         self.assertEqual('en', module.preference(first)['operator_language'])
         path = first/'.project/operator.json'
-        for invalid in ('{', '{"schema_version": 2, "operator_language": "de"}',
-                        '{"schema_version": 1, "operator_language": ""}'):
+        for invalid in ('{', '{"version": 2, "language": "de"}',
+                        '{"version": 1, "language": ""}'):
             path.write_text(invalid)
             with self.assertRaises(ValueError): module.preference(first, 'de')
             self.assertEqual(invalid, path.read_text())
@@ -365,15 +365,6 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
         self.assertTrue(report['structure_valid'])
         self.assertEqual('skeleton', report['implementation_status'])
         self.assertTrue(report['local_development']['complete'])
-        review = verify.scope_review(self.plugin)
-        self.assertEqual('needs_attention', review['status'])
-        self.assertEqual('unverified', review['semantic_status'])
-        cli = subprocess.run([sys.executable, '-B', str(SCRIPTS/'verify/scope.py'),
-                              '--source', str(self.plugin)], capture_output=True, text=True)
-        self.assertEqual(1, cli.returncode)
-        cli_report = json.loads(cli.stdout)
-        self.assertEqual('needs_attention', cli_report['status'])
-        self.assertFalse(cli_report['target_code_executed'])
         self.assertFalse((self.plugin/'LICENSE').exists())
         self.assertNotEqual(0, subprocess.run(['git','-C',str(self.plugin),'rev-parse','--verify','HEAD'],capture_output=True).returncode)
 

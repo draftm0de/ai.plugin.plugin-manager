@@ -21,7 +21,7 @@ class ToolFailureTests(unittest.TestCase):
 
     def save_language(self, tag):
         (self.root / '.project').mkdir()
-        (self.root / '.project/operator.json').write_text(json.dumps({'schema_version': 1, 'operator_language': tag}))
+        (self.root / '.project/operator.json').write_text(json.dumps({'version': 1, 'language': tag}))
 
     def assert_message(self, result, start):
         self.assertEqual(1, result.returncode, result.stderr)
@@ -43,12 +43,12 @@ class ToolFailureTests(unittest.TestCase):
                 'def operate(args, language, out): raise KeyError("fictional")\n'
                 'configure = lambda parser: parser.add_argument("--source", type=Path)\n'
                 'sys.exit(common.run_command(sys.argv[1] + "/hashes.py", sys.argv[2:], configure, operate))\n')
-        self.assert_message(run('-c', code, ROOT / 'skills/_shared/scripts/verify', '--source', self.root, '--skill', 'review'),
-                            'Die Aktion review konnte nicht abgeschlossen werden, weil die Ursache nicht bekannt ist (ein unerwarteter Fehler). Es wurde nichts geändert.')
+        self.assert_message(run('-c', code, ROOT / 'skills/_shared/scripts/verify', '--source', self.root, '--skill', 'verify'),
+                            'Die Aktion verify konnte nicht abgeschlossen werden, weil die Ursache nicht bekannt ist (ein unerwarteter Fehler). Es wurde nichts geändert.')
 
     def test_the_findings_of_a_check_name_the_calling_action(self):
-        result = run(ROOT / 'skills/_shared/scripts/standards_check.py', '--source', self.root, '--skill', 'review')
-        self.assertTrue(json.loads(result.stdout)['errors'][0].startswith('The review action'), result.stdout)
+        result = run(ROOT / 'skills/_shared/scripts/standards_check.py', '--source', self.root, '--skill', 'verify')
+        self.assertTrue(json.loads(result.stdout)['errors'][0].startswith('The verify action'), result.stdout)
 
 
 if __name__ == '__main__':

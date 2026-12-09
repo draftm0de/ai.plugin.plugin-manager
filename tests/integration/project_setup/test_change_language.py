@@ -20,8 +20,8 @@ class ChangeLanguageTests(FreshBase):
         before = tree(self.p)
         code, data, _ = self.call('change-language', '--language', 'pt-BR')
         self.assertEqual((0, True, True, 'en', 'pt-BR'), (code, data['ok'], data['changed'], data['language']['previous'], data['language']['operator_language']))
-        self.assertEqual({'schema_version': 1, 'operator_language': 'pt-BR'}, self.saved())
-        self.assertEqual({'schema_version': 1, 'operator_language': 'en'}, self.saved(other))
+        self.assertEqual({'version': 1, 'language': 'pt-BR'}, self.saved())
+        self.assertEqual({'version': 1, 'language': 'en'}, self.saved(other))
         self.assertEqual('The operator language of this project is now pt-BR (before: en). Content and documentation languages are unchanged.', data['result_message'])
         changed = {path for path in tree(self.p) if tree(self.p)[path] != before.get(path)}
         self.assertEqual({SAVED}, changed)

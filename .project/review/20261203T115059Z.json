@@ -1,0 +1,688 @@
+{
+  "schema_version": 2,
+  "created_at": "2026-12-03T11:50:59Z",
+  "commit": "328d87a34368139b85ea34f85d9c01c54c0df1eb",
+  "mode": "full",
+  "base": null,
+  "full_base": "328d87a34368139b85ea34f85d9c01c54c0df1eb",
+  "delta": null,
+  "escalation": [
+    "managed_changed",
+    "review_rules_changed"
+  ],
+  "completeness": {
+    "checked": 58,
+    "total": 59,
+    "unchecked": [
+      "R1"
+    ]
+  },
+  "groups": [
+    {
+      "id": "G1",
+      "title": "Setup-Zustand, Skeleton, Sync"
+    },
+    {
+      "id": "G2",
+      "title": "Anlage, Lizenz, Bediensprache, Marketplace"
+    },
+    {
+      "id": "G3",
+      "title": "Skill-Satz, Meldungen, modify, Fragen"
+    },
+    {
+      "id": "G4",
+      "title": "Standards und verify-Skripte"
+    },
+    {
+      "id": "G5",
+      "title": "Verwaltete Dateien, Modelltests, Push-Hook"
+    },
+    {
+      "id": "G6",
+      "title": "Dokumentation"
+    },
+    {
+      "id": "G7",
+      "title": "Review-Skill"
+    }
+  ],
+  "findings": [
+    {
+      "id": "1.6",
+      "group": "G1",
+      "size": "S",
+      "requirements": [
+        "R11",
+        "R12"
+      ],
+      "title": "Setup-Texte und R11 sagen, nur adopt ersetze eine Datei; der Skeleton-Flow aktualisiert unveränderte Kopien",
+      "expected": "R12 erlaubt das Aktualisieren einer unveränderten Kopie; Texte und R11 dürfen dem nicht widersprechen.",
+      "observed": "SKILL.md:3 und entry.md:44 sowie R11 ('never changes the bytes') widersprechen skeleton.md:7, skeleton.py:58 und R12.",
+      "evidence": [
+        {
+          "path": "skills/setup/SKILL.md",
+          "line": 3,
+          "sha256": "c4e58bab9baf11c96e77fa6ef255dd2ae822c9622d30a262ae82a339bb1da4ea"
+        },
+        {
+          "path": "skills/setup/flows/entry.md",
+          "line": 44,
+          "sha256": "3e0730f8c314166b24c5d6893fe716328bfd2be93764a3edaba4edd63b2b4ef9"
+        },
+        {
+          "path": "skills/setup/flows/skeleton.md",
+          "line": 7,
+          "sha256": "97af371f7fe90e7b15fbe7fb1b3b204c4096aedada8a71ae00d8e4ac8d18bde8"
+        },
+        {
+          "path": "skills/setup/scripts/state/skeleton.py",
+          "line": 58,
+          "sha256": "ae6873f891a5292d465b1f5aa925d28ba4a23adc02a973e3fe2f7e1b331efd02"
+        },
+        {
+          "path": "SCOPE.md",
+          "line": 69,
+          "sha256": "d1edf5c827b252f8b74691d6baa5328b2935cf7969c8e3437fcf9b88f60303e5"
+        },
+        {
+          "path": "SCOPE.md",
+          "line": 78,
+          "sha256": "d1edf5c827b252f8b74691d6baa5328b2935cf7969c8e3437fcf9b88f60303e5"
+        }
+      ],
+      "proposal": "SKILL.md und entry.md um die Ausnahme (unveränderte Kopie, geänderte Quelle, R12) ergänzen; R11 auf 'außer nach R12' präzisieren; die zwei Contract-Needles mitziehen.",
+      "test": "Contract: SKILL.md/entry.md nennen die Ausnahme.",
+      "class": "open",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Entscheidung der Person: Texte angepasst (SKILL.md, entry.md); R11 verweist bereits auf R12 und blieb unverändert",
+      "updated_at": "2026-12-03T11:55:52Z"
+    },
+    {
+      "id": "1.7",
+      "group": "G1",
+      "size": "S",
+      "requirements": [
+        "R12"
+      ],
+      "title": "architecture.md nennt Skeleton-Pfade für einen unkonfigurierten Ordner, R12, Code und Test nicht",
+      "expected": "Nur CLAUDE.md als Skeleton-Datei, jeder andere Skeleton-Pfad ist fremder Inhalt.",
+      "observed": "architecture.md:65 nennt 'skeleton paths'; detection.py:16 und test_fresh.py:173 folgen R12.",
+      "evidence": [
+        {
+          "path": "docs/architecture.md",
+          "line": 65,
+          "sha256": "4e1c67b90a149224913689085047d3baea2f563f6a5841761e1d232edcacd047"
+        },
+        {
+          "path": "skills/setup/scripts/state/detection.py",
+          "line": 16,
+          "sha256": "cc5b3517d0ba838bba6b0421351a8985b133c88ca9a1f39bc2d484c985e81918"
+        },
+        {
+          "path": "tests/integration/project_setup/test_fresh.py",
+          "line": 173,
+          "sha256": "9a2f8e55e4462513441c1e7c7a6987729577a4c4c6014f0684114a9fc7359c46"
+        },
+        {
+          "path": "SCOPE.md",
+          "line": 78,
+          "sha256": "d1edf5c827b252f8b74691d6baa5328b2935cf7969c8e3437fcf9b88f60303e5"
+        }
+      ],
+      "proposal": "Satz in architecture.md an R12 und Code angleichen.",
+      "test": "vorhanden (test_fresh.py:173)",
+      "class": "clear",
+      "managed": false,
+      "status": "fixed",
+      "verdict": "confirmed",
+      "reason": "Text an Anforderung und Quelle angeglichen",
+      "updated_at": "2026-12-03T11:55:14Z"
+    },
+    {
+      "id": "1.8",
+      "group": "G1",
+      "size": "S",
+      "requirements": [
+        "R12",
+        "R26"
+      ],
+      "title": "architecture.md: Git-Prüfmeldung 'egal welche Sprache der Aufruf nennt' widerspricht R26",
+      "expected": "R26: --message-language, sonst gespeicherte Sprache, sonst Englisch.",
+      "observed": "architecture.md:64 sagt, die gespeicherte Sprache gelte unabhängig vom Aufruf; prerequisites.py:39 und der Test lassen die Sprache des Aufrufs gewinnen.",
+      "evidence": [
+        {
+          "path": "docs/architecture.md",
+          "line": 64,
+          "sha256": "4e1c67b90a149224913689085047d3baea2f563f6a5841761e1d232edcacd047"
+        },
+        {
+          "path": "skills/setup/scripts/prerequisites.py",
+          "line": 39,
+          "sha256": "7df76610abd747b9423e373c141d60be0535e0e87cc448c7d2e25fbcad343556"
+        },
+        {
+          "path": "tests/integration/plugin_create/test_prerequisites.py",
+          "line": 43,
+          "sha256": "cf70c8d53f043129f7ee809ed284a76fb42f089ddf3ebc32975cc9635383cd0f"
+        },
+        {
+          "path": "SCOPE.md",
+          "line": 241,
+          "sha256": "d1edf5c827b252f8b74691d6baa5328b2935cf7969c8e3437fcf9b88f60303e5"
+        }
+      ],
+      "proposal": "Satz in architecture.md an R26 angleichen.",
+      "test": "vorhanden",
+      "class": "clear",
+      "managed": false,
+      "status": "fixed",
+      "verdict": "confirmed",
+      "reason": "Text an Anforderung und Quelle angeglichen",
+      "updated_at": "2026-12-03T11:55:14Z"
+    },
+    {
+      "id": "1.9",
+      "group": "G1",
+      "size": "S",
+      "requirements": [
+        "R12",
+        "R45",
+        "R55"
+      ],
+      "title": "Optionsnamen 'Keep local file'/'Delete local file' weichen von den festen Auswahlen ab",
+      "expected": "R55: feste Auswahlen stehen einmal in der Meldungsdatei, Seiten zeigen denselben Wortlaut.",
+      "observed": "R12 und docs/en/files.md:40 nennen 'Keep local file'; en.json hat 'Keep my file', 'Keep file', 'Delete file'.",
+      "evidence": [
+        {
+          "path": "SCOPE.md",
+          "line": 78,
+          "sha256": "d1edf5c827b252f8b74691d6baa5328b2935cf7969c8e3437fcf9b88f60303e5"
+        },
+        {
+          "path": "docs/en/files.md",
+          "line": 40,
+          "sha256": "ace35b5ae6ec69e2e5cda431bd555af7bd9f30a9c3b765a46f82b98cd068f6ef"
+        },
+        {
+          "path": "skills/_shared/messages/plugin/en.json",
+          "line": 1,
+          "sha256": "032029b6c16f0cd4fbd3daf630ea6775849bc0bf1bf0e2396f1c3a230a6df5eb"
+        }
+      ],
+      "proposal": "files.md (und Generator-Vorlage) auf den festen Wortlaut bringen; R12 sinngemäß formulieren.",
+      "test": "Contract-Vergleich der Optionsnamen mit den festen Fragen.",
+      "class": "open",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Entscheidung der Person: files.md-Vorlage und Seiten auf den festen Wortlaut, R12 sinngemäß",
+      "updated_at": "2026-12-03T11:57:07Z"
+    },
+    {
+      "id": "1.10",
+      "group": "G1",
+      "size": "M",
+      "requirements": [
+        "R11"
+      ],
+      "title": "R11 verlangt aufgelistete Teiländerungen, ein Schreibfehler meldet nur 'nicht bekannt, ob etwas geändert wurde'",
+      "expected": "R11: tatsächliche Teiländerungen bleiben aufgelistet.",
+      "observed": "constants.py:69 meldet changed='unsure'; test_setup.py:316 hält das fest; messages.md:20 erlaubt einen Satz.",
+      "evidence": [
+        {
+          "path": "SCOPE.md",
+          "line": 69,
+          "sha256": "d1edf5c827b252f8b74691d6baa5328b2935cf7969c8e3437fcf9b88f60303e5"
+        },
+        {
+          "path": "skills/setup/scripts/state/constants.py",
+          "line": 69,
+          "sha256": "2c6450bfc02709e5264bd5d69dbac4acc9c1dfffebdff374d4e4a9b7062a718f"
+        },
+        {
+          "path": "docs/architecture.md",
+          "line": 38,
+          "sha256": "4e1c67b90a149224913689085047d3baea2f563f6a5841761e1d232edcacd047"
+        },
+        {
+          "path": "tests/integration/project_setup/test_setup.py",
+          "line": 316,
+          "sha256": "031d4237aacb3b805f92a27cd65ddc8b24a35e0292d579bcadea21430b27145c"
+        },
+        {
+          "path": "docs/standards/messages.md",
+          "line": 20,
+          "sha256": "8bf85a5f286d34c666a580f2844268b036d1cb79363d7c8ffb63ae75cd9b5603"
+        }
+      ],
+      "proposal": "Entscheidung: R11 an den Standard angleichen oder Teiländerungen nennen.",
+      "test": "Je nach Entscheidung.",
+      "class": "open",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Entscheidung der Person: R11 an den Standard angeglichen",
+      "updated_at": "2026-12-03T11:57:55Z"
+    },
+    {
+      "id": "1.11",
+      "group": "G1",
+      "size": "S",
+      "requirements": [
+        "R13"
+      ],
+      "title": "Keine Assertion für 'gilt auch für dieses Repository selbst' und 'nur Kommentar plus Import'",
+      "expected": "R13: dieselbe CLAUDE.md für jede Art und für das Manager-Repository.",
+      "observed": "test_manifest.py:110 vergleicht nur die zwei Vorlagen und eine @-Zeile.",
+      "evidence": [
+        {
+          "path": "SCOPE.md",
+          "line": 96,
+          "sha256": "d1edf5c827b252f8b74691d6baa5328b2935cf7969c8e3437fcf9b88f60303e5"
+        },
+        {
+          "path": "tests/integration/project_setup/test_manifest.py",
+          "line": 110,
+          "sha256": "af0de5bc3acea60690e0fc2f6fda9cedb2cc1a0d858a13a2df2562c6d2cc9eea"
+        }
+      ],
+      "proposal": "Wurzel-CLAUDE.md mit der Vorlage vergleichen und 'nur Kommentar plus Import' prüfen.",
+      "test": "Assertion in test_manifest.py.",
+      "class": "test",
+      "managed": false,
+      "status": "fixed",
+      "verdict": "confirmed",
+      "reason": "Assertion ergänzt, Gesamtlauf make test grün",
+      "updated_at": "2026-12-03T12:11:38Z"
+    },
+    {
+      "id": "2.9",
+      "group": "G2",
+      "size": "S",
+      "requirements": [
+        "R10",
+        "R21"
+      ],
+      "title": "R10 nennt genau zwei Ignore-Regeln, die Vorlage enthält drei",
+      "expected": "R10: genau /.project/operator.json und /.project/review/.",
+      "observed": "gitignore.txt:13 enthält zusätzlich /.project/plugins/*/local.json (aus R21); Test erwartet sie.",
+      "evidence": [
+        {
+          "path": "SCOPE.md",
+          "line": 58,
+          "sha256": "d1edf5c827b252f8b74691d6baa5328b2935cf7969c8e3437fcf9b88f60303e5"
+        },
+        {
+          "path": "skills/_shared/templates/plugin/seed/gitignore.txt",
+          "line": 13,
+          "sha256": "46789acc103913f5917d5a9c38375f7ce0cf1bda8b775a6e76ad5ff4dd7fac2a"
+        },
+        {
+          "path": "skills/_shared/scripts/workflows.py",
+          "line": 203,
+          "sha256": "216831a28820e03cdd0cde874640caaa946b8fbf2bca175712c06e152821c171"
+        },
+        {
+          "path": "tests/integration/plugin_create/test_operator_language_delivery.py",
+          "line": 33,
+          "sha256": "83cb908243b83b68881e93f66d2920fd88053dfb4af4548086fd51c56c4cf382"
+        }
+      ],
+      "proposal": "R10 auf die Regeln für operator.json und review/ beziehen; Assoziationsregel steht in R21.",
+      "test": "kein neuer Test",
+      "class": "open",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Entscheidung der Person: R10 präzisiert",
+      "updated_at": "2026-12-03T11:58:21Z"
+    },
+    {
+      "id": "2.10",
+      "group": "G2",
+      "size": "S",
+      "requirements": [
+        "R14",
+        "R17",
+        "R20"
+      ],
+      "title": "workflows.md behauptet Abbruch bei jeder abweichenden Datei",
+      "expected": "Abweichende verwaltete Skeleton-Dateien bleiben unbeurteilt; nur abweichende Seed-Dateien stoppen.",
+      "observed": "workflows.md:107 sagt pauschal 'differing files abort preflight'; workflows.py:660 und Test überspringen verwaltete Dateien.",
+      "evidence": [
+        {
+          "path": "skills/_shared/references/workflows.md",
+          "line": 107,
+          "sha256": "f075e41febf770cf8101fecd30b601bd2960b4d23430c2a80bb212ef504c024e"
+        },
+        {
+          "path": "skills/_shared/scripts/workflows.py",
+          "line": 660,
+          "sha256": "216831a28820e03cdd0cde874640caaa946b8fbf2bca175712c06e152821c171"
+        },
+        {
+          "path": "tests/integration/plugin_create/test_workflows.py",
+          "line": 134,
+          "sha256": "d3fb068e76bf4b8e1d6542c814c42c5f95abe90fc31d9993975d3cef6af7a93f"
+        }
+      ],
+      "proposal": "Satz präzisieren: verwaltete Dateien bleiben, nur abweichende Seed-Dateien stoppen.",
+      "test": "optional Contract",
+      "class": "clear",
+      "managed": false,
+      "status": "fixed",
+      "verdict": "confirmed",
+      "reason": "Text an Anforderung und Quelle angeglichen",
+      "updated_at": "2026-12-03T11:55:14Z"
+    },
+    {
+      "id": "3.11",
+      "group": "G3",
+      "size": "S",
+      "requirements": [
+        "R25",
+        "R23"
+      ],
+      "title": "docs und modify nennen die Gate-Stoppmeldung 'one-sentence'",
+      "expected": "R25: Gate-Stopp im Zwei-Absatz-Layout, unverändert wiedergegeben.",
+      "observed": "modify/SKILL.md:18 und docs/SKILL.md:18 sagen 'one-sentence stop message'; gate.md:9 sagt 'the two lines'.",
+      "evidence": [
+        {
+          "path": "skills/modify/SKILL.md",
+          "line": 18,
+          "sha256": "c8712a525b0b28dd7e67e46a28e4bf51d915440b7cd65377e30b04e626f94675"
+        },
+        {
+          "path": "skills/docs/SKILL.md",
+          "line": 18,
+          "sha256": "9c5ba28a1f2f298939c86ad47552986e4f5ec2afa94c8110b2883a08f1ded1cc"
+        },
+        {
+          "path": "skills/_shared/flows/gate.md",
+          "line": 9,
+          "sha256": "9129ea1d276d7f8d4bcba8d6c16eada7e6c6f5264670a9f9578bb4db7e458743"
+        },
+        {
+          "path": "skills/_shared/references/messages.md",
+          "line": 13,
+          "sha256": "5be02b6d8b78352b0072c48b9fba983dd38edd1709d3697b3f3332c7f1023227"
+        },
+        {
+          "path": "docs/standards/messages.md",
+          "line": 8,
+          "sha256": "8bf85a5f286d34c666a580f2844268b036d1cb79363d7c8ffb63ae75cd9b5603"
+        }
+      ],
+      "proposal": "'one-sentence' durch 'the finished stop message of the gate, unchanged' ersetzen; gate.md:9 entsprechend.",
+      "test": "Contract: 'one-sentence' ausschließen.",
+      "class": "clear",
+      "managed": false,
+      "status": "fixed",
+      "verdict": "confirmed",
+      "reason": "Text an Anforderung und Quelle angeglichen",
+      "updated_at": "2026-12-03T11:55:14Z"
+    },
+    {
+      "id": "4.6",
+      "group": "G4",
+      "size": "S",
+      "requirements": [
+        "R51"
+      ],
+      "title": "verify-Skill ruft für die Standards-Prüfung ein anderes Skript als make, CI und Hook",
+      "expected": "R51: der verify-Skill führt dieselben Skripte aus.",
+      "observed": "verify/SKILL.md:32 ruft standards_check.py statt verify/standards.py; kein Test deckt das.",
+      "evidence": [
+        {
+          "path": "SCOPE.md",
+          "line": 523,
+          "sha256": "d1edf5c827b252f8b74691d6baa5328b2935cf7969c8e3437fcf9b88f60303e5"
+        },
+        {
+          "path": "skills/verify/SKILL.md",
+          "line": 32,
+          "sha256": "274c54e4a90b7d396845484758e93e27fe33aa0e756f78d40ef9cf70c9c9a202"
+        },
+        {
+          "path": "skills/_shared/scripts/standards_check.py",
+          "line": 1,
+          "sha256": "b5a565279dc77265c8a8b40b423de86d02bc732603a84b02656d4f8a2b59fc75"
+        },
+        {
+          "path": "tests/contracts/verify/test_check_scripts.py",
+          "line": 20,
+          "sha256": "bc33d3160fea0f237643e36ffe95144248021c03a4c196e56830d33637aa2400"
+        }
+      ],
+      "proposal": "Entscheidung: R51 an den Manager-Einstieg anpassen oder den Skill umstellen.",
+      "test": "Contract: Aufrufe der Skill-Tabelle gegen CHECKS.",
+      "class": "open",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Entscheidung der Person: R51 nennt standards_check.py für den Skill",
+      "updated_at": "2026-12-03T11:59:14Z"
+    },
+    {
+      "id": "6.10",
+      "group": "G6",
+      "size": "S",
+      "requirements": [
+        "R35"
+      ],
+      "title": "R35 nennt das Repository des Plugins als Fakt der Installationsseite, die Quelle nutzt es nicht",
+      "expected": "R35 nennt 'name and repository (plugin.json)'.",
+      "observed": "installation_facts liest Name und Anzeigename; die Vorlage kennt kein Repository-Feld.",
+      "evidence": [
+        {
+          "path": "SCOPE.md",
+          "line": 368,
+          "sha256": "d1edf5c827b252f8b74691d6baa5328b2935cf7969c8e3437fcf9b88f60303e5"
+        },
+        {
+          "path": "skills/_shared/scripts/documentation.py",
+          "line": 85,
+          "sha256": "b2dc663a1ca7a8af0684fcbb49d3b2aef610957186822f402c44542adf014f2b"
+        },
+        {
+          "path": "skills/_shared/templates/documentation/plugin/docs/en/installation.md",
+          "line": 1,
+          "sha256": "cfbffcf9e557ff51f144a8c2eb91e9ab20c9f8e371c2b37997879ca3f81d07e9"
+        },
+        {
+          "path": "tests/integration/update/test_documentation.py",
+          "line": 231,
+          "sha256": "e689f10d4cdbb305af12cb1b96300197543ea9ad0657426ed70d5a0d2bced60e"
+        }
+      ],
+      "proposal": "Entscheidung: R35 kürzen oder das Fakt in Seite und Test aufnehmen.",
+      "test": "Je nach Entscheidung.",
+      "class": "open",
+      "managed": false,
+      "status": "decided",
+      "verdict": "unclear",
+      "reason": "Entscheidung der Person: R35 auf den Namen gekürzt",
+      "updated_at": "2026-12-03T11:59:34Z"
+    },
+    {
+      "id": "6.11",
+      "group": "G6",
+      "size": "S",
+      "requirements": [
+        "R38"
+      ],
+      "title": "R38: doppelte Test:-Zeile",
+      "expected": "Jede Test:-Zeile nennt einen Test einmal.",
+      "observed": "Prüfer fand keinen Widerspruch zum Verhalten.",
+      "evidence": [
+        {
+          "path": "SCOPE.md",
+          "line": 397,
+          "sha256": "d1edf5c827b252f8b74691d6baa5328b2935cf7969c8e3437fcf9b88f60303e5"
+        }
+      ],
+      "proposal": "–",
+      "test": "–",
+      "class": "open",
+      "managed": false,
+      "status": "refuted",
+      "verdict": "refuted",
+      "reason": "Vorlage vorhanden; keine Abweichung vom Verhalten erkennbar.",
+      "updated_at": "2026-12-03T11:50:59Z"
+    },
+    {
+      "id": "6.12",
+      "group": "G6",
+      "size": "S",
+      "requirements": [
+        "R46",
+        "R42"
+      ],
+      "title": "Verlinkung von files.md in der Navigation jeder Seite ist durch keine Assertion gedeckt",
+      "expected": "R46: files.md in der Navigation jeder Dokumentationsseite.",
+      "observed": "Tests prüfen den Link nur für concepts.md und development.md.",
+      "evidence": [
+        {
+          "path": "SCOPE.md",
+          "line": 481,
+          "sha256": "d1edf5c827b252f8b74691d6baa5328b2935cf7969c8e3437fcf9b88f60303e5"
+        },
+        {
+          "path": "tests/integration/update/test_documentation.py",
+          "line": 281,
+          "sha256": "e689f10d4cdbb305af12cb1b96300197543ea9ad0657426ed70d5a0d2bced60e"
+        },
+        {
+          "path": "tests/contracts/shared_files/test_shared_files_page.py",
+          "line": 38,
+          "sha256": "b83f5af3758afc66d3574c9940766c8a49c5859f298483bb15f7964c2172fdc5"
+        }
+      ],
+      "proposal": "Assertion für files.md auf allen Plugin-Seiten, Abwesenheit im Marketplace.",
+      "test": "Assertion in test_documentation.py.",
+      "class": "test",
+      "managed": false,
+      "status": "fixed",
+      "verdict": "confirmed",
+      "reason": "Assertion ergänzt, Gesamtlauf make test grün",
+      "updated_at": "2026-12-03T12:11:38Z"
+    },
+    {
+      "id": "6.13",
+      "group": "G6",
+      "size": "S",
+      "requirements": [
+        "R48"
+      ],
+      "title": "Entwicklungsseite: entferntes Target oder Variable und Ortsangaben nicht durch den Test erkannt",
+      "expected": "R48: neues oder entferntes Target, Variable oder Schritt lässt den Test fehlschlagen.",
+      "observed": "test_development_page.py prüft nur die Richtung Makefile zu Seite bei Targets und Variablen.",
+      "evidence": [
+        {
+          "path": "SCOPE.md",
+          "line": 499,
+          "sha256": "d1edf5c827b252f8b74691d6baa5328b2935cf7969c8e3437fcf9b88f60303e5"
+        },
+        {
+          "path": "tests/contracts/shared_files/test_development_page.py",
+          "line": 11,
+          "sha256": "a9baa68056e03e0c1deca365f97869cf31a7123e5dc22bac1cfe18cb658bc7ca"
+        }
+      ],
+      "proposal": "Gegenrichtung ergänzen sowie die Sätze zu CUSTOM.mk und eigenen Schritten.",
+      "test": "Assertion in test_development_page.py.",
+      "class": "test",
+      "managed": false,
+      "status": "fixed",
+      "verdict": "confirmed",
+      "reason": "Assertion ergänzt, Gesamtlauf make test grün",
+      "updated_at": "2026-12-03T12:11:38Z"
+    },
+    {
+      "id": "6.14",
+      "group": "G6",
+      "size": "S",
+      "requirements": [
+        "R53"
+      ],
+      "title": "docs/workflow.md übergibt die Sprache nicht an das Skript",
+      "expected": "operator-language.md Regel 3: --message-language an Skripte mit Personentext.",
+      "observed": "workflow.md:27 nennt den Befehl ohne --message-language; documentation.py fällt auf die gespeicherte Sprache zurück.",
+      "evidence": [
+        {
+          "path": "skills/docs/references/workflow.md",
+          "line": 27,
+          "sha256": "79acf75a125977b6d1d9f0ed6848d8c36c05126a0bf0fa6219528fd48e261046"
+        },
+        {
+          "path": "skills/_shared/references/operator-language.md",
+          "line": 13,
+          "sha256": "99a57e0d4a91d65400ffe43e074de316bd557aa5bd5c40a0e619434e3af895fd"
+        },
+        {
+          "path": "skills/_shared/scripts/documentation.py",
+          "line": 430,
+          "sha256": "b2dc663a1ca7a8af0684fcbb49d3b2aef610957186822f402c44542adf014f2b"
+        }
+      ],
+      "proposal": "Befehl um --message-language ergänzen oder den Rückgriff bewusst festhalten.",
+      "test": "Contract in test_instruction_references.py.",
+      "class": "open",
+      "managed": false,
+      "status": "decided",
+      "verdict": "confirmed",
+      "reason": "Entscheidung der Person: --message-language ergänzt",
+      "updated_at": "2026-12-03T11:59:50Z"
+    },
+    {
+      "id": "7.8",
+      "group": "G7",
+      "size": "M",
+      "requirements": [
+        "R65",
+        "R66",
+        "R67"
+      ],
+      "title": "Ein Review ohne Befund kann nicht gespeichert werden",
+      "expected": "Ein sauberer Lauf soll als Basis speicherbar sein, sofern die Anforderungen das verlangen.",
+      "observed": "check_draft lehnt leere Befundliste ab; SKILL.md:36 beendet ohne Speichern; Test erwartet die Ablehnung.",
+      "evidence": [
+        {
+          "path": "skills/_shared/scripts/review_report.py",
+          "line": 165,
+          "sha256": "7f57b65726b9f8d3169a41f50ba140b273edaa9c2d9f7cff7d39bd351f957cef"
+        },
+        {
+          "path": "skills/review/SKILL.md",
+          "line": 36,
+          "sha256": "7d90b1df990b8440f271a966a3431155a8ae711317c7deb3819fe4b446ee6d0e"
+        },
+        {
+          "path": "tests/unit/review/test_review_report.py",
+          "line": 73,
+          "sha256": "628780e74c1fe42f046b5a2e1f2f0eb7194d8ed55b4915c01f92364bfe298154"
+        },
+        {
+          "path": "SCOPE.md",
+          "line": 707,
+          "sha256": "d1edf5c827b252f8b74691d6baa5328b2935cf7969c8e3437fcf9b88f60303e5"
+        }
+      ],
+      "proposal": "Entscheiden, ob leere Berichte gespeichert werden oder R65 bis R67 den Fall ausnehmen.",
+      "test": "Je nach Entscheidung.",
+      "class": "open",
+      "managed": true,
+      "status": "decided",
+      "verdict": "unclear",
+      "reason": "Entscheidung der Person: sauberer Bericht wird gespeichert (Skript, SKILL.md, SCOPE R65, Test; nicht getestet)",
+      "updated_at": "2026-12-03T12:00:25Z"
+    }
+  ],
+  "not_read": [
+    ".project/ (außer dem gespeicherten Bericht über den Helfer)",
+    "Zugangsdaten und ignorierte persönliche Daten"
+  ]
+}

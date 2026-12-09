@@ -45,7 +45,7 @@ class StatusTests(Base):
 
     def test_status_with_stored_language_reports_it_without_writing(self):
         (self.p / '.project').mkdir(exist_ok=True)
-        (self.p / '.project/operator.json').write_text('{"schema_version": 1, "operator_language": "en"}')
+        (self.p / '.project/operator.json').write_text('{"version": 1, "language": "en"}')
         before = tree(self.p)
         _, data, _ = self.box.call('status')
         self.assertEqual(('en', False), (data['language']['operator_language'], data['language']['needs_choice']))
@@ -161,17 +161,17 @@ class LanguageTests(Base):
     def test_rule_added_before_language_and_existing_ignore_kept(self):
         (self.p / '.gitignore').write_text('build/\n!keep\n')
         self.setup_ok('--language', 'en')
-        self.assertEqual('build/\n!keep\n/.project/operator.json\n/.project/review/\n', (self.p / '.gitignore').read_text())
+        self.assertEqual('build/\n!keep\n/.project/operator.json\n', (self.p / '.gitignore').read_text())
         self.setup_ok()
-        self.assertEqual((1, 1), tuple((self.p / '.gitignore').read_text().count(rule) for rule in ('/.project/operator.json', '/.project/review/')))
+        self.assertEqual(1, (self.p / '.gitignore').read_text().count('/.project/operator.json'))
 
     def test_no_trailing_newline_and_rule_added_for_existing_preference(self):
         (self.p / '.gitignore').write_text('a')
         (self.p / '.project').mkdir(exist_ok=True)
-        (self.p / '.project/operator.json').write_text('{"schema_version": 1, "operator_language": "de"}')
+        (self.p / '.project/operator.json').write_text('{"version": 1, "language": "de"}')
         self.setup_ok()
-        self.assertEqual('a\n/.project/operator.json\n/.project/review/\n', (self.p / '.gitignore').read_text())
-        self.assertEqual('de', json.loads((self.p / '.project/operator.json').read_text())['operator_language'])
+        self.assertEqual('a\n/.project/operator.json\n', (self.p / '.gitignore').read_text())
+        self.assertEqual('de', json.loads((self.p / '.project/operator.json').read_text())['language'])
 
     def test_order_ignore_before_language(self):
         order = []
@@ -206,7 +206,7 @@ class LanguageTests(Base):
         before = tree(self.p)
         self.assertEqual(1, self.box.call('setup', '--language', 'Deutsch!')[0])
         (self.p / '.project').mkdir(exist_ok=True)
-        (self.p / '.project/operator.json').write_text('{"schema_version": 1, "operator_language": "de"}')
+        (self.p / '.project/operator.json').write_text('{"version": 1, "language": "de"}')
         before = tree(self.p)
         self.assertEqual(1, self.box.call('setup', '--language', 'en')[0])
         self.assertEqual(before, tree(self.p))
@@ -375,13 +375,13 @@ class RaceTests(Base):
         with self.after_snapshot(ps, lambda: (self.p / '.gitignore').write_text('old\nnew-rule\n')):
             data = ps.setup(str(self.p), 'de')
         self.assertTrue(data['ok'])
-        self.assertEqual('old\nnew-rule\n/.project/operator.json\n/.project/review/\n', (self.p / '.gitignore').read_text())
+        self.assertEqual('old\nnew-rule\n/.project/operator.json\n', (self.p / '.gitignore').read_text())
 
     def test_gitignore_created_after_snapshot_is_extended_not_replaced(self):
         ps = self.module('race2')
         with self.after_snapshot(ps, lambda: (self.p / '.gitignore').write_text('foreign\n')):
             self.assertTrue(ps.setup(str(self.p), 'de')['ok'])
-        self.assertEqual('foreign\n/.project/operator.json\n/.project/review/\n', (self.p / '.gitignore').read_text())
+        self.assertEqual('foreign\n/.project/operator.json\n', (self.p / '.gitignore').read_text())
 
     def test_gitignore_changed_between_read_and_replace_retries_on_fresh_content(self):
         ps = self.module('race3')
@@ -393,7 +393,7 @@ class RaceTests(Base):
             return real(path)
         with mock.patch.object(ps.fsafe, 'current_bytes', current):
             self.assertTrue(ps.setup(str(self.p), 'de')['ok'])
-        self.assertEqual('a\nb\n/.project/operator.json\n/.project/review/\n', (self.p / '.gitignore').read_text())
+        self.assertEqual('a\nb\n/.project/operator.json\n', (self.p / '.gitignore').read_text())
 
     def test_lock_changed_after_snapshot_keeps_foreign_entries(self):
         ps = self.module('race4')
@@ -703,7 +703,7 @@ class ForeignWriteRollbackTests(unittest.TestCase):
     def test_a_language_written_by_others_right_after_the_own_one_survives_the_rollback(self):
         ps = self.module('t12')
         real = ps.preferences.load_language_helper
-        foreign = '{"schema_version": 1, "operator_language": "en"}'
+        foreign = '{"version": 1, "language": "en"}'
         def loader(ctx):
             helper = real(ctx); original = helper.preference
             def preference(root, language=None):

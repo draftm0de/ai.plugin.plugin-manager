@@ -225,7 +225,7 @@ def apply(files, replace=(), plan=False):
 
 
 # Rules of the plugin template that only newly generated plugin repositories receive.
-PLUGIN_ONLY_IGNORES = frozenset({'/.project/operator.json', '/.project/review/'})
+PLUGIN_ONLY_IGNORES = frozenset({'/.project/operator.json'})
 # Rules every plugin repository needs where the machine-specific marketplace path is stored (never committed).
 PLUGIN_REPO_IGNORES = frozenset({'/.project/plugins/*/local.json'})
 EVIDENCE_FILE = '.project/plugins/{plugin}/config.json'  # {plugin} is always the running plugin of the context

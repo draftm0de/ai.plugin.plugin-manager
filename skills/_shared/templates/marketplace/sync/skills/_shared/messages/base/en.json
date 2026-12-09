@@ -353,14 +353,6 @@
     "TEST_INIT_MISSING": {
       "cause": "the folder {path} holds tests but no file __init__.py",
       "fix": "Please add an empty file __init__.py to that folder"
-    },
-    "REVIEW_FILE_TOO_LARGE": {
-      "cause": "the file {path} is too large for the review",
-      "fix": "Please either split the file or name another one"
-    },
-    "REVIEW_PATH_NOT_ALLOWED": {
-      "cause": "the path {path} is not a public file of the repository that the review may read",
-      "fix": "Please name an existing public source or test file of the repository, never a private path or a link"
     }
   },
   "changed": {
@@ -407,47 +399,6 @@
     "docs_entry_missing": "{name}: Plugins lacks the entry ### {title}",
     "docs_entry_unlisted": "{name}: Plugins names {title}, which marketplace.json does not list",
     "docs_entry_link": "{name}: the entry {title} needs a link to the README of the plugin ({address})",
-    "structure_limitation": "Structural verification only; host acceptance and remote repository contents require separate checks.",
-    "scope_limitation_1": "Evidence pointers and hashes do not prove requirement fulfillment or passing tests.",
-    "scope_limitation_2": "The review skill must separately compare confirmed criteria with source and test logic and cite actual lines.",
-    "scope_limitation_3": "Only explicit public evidence files are inspected and hashed; the inventory only names further public files; private data, host acceptance and remote contents are excluded.",
-    "scope_scope_unavailable_reason": "No readable agreed target is available.",
-    "scope_scope_unavailable_recommendation": "Provide SCOPE.md with confirmed requirements; do not infer requirements from code.",
-    "scope_scope_unconfirmed_observed": "Scope status is not uniquely confirmed.",
-    "scope_scope_unconfirmed_reason": "The overall target still requires agreement.",
-    "scope_scope_unconfirmed_recommendation": "Confirm the scope with the user; never promote it automatically.",
-    "scope_duplicate_requirement_reason": "Requirement IDs must be unique.",
-    "scope_duplicate_requirement_recommendation": "Resolve the duplicate without discarding agreed requirements.",
-    "scope_requirement_unconfirmed_observed": "Status is not uniquely confirmed.",
-    "scope_requirement_unconfirmed_reason": "Draft requirements cannot establish compliance.",
-    "scope_requirement_unconfirmed_recommendation": "Ask the user to confirm or clarify this requirement.",
-    "scope_acceptance_missing_observed": "One acceptance criterion is required.",
-    "scope_acceptance_missing_reason": "A title alone is not a testable target.",
-    "scope_acceptance_missing_recommendation": "Record a confirmed observable acceptance criterion.",
-    "scope_missing_evidence_observed": "No {field} evidence pointer.",
-    "scope_missing_evidence_reason": "No evidence has been supplied; this does not prove the feature is absent.",
-    "scope_missing_evidence_recommendation": "Locate relevant public {field_lower} files or report the gap.",
-    "scope_runtime_imports_development_tool_observed": "Import {module} resolves to root development tooling.",
-    "scope_runtime_imports_development_tool_reason": "Root scripts are not bundled plugin runtime.",
-    "scope_runtime_imports_development_tool_recommendation": "Move the required runtime module into the distributed skill and update imports/tests.",
-    "scope_source_syntax_error_observed": "Python syntax cannot be parsed.",
-    "scope_source_syntax_error_reason": "The supplied source is not syntactically valid Python.",
-    "scope_source_syntax_error_recommendation": "Correct the syntax and rerun the review.",
-    "scope_skeleton_unimplemented_observed": "Explicit unimplemented skeleton marker.",
-    "scope_skeleton_unimplemented_reason": "This source disclaims functional behavior.",
-    "scope_skeleton_unimplemented_recommendation": "Implement the confirmed requirement and add acceptance tests before removing the marker.",
-    "scope_evidence_unavailable_reason": "The evidence cannot safely be inspected.",
-    "scope_evidence_unavailable_recommendation": "Use an existing public repository-relative source/test file; never follow private paths or symlinks.",
-    "scope_requirements_missing_observed": "No R-numbered requirements.",
-    "scope_requirements_missing_reason": "There is no explicit target for a source comparison.",
-    "scope_requirements_missing_recommendation": "Confirm requirements and acceptance criteria before implementing domain behavior.",
-    "scope_unsafe_test_layout_observed": "Symlink test directory was not followed.",
-    "scope_unsafe_test_layout_reason": "Review must stay inside public repository files.",
-    "scope_unsafe_test_layout_recommendation": "Review and resolve the symlink explicitly.",
-    "scope_legacy_test_layout_observed": "Separate regression directory.",
-    "scope_legacy_test_layout_reason": "Regressions belong to their test type.",
-    "scope_legacy_test_layout_recommendation": "Classify these tests under unit, integration, contracts, behavior or native; preserve every test.",
-    "scope_development_rules_unavailable_reason": "Development rules are not available.",
-    "scope_development_rules_unavailable_recommendation": "Add reviewed repository development rules; preserve existing instructions."
+    "structure_limitation": "Structural verification only; host acceptance and remote repository contents require separate checks."
   }
 }

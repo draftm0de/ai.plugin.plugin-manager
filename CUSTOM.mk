@@ -6,11 +6,9 @@ LANGUAGES ?=
 DEFAULT_LANGUAGE ?=
 TITLE ?=
 
-.PHONY: test-native test-behavior-review test-behavior-skills scaffold
+.PHONY: test-native test-behavior-skills scaffold
 test-native:
 	$(PYTHON) -B scripts/run_tests.py --kind native $(if $(TEST_GROUP),--group "$(TEST_GROUP)",)
-test-behavior-review:
-	$(PYTHON) -B tests/behavior/run_review.py --cli "$(CLI)" $(if $(CASE),--case "$(CASE)",) $(if $(BEHAVIOR_OUTPUT),--output-dir "$(BEHAVIOR_OUTPUT)",)
 test-behavior-skills:
 	$(PYTHON) -B tests/behavior/run_skills.py --cli "$(CLI)" $(if $(CASE),--case "$(CASE)",) $(if $(BEHAVIOR_OUTPUT),--output-dir "$(BEHAVIOR_OUTPUT)",)
 scaffold:

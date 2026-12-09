@@ -78,9 +78,9 @@ class MarketplaceFlowAcceptanceTests(unittest.TestCase):
         (self.market/'.gitignore').write_text('build/\n')
         code, answer = self.call('language', '--language', 'de')
         self.assertEqual((0, True), (code, answer['ok']))
-        self.assertEqual('build/\n/.project/operator.json\n/.project/review/\n', (self.market/'.gitignore').read_text())
+        self.assertEqual('build/\n/.project/operator.json\n', (self.market/'.gitignore').read_text())
         self.assertEqual(0, self.call('language', '--language', 'de')[0])
-        self.assertEqual('build/\n/.project/operator.json\n/.project/review/\n', (self.market/'.gitignore').read_text())
+        self.assertEqual('build/\n/.project/operator.json\n', (self.market/'.gitignore').read_text())
 
     def test_a_differing_seed_file_is_never_changed_and_the_creation_stops_before_any_write(self):  # R20
         (self.market/'CUSTOM.AGENTS.md').write_text('Own instructions of the person.\n')

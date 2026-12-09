@@ -17,7 +17,7 @@ CLI: `operator_language.py --root <project> [--set <language-tag>] [--skill <ski
   validation, format, path or I/O error within the operation, and an invalid CLI invocation
   (for example missing `--root` or unknown arguments), which is reported as the finished
   message for an incomplete call, never as a usage text.
-- Every operation error with exit 1 (invalid call, invalid tag, corrupt JSON, unsupported `schema_version`, wrong types,
+- Every operation error with exit 1 (invalid call, invalid tag, corrupt JSON, unsupported `version`, wrong types,
   extra keys, symlink in the managed path, file/directory conflict (including a regular
   file named `.project`, also when reading), missing project,
   read or write failure) writes the finished failure message (layout and wording of `messages_base.py`; a failure without a code is reported as not known) to stderr and nothing to stdout. Write it to the person unchanged. Such states

@@ -110,8 +110,7 @@ The result reports implementation_status=skeleton; structural validity is indepe
 New skeleton documentation is filled with localized scaffold facts and validated in staging before target writes. Existing prose is preserved; post-write `checks` report actual plugin/marketplace structure and documentation errors, including errors in preserved pages. `checks.status=passed` covers these checks plus technical consistency of the explicit licensing decision, files and documentation. It does not establish legal suitability, domain acceptance, executed tests or host acceptance. `needs_attention` means the creation workflow is not complete: report the findings and resolve them within authorization before claiming completion. The final agent report must state structure, documentation, the separately confirmed licensing decision and actual license files, pending implementation/acceptance, and actual test/host evidence separately.
 
 Confirm SCOPE with the user, implement under skills/, add relevant tests, then call
-`/plugin-manager:review` (in Codex: `$plugin-manager:review`). The helper collects evidence; the agent compares actual source
-and test logic with confirmed criteria. No tests are run by verify.
+`/plugin-manager:verify` (in Codex: `$plugin-manager:verify`). No tests are run by verify.
 
 Creation rejects existing .claude/skills or .agents/skills before writing plugin files or associations. Skill import through `create --kind plugin` is unsupported; --source and --import are rejected before writes.
 

@@ -3,7 +3,7 @@
 Manual behavioral acceptance specification; not an executable suite and not evidence
 of passing tests. Run only as a separately authorized model/host test in disposable
 fictional repositories. Do not use personal installations or real project data.
-The existing run_review.py harness does not execute these cases.
+The existing run_skills.py harness does not execute these cases.
 
 For licensing/creation cases, start with the language and skeleton flows completed in a fictional target that reaches configuration. Use the skill setup, its configuration flow and shared rules. Fixtures must contain only content allowed by target detection. Observe questions, helper calls, repository changes and final text. No generator writes may occur while required configuration answers are missing; earlier language/skeleton writes are separate. Language-gate cases start with no saved preference. Record actual outcomes separately; this specification is NOT an executed host test.
 

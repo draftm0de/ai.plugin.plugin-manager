@@ -12,7 +12,7 @@ DRY_RUN ?= 0
 help:
 	@echo 'sync / check          Generate / validate the host catalogs from marketplace.json'
 	@echo 'test                  Deterministic tests; TEST_GROUP=<name> selects a component'
-	@echo 'verify                Read-only structure checks; REVIEW=1 also collects the scope evidence'
+	@echo 'verify                Read-only structure checks'
 	@echo 'lint                  Ruff rules (ruff check); RUFF=<command> selects the tool'
 	@echo 'ruff                  Ruff formatting check (ruff format --check)'
 	@echo 'quality               lint and ruff'
@@ -28,7 +28,6 @@ verify:
 	$(PYTHON) scripts/verify/structure.py --source "$(SOURCE)"
 	$(PYTHON) scripts/verify/standards.py --source "$(SOURCE)"
 	$(PYTHON) scripts/verify/docs.py --source "$(SOURCE)"
-	$(if $(filter 1,$(REVIEW)),$(PYTHON) scripts/verify/scope.py --source "$(SOURCE)",)
 lint:
 	$(RUFF) check .
 ruff:

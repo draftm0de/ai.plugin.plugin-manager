@@ -48,8 +48,8 @@ class ManifestTests(unittest.TestCase):
                     self.assertEqual({'sha256': digest(file.read_bytes()), 'executable': bool(file.stat().st_mode & 0o111)}, listed[path], path)
 
     def test_tombstones_are_removed_files_and_not_shipped(self):
-        self.assertEqual(['install.sh', 'keep.md', 'remove.md', 'scripts/docs_rules.py', 'scripts/verify.py'], load('plugin.sync.json')['removed'])
-        self.assertEqual(['scripts/docs_rules.py', 'scripts/verify.py'], load('marketplace.sync.json')['removed'])
+        self.assertEqual(['githooks/pre-push', 'install.sh', 'keep.md', 'remove.md', 'scripts/docs_rules.py', 'scripts/push_gate.py', 'scripts/verify.py', 'scripts/verify/scope.py'], load('plugin.sync.json')['removed'])
+        self.assertEqual(['scripts/docs_rules.py', 'scripts/verify.py', 'scripts/verify/scope.py'], load('marketplace.sync.json')['removed'])
         for path in ('install.sh', 'keep.md', 'remove.md'):
             self.assertFalse((TEMPLATES / 'plugin/sync' / path).exists())
             self.assertFalse((TEMPLATES / 'plugin/seed' / path).exists())
@@ -77,7 +77,7 @@ class ManifestTests(unittest.TestCase):
     def test_marketplace_classes_follow_the_scope(self):
         sync = load('marketplace.sync.json')
         self.assertEqual({'AGENTS.md', 'CLAUDE.md', 'Makefile', 'SCOPE.md', 'scripts/local_plugins.py', 'scripts/marketplace.py', 'scripts/plugin_payload.py',
-                          'scripts/run_tests.py', 'scripts/verify/common.py', 'scripts/verify/structure.py', 'scripts/verify/standards.py', 'scripts/verify/docs.py', 'scripts/verify/scope.py', 'docs/prerequisites.md', 'tests/README.md', '.github/workflows/dm-verify.yml',
+                          'scripts/run_tests.py', 'scripts/verify/common.py', 'scripts/verify/structure.py', 'scripts/verify/standards.py', 'scripts/verify/docs.py', 'docs/prerequisites.md', 'tests/README.md', '.github/workflows/dm-verify.yml',
                           'tests/contracts/test_local_plugins.py', 'tests/contracts/test_marketplace_catalogs.py',
                           'tests/contracts/test_plugin_payload.py', 'tests/contracts/test_run_tests.py',
                           'skills/_shared/scripts/messages_base.py', 'skills/_shared/messages/base/de.json', 'skills/_shared/messages/base/en.json', 'skills/_shared/messages/base/neutral.json'}, set(sync['files']))  # R40; the check scripts report through the shared frame
@@ -93,7 +93,7 @@ class ManifestTests(unittest.TestCase):
 
     def test_plugin_classes_follow_the_scope(self):
         sync = set(load('plugin.sync.json')['files'])
-        self.assertTrue({'CLAUDE.md', 'Makefile', 'scripts/plugin.py', 'scripts/push_gate.py', 'githooks/pre-push', 'scripts/build_hashes.py', 'scripts/verify/common.py', 'scripts/verify/structure.py', 'scripts/verify/standards.py', 'scripts/verify/conventions.py', 'scripts/verify/docs.py', 'scripts/verify/hashes.py', 'scripts/verify/scope.py', 'scripts/run_tests.py',
+        self.assertTrue({'CLAUDE.md', 'Makefile', 'scripts/plugin.py', 'scripts/build_hashes.py', 'scripts/verify/common.py', 'scripts/verify/structure.py', 'scripts/verify/standards.py', 'scripts/verify/conventions.py', 'scripts/verify/docs.py', 'scripts/verify/hashes.py', 'scripts/run_tests.py',
                          'skills/_shared/scripts/operator_language.py', 'skills/_shared/references/operator-language.md', 'skills/_shared/references/operator-language-helper.md', 'skills/_shared/scripts/messages_base.py', 'skills/_shared/messages/base/de.json', 'skills/_shared/messages/base/en.json', 'skills/_shared/messages/base/neutral.json', 'tests/behavior/model_call.py', 'tests/behavior/run_cases.py', 'tests/contracts/test_operator_language.py', 'githooks/pre-commit', 'AGENTS.md', 'docs/prerequisites.md', 'tests/README.md', '.github/workflows/dm-verify.yml',
                          'docs/standards/coding.md', 'docs/standards/messages.md', 'docs/standards/testing.md', 'docs/standards/skills.md', 'docs/standards/documents.md'} == sync)  # R16: no setup flow; R27: the standards
         seed = set(files_below(TEMPLATES / 'plugin/seed'))

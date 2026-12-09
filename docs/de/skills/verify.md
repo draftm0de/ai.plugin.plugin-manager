@@ -6,7 +6,7 @@
 
 ## Beschreibung
 
-`verify` sagt dir, ob dein Repository den Regeln entspricht. Es erkennt selbst, ob es ein Plugin oder ein Marketplace ist, und prüft Aufbau, gemeinsame Standards und Dokumentation. Inhaltliche Widersprüche sucht `review`. Es liest nur: Es ändert nichts und führt keinen Code deines Repositorys aus.
+`verify` sagt dir, ob dein Repository den Regeln entspricht. Es erkennt selbst, ob es ein Plugin oder ein Marketplace ist, und prüft Aufbau, gemeinsame Standards und Dokumentation. Es liest nur: Es ändert nichts und führt keinen Code deines Repositorys aus.
 
 ## Ablauf
 

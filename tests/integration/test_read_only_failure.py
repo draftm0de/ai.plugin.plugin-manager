@@ -11,7 +11,6 @@ for folder in ('skills/_shared/scripts', 'skills/_shared/scripts/verify', 'skill
     sys.path.insert(0, str(ROOT / folder))
 import messages_base  # noqa: E402
 import modify  # noqa: E402
-import review_delta  # noqa: E402
 from runtime_context import resolve  # noqa: E402
 from state import cli  # noqa: E402
 
@@ -41,11 +40,6 @@ class ReadOnlyCommandsSayNothingWasChanged(unittest.TestCase):
                 self.assertIn(expected[language], text)
                 other = UNSURE if expected is NOTHING else NOTHING
                 self.assertNotIn(other[language], text)
-
-    def test_review_delta_reads_only(self):
-        ctx = resolve(ROOT / 'skills/_shared/scripts/review_delta.py')
-        self.check(review_delta.main, ['delta', '--target', self.folder], ctx,
-                   mock.patch.object(review_delta, 'delta', side_effect=RuntimeError('boom')), NOTHING)
 
     def test_the_setup_operations_that_read_say_nothing_was_changed(self):
         ctx = resolve(ROOT / 'skills/setup/scripts/setup_state.py')

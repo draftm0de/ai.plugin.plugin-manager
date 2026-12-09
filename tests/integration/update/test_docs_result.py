@@ -83,7 +83,7 @@ class DocsResult(unittest.TestCase):
     def test_the_saved_operator_language_is_used(self):
         self.assertEqual('en', documentation.operator_language(self.root))
         (self.root / '.project').mkdir()
-        (self.root / '.project/operator.json').write_text(json.dumps({'operator_language': 'de'}))
+        (self.root / '.project/operator.json').write_text(json.dumps({'language': 'de'}))
         self.assertEqual('de', documentation.operator_language(self.root))
 
 

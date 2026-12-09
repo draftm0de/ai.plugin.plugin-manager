@@ -22,7 +22,7 @@ Eine Datei, die du behalten hast, holst du zurück, indem du `setup` darum bitte
 
 Jedes Plugin gehört zu genau einem Marketplace. Willst du ihn wechseln oder liegt sein Ordner jetzt woanders, bitte `setup` darum.
 
-In Plugins liegen auch zwei Git-Hooks: einer prüft die Standards vor jedem Commit, der andere stoppt einen Push, den keine gespeicherte Prüfung abdeckt, der bestätigte Befunde in den gepushten Dateien hat oder der die Prüfungen nicht besteht. Sie laufen erst, wenn du sie einmal pro Klon aktivierst: `git config core.hooksPath githooks`.
+In Plugins liegt auch ein Git-Hook, der die Standards vor jedem Commit prüft. Er läuft erst, wenn du ihn einmal pro Klon aktivierst: `git config core.hooksPath githooks`.
 
 ### Fragen aus dem Ablauf
 
@@ -73,4 +73,4 @@ In Plugins liegen auch zwei Git-Hooks: einer prüft die Standards vor jedem Comm
 
 ## Liest und schreibt
 
-Liest den Ordner, seine Git-Angaben und den ausgewählten Marketplace. Schreibt Verwaltungsdateien unter `.project/`, `.gitignore` (es ergänzt nur fehlende Regeln: `/.project/operator.json` und `/.project/review/`, beim Anlegen auch die Zeilen der Ignore-Vorlage, bei einem Plugin einschließlich `/.project/plugins/*/local.json`), die gemeinsamen Dateien, den Schreibstil und beim Anlegen das Gerüst. Beim Anlegen eines Plugins und beim Wechsel des Marketplace ändert es auch den ausgewählten Marketplace-Ordner, beim Wechsel zusätzlich den bisherigen. Gelöscht werden nur gemeinsame Dateien, deren Vorlage entfallen ist: unveränderte von selbst, geänderte nur nach deiner Entscheidung.
+Liest den Ordner, seine Git-Angaben und den ausgewählten Marketplace. Schreibt Verwaltungsdateien unter `.project/`, `.gitignore` (es ergänzt nur fehlende Regeln: `/.project/operator.json`, beim Anlegen auch die Zeilen der Ignore-Vorlage, bei einem Plugin einschließlich `/.project/plugins/*/local.json`), die gemeinsamen Dateien, den Schreibstil und beim Anlegen das Gerüst. Beim Anlegen eines Plugins und beim Wechsel des Marketplace ändert es auch den ausgewählten Marketplace-Ordner, beim Wechsel zusätzlich den bisherigen. Gelöscht werden nur gemeinsame Dateien, deren Vorlage entfallen ist: unveränderte von selbst, geänderte nur nach deiner Entscheidung.

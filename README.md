@@ -13,7 +13,7 @@ Der Plugin Manager ist ein Plugin, mit dem du standardisiert
 
 erstellst, entwickelst und wartest.
 
-Eigene Skills (`:setup`, `:docs`, `:modify`, `:verify`, `:review`) führen dich durch die einzelnen Schritte.
+Eigene Skills (`:setup`, `:docs`, `:modify`, `:verify`) führen dich durch die einzelnen Schritte.
 
 Was dein Repository dafür braucht, rollt der Manager mit aus: gemeinsame Dateien und Ordner, Standards, Prüfskripte, `Makefile` und die GitHub-CI. Bevor er schreibt, nennt er die Dateien und fragt dich.
 
@@ -83,9 +83,3 @@ Prüft die Struktur der Dokumentation, schreibt die erzeugten Seiten neu und leg
 Prüft nur lesend, ob Aufbau, Standards und Dokumentation den Regeln entsprechen.
 
 📖 [/plugin-manager:verify – Mehr dazu](docs/de/skills/verify.md)
-
-### :review
-
-Findet Widersprüche zwischen Anforderungen, Code und Texten und führt dich durch die Auflösung. Von allein wird nur der Bericht gespeichert; Änderungen folgen erst nach deinem Ja oder deiner Antwort.
-
-📖 [/plugin-manager:review – Mehr dazu](docs/de/skills/review.md)

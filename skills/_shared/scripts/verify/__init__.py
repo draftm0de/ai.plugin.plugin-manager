@@ -5,7 +5,6 @@ which call the single scripts)."""
 import structure  # noqa: E402
 from common import NAME, kind_of, read, safe, skeleton_marker, strict_json  # noqa: E402,F401
 from conventions import conventions  # noqa: E402
-from scope import scope_review  # noqa: E402,F401
 from standards import STANDARDS, standards  # noqa: E402,F401
 from structure import local_configuration, marketplace  # noqa: E402,F401
 

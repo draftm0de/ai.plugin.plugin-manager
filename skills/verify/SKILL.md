@@ -49,7 +49,7 @@ A check that finds problems answers with its result and exit 1. A wrong call or 
 
 - This action is read-only; configuration and repair belong to a separate action. No target code is executed, no repairs or installation occur.
 - No repairs, code execution or tests during verify.
-- Comparing `SCOPE.md`, source, texts and documentation and resolving contradictions is `/plugin-manager:review` (in Codex: `$plugin-manager:review`); name it, never start it.
+- Comparing `SCOPE.md`, source, texts and documentation is not part of this action.
 - A skeleton is not functional acceptance.
 
 ## Messages

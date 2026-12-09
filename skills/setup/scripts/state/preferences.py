@@ -63,7 +63,7 @@ def save_language(helper, root, language, changes):
     before = journal.snapshot(path)
     # What the helper writes (operator_language.write, into a file of mkstemp), never read back from the disk. Should the
     # helper write otherwise, the rollback keeps the file and the message says that the state is not known.
-    body = (json.dumps({'schema_version': 1, 'operator_language': language}, indent=2) + '\n').encode('utf-8')
+    body = (json.dumps({'version': 1, 'language': language}, indent=2) + '\n').encode('utf-8')
     written = False
     try:
         helper.preference(root, language)

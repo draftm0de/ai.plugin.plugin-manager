@@ -58,14 +58,14 @@ All commands run in the root of the repository. `make help` lists them too.
 | `make sync` | Generate the host manifest from `plugin.json` | |
 | `make check` | Check that the host manifest matches | |
 | `make test` | Deterministic tests | `TEST_GROUP=<name>`: one component only |
-| `make verify` | Read-only structure check | `SOURCE=<folder>`; `REVIEW=1`: also collect the evidence `SCOPE.md` names (no comparison) |
+| `make verify` | Read-only structure check | `SOURCE=<folder>` |
 | `make lint` | Ruff rules (`ruff check`) | `RUFF=<command>`: another ruff |
 | `make ruff` | Ruff formatting check (`ruff format --check`) | `RUFF=<command>` |
 | `make quality` | `make lint` and `make ruff` | |
 | `make quality-fix` | Apply `ruff check --fix` and `ruff format` | |
 | `make build-skeleton-hashes` | Rebuild the hash files of sync templates; without such templates nothing happens | |
 | `make test-behavior` | Optional model cases, may consume credits | `CLI=claude` or `codex` |
-| `make install-hooks` | Activate the checks before every commit and before every push for this clone | |
+| `make install-hooks` | Activate the checks before every commit for this clone | |
 | `make help` | Show the commands | |
 
 Your own commands belong into `CUSTOM.mk`.

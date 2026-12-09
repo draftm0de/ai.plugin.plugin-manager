@@ -18,8 +18,7 @@ TEXTS = CTX.texts
 
 PAGES = {'setup': ('kind', 'name', 'display_name', 'publisher', 'description', 'documentation_languages', 'license', 'copyright_year',
                    'rights_holder', 'marketplace', 'differs', 'resume_run', 'template_gone'),
-         'modify': ('run_setup', 'change', 'new_value'), 'docs': ('run_setup', 'documentation_languages'),
-         'review': ('run_setup', 'review_cost', 'review_start', 'review_apply', 'review_tests')}
+         'modify': ('run_setup', 'change', 'new_value'), 'docs': ('run_setup', 'documentation_languages')}
 
 
 def read(relative):
@@ -61,7 +60,7 @@ class QuestionCatalogue(unittest.TestCase):
             with self.subTest(question=key):
                 self.assertIn('`' + key + '`', combined)
         named = set(re.findall(r'(?:\b[Aa]sk|\bthe question) `([a-z_]+)`', combined))
-        self.assertIn('review_cost', named)
+        self.assertIn('run_setup', named)
         self.assertEqual(set(), named - catalogue)
 
     def test_the_language_flow_reads_the_catalogue_question_and_does_not_copy_it(self):

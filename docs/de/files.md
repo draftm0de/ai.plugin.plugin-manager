@@ -78,20 +78,17 @@ In einem Plugin sorgen die Sync-Dateien für gemeinsame Regeln, Prüfungen und C
 │   │   └── testing.md
 │   └── prerequisites.md
 ├── githooks/
-│   ├── pre-commit
-│   └── pre-push
+│   └── pre-commit
 ├── scripts/
 │   ├── verify/
 │   │   ├── common.py
 │   │   ├── conventions.py
 │   │   ├── docs.py
 │   │   ├── hashes.py
-│   │   ├── scope.py
 │   │   ├── standards.py
 │   │   └── structure.py
 │   ├── build_hashes.py
 │   ├── plugin.py
-│   ├── push_gate.py
 │   └── run_tests.py
 ├── skills/
 │   └── _shared/
@@ -155,7 +152,6 @@ In einem Marketplace sorgen die Sync-Dateien für die Katalog-Erzeugung, die lok
 │   ├── verify/
 │   │   ├── common.py
 │   │   ├── docs.py
-│   │   ├── scope.py
 │   │   ├── standards.py
 │   │   └── structure.py
 │   ├── local_plugins.py

@@ -68,7 +68,6 @@ class StandardsTests(unittest.TestCase):
                 with self.subTest(language=language, check=check):
                     self.assertIn('/other-name:setup (in Codex: $other-name:setup)', messages[check])
                     self.assertNotIn('plugin-manager', messages[check])
-            self.assertIn('/other-name:review (in Codex: $other-name:review)', messages['standards:scope'])
         self.assertIn('Missing or changed', {c['id']: c['message'] for c in audit.audit(self.plugin)['checks']}['standards:AGENTS.md'])
         self.assertIn('Fehlt oder wurde geändert', {c['id']: c['message'] for c in audit.audit(self.plugin, language='de')['checks']}['standards:AGENTS.md'])
 

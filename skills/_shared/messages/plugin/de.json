@@ -6,7 +6,7 @@
     "area_licensing": "Lizenz",
     "associate_next": "Geänderte versionierte Dateien sind noch nicht eingecheckt: config.json des Plugins, beim Wechsel auch dessen docs/documentation.json mit der aufgezeichneten Marketplace-Adresse, marketplace.json und die Host-Kataloge der beteiligten Marketplaces. Prüfe sie, checke sie in ihren Repositories selbst ein und pushe sie. Es wurde nichts eingecheckt, gepusht, installiert oder veröffentlicht.",
     "associate_next_local": "Es wurde keine eingecheckte Datei geändert: Geschrieben wurde nur die lokale Zuordnung des Checkouts auf diesem Rechner, die Git ignoriert. Es wurde nichts eingecheckt, gepusht, installiert oder veröffentlicht.",
-    "create_next": "Bestätige SCOPE.md, setze das vereinbarte Verhalten unter skills/ um, ergänze Tests und rufe dann /{plugin}:review (in Codex: ${plugin}:review) auf. Eine fachliche Abnahme wird nicht behauptet.",
+    "create_next": "Bestätige SCOPE.md, setze das vereinbarte Verhalten unter skills/ um, ergänze Tests und führe dann /{plugin}:verify (in Codex: ${plugin}:verify) aus. Eine fachliche Abnahme wird nicht behauptet.",
     "create_attention": "Behebe die gemeldeten Prüfungen der Anlage, bevor du sie als fertig ansiehst. ",
     "skeleton_description": "Nicht umgesetztes Plugin-Gerüst; die fachlichen Anforderungen stehen noch aus.",
     "licensing_not_assessed": "nicht bewertet; melde die gesondert bestätigte Entscheidung und die tatsächlichen Lizenzdateien"
@@ -24,7 +24,7 @@
     "agents_ok": "Entspricht der verwalteten AGENTS.md",
     "agents_fix": "Fehlt oder wurde geändert; plugin-eigene Anweisungen gehören in CUSTOM.AGENTS.md, rufe /{plugin}:setup (in Codex: ${plugin}:setup) auf, um die verwaltete Datei zurückzuholen",
     "scope_copy": "SCOPE.md oder CUSTOM.AGENTS.md kopiert Standardtext (dort steht nur das Ziel des Plugins): {line}...",
-    "scope_ok": "SCOPE.md und CUSTOM.AGENTS.md enthalten keine Kopie eines Standards; Widersprüche zu den Standards prüft /{plugin}:review (in Codex: ${plugin}:review)",
+    "scope_ok": "SCOPE.md und CUSTOM.AGENTS.md enthalten keine Kopie eines Standards; Widersprüche zu den Standards werden nicht maschinell geprüft",
     "make_ok": "Entspricht dem verwalteten Makefile",
     "make_fix": "Fehlt oder wurde geändert; eigene Targets gehören in CUSTOM.mk, rufe /{plugin}:setup (in Codex: ${plugin}:setup) auf, um die verwaltete Datei zurückzuholen",
     "manifest_fields": "Name und Beschreibung sind Pflicht",
@@ -84,78 +84,6 @@
     "plugins_keep_name": "Plugin-Repositories behalten den alten Marketplace-Namen in ihrer Konfiguration; rufe in jedem /{plugin}:setup (in Codex: ${plugin}:setup) auf (Zuordnung), damit die Zuordnung den neuen Namen übernimmt. Sie wurden nicht geändert."
   },
   "failures": {
-    "review_ignore_missing": {
-      "cause": "die Regel fehlt, die gespeicherte Berichte aus Git heraushält, in {path}",
-      "fix": "Bitte führe zuerst /{plugin}:setup (in Codex: ${plugin}:setup) aus, das sie ergänzt"
-    },
-    "review_link_in_path": {
-      "cause": "{path} ein Link ist oder über einen führt",
-      "fix": "Bitte ersetze den Link durch den echten Ordner"
-    },
-    "review_not_a_folder": {
-      "cause": "{path} eine Datei ist, aber ein Ordner gebraucht wird",
-      "fix": "Bitte verschiebe oder benenne die Datei um"
-    },
-    "review_evidence_invalid": {
-      "cause": "der Bericht die Datei {path} nennt, die keine öffentliche Datei im Repository ist",
-      "fix": "Bitte nenne nur Dateien im Repository und speichere den Bericht erneut"
-    },
-    "review_evidence_missing": {
-      "cause": "der Bericht die Datei {path} nennt, die nicht existiert oder nicht gelesen werden kann",
-      "fix": "Bitte nenne eine vorhandene Datei und speichere den Bericht erneut"
-    },
-    "review_report_incomplete": {
-      "cause": "der Bericht, der gespeichert werden soll, unvollständig oder nicht lesbar ist",
-      "fix": "Bitte vervollständige den Bericht und speichere ihn erneut"
-    },
-    "review_finding_incomplete": {
-      "cause": "dem Befund {finding} des Berichts ein nötiger Teil fehlt",
-      "fix": "Bitte vervollständige den Befund und speichere den Bericht erneut"
-    },
-    "review_finding_duplicate": {
-      "cause": "die Nummer {finding} zweimal vergeben ist",
-      "fix": "Bitte gib jedem Befund eine eigene Nummer und speichere den Bericht erneut"
-    },
-    "review_finding_number_taken": {
-      "cause": "die Nummer {finding} im früheren Bericht {path} schon zu einem anderen Befund gehört",
-      "fix": "Bitte gib dem Befund entweder eine freie Nummer oder, wenn es derselbe Befund ist, Nummer und Titel des früheren Befunds; speichere den Bericht danach erneut"
-    },
-    "review_finding_value": {
-      "cause": "der Befund {finding} einen Wert hat, der nicht erlaubt ist",
-      "fix": "Bitte korrigiere den Befund und speichere den Bericht erneut"
-    },
-    "review_finding_unknown": {
-      "cause": "der gespeicherte Bericht keinen Befund {finding} hat",
-      "fix": "Bitte nenne eine Nummer, die im Bericht steht"
-    },
-    "review_status_change": {
-      "cause": "sich der Status des Befunds {finding} so nicht ändern lässt",
-      "fix": "Bitte wähle entweder eine Änderung, die der Befund zulässt, oder lass ihn, wie er ist"
-    },
-    "review_reason_missing": {
-      "cause": "die Änderung des Befunds {finding} eine Begründung braucht",
-      "fix": "Bitte nenne die Begründung und wiederhole die Änderung"
-    },
-    "review_verdict_missing": {
-      "cause": "der neue Befund {finding} noch kein Urteil hat",
-      "fix": "Bitte beurteile den Befund zuerst und speichere den Bericht erneut"
-    },
-    "review_report_missing": {
-      "cause": "unter {path} kein gespeicherter Bericht gefunden wurde",
-      "fix": "Bitte prüfe das Repository zuerst mit einem Review und speichere den Bericht"
-    },
-    "review_report_unsupported": {
-      "cause": "der gespeicherte Bericht {path} ein Format hat, das diese Version nicht liest",
-      "fix": "Bitte verschiebe die Datei {path} aus dem Ordner, denn solange sie dort liegt, kann kein Bericht gespeichert werden; sie wird weder gelesen noch geändert"
-    },
-    "review_delta_target_invalid": {
-      "cause": "{path} kein Ordner ist",
-      "fix": "Bitte nenne den Ordner des Repositories, das geprüft werden soll"
-    },
-    "review_write_failed": {
-      "cause": "der Bericht nicht nach {path} geschrieben werden konnte",
-      "fix": "Bitte prüfe die Zugriffsrechte und den freien Platz des Ordners"
-    },
     "link_in_path": {
       "cause": "{path} eine Verknüpfung ist oder über eine führt",
       "fix": "Bitte wähle entweder den echten Ordner oder ersetze die Verknüpfung durch die echte Datei"
@@ -542,34 +470,6 @@
         "Datei löschen"
       ]
     },
-    "review_cost": {
-      "question": "Soll je ein Hilfsagent pro Gruppe die Befunde unabhängig prüfen? Jeder Agent verursacht zusätzliche Kosten.",
-      "choices": [
-        "Ja, Agenten einsetzen",
-        "Nein, nacheinander prüfen"
-      ]
-    },
-    "review_start": {
-      "question": "Soll ich mit der Auflösung beginnen?",
-      "choices": [
-        "Ja, beginnen",
-        "Nein, der Bericht genügt"
-      ]
-    },
-    "review_apply": {
-      "question": "Soll ich diese eindeutigen Änderungen vornehmen?",
-      "choices": [
-        "Ja, vornehmen",
-        "Nein, nichts ändern"
-      ]
-    },
-    "review_tests": {
-      "question": "Sollen die Tests laufen?",
-      "choices": [
-        "Ja, Tests laufen lassen",
-        "Nein, noch nicht"
-      ]
-    },
     "technical_details": {
       "question": "Technische Details anzeigen?",
       "choices": [
@@ -624,46 +524,6 @@
     "more": "Mehr dazu",
     "not_set": "(noch nicht festgelegt)",
     "wanted_plugin": "das gewünschte Plugin"
-  },
-  "review_report": {
-    "title": "Review-Bericht {report} ({created})",
-    "depth": "{checked} von {total} bestätigten Anforderungen geprüft; nicht geprüft: {unchecked}",
-    "depth_delta": "Prüfung der Änderungen seit {base} (die letzte vollständige Prüfung war bei {full_base}): {checked} von {total} Anforderungen der Änderungen geprüft; nicht geprüft: {unchecked}. Das ist keine vollständige Prüfung.",
-    "escalated": "Das ganze Repository wurde geprüft, weil: {reasons}.",
-    "refuted_hidden": "Nicht gezeigte widerlegte Befunde: {count}.",
-    "reasons": {
-      "full_requested": "eine vollständige Prüfung gewünscht war",
-      "no_git": "es für den Ordner keine Git-Auskunft gibt",
-      "no_report": "es noch keinen gespeicherten Bericht gibt",
-      "base_missing": "der neueste Bericht keinen Basisstand nennt",
-      "base_unreachable": "der Basisstand des neuesten Berichts in diesem Repository nicht vorhanden ist",
-      "standards_changed": "sich ein Standard geändert hat",
-      "agents_changed": "sich die Regeln für den Agenten geändert haben",
-      "managed_changed": "sich eine gemeinsame Datei geändert hat",
-      "review_rules_changed": "sich die Regeln des Reviews geändert haben"
-    },
-    "none": "keine",
-    "status": {
-      "open": "offen",
-      "confirmed": "bestätigt",
-      "refuted": "widerlegt",
-      "fixed": "behoben",
-      "decided": "vom Nutzer entschieden"
-    },
-    "class": {
-      "clear": "klar",
-      "open": "offene Frage",
-      "test": "Testlücke"
-    },
-    "managed": "gemeinsame Datei",
-    "stale": "zitierte Datei seit dem Bericht geändert",
-    "expected": "Erwartet",
-    "observed": "Beobachtet",
-    "evidence": "Beleg",
-    "proposal": "Änderungsvorschlag",
-    "test": "Test",
-    "reason": "Grund",
-    "not_read": "Nicht gelesen"
   },
   "status": {
     "update": "Eine unveränderte Kopie, deren Quelle sich geändert hat, wird nach dem Ja zur Schreibfrage aktualisiert; jede andere abweichende Datei wird nur durch eine ausdrückliche Übernahme (sync) ersetzt und sonst nur gemeldet.",

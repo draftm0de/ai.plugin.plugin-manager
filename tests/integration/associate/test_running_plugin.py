@@ -28,7 +28,7 @@ class RunningPluginName(WorkflowFixture, unittest.TestCase):
         self.assertEqual(['local.json'], [p.name for p in (self.plugin / '.project/plugins').glob('*/local.json')])
         self.assertTrue((self.plugin / LOCAL).is_file())
         self.assertFalse((self.plugin / '.project/plugins/plugin-manager').exists())
-        self.assertIn('/' + RUNNER + ':review (in Codex: $' + RUNNER + ':review)', self.created['next'])
+        self.assertIn('/' + RUNNER + ':verify (in Codex: $' + RUNNER + ':verify)', self.created['next'])
         self.assertTrue(self.created['next'].startswith('Bestätige SCOPE.md'))
 
     def test_associate_changes_the_evidence_of_the_running_plugin_and_answers_in_the_language_asked(self):

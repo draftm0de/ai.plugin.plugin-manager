@@ -33,10 +33,10 @@ def preference(root, language=None):
             raise OperatorLanguageError('LANGUAGE_FORMAT_UNSUPPORTED', path=str(path)) from None
         except OSError:
             raise OperatorLanguageError('LANGUAGE_FILE_UNUSABLE', path=str(path)) from None
-        if (not isinstance(data, dict) or set(data) != {'schema_version', 'operator_language'}
-                or type(data['schema_version']) is not int or data['schema_version'] != 1):
+        if (not isinstance(data, dict) or set(data) != {'version', 'language'}
+                or type(data['version']) is not int or data['version'] != 1):
             raise OperatorLanguageError('LANGUAGE_FORMAT_UNSUPPORTED', path=str(path))
-        current = data['operator_language']
+        current = data['language']
         try:
             validate_language(current)
         except OperatorLanguageError:  # the saved value is an unsupported setting, not a wrong call
@@ -57,7 +57,7 @@ def write(path, language):
     descriptor, temporary = tempfile.mkstemp(prefix='.operator-', dir=path.parent)
     try:
         with os.fdopen(descriptor, 'w', encoding='utf-8') as handle:
-            json.dump({'schema_version': 1, 'operator_language': language}, handle, indent=2)
+            json.dump({'version': 1, 'language': language}, handle, indent=2)
             handle.write('\n')
         os.replace(temporary, path)
     finally:

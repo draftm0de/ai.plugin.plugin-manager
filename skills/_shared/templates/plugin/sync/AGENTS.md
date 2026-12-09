@@ -15,8 +15,7 @@ Marketplace repositories own catalogs; plugin repositories never own catalogs.
 Follow the layered tests described in tests/README.md. Add acceptance tests for
 confirmed requirements. Generated structural tests do not establish product behavior.
 
-Use verify for read-only checks and review to compare scope, source, texts and
-documentation and to resolve contradictions. Do not execute target code as part of review.
+Use verify for read-only checks. Do not execute target code as part of verify.
 Tests, downloads, model access and desktop actions need the authorization that
 `docs/standards/testing.md` describes (sections "Reporting" and "Tests today"). Do not change scope to hide
 implementation gaps. Do not install tools, commit, push or publish without the corresponding authorization.
@@ -39,7 +38,7 @@ Before implementing, read `docs/standards/coding.md`, `messages.md`, `testing.md
 managed by the plugin manager and identical in every plugin: never edit them here, never copy their text into
 SCOPE.md and never deviate from them. SCOPE.md holds only the goal and requirements of this plugin; when it
 contradicts a standard, the standard wins: `verify` reports what it can read mechanically (a missing, changed or copied
-standard and the conventions), `review` every other contradiction.
+standard and the conventions); resolve every other contradiction with the person.
 
 ## Plugin-specific instructions
 

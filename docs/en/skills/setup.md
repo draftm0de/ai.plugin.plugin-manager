@@ -22,7 +22,7 @@ To get a file you kept managed again, ask `setup` for it, for example "Take the 
 
 Every plugin belongs to exactly one marketplace. To change it, or when its folder has moved, ask `setup`.
 
-Plugins also get two Git hooks: one checks the standards before every commit, the other stops a push that no stored review covers, that has confirmed findings in the pushed files or that fails the checks. They run only after you activate them once per clone: `git config core.hooksPath githooks`.
+Plugins also get a Git hook that checks the standards before every commit. It runs only after you activate it once per clone: `git config core.hooksPath githooks`.
 
 ### Questions from the workflow
 
@@ -73,4 +73,4 @@ Plugins also get two Git hooks: one checks the standards before every commit, th
 
 ## Reads and writes
 
-Reads the folder, its Git settings and the selected marketplace. Writes management files under `.project/`, `.gitignore` (it only adds missing rules: `/.project/operator.json` and `/.project/review/`, and when creating also the lines of the ignore template, for a plugin including `/.project/plugins/*/local.json`), the shared files, the writing style and, when creating, the skeleton. Creating a plugin or changing its marketplace also changes the selected marketplace folder, and a change touches the previous one too. Only shared files whose template was dropped are deleted: untouched ones automatically, changed ones only by your decision.
+Reads the folder, its Git settings and the selected marketplace. Writes management files under `.project/`, `.gitignore` (it only adds missing rules: `/.project/operator.json`, and when creating also the lines of the ignore template, for a plugin including `/.project/plugins/*/local.json`), the shared files, the writing style and, when creating, the skeleton. Creating a plugin or changing its marketplace also changes the selected marketplace folder, and a change touches the previous one too. Only shared files whose template was dropped are deleted: untouched ones automatically, changed ones only by your decision.

@@ -40,8 +40,8 @@ class CatalogueTests(unittest.TestCase):
                 self.assertNotRegex(text, r'^(Why|Warum|Solution|L[öo]sung)', code)
 
     def test_a_fix_with_two_ways_is_worded_please_either_or_in_both_languages(self):  # R25: messages.md "Two ways go in one sentence"
-        two_ways = ('review_finding_number_taken', 'address_differs', 'license_missing', 'repository_listed', 'old_marketplace_missing', 'page_not_generated',
-                    'folder_missing', 'link_in_path', 'review_status_change', 'product_exists', 'other_content', 'not_a_repository')
+        two_ways = ('address_differs', 'license_missing', 'repository_listed', 'old_marketplace_missing', 'page_not_generated',
+                    'folder_missing', 'link_in_path', 'product_exists', 'other_content', 'not_a_repository')
         shape = {'en': r'^Please either .+?\bor\b.+', 'de': r'^Bitte (\w+ )?.*?\bentweder\b.+?\boder\b.+'}
         for language in ('en', 'de'):
             failures = self.texts.failures(language)
@@ -50,18 +50,18 @@ class CatalogueTests(unittest.TestCase):
                 self.assertRegex(fix, shape[language], (language, code))
                 self.assertEqual(1, len(re.findall(r'\b(entweder|either)\b', fix)), (language, code))
 
-    def test_a_fix_that_names_the_one_real_way_says_so_in_both_languages(self):  # R17, R65: no way that does not exist is offered
+    def test_a_fix_that_names_the_one_real_way_says_so_in_both_languages(self):  # R17: no way that does not exist is offered
         for language, move in (('en', 'Please move the file {path} out of the folder'), ('de', 'Bitte verschiebe die Datei {path} aus dem Ordner')):
             failures = self.texts.failures(language)
-            for code in ('existing_differs', 'review_report_unsupported'):
+            for code in ('existing_differs',):
                 self.assertTrue(failures[code]['fix'].startswith(move), (language, code))
                 self.assertNotRegex(failures[code]['fix'], r'\b(either|entweder|oder|or)\b', (language, code))
                 self.assertIn('{path}', failures[code]['cause'] + failures[code]['fix'])
 
     def test_a_base_fix_with_two_ways_is_worded_please_either_or_in_both_languages_of_both_kinds(self):  # R25, R30: messages.md "Two ways go in one sentence"
-        two_ways = ('TEST_CASE_UNKNOWN', 'PUSH_FINDING_CONFIRMED', 'LOCAL_SOURCES_INVALID', 'LOCAL_CHECKOUT_MISSING', 'LOCAL_CLI_MISSING', 'TEST_CLI_MISSING',
+        two_ways = ('TEST_CASE_UNKNOWN', 'LOCAL_SOURCES_INVALID', 'LOCAL_CHECKOUT_MISSING', 'LOCAL_CLI_MISSING', 'TEST_CLI_MISSING',
                     'KIND_NOT_PLUGIN', 'KIND_NOT_MARKETPLACE', 'DOCS_LANGUAGES_UNSET', 'DOCS_LANGUAGES_CONFLICT', 'FAILURE_RAISED_FREE',
-                    'DISTRIBUTION_SOURCE_MISSING', 'PAYLOAD_ASSET_MISSING', 'REVIEW_FILE_TOO_LARGE', 'SYNC_FILE_SPECIAL')
+                    'DISTRIBUTION_SOURCE_MISSING', 'PAYLOAD_ASSET_MISSING', 'SYNC_FILE_SPECIAL')
         shape = {'en': r'^Please either .+?\bor\b.+', 'de': r'^Bitte (\w+ )?.*?\bentweder\b.+?\boder\b.+'}
         checked = 0
         for kind in ('plugin', 'marketplace'):
@@ -74,7 +74,7 @@ class CatalogueTests(unittest.TestCase):
                         fix = failures[code]['fix']
                         self.assertRegex(fix, shape[language], (kind, language, code))
                         self.assertEqual(1, len(re.findall(r'\b(entweder|either)\b', fix)), (kind, language, code))
-        self.assertEqual(52, checked)
+        self.assertEqual(46, checked)
 
     def test_no_text_a_person_reads_names_a_transaction(self):  # R25: every message file, not only the failure catalogue
         def strings(value):

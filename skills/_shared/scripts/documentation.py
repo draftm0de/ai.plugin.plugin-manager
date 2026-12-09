@@ -447,7 +447,7 @@ def operator_language(root, requested=None):
     """The requested language, else the one saved in the repository, else English; never guessed. The primary language of a
     tag counts (de-AT is German)."""
     from messages_base import pick_language
-    return pick_language(requested or local_json(Path(root) / '.project/operator.json').get('operator_language'))
+    return pick_language(requested or local_json(Path(root) / '.project/operator.json').get('language'))
 
 
 def open_section_pattern(texts, language):

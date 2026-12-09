@@ -2,9 +2,9 @@
 
 Status: confirmed
 
-Goal: The Plugin Manager creates plugin and marketplace repositories, keeps them current on one set of standards, documents, changes and reviews them.
+Goal: The Plugin Manager creates plugin and marketplace repositories, keeps them current on one set of standards, documents, changes and verifies them.
 
-Requirement ids are stable and never reused; R2, R3, R5, R7, R8, R19, R29 and R49 are withdrawn. Every requirement states only the current target; history lives in Git.
+Requirement ids are stable and never reused; R2, R3, R5, R7, R8, R19, R29, R49, R60 and R62 to R67 are withdrawn. Every requirement states only the current target; history lives in Git.
 
 ## R1: No backwards compatibility
 
@@ -55,7 +55,7 @@ Test: tests/behavior/operator_language_acceptance.md
 ## R10: Manager copy and delivery of the operator-language building block
 
 Status: confirmed
-Acceptance: The generator template remains the canonical source of the operator-language helper and reference; the Manager ships byte-identical standalone copies under skills/_shared/ as a delivery requirement. Of the project metadata, the plugin generator template ignores exactly /.project/operator.json and /.project/review/ for these purposes (no blanket .project/ rule, no duplicates; the rule for the local marketplace path belongs to R21); a newly created plugin repository receives them with that template. The setup side of these rules, adding them to an existing repository, is R11. `create --kind plugin` ships helper and reference, never runs the helper and stores no preference. The helper does not edit .gitignore. Their delivery by skeleton sync is R16; their use by skills follows the skill standard.
+Acceptance: The generator template remains the canonical source of the operator-language helper and reference; the Manager ships byte-identical standalone copies under skills/_shared/ as a delivery requirement. Of the project metadata, the plugin generator template ignores exactly /.project/operator.json for these purposes (no blanket .project/ rule, no duplicates; the rule for the local marketplace path belongs to R21); a newly created plugin repository receives them with that template. The setup side of these rules, adding them to an existing repository, is R11. `create --kind plugin` ships helper and reference, never runs the helper and stores no preference. The helper does not edit .gitignore. Their delivery by skeleton sync is R16; their use by skills follows the skill standard.
 Source: skills/_shared/scripts/operator_language.py
 Source: skills/_shared/references/operator-language.md
 Source: skills/_shared/scripts/workflows.py
@@ -66,7 +66,7 @@ Test: tests/integration/plugin_create/test_operator_language_delivery.py
 ## R11: The setup skill sets up operator language and missing shared development files
 
 Status: confirmed
-Acceptance: The setup skill (/plugin-manager:setup), for an explicitly selected folder (never the installation of the running Manager; the Manager's own repository is a normal plugin), checks operator language and the closed list of managed files of the configured kind (R16) without writes, stops on technical conflicts before any write, asks for a missing language, then adds only missing files/folders from the generator template, ensures the exact ignore rules /.project/operator.json and /.project/review/ before the first language write (a marketplace or a plugin created earlier included; the rest of the .gitignore stays unchanged), stores the language through operator_language.py and records the verified files in the skeleton lock (R16). The skeleton setup never changes the bytes of an existing file; changing and removing existing files is governed only by R12. Besides the managed files that R12 replaces or removes after the person's decision, the only existing files a setup run may modify are .gitignore (adding the exact rules; for a plugin or marketplace the generator also adds the missing rules of its ignore template to the .gitignore of the repositories involved), .project/operator.json, the configuration evidence, the skeleton lock and the ignored local file of the running plugin under .project/plugins/ (R15, R16, R21), and, when a plugin is associated with a marketplace or moved to another one, the marketplace.json, the ignored local file .local/marketplace.json and the host catalogs of the marketplaces involved (R21), and, when a plugin or a marketplace is created or the marketplace of a plugin is associated, the `marketplace_url` of an existing docs/documentation.json (R35). Technical errors (symlink, wrong type, unreadable, filesystem errors) are reported as such, never as content deviations, and stop further writes; the message says in one sentence whether anything was changed, and the next status shows what exists. Concrete read-only requests only run the status. The state helper runs no Git; setup installs nothing, uses no network and runs no target code, and its only Git use before a generator is the read-only check of R12. Other plugins and host activation by slash command are not part of this requirement.
+Acceptance: The setup skill (/plugin-manager:setup), for an explicitly selected folder (never the installation of the running Manager; the Manager's own repository is a normal plugin), checks operator language and the closed list of managed files of the configured kind (R16) without writes, stops on technical conflicts before any write, asks for a missing language, then adds only missing files/folders from the generator template, ensures the exact ignore rule /.project/operator.json before the first language write (a marketplace or a plugin created earlier included; the rest of the .gitignore stays unchanged), stores the language through operator_language.py and records the verified files in the skeleton lock (R16). The skeleton setup never changes the bytes of an existing file; changing and removing existing files is governed only by R12. Besides the managed files that R12 replaces or removes after the person's decision, the only existing files a setup run may modify are .gitignore (adding the exact rules; for a plugin or marketplace the generator also adds the missing rules of its ignore template to the .gitignore of the repositories involved), .project/operator.json, the configuration evidence, the skeleton lock and the ignored local file of the running plugin under .project/plugins/ (R15, R16, R21), and, when a plugin is associated with a marketplace or moved to another one, the marketplace.json, the ignored local file .local/marketplace.json and the host catalogs of the marketplaces involved (R21), and, when a plugin or a marketplace is created or the marketplace of a plugin is associated, the `marketplace_url` of an existing docs/documentation.json (R35). Technical errors (symlink, wrong type, unreadable, filesystem errors) are reported as such, never as content deviations, and stop further writes; the message says in one sentence whether anything was changed, and the next status shows what exists. Concrete read-only requests only run the status. The state helper runs no Git; setup installs nothing, uses no network and runs no target code, and its only Git use before a generator is the read-only check of R12. Other plugins and host activation by slash command are not part of this requirement.
 Source: skills/setup/scripts/setup_state.py
 Source: skills/setup/SKILL.md
 Test: tests/integration/project_setup/test_setup.py
@@ -127,7 +127,7 @@ Test: tests/integration/project_setup/test_workpackage_config.py
 ## R16: Skeleton per kind: synced files and seed files
 
 Status: confirmed
-Acceptance: Every kind delivers its managed files in two classes: files kept in sync (copied unchanged, recorded in the skeleton lock and synchronized under R12) and files created once when missing (never synchronized). What the Manager delivers is the only statement of a file's class; no requirement repeats the lists. The skeleton lock records which files were verified and with which content; an older, unknown or invalid lock is rejected before any write, left unchanged and never migrated, and the former location of the lock is unsupported (no read, migration or deletion). The generated hash file is the expected value: a deviating, missing or unlisted template source, an invalid hash file or a path listed as file and as removed stops setup before any write with a concrete reason, and `verify` reports the same (R47). A marketplace additionally has derived host catalogs, produced and checked by commands of the marketplace. Setup flows and the state helper are no part of a generated plugin. The generators write exactly the ignore rules `/.project/operator.json` and `/.project/review/` (R11, R65) and `/.project/plugins/*/local.json`; the marketplace side keeps `.local/`.
+Acceptance: Every kind delivers its managed files in two classes: files kept in sync (copied unchanged, recorded in the skeleton lock and synchronized under R12) and files created once when missing (never synchronized). What the Manager delivers is the only statement of a file's class; no requirement repeats the lists. The skeleton lock records which files were verified and with which content; an older, unknown or invalid lock is rejected before any write, left unchanged and never migrated, and the former location of the lock is unsupported (no read, migration or deletion). The generated hash file is the expected value: a deviating, missing or unlisted template source, an invalid hash file or a path listed as file and as removed stops setup before any write with a concrete reason, and `verify` reports the same (R47). A marketplace additionally has derived host catalogs, produced and checked by commands of the marketplace. Setup flows and the state helper are no part of a generated plugin. The generators write exactly the ignore rules `/.project/operator.json` (R11) and `/.project/plugins/*/local.json`; the marketplace side keeps `.local/`.
 Source: skills/setup/scripts/setup_state.py
 Source: scripts/build_hashes.py
 Source: skills/setup/scripts/state/context.py
@@ -191,16 +191,15 @@ Source: skills/setup/flows/marketplace.md
 Test: tests/integration/plugin_create/test_create_cli.py
 Test: tests/integration/plugin_create/test_missing_facts.py
 
-## R23: Skill set of the Manager: setup, docs, modify, verify, review
+## R23: Skill set of the Manager: setup, docs, modify, verify
 
 Status: confirmed
-Acceptance: The Manager offers exactly five public skills, each invoked as `/plugin-manager:<skill>`; the call selects the instructions, no first-argument routing exists. A skill never performs the task of another one. No skill commits, pushes or publishes: the person does that. The kind (plugin or marketplace) is never a call argument: `setup` asks it once (R17), `modify` reads it from the configuration evidence (R15), `docs` from the files of the repository (marketplace.json without plugin.json is a marketplace, otherwise a plugin) and runs only on a repository the gate reports as configured, `verify` and `review` detect it (`--kind auto`, ambiguous roots are rejected) and pass no `--kind` themselves; only the check scripts `structure.py`, `standards.py` and `standards_check.py` accept an explicit `--kind` as a development option.
+Acceptance: The Manager offers exactly four public skills, each invoked as `/plugin-manager:<skill>`; the call selects the instructions, no first-argument routing exists. A skill never performs the task of another one. No skill commits, pushes or publishes: the person does that. The kind (plugin or marketplace) is never a call argument: `setup` asks it once (R17), `modify` reads it from the configuration evidence (R15), `docs` from the files of the repository (marketplace.json without plugin.json is a marketplace, otherwise a plugin) and runs only on a repository the gate reports as configured, `verify` detects it (`--kind auto`, ambiguous roots are rejected) and pass no `--kind` themselves; only the check scripts `structure.py`, `standards.py` and `standards_check.py` accept an explicit `--kind` as a development option.
 - `setup`: the state-guided skill (R11, R12, R17, R18, R21). It is the only skill that brings a repository into the configured state: operator language, configuration, skeleton, template sync, marketplace association. It may be called repeatedly; on a configured and synchronous repository it only prints the ready line (R18).
 - `docs`: creates the documentation structure in the repository-selected languages, writes the generated pages anew and reports what is still open; it writes no texts of a person (R53), invents no capabilities or test results and generates no screenshots.
 - `modify`: changes name, display name and description of a plugin or marketplace (R24).
 - `verify`: read-only structural verification; no writing helper, no target code execution. A passed check is no product acceptance.
-- `review`: compares target, code and texts and then leads the person through resolving the contradictions (R60, R64).
-- State rule: every skill first runs the read-only `status`. `setup` runs the open flow. `docs` and `modify` stop with the reason and a pointer to `/plugin-manager:setup` when `next` is not `ready`, in the message layout of R25 and the language of R26, and write nothing; when the host offers a structured question tool, they ask once whether to run `/plugin-manager:setup` now: on yes the skill hands over to `setup` and ends, on no or without an answer it ends, and it never runs a setup flow itself. The gate stores nothing, asks no language and never guesses one (R9, R10). `verify` continues and reports a pending setup or sync as a finding; `review` does the same for its comparison and writes nothing until the repository is ready (R64). Only `setup` writes the configuration evidence, skeleton files and sync decisions.
+- State rule: every skill first runs the read-only `status`. `setup` runs the open flow. `docs` and `modify` stop with the reason and a pointer to `/plugin-manager:setup` when `next` is not `ready`, in the message layout of R25 and the language of R26, and write nothing; when the host offers a structured question tool, they ask once whether to run `/plugin-manager:setup` now: on yes the skill hands over to `setup` and ends, on no or without an answer it ends, and it never runs a setup flow itself. The gate stores nothing, asks no language and never guesses one (R9, R10). `verify` continues and reports a pending setup or sync as a finding. Only `setup` writes the configuration evidence, skeleton files and sync decisions.
 - The five skill descriptions name their task and boundary; `setup` states that it brings a repository up to date and may be called repeatedly.
 - Generated plugins receive no setup flow and no setup_state.py; each plugin defines its own skills.
 Source: skills/setup/SKILL.md
@@ -248,7 +247,7 @@ Acceptance: Every command of the Manager reports a failure the same way: the fin
 - The output of the tests a test runner runs, and the errors with which a test module cannot be loaded, are ordinary test output and are exempt from the rule "finished message instead of traceback"; the failure of the runner itself is not.
 - The language is the one passed with `--message-language`, else the saved operator language of the target (for a test tool: of its repository), else English (German or English; of a language tag the primary language counts, so de-AT is German).
 - The message has a sentence about what was changed (for a cause that is not known: that this is not known, unless the call knows that nothing was changed, as a check that only reads does).
-- The findings a check answers with are English unless `--message-language` names another language, as in CI. A check names the action of its caller (`--skill review`, else verify). An error a check did not foresee is not one of its findings but such a failure.
+- The findings a check answers with are English unless `--message-language` names another language, as in CI. A check names the action of its caller (`--skill verify`). An error a check did not foresee is not one of its findings but such a failure.
 - The Manager's texts hold the known causes (no Git, Git not installed, a plugin folder without Git or GitHub address with both steps in one message, no GitHub address, a folder inside another repository, an address that is not plain or differs, a folder that is no marketplace, other content, differing files, an unsupported format, not configured, invalid input of `modify`) and the closed gate.
 - None of these is a failure: the closed gate (R23), which stays an answer in the same layout; a check that finds problems, which stays a result with exit 1 (a root that is ambiguous or of the wrong kind for the check is such a finding); and a conflict that the read `status` answers, also a technical one while reading, as a result with exit 1 that carries the finished message and gives the technical detail only on request (R25).
 - A failure of the host that no script reported has its finished message from `messages_base.py --skill <skill>` as the standard states it; the Manager has no second command for it.
@@ -277,7 +276,7 @@ Test: tests/integration/distribution/test_tool_failures.py
 ## R27: One set of standards for every plugin
 
 Status: confirmed
-Acceptance: Every plugin repository carries the same five standards under `docs/standards/` (`coding.md`, `messages.md`, `testing.md`, `skills.md`, `documents.md`), delivered and kept current by the Manager as managed files (sync, per-file decision on a deviation as for every managed file), and read by the agent before implementing: the managed `AGENTS.md` (R28) tells to read them and imports them for Claude Code. Their content stands only in these files. They have no plugin-specific exceptions; a deviation is a finding, never an accepted state, and where `SCOPE.md` contradicts a standard, the standard wins. `verify` reports read-only, as a structural error: a missing or changed standard, and standard text copied into `SCOPE.md` or `CUSTOM.AGENTS.md`. `documents.md` states which document holds which kind of fact; whether `SCOPE.md` holds tasks or solution text instead of requirements is not read mechanically. `review` (R60) additionally compares SCOPE and source with the standards, including what cannot be decided mechanically, and reports contradictions with the standard, path and line; it never changes a standard, and it changes SCOPE only on the person's answer (R64). Marketplace repositories receive none of these five standards; their managed scope is R41. The Manager is a plugin and follows the same standards (its own copies equal the managed files).
+Acceptance: Every plugin repository carries the same five standards under `docs/standards/` (`coding.md`, `messages.md`, `testing.md`, `skills.md`, `documents.md`), delivered and kept current by the Manager as managed files (sync, per-file decision on a deviation as for every managed file), and read by the agent before implementing: the managed `AGENTS.md` (R28) tells to read them and imports them for Claude Code. Their content stands only in these files. They have no plugin-specific exceptions; a deviation is a finding, never an accepted state, and where `SCOPE.md` contradicts a standard, the standard wins. `verify` reports read-only, as a structural error: a missing or changed standard, and standard text copied into `SCOPE.md` or `CUSTOM.AGENTS.md`. `documents.md` states which document holds which kind of fact; whether `SCOPE.md` holds tasks or solution text instead of requirements is not read mechanically. Marketplace repositories receive none of these five standards; their managed scope is R41. The Manager is a plugin and follows the same standards (its own copies equal the managed files).
 Source: skills/_shared/templates/plugin/sync/docs/standards/coding.md
 Source: skills/_shared/templates/plugin/sync/docs/standards/messages.md
 Source: skills/_shared/templates/plugin/sync/docs/standards/testing.md
@@ -287,7 +286,6 @@ Source: skills/_shared/templates/plugin/sync/AGENTS.md
 Source: skills/_shared/manifests/plugin.sync.json
 Source: skills/_shared/scripts/verify/structure.py
 Source: skills/_shared/scripts/plugin_audit.py
-Source: skills/_shared/references/scope-review.md
 Source: skills/_shared/scripts/verify/standards.py
 Test: tests/contracts/verify/test_standards.py
 Test: tests/integration/verify/test_standards.py
@@ -297,7 +295,7 @@ Test: tests/integration/project_setup/test_setup.py
 ## R28: Common agent instructions are managed, plugin-specific ones are the plugin's
 
 Status: confirmed
-Acceptance: Every plugin repository has two instruction files with separate owners. `AGENTS.md` carries the rules common to all plugins; the Manager delivers it as a managed file (sync, per-file decision on a deviation; the Manager converts nothing silently). `CUSTOM.AGENTS.md` holds only what is specific to the plugin; the generator seeds it once and the Manager never manages, overwrites or deletes it. A missing `CUSTOM.AGENTS.md` is not an error. For Claude Code, `AGENTS.md` imports `CUSTOM.AGENTS.md` and the five standards, and `CLAUDE.md` stays limited to importing `AGENTS.md`; other hosts read the named files as text. `verify` reports, read-only, a missing or changed `AGENTS.md` and standard text copied into `CUSTOM.AGENTS.md`; whether `CUSTOM.AGENTS.md` weakens a rule is a task of `review`. The same two files for marketplace repositories are R41.
+Acceptance: Every plugin repository has two instruction files with separate owners. `AGENTS.md` carries the rules common to all plugins; the Manager delivers it as a managed file (sync, per-file decision on a deviation; the Manager converts nothing silently). `CUSTOM.AGENTS.md` holds only what is specific to the plugin; the generator seeds it once and the Manager never manages, overwrites or deletes it. A missing `CUSTOM.AGENTS.md` is not an error. For Claude Code, `AGENTS.md` imports `CUSTOM.AGENTS.md` and the five standards, and `CLAUDE.md` stays limited to importing `AGENTS.md`; other hosts read the named files as text. `verify` reports, read-only, a missing or changed `AGENTS.md` and standard text copied into `CUSTOM.AGENTS.md`; whether `CUSTOM.AGENTS.md` weakens a rule is not read mechanically. The same two files for marketplace repositories are R41.
 Source: skills/_shared/templates/plugin/sync/AGENTS.md
 Source: skills/_shared/templates/plugin/seed/CUSTOM.AGENTS.md
 Source: skills/_shared/templates/plugin/sync/CLAUDE.md
@@ -314,10 +312,10 @@ Test: tests/integration/project_setup/test_sync.py
 
 Status: confirmed
 Acceptance: Every plugin receives, as managed files, the shared message module, the base texts in German and English, the base file for what is the same in every language (`neutral.json`) and a language helper whose failures carry codes. Where texts stand and where the layout is built is stated in `docs/standards/messages.md`; only that format is read, a catalogue in code is not supported.
-- The base texts hold the layout sentences and the failures every plugin has (the failures of the language helper: invalid tag, missing project folder, a link in the path, a path that is no folder, an unsupported saved setting, an unsupported saved language value included, a saved setting that cannot be read or written; invalid call arguments; the "not known" failure; the failures of the push gate, `PUSH_*`; the failures of the mechanical checks of `verify`, whose findings are the finished messages of coded failures in both languages) and the notices a command prints beside its result.
+- The base texts hold the layout sentences and the failures every plugin has (the failures of the language helper: invalid tag, missing project folder, a link in the path, a path that is no folder, an unsupported saved setting, an unsupported saved language value included, a saved setting that cannot be read or written; invalid call arguments; the "not known" failure; the failures of the mechanical checks of `verify`, whose findings are the finished messages of coded failures in both languages) and the notices a command prints beside its result.
 - Every script of a skill, the Manager's included, reports through the shared module: it accepts `--message-language` (anything but German or English falls back to English), answers a bad call with `ARGS_INVALID`, prints a failure as its finished message and reports anything else as not known, never as raw text or a traceback. A message names the plugin as its `plugin.json` does.
 - The language helper prints its failures as finished messages (options `--skill` and `--message-language`), never raw error text or a traceback.
-- The Manager's own copies of the shared module, the language helper and the base texts are byte-identical to the delivered ones. Whether a plugin follows the standards beyond what `verify` can read is a task of `review`.
+- The Manager's own copies of the shared module, the language helper and the base texts are byte-identical to the delivered ones. Whether a plugin follows the standards beyond what `verify` can read is not checked by the Manager.
 Source: skills/_shared/templates/plugin/sync/skills/_shared/scripts/messages_base.py
 Source: skills/_shared/templates/plugin/sync/skills/_shared/messages/base/de.json
 Source: skills/_shared/templates/plugin/sync/skills/_shared/messages/base/en.json
@@ -340,7 +338,6 @@ Test: tests/integration/plugin_create/test_generated_texts.py
 Status: confirmed
 Acceptance: Every plugin receives the runner `tests/behavior/run_cases.py` as a managed file, identical everywhere; the rules for model tests stand in `docs/standards/testing.md`. The runner reads the cases of the plugin from `tests/fixtures/skills/cases.json` (without the file it reports `NOT RUN` and exits 0), starts a model only when called explicitly with `--cli claude|codex` (the managed make target `test-behavior` is such a call: it passes `--cli` with the value of `CLI`, default `claude`), through `model_call.py` (R59), and grades each answer deterministically against the expectation of its case. `--list` lists the cases without a model. `verify` does not run it. Whether a model carries out a task correctly is not a concern of the Manager, and a general engine for conversations over several turns is not part of this requirement.
 Source: skills/_shared/templates/plugin/sync/tests/behavior/run_cases.py
-Source: tests/behavior/run_review.py
 Source: tests/behavior/run_skills.py
 Source: skills/_shared/templates/plugin/sync/Makefile
 Source: skills/_shared/templates/plugin/sync/docs/standards/testing.md
@@ -351,7 +348,7 @@ Test: tests/contracts/test_makefile_targets.py
 ## R32: verify checks the mechanical rules of the standards
 
 Status: confirmed
-Acceptance: Besides the managed files (R27, R28), `verify` reads a plugin repository and reports as a structural error, without running anything, what the standards fix mechanically: a missing `commands/<skill>.md` with several skills; a failure layout outside `messages_base.py`; a failure code used in a script (`Failure`, `failure`, `OperatorLanguageError`) that is not worded in both language files below `skills/_shared/messages/` (base or own), an error raised with a free text instead of a code unless the place is marked as caught there, languages of a folder that differ in codes or placeholders, and own files that carry a layout; and test folders other than those of `testing.md`, or a missing `__init__.py` on the way to a test file. All problems are listed in one answer with the path. What cannot be read mechanically stays with `review`. The checks apply to plugin repositories only.
+Acceptance: Besides the managed files (R27, R28), `verify` reads a plugin repository and reports as a structural error, without running anything, what the standards fix mechanically: a missing `commands/<skill>.md` with several skills; a failure layout outside `messages_base.py`; a failure code used in a script (`Failure`, `failure`, `OperatorLanguageError`) that is not worded in both language files below `skills/_shared/messages/` (base or own), an error raised with a free text instead of a code unless the place is marked as caught there, languages of a folder that differ in codes or placeholders, and own files that carry a layout; and test folders other than those of `testing.md`, or a missing `__init__.py` on the way to a test file. All problems are listed in one answer with the path. What cannot be read mechanically is not checked. The checks apply to plugin repositories only.
 Source: skills/_shared/scripts/verify/conventions.py
 Source: skills/_shared/templates/plugin/sync/docs/standards/skills.md
 Source: skills/_shared/templates/plugin/sync/docs/standards/testing.md
@@ -567,7 +564,7 @@ Test: tests/integration/plugin_create/test_generator_question.py
 ## R51: One script per check, called alike by make, CI and pre-commit
 
 Status: confirmed
-Acceptance: The checks of a repository are separate scripts in `scripts/verify/`: `structure.py`, `standards.py`, `docs.py` and for a plugin also `conventions.py` and `hashes.py`; `scope.py` collects the review evidence (`REVIEW=1`). Each runs alone, writes nothing and reports its own result. `make verify`, `dm-verify.yml` and (plugin) the pre-commit hook call exactly the same scripts, which a test compares; the verify skill runs the same ones, except that for the standards check it calls the Manager's own entry `standards_check.py` (the same check logic, with the hashes of the Manager's manifests instead of the lock of the repository). Untouched copies of the former single check scripts are deleted by setup.
+Acceptance: The checks of a repository are separate scripts in `scripts/verify/`: `structure.py`, `standards.py`, `docs.py` and for a plugin also `conventions.py` and `hashes.py`. Each runs alone, writes nothing and reports its own result. `make verify`, `dm-verify.yml` and (plugin) the pre-commit hook call exactly the same scripts, which a test compares; the verify skill runs the same ones, except that for the standards check it calls the Manager's own entry `standards_check.py` (the same check logic, with the hashes of the Manager's manifests instead of the lock of the repository). Untouched copies of the former single check scripts are deleted by setup.
 Source: skills/_shared/scripts/verify/structure.py
 Source: skills/_shared/templates/plugin/sync/Makefile
 Source: skills/_shared/templates/plugin/sync/githooks/pre-commit
@@ -616,7 +613,7 @@ Test: tests/integration/plugin_create/test_generated_texts.py
 ## R55: Fixed questions and terms
 
 Status: confirmed
-Acceptance: The fixed questions of the skills stand once, in German and English, in the message files of R30 (`questions` in `plugin/<language>.json`, the bilingual language question in `plugin/neutral.json`); `setup_state.py questions` returns them write-free in the saved operator language, and the flows show question and choices unchanged, replacing only the placeholders. The one exception is `modify` for a marketplace, which offers only the choices name and display name of the question `change` and never the description. The first language question is bilingual. `modify` asks before writing with the same file list as the generators and lists what it wrote. `review` asks four fixed questions (`review_cost`, `review_start`, `review_apply`, `review_tests`); the question for an open finding is worded from the finding and is the only one of its fixed set that is not fixed. Free fact questions (the folder of the target, a license identifier or file, the path of another marketplace folder, the unresolved questions about `SCOPE.md`) are not catalogue questions: they ask only for the missing fact. The skill pages show the same wording, which a test compares. For people the terms are: publisher (Herausgeber), technical name, display name, marketplace folder, shared file, template, operator language, documentation languages.
+Acceptance: The fixed questions of the skills stand once, in German and English, in the message files of R30 (`questions` in `plugin/<language>.json`, the bilingual language question in `plugin/neutral.json`); `setup_state.py questions` returns them write-free in the saved operator language, and the flows show question and choices unchanged, replacing only the placeholders. The one exception is `modify` for a marketplace, which offers only the choices name and display name of the question `change` and never the description. The first language question is bilingual. `modify` asks before writing with the same file list as the generators and lists what it wrote. Free fact questions (the folder of the target, a license identifier or file, the path of another marketplace folder, the unresolved questions about `SCOPE.md`) are not catalogue questions: they ask only for the missing fact. The skill pages show the same wording, which a test compares. For people the terms are: publisher (Herausgeber), technical name, display name, marketplace folder, shared file, template, operator language, documentation languages.
 Source: skills/setup/scripts/state/questions.py
 Source: skills/_shared/messages/plugin/de.json
 Source: skills/_shared/messages/plugin/en.json
@@ -666,26 +663,6 @@ Test: tests/unit/behavior/test_model_call.py
 Test: tests/integration/project_setup/test_manifest.py
 Test: tests/contracts/test_model_call_only.py
 
-## R60: Skill review compares a repository against its scope
-
-Status: confirmed
-Acceptance: `/plugin-manager:review` reviews one repository that the person names or that is the current project, never the installation of the running Manager. It first compares, then resolves (R64). The comparison writes nothing and runs no code or test of the target; the skill never commits, pushes, publishes or installs. A review is no product acceptance.
-
-It reads `status` first, reports a pending setup or sync and continues. It runs the structural checks and the evidence helper of R51 and compares:
-1. `SCOPE.md` against itself: requirements that contradict each other, a non-goal or a withdrawn id.
-2. `SCOPE.md` against source and tests, per confirmed requirement: supported_by_source, contradicted, missing_evidence or not_assessed; a missing assertion for an acceptance criterion is a test gap.
-3. `SCOPE.md`, source and texts against the managed standards (plugin), and `CUSTOM.AGENTS.md` weakening a rule.
-4. Skill, flow, reference and command texts against the scripts they describe.
-5. User and developer documentation (`README.md`, `docs/`) against `SCOPE.md` and source.
-6. Defects seen in the read source that no requirement covers, reported separately and never as a contradiction of the target.
-A full check covers all public texts, pages, sources and tests and every further public file except `SCOPE.md`, not only the `Source:` and `Test:` lines; private and ignored files stay excluded; the inventory also leaves out the fictional fixtures (every path part `fixtures` at any depth), every path part `candidate`, `jobs`, `runs`, `node_modules` and `__pycache__`, the file names `state.md` and `profile.md`, and every path part with a leading dot except the root entries `.github`, `.gitignore` and `.gitattributes`. A check of only the changes is R66.
-Source: skills/review/SKILL.md
-Source: skills/_shared/references/scope-review.md
-Source: skills/_shared/scripts/verify/scope.py
-Test: tests/contracts/test_skill_set.py
-Test: tests/integration/verify/test_scope_evidence.py
-Test: tests/integration/project_setup/test_gate.py
-
 ## R61: Locations and plugin name come in as one explicit context
 
 Status: confirmed
@@ -699,86 +676,3 @@ Test: tests/contracts/test_context_resolution.py
 Test: tests/unit/context/test_resolve.py
 Test: tests/integration/project_setup/test_setup.py
 Test: tests/unit/messages/test_messages_base.py
-
-## R62: The review report states its depth and its findings
-
-Status: confirmed
-Acceptance: The report states its depth: how many of the confirmed requirements were checked against source and tests, with the unchecked ones named; only a run that checked all of them is called complete, and a partial run without findings says that it found none among the checked parts. A check of the changes names its base state and is never called complete (R66). A large repository is reviewed in parts (groups of requirements by skill or topic): the person may name the groups, otherwise the review works through all of them one after another without asking in between, keeps the result and counts of each part and reports once at the end, with one list of the clear findings of all groups before the open ones are asked. Each finding names expected and observed behavior, file and line (a finding about something that has no file, such as a missing file or a missing test, may carry no evidence; it then states what is missing), a proposed change and its size (S, M, L); the report ends with a suggested order and with what was not read.
-Source: skills/review/SKILL.md
-Source: skills/_shared/references/scope-review.md
-Source: skills/_shared/scripts/review_report.py
-Test: tests/unit/review/test_review_report.py
-Test: tests/integration/review/test_review_report.py
-Test: tests/unit/behavior/test_review_cases.py
-Test: tests/contracts/test_review_report_texts.py
-
-## R63: Every finding of the review is checked again independently
-
-Status: confirmed
-Acceptance: Every finding is checked again independently before it is reported. At the start of the run the skill asks once whether one helper agent per group may check the findings (it costs extra); without a yes, or without agents, it checks one after another with the same independence. After the comparison it judges every finding again, one checker per group, from the cited places and the requirement or standard alone and never from the title, observation, proposal or conclusion of the comparison: confirmed, refuted or unclear, each with its reason. A new finding without such a verdict is not stored. The report shows only confirmed and unclear findings and states the number of refuted ones.
-Source: skills/review/SKILL.md
-Source: skills/_shared/references/scope-review.md
-Source: skills/_shared/scripts/review_report.py
-Test: tests/contracts/test_review_report_texts.py
-Test: tests/unit/review/test_review_report.py
-Test: tests/unit/behavior/test_review_cases.py
-
-## R64: The review resolves findings only on the person's yes or answer
-
-Status: confirmed
-Acceptance: After the report the skill sorts every finding into one of two groups and says which is which:
-- Clear: one side is plainly authoritative (a confirmed requirement or a managed standard), the change follows from it and loses no content of the person. The skill names the findings and the files and, after one yes for this list, changes them itself.
-- Open: the skill is unsure which side is right, `SCOPE.md` would change, requirements contradict each other, behavior a person relies on would change or own content would be lost. The skill asks one question at a time, with the choices, their effects and its recommendation, and changes exactly what the answer names. It never decides such a finding itself and never invents a requirement; without an answer the finding stays open. Open questions are asked at the end, after all changes.
-The resolution works on the confirmed findings: clear findings in files that are not managed after the one yes of the list; managed files and scripts only on the person's explicit development order; `SCOPE.md` only on such an answer, never so that code merely passes. A change that is the task of another skill (`setup`, `docs`, `modify`) is not made here: the skill names that skill. Writing starts only on a repository that `status` reports as ready. Before the first write the skill states which files already have uncommitted changes; it preserves them. After the changes it compares the touched findings and their neighbors again and ends with what is resolved, what is open and why, and the changed files. A finding counts as resolved only after this second comparison, and only then is it recorded as fixed or decided. Tests of the target run only on the person's separate yes; without a run, changed code is reported as not tested.
-Source: skills/review/SKILL.md
-Source: skills/_shared/references/scope-review.md
-Test: tests/contracts/test_skill_set.py
-Test: tests/integration/project_setup/test_gate.py
-Test: tests/unit/behavior/test_review_cases.py
-
-## R65: The review stores its report outside Git and carries findings over
-
-Status: confirmed
-Acceptance: Where the ignore rule of R10 is effective (the exact line `/.project/review/` stands in the `.gitignore` of the repository; a later negation, a global ignore rule and files that are already tracked are not evaluated), the skill saves the report in the folder `.project/review/` of the reviewed repository, never in a committed file; otherwise it stops and names `setup`. The report is only ever written into `.project/review/`; other files are never touched by it. A review without any finding is stored too, with an empty list of findings, so that the next check of the changes starts from it. Every finding keeps a status (open, confirmed, refuted, fixed, decided by the person), and refuted findings are stored with their reason. Its number belongs to this one finding in all reports of the folder and is never given to another finding. A report of another format than the current one is refused with its path and never read, migrated or overwritten. A later review does not report a refuted finding again while its cited files are unchanged, lists an earlier confirmed or open finding again under its number while its cited files are unchanged, and does not list a fixed or decided one. A finding listed again keeps its status; a fixed, decided or unchanged refuted finding is never lowered, and a confirmed finding stays confirmed while its cited files are unchanged. An open finding may be judged again, and so may a confirmed or refuted one whose cited files changed. A draft that gives a stored number to another finding is refused with a message code.
-Source: skills/_shared/scripts/review_report.py
-Source: skills/_shared/references/scope-review.md
-Test: tests/unit/review/test_review_report.py
-Test: tests/integration/review/test_review_report.py
-Test: tests/contracts/test_review_report_texts.py
-
-## R66: The review checks only the changes unless everything is asked for
-
-Status: confirmed
-Acceptance: `/plugin-manager:review` checks either only what changed since a base state or the whole repository. The person says which in words ("check everything", "only the changes"); without such a statement it checks only the changes as soon as a usable base state exists, and everything otherwise. No call argument and no further fixed question selects it (R23, R55).
-
-The base state is the commit that the newest stored report names (R65), together with every uncommitted change of the working tree. Without a stored report, with a report that names no commit, with a commit that is not available in the local repository, or without Git, the whole repository is checked.
-
-A check of the changes covers the files that changed since the base state (every changed file except the path parts `.git`, `.project`, `.idea` and `__pycache__`; this set is wider than the inventory of R60, which also leaves out further paths), the requirements whose `Source:` or `Test:` lines name one of them or whose section changed, the files those requirements name, and the files cited by findings that are stale (R65). A changed file that no requirement names is compared only with the managed standards. The set is derived without a model, is stated in the report and is taken over unchanged.
-
-The whole repository is checked when a managed standard, `AGENTS.md`, a synced file or a rule of the review itself has changed, when the base state is not usable or when the person asks for it, in particular before a publication. The report names the reason.
-
-The report of a check of the changes names its base state and the full check it continues, counts the checked and the not checked requirements of the changed set, is never called complete and, without findings, says that none were found among the changes. Findings of earlier reports stay listed under their numbers (R65). The stored report names its mode, its base state, the files and requirements of the changed set, the hashes of those files and the reasons of a full check, so that a later check and a hook can read it.
-Source: skills/review/SKILL.md
-Source: skills/_shared/references/scope-review.md
-Source: skills/_shared/scripts/review_delta.py
-Source: skills/_shared/scripts/review_report.py
-Source: skills/_shared/messages/plugin/de.json
-Source: skills/_shared/messages/plugin/en.json
-Test: tests/unit/review/test_review_delta.py
-Test: tests/integration/review/test_review_delta.py
-Test: tests/unit/behavior/test_review_cases.py
-Test: tests/unit/review/test_review_report.py
-Test: tests/integration/review/test_review_report.py
-Test: tests/contracts/test_review_report_texts.py
-
-## R67: A push needs a covering review, no confirmed findings and passing checks
-
-Status: confirmed
-Acceptance: Every plugin receives the managed, executable hook `githooks/pre-push`, which the person activates like the hook of R33 with `make install-hooks`; a marketplace receives none. Before a push the hook examines the state that is pushed, exported from Git and not taken from the working copy, and stops the push with the finished message of R25 and R26 (a message code, in the language of R26) when one of these holds: the repository has no stored review (R65); no stored review covers the pushed commit, that is a full review of the same tree (a review of mode full counts, whether it checked all requirements or only some; the gate does not read the count of checked requirements), or an unbroken chain of reviews of the changes (R66) down to a full review whose last member checked the same tree and the content of its changed files; the newest state of a finding of the stored reviews is confirmed and the finding cites a file of this push or no file; the checks of R51 and the metadata check of the plugin fail for the pushed state; a stored review has another format than the current one (R65), which the message names by its path; a `.gitattributes` of the pushed commit (or of the clone) sets `export-ignore` or `export-subst`, so that the checked state could differ from the pushed one, which the message names by its path; Git cannot deliver the pushed state. The message for a missing review and for a confirmed finding says that after committing changed files the review runs again before the push. Open findings that cite a file of the push are named and never stop it. A push that only deletes refs, or that brings no new commit, passes. The hook starts no model and runs no tests (the tests run in CI, R44), writes nothing into the repository and never changes the working copy. `git push --no-verify` skips it; the CI workflow of R44 is the second line, and a review is no part of it.
-Source: skills/_shared/templates/plugin/sync/scripts/push_gate.py
-Source: skills/_shared/templates/plugin/sync/skills/_shared/messages/base/de.json
-Source: skills/_shared/templates/plugin/sync/skills/_shared/messages/base/en.json
-Source: skills/_shared/templates/plugin/sync/Makefile
-Test: tests/unit/push_gate/test_push_gate.py
-Test: tests/integration/push_gate/test_push_gate.py
-Test: tests/contracts/test_push_gate.py

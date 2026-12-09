@@ -39,15 +39,6 @@ class FindingLanguageTests(unittest.TestCase):
                 self.assertIn(page, result['warnings'])
                 self.assertEqual(call, result['next'])
 
-    def test_the_scope_check_words_its_finding_and_limitations_in_the_language_of_the_call(self):
-        for arguments, reason, limitation in ((('--message-language', 'de'), 'Es liegt kein lesbares vereinbartes Ziel vor.', 'Nachweis-Verweise und Hashes belegen weder die Erfüllung einer Anforderung noch bestandene Tests.'),
-                                              ((), 'No readable agreed target is available.', 'Evidence pointers and hashes do not prove requirement fulfillment or passing tests.')):
-            with self.subTest(arguments=arguments):
-                code, result = self.run_check('scope', *arguments)
-                self.assertEqual(1, code)
-                first = next(item for item in result['findings'] if item['code'] == 'scope_unavailable')
-                self.assertEqual(reason, first['reason'])
-                self.assertEqual(limitation, result['limitations'][0])
 
 
 if __name__ == '__main__':

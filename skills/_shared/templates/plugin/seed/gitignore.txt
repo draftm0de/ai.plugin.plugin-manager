@@ -9,5 +9,4 @@ __pycache__/
 node_modules/
 .local/
 /.project/operator.json
-/.project/review/
 /.project/plugins/*/local.json

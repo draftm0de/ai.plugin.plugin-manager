@@ -22,7 +22,7 @@ class CheckScripts(unittest.TestCase):
         for kind, names in CHECKS.items():
             base = TEMPLATES / kind / 'sync'
             with self.subTest(kind=kind):
-                self.assertEqual(names + ['scope'], called(base / 'Makefile'))
+                self.assertEqual(names, called(base / 'Makefile'))
                 self.assertEqual(names, called(base / '.github/workflows/dm-verify.yml'))
         self.assertEqual(CHECKS['plugin'], called(TEMPLATES / 'plugin/sync/githooks/pre-commit'))
 
@@ -49,7 +49,7 @@ class CheckScripts(unittest.TestCase):
         for kind in CHECKS:
             folder = TEMPLATES / kind / 'sync/scripts/verify'
             names = sorted(p.name for p in folder.glob('*.py'))
-            self.assertEqual(sorted(n + '.py' for n in CHECKS[kind] + ['common', 'scope']), names)
+            self.assertEqual(sorted(n + '.py' for n in CHECKS[kind] + ['common']), names)
             for name in names:
                 runtime = (ROOT / 'skills/_shared/scripts/verify' / name).read_bytes()
                 with self.subTest(kind=kind, script=name):

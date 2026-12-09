@@ -6,7 +6,7 @@ import re
 import sys
 
 NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
-ACTIONS = ('verify', 'review')  # the actions that run the checks
+ACTIONS = ('verify',)  # the actions that run the checks
 
 def strict_json(text, path):
     """Reject ambiguous or non-round-trippable JSON before planning writes; `path` names the file in the coded failure."""

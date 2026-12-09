@@ -11,8 +11,7 @@ ENTRIES = {
     'docs': ('skills/_shared/scripts/documentation.py',),
     'verify': ('skills/_shared/scripts/plugin_audit.py', 'skills/_shared/scripts/standards_check.py', 'skills/_shared/scripts/verify/structure.py',
                'skills/_shared/scripts/verify/standards.py', 'skills/_shared/scripts/verify/docs.py', 'skills/_shared/scripts/verify/conventions.py',
-               'skills/_shared/scripts/verify/hashes.py', 'skills/_shared/scripts/verify/scope.py'),
-    'review': ('skills/_shared/scripts/review_delta.py', 'skills/_shared/scripts/review_report.py'),
+               'skills/_shared/scripts/verify/hashes.py',),
 }
 
 

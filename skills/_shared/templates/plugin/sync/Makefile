@@ -11,14 +11,14 @@ CLI ?= claude
 help:
 	@echo 'sync / check          Generate / validate the committed host metadata'
 	@echo 'test                  Deterministic tests; TEST_GROUP=<name> selects a component'
-	@echo 'verify                Read-only structure checks; REVIEW=1 also collects the scope evidence'
+	@echo 'verify                Read-only structure checks'
 	@echo 'lint                  Ruff rules (ruff check); RUFF=<command> selects the tool'
 	@echo 'ruff                  Ruff formatting check (ruff format --check)'
 	@echo 'quality               lint and ruff'
 	@echo 'quality-fix           Apply ruff check --fix and ruff format'
 	@echo 'build-skeleton-hashes Rebuild the hash files of sync templates; without such templates nothing happens'
 	@echo 'test-behavior         Optional model cases, CLI=claude|codex (may consume credits)'
-	@echo 'install-hooks         Activate the pre-commit and pre-push checks for this clone'
+	@echo 'install-hooks         Activate the pre-commit checks for this clone'
 	@echo 'Local installation: run make install-local in the marketplace of this plugin.'
 sync:
 	$(PYTHON) scripts/plugin.py sync
@@ -32,7 +32,6 @@ verify:
 	$(PYTHON) scripts/verify/conventions.py --source "$(SOURCE)"
 	$(PYTHON) scripts/verify/docs.py --source "$(SOURCE)"
 	$(PYTHON) scripts/verify/hashes.py --source "$(SOURCE)"
-	$(if $(filter 1,$(REVIEW)),$(PYTHON) scripts/verify/scope.py --source "$(SOURCE)",)
 lint:
 	$(RUFF) check .
 ruff:

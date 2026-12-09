@@ -57,9 +57,9 @@ class DocumentationMessageTests(unittest.TestCase):
 
     def test_the_check_names_the_action_of_its_caller(self):  # without --skill it is verify (the cases above)
         self.settings.write_text('{"schema_version": 1}')
-        result = subprocess.run([sys.executable, '-B', 'scripts/verify/docs.py', '--source', str(self.root), '--skill', 'review'],
+        result = subprocess.run([sys.executable, '-B', 'scripts/verify/docs.py', '--source', str(self.root), '--skill', 'verify'],
                                 cwd=self.root, capture_output=True, text=True, env=ENV)
-        self.assertTrue(json.loads(result.stdout)['warnings'][0].startswith('The review action could not be completed, because'), result.stdout)
+        self.assertTrue(json.loads(result.stdout)['warnings'][0].startswith('The verify action could not be completed, because'), result.stdout)
 
     def test_settings_that_cannot_be_parsed_are_a_coded_warning(self):
         self.settings.write_text('{broken')
