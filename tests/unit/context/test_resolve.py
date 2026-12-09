@@ -1,14 +1,14 @@
 """R61: the one resolver builds the context from the entry file's location; code callers replace parts with their own data."""
+
 import json
-from pathlib import Path
-import sys
 import tempfile
 import unittest
+from pathlib import Path
+
+import messages_base
+import runtime_context
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
-import messages_base  # noqa: E402
-import runtime_context  # noqa: E402
 
 
 class Resolve(unittest.TestCase):
@@ -16,29 +16,40 @@ class Resolve(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.plugin = Path(temporary.name).resolve()
-        (self.plugin / 'skills/_shared/scripts').mkdir(parents=True)
-        (self.plugin / 'skills/_shared/messages').mkdir()
-        (self.plugin / 'skills/demo/scripts').mkdir(parents=True)
-        (self.plugin / 'plugin.json').write_text(json.dumps({'name': 'fictional-plugin'}))
-        self.entry = self.plugin / 'skills/demo/scripts/entry.py'
+        (self.plugin / "skills/_shared/scripts").mkdir(parents=True)
+        (self.plugin / "skills/_shared/messages").mkdir()
+        (self.plugin / "skills/demo/scripts").mkdir(parents=True)
+        (self.plugin / "plugin.json").write_text(json.dumps({"name": "fictional-plugin"}))
+        self.entry = self.plugin / "skills/demo/scripts/entry.py"
 
     def test_every_part_comes_from_the_location_of_the_entry_file(self):
         found = runtime_context.resolve(self.entry)
-        self.assertEqual(self.plugin / 'skills/_shared', found.data)
-        self.assertEqual(self.plugin / 'skills/_shared/templates', found.templates)
-        self.assertEqual(self.plugin / 'skills/_shared/manifests', found.manifests)
+        self.assertEqual(self.plugin / "skills/_shared", found.data)
+        self.assertEqual(self.plugin / "skills/_shared/templates", found.templates)
+        self.assertEqual(self.plugin / "skills/_shared/manifests", found.manifests)
         self.assertEqual(self.plugin, found.manager_root)
-        self.assertEqual(self.plugin / 'skills/_shared/messages', found.texts.folder)
-        self.assertEqual('fictional-plugin', found.plugin)
+        self.assertEqual(self.plugin / "skills/_shared/messages", found.texts.folder)
+        self.assertEqual("fictional-plugin", found.plugin)
 
     def test_a_code_caller_replaces_parts_but_never_the_code_folders(self):
-        other = self.plugin / 'elsewhere'
-        found = runtime_context.resolve(self.entry, data=other, manager_root=other / 'm', texts=messages_base.Texts(other / 't'), plugin='given')
-        self.assertEqual((other, other / 'm', other / 't', 'given'), (found.data, found.manager_root, found.texts.folder, found.plugin))
+        other = self.plugin / "elsewhere"
+        found = runtime_context.resolve(
+            self.entry,
+            data=other,
+            manager_root=other / "m",
+            texts=messages_base.Texts(other / "t"),
+            plugin="given",
+        )
+        self.assertEqual(
+            (other, other / "m", other / "t", "given"),
+            (found.data, found.manager_root, found.texts.folder, found.plugin),
+        )
 
     def test_the_context_carries_no_location_of_shared_scripts(self):
         found = runtime_context.resolve(self.entry)
-        self.assertEqual({'data', 'templates', 'manifests', 'manager_root', 'texts', 'plugin'}, set(vars(found)))
+        self.assertEqual(
+            {"data", "templates", "manifests", "manager_root", "texts", "plugin"}, set(vars(found))
+        )
 
     def test_the_context_itself_has_no_defaults(self):
         with self.assertRaises(TypeError):
@@ -47,8 +58,8 @@ class Resolve(unittest.TestCase):
             messages_base.Texts()
 
     def test_a_failure_text_is_its_code_and_detail_only(self):
-        self.assertEqual('no_origin [x]', str(runtime_context.Failure('no_origin', detail='x')))
+        self.assertEqual("no_origin [x]", str(runtime_context.Failure("no_origin", detail="x")))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

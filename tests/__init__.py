@@ -1,1 +1,18 @@
-"""Plugin Manager test suite, grouped by public skill."""
+"""Plugin Manager test suite, grouped by public skill.
+
+The runtime scripts are imported by their own names, as their entry files do; the folders they live in are put on the
+import path once, here."""
+
+import sys
+from pathlib import Path
+
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
+for folder in (
+    "skills/_shared/templates/marketplace/sync/scripts",
+    "skills/modify/scripts",
+    "skills/setup/scripts",
+    "skills/_shared/scripts/verify",
+    "skills/_shared/scripts",
+):
+    if str(ROOT / folder) not in sys.path:
+        sys.path.insert(0, str(ROOT / folder))

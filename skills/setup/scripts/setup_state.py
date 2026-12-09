@@ -10,16 +10,25 @@ removed is deleted only when the lock proves it untouched, otherwise on the pers
 Thin entry: the logic lives in the package next to this file (state/). Isolated mode (-I) does not put this
 folder on the import path, so it is added explicitly.
 """
+
 import sys
 from pathlib import Path
 
-sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / '_shared/scripts'))  # messages_base
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / '_shared/scripts' / 'verify'))  # the checks, imported as a package by the template sources
 
-from runtime_context import resolve  # noqa: E402
-from state import main  # noqa: E402
+def run():
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.path.insert(
+        0, str(Path(__file__).resolve().parents[2] / "_shared/scripts")
+    )  # messages_base
+    sys.path.insert(
+        0, str(Path(__file__).resolve().parents[2] / "_shared/scripts" / "verify")
+    )  # the checks, imported as a package by the template sources
+    from runtime_context import resolve
+    from state import main
 
-if __name__ == '__main__':
     sys.exit(main(sys.argv[1:], resolve(__file__)))
+
+
+if __name__ == "__main__":
+    run()

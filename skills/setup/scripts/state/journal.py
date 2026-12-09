@@ -1,14 +1,18 @@
 """What one write phase changed, so that a failed write is taken back."""
+
 import os
 import stat
+
 from . import fsafe
 
-
-DIRECTORY = ('dir', None)  # a folder created by the own write: its mode is not compared, and only an empty one is removed
+DIRECTORY = (
+    "dir",
+    None,
+)  # a folder created by the own write: its mode is not compared, and only an empty one is removed
 
 
 def file(mode, data):
-    return ('file', mode, data)
+    return ("file", mode, data)
 
 
 def snapshot(path):
@@ -18,13 +22,13 @@ def snapshot(path):
     if info is None:
         return None
     if stat.S_ISDIR(info.st_mode):
-        return ('dir', stat.S_IMODE(info.st_mode))
+        return ("dir", stat.S_IMODE(info.st_mode))
     if stat.S_ISREG(info.st_mode):
         try:
-            return ('file', stat.S_IMODE(info.st_mode), path.read_bytes())
+            return ("file", stat.S_IMODE(info.st_mode), path.read_bytes())
         except OSError:
             pass
-    return ('other', stat.S_IMODE(info.st_mode))
+    return ("other", stat.S_IMODE(info.st_mode))
 
 
 class Journal:
@@ -52,12 +56,14 @@ class Journal:
         current = snapshot(path)
         if current == before:
             return
-        own = current is not None and current[0] == 'dir' if after == DIRECTORY else current == after
+        own = (
+            current is not None and current[0] == "dir" if after == DIRECTORY else current == after
+        )
         if not own:
             self.complete = False
         elif before is None:
             os.rmdir(path) if after == DIRECTORY else os.unlink(path)
-        elif before[0] == 'dir':
+        elif before[0] == "dir":
             os.mkdir(path)
             os.chmod(path, before[1])
         else:
