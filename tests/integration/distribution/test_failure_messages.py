@@ -110,7 +110,7 @@ class DeliveredFailureMessageTests(unittest.TestCase):
                                                            'owner': {'name': 'Fixture'}, 'plugins': [entry]}))
         self.assert_finished(run(root, 'local_plugins.py', 'install-local', '--dry-run'),
                              'The install-local action could not be completed, because no local folder is recorded for the plugin fictional-plugin in %s. Nothing was changed.' % (root / '.local/marketplace.json'),
-                             'Please run /plugin-manager:setup (in Codex: $plugin-manager:setup) in this marketplace to record it, or enter the folder in that file yourself.')
+                             'Please either run /plugin-manager:setup (in Codex: $plugin-manager:setup) in this marketplace to record it or enter the folder in that file yourself.')
         self.assert_finished(run(root, 'local_plugins.py', 'install-local', '--target', 'other'),
                              'The install-local action could not be completed, because the call is incomplete or contains an unknown option. Nothing was changed.',
                              'Please repeat the call as the skill describes it.')
@@ -166,10 +166,10 @@ class DeliveredFailureMessageTests(unittest.TestCase):
                                             'Please name the exact folder of one plugin repository or one marketplace repository and say which kind it is.' % folder)
                     self.assert_finding(run(root, script, '--source', str(none), '--kind', 'plugin'),
                                         'The verify action could not be completed, because the folder %s holds no plugin file, but a plugin repository was requested. Nothing was changed.\n\n'
-                                        'Please name the folder of a plugin repository or ask for the marketplace kind.' % none)
+                                        'Please either name the folder of a plugin repository or ask for the marketplace kind.' % none)
                     self.assert_finding(run(root, script, '--source', str(none), '--kind', 'marketplace', '--message-language', 'de'),
                                         'Die Aktion verify konnte nicht abgeschlossen werden, weil der Ordner %s keine Marketplace-Datei enthält, obwohl ein Marketplace-Repository verlangt wurde. Es wurde nichts geändert.\n\n'
-                                        'Bitte gib den Ordner eines Marketplace-Repositorys an oder verlange ein Plugin-Repository.' % none)
+                                        'Bitte gib entweder den Ordner eines Marketplace-Repositorys an oder verlange ein Plugin-Repository.' % none)
 
     def test_a_check_with_several_problems_lists_each_as_its_finished_message_in_the_language_of_the_call(self):  # verify/structure.py, standards.py, conventions.py, hashes.py
         root = self.folder('plugin')

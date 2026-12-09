@@ -79,7 +79,7 @@ class DocumentationMessageTests(unittest.TestCase):
         self.assertEqual(1, result.returncode)
         self.assertEqual('', result.stdout)
         self.assertEqual('Die Aktion docs konnte nicht abgeschlossen werden, weil die gewählten Sprachen von denen in %s abweichen. Es wurde nichts geändert.\n\n'
-                         'Bitte verwende die eingetragenen Sprachen oder ändere den Eintrag zuerst selbst. Rufe danach /plugin-manager:docs (in Codex: $plugin-manager:docs) erneut auf.\n' % self.settings,
+                         'Bitte verwende entweder die eingetragenen Sprachen oder ändere den Eintrag zuerst selbst. Rufe danach /plugin-manager:docs (in Codex: $plugin-manager:docs) erneut auf.\n' % self.settings,
                          result.stderr)
 
 
