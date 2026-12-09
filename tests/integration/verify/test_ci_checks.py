@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 R = next(p for p in Path(__file__).resolve().parents if (p / 'Makefile').is_file())
 sys.path.insert(0, str(R / 'skills/_shared/scripts'))
+sys.path.insert(0, str(R / 'skills/_shared/scripts/verify'))
 from verify import docs, hashes  # noqa: E402
 import messages_base  # noqa: E402
 

@@ -7,6 +7,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'skills/_shared/scripts'))
+sys.path.insert(0, str(ROOT / 'skills/_shared/scripts/verify'))
 from tests.support.delivery import documentation  # noqa: E402
 from verify import docs  # noqa: E402
 import messages_base  # noqa: E402

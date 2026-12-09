@@ -220,6 +220,7 @@ def add_arguments(parser):
 
 
 def operate(args, language, out, *, ctx):
+    args.changed = 'none'  # the command only reads
     out.write(json.dumps(delta(args.target, args.full, ctx), ensure_ascii=False, indent=2) + '\n')
     return False
 

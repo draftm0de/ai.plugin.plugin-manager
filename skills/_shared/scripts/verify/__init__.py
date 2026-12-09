@@ -1,11 +1,7 @@
 """The checks of scripts/verify/ as one package for the Manager's own skills and generator (not delivered to repositories,
 which call the single scripts)."""
-from pathlib import Path
-import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the shared scripts folder
-
+# The entry file that imports this package puts the shared scripts folder and the folder of the checks on the import path.
 import structure  # noqa: E402
 from common import NAME, kind_of, read, safe, skeleton_marker, strict_json  # noqa: E402,F401
 from conventions import conventions  # noqa: E402

@@ -207,6 +207,8 @@ def add_arguments(parser):
 def operate(args, language, out, *, ctx):
     if args.name is None and args.display_name is None and args.description is None:
         raise flow.failure('ARGS_INVALID')  # nothing to change
+    if args.dry_run:
+        args.changed = 'none'  # a dry run writes nothing
     out.write(json.dumps(modify(args.root, name=args.name, display_name=args.display_name, description=args.description,
                                 dry_run=args.dry_run, message_language=language, ctx=ctx), ensure_ascii=False, indent=2) + '\n')
 

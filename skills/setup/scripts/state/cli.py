@@ -41,7 +41,10 @@ def add_arguments(parser):
 
 
 def operate(args, language, out, *, shared):
-    """Prints the answer of the operation and returns 1 when the answer is a stop (a closed gate, a conflict of `status`)."""
+    """Prints the answer of the operation and returns 1 when the answer is a stop (a closed gate, a conflict of `status`).
+    The operations that only read (`questions`, `status`, `gate`, `product`) change nothing, even when they fail."""
+    if args.operation in ('questions', 'status', 'gate', 'product'):
+        args.changed = 'none'
     if args.operation == 'questions':
         language = messages.saved_language(args.target) or language
         out.write(json.dumps({'operation': 'questions', 'ok': True, 'language': language, 'questions': questions.questions(language, shared.texts, shared.plugin)}, indent=2, ensure_ascii=False) + '\n')
