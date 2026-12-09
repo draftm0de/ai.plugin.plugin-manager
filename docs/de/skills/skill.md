@@ -12,7 +12,7 @@ Mit `skill` legst du in deinem Plugin einen neuen Skill an oder änderst die Bes
 
 1. Prüft, ob der Ordner ein Plugin-Repository ist.
 2. Rufst du `skill` ohne Auftrag auf, fragt es, woran es arbeiten soll, und zeigt die vorhandenen Skills. Mit Auftrag legt es gleich los und fragt nur nach, was fehlt.
-3. Neuer Skill: legt `skills/<name>/SKILL.md`, `skills/<name>/requires.json` und `commands/<name>.md` an und nennt die Dateien. Fehlt einem vorhandenen Skill die Datei unter `commands/`, wird sie ergänzt.
+3. Neuer Skill: legt `skills/<name>/SKILL.md` und `commands/<name>.md` an und nennt die Dateien. Fehlt einem vorhandenen Skill die Datei unter `commands/`, wird sie ergänzt.
 4. Beschreibung ändern: zeigt die bisherige, schlägt die neue vor und schreibt erst nach deinem Ja.
 
 ### Fragen aus dem Ablauf

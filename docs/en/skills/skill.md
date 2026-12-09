@@ -12,7 +12,7 @@ With `skill` you add a new skill to your plugin or change the description of an 
 
 1. Checks that the folder is a plugin repository.
 2. Without a request it asks what to work on and shows the existing skills. With a request it starts right away and asks only for what is missing.
-3. New skill: creates `skills/<name>/SKILL.md`, `skills/<name>/requires.json` and `commands/<name>.md` and names the files. A file under `commands/` that an existing skill lacks is added.
+3. New skill: creates `skills/<name>/SKILL.md` and `commands/<name>.md` and names the files. A file under `commands/` that an existing skill lacks is added.
 4. Change a description: shows the current one, proposes the new one and writes only after your yes.
 
 ### Questions from the workflow

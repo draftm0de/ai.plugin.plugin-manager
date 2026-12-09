@@ -173,14 +173,13 @@ def add(root, name, description, *, message_language=None, ctx):
     check_name(name)
     description = checked_description(description)
     folder = root / "skills" / name
-    targets = (folder / "SKILL.md", folder / "requires.json", root / "commands" / (name + ".md"))
-    for path in targets:
+    entry, command = folder / "SKILL.md", root / "commands" / (name + ".md")
+    for path in (entry, command):
         if flow.safe_path(path).exists():
             raise flow.failure("skill_exists", path=path)
     files = {
-        targets[0]: skill_file(root, manifest["name"], name, description, ctx=ctx),
-        targets[1]: flow.encode({}),
-        targets[2]: command_file(name, description, ctx=ctx),
+        entry: skill_file(root, manifest["name"], name, description, ctx=ctx),
+        command: command_file(name, description, ctx=ctx),
     }
     others = skill_names(root)
     for other in others:  # with the new skill the plugin has several: each needs its command

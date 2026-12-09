@@ -50,7 +50,7 @@ class SkillBase(WorkflowFixture, unittest.TestCase):
 
 
 class AddTests(SkillBase):
-    def test_a_new_skill_gets_its_three_files_and_the_answer_names_them(self):
+    def test_a_new_skill_gets_its_two_files_and_the_answer_names_them(self):
         result = self.add()
         entry = self.text("skills/count-words/SKILL.md")
         self.assertTrue(
@@ -65,16 +65,11 @@ class AddTests(SkillBase):
             [line[3:] for line in entry.splitlines() if line.startswith("## ")],
         )
         self.assertNotIn("{{", entry)
-        self.assertEqual({}, json.loads(self.text("skills/count-words/requires.json")))
         self.assertIn(
             "${CLAUDE_PLUGIN_ROOT}/skills/count-words/SKILL.md",
             self.text("commands/count-words.md"),
         )
-        for name in (
-            "skills/count-words/SKILL.md",
-            "skills/count-words/requires.json",
-            "commands/count-words.md",
-        ):
+        for name in ("skills/count-words/SKILL.md", "commands/count-words.md"):
             self.assertIn(name, result["result_message"])
 
     def test_the_new_skill_refers_only_to_files_the_repository_has(self):
@@ -265,16 +260,10 @@ class RefusalTests(SkillBase):
         self.refused("already exists", *self.adding(self.first))
 
     def test_a_target_file_that_already_exists(self):
-        for relative in (
-            "skills/count-words/requires.json",
-            "commands/count-words.md",
-        ):
-            with self.subTest(file=relative):
-                path = self.plugin / relative
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text("own\n")
-                self.refused("already exists", *self.adding())
-                path.unlink()
+        path = self.plugin / "commands/count-words.md"
+        path.parent.mkdir(parents=True)
+        path.write_text("own\n")
+        self.refused("already exists", *self.adding())
 
     def test_a_skill_to_change_that_does_not_exist(self):
         self.refused("the skill does not exist", *self.describing("absent"))
@@ -325,7 +314,7 @@ class RollbackTests(SkillBase):
 
     def test_a_failed_write_while_adding_takes_every_file_and_folder_back(self):
         before = snapshot(self.plugin)
-        for number in (1, 2, 3, 4):
+        for number in (1, 2, 3):
             with self.subTest(write=number):
                 with self.failing_at(number), self.assertRaises(OSError):
                     self.skill.add(self.plugin, "count-words", "Count words.")

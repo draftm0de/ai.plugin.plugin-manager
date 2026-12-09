@@ -687,7 +687,7 @@ Test: tests/unit/messages/test_messages_base.py
 
 Status: confirmed
 Acceptance: `/plugin-manager:skill` works on the plugin repository of the person (current folder or given path), never on the installed Manager, and needs no setup state. A call without a request asks what to work on: add a skill, or change the description of one of the listed skills. A call with a request is the order; only missing facts are asked for and none is invented.
-- Add (name and a description in one sentence): creates `skills/<name>/SKILL.md` with the frontmatter, the sections of a skill and references only to files the repository has, `skills/<name>/requires.json` with `{}` and `commands/<name>.md`; command files the other skills lack are added. The created files are named. What the new skill does is not written.
+- Add (name and a description in one sentence): creates `skills/<name>/SKILL.md` with the frontmatter, the sections of a skill and references only to files the repository has, and `commands/<name>.md`; command files the other skills lack are added. The created files are named. What the new skill does is not written.
 - Change a description: shows the current one, proposes the new text and writes it only after a yes, into `SKILL.md` and, when it exists, `commands/<name>.md`; nothing else changes.
 - Refused without writing anything: a folder without a valid `plugin.json`, the installed Manager, an invalid name or `_shared`, an existing skill or target file, a skill to change that does not exist, an empty description, a link in a target path. A failed write leaves the repository as it was.
 Source: skills/skill/SKILL.md
