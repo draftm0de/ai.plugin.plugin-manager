@@ -426,6 +426,7 @@
     }
   },
   "changed": {
+    "cloned_unsure": "Das Repository wurde in den für das Plugin genannten Ordner geklont, und ob darüber hinaus etwas geändert wurde, ist nicht bekannt.",
     "cloned": "Das Repository wurde in den für das Plugin genannten Ordner geklont, und dieser Klon bleibt dort liegen.",
     "created": "Die Dateien des neuen Plugins wurden angelegt.",
     "language": "Die Sprache, die du gewählt hast, wurde gespeichert."

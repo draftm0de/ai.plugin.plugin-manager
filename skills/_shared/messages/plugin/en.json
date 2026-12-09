@@ -426,6 +426,7 @@
     }
   },
   "changed": {
+    "cloned_unsure": "The repository was cloned into the folder you named for the plugin, and whether anything else was changed is not known.",
     "cloned": "The repository was cloned into the folder you named for the plugin, and this clone stays there.",
     "created": "The files of the new plugin were created.",
     "language": "The language you chose was saved."

@@ -655,15 +655,19 @@ def creation_checks(root, market, license_decision=None, message_language=None, 
 
 @contextlib.contextmanager
 def naming_the_clone(cloned):
-    """After a clone every failure says that the clone stays, unless it already says that this is not known (R26)."""
+    """After a clone every failure says that the clone stays, unless it already says that this is not known (R26). The block
+    sets `writing` of the given state before its first write: from then on an unexpected error also says that it is not known
+    what else was changed."""
+    state = {'writing': False}
     try:
-        yield
+        yield state
     except Exception as exc:
         if not cloned:
             raise
         raised = exc if isinstance(exc, messages_base.Failure) else failure('UNKNOWN')
         if not raised.facts.get('unsure') and raised.facts.get('changed') in (None, 'none'):
-            raised.facts['changed'] = 'cloned'
+            unforeseen = state['writing'] and raised.code == 'UNKNOWN'
+            raised.facts['changed'] = 'cloned_unsure' if unforeseen else 'cloned'
         if raised is exc:
             raise
         raise raised from exc
@@ -698,7 +702,7 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
             raise failure('git_missing') from None
         except subprocess.CalledProcessError:
             raise failure('clone_failed', address=url + '.git') from None
-    with naming_the_clone(cloned):
+    with naming_the_clone(cloned) as progress:
         if cloned:  # what came with the clone is judged first
             # A product that came with the clone is refused before the license is decided again.
             for item, code in (('plugin.json', 'product_exists'), ('marketplace.json', 'marketplace_in_plugin_folder')):
@@ -753,6 +757,7 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
             if plan:
                 return requested('create-plugin', root, files, association.keys(), message_language, ctx=ctx)
             existing_paths = {str(path) for path in files if path.exists()}
+            progress['writing'] = True
             changes = apply(files, association.keys())
             for relative, meta in common.items():  # a managed file created here keeps its executable bit
                 if meta['executable'] and str(root/relative) in changes:

@@ -204,6 +204,21 @@ class PluginCreateWorkflowTests(WorkflowFixture, unittest.TestCase):
                 self.assertTrue((destination/'.git').is_dir())
             shutil.rmtree(destination)
 
+    def test_an_unexpected_error_while_writing_after_the_clone_says_that_the_change_is_not_known(self):
+        remote=self.root/'writing.git'
+        subprocess.run(['git','init','--bare','-q',str(remote)],check=True)
+        destination=self.root/'writing'
+        env={'GIT_CONFIG_COUNT':'2','GIT_CONFIG_KEY_0':'url.'+remote.as_uri()+'.insteadOf',
+             'GIT_CONFIG_VALUE_0':'https://github.com/example/writing.git',
+             'GIT_CONFIG_KEY_1':'protocol.file.allow','GIT_CONFIG_VALUE_1':'always'}
+        with patch.dict(os.environ,env), patch.object(flow.wrapped,'apply',side_effect=OSError('fictional')):
+            with self.assertRaises(ValueError) as caught:
+                flow.create_plugin(destination,self.market,skeleton=True,name='writing',display_name='Fictional',description='Fixture',repository='https://github.com/example/writing',author='Fixture',languages=['en'], license='deferred')
+        for language, sentence in (('en','The repository was cloned into the folder you named for the plugin, and whether anything else was changed is not known.'),
+                                   ('de','geklont, und ob darüber hinaus etwas geändert wurde, ist nicht bekannt.')):
+            said=flow.messages_base.failure_message(flow.ctx.texts,caught.exception,language,flow.ctx.plugin,'setup')
+            self.assertTrue(said.split('\n\n')[0].endswith(sentence), said)
+
     def test_a_product_of_the_cloned_remote_is_refused_before_its_license_conflict(self):
         remote=self.root/'product.git'
         seed=self.root/'seed-product'
