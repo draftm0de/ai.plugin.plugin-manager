@@ -7,6 +7,7 @@
     "associate_next": "Geänderte versionierte Dateien sind noch nicht eingecheckt: config.json des Plugins, beim Wechsel auch dessen docs/documentation.json mit der aufgezeichneten Marketplace-Adresse, marketplace.json und die Host-Kataloge der beteiligten Marketplaces. Prüfe sie, checke sie in ihren Repositories selbst ein und pushe sie. Es wurde nichts eingecheckt, gepusht, installiert oder veröffentlicht.",
     "create_next": "Bestätige SCOPE.md, setze das vereinbarte Verhalten unter skills/ um, ergänze Tests und rufe dann /{plugin}:review (in Codex: ${plugin}:review) auf. Eine fachliche Abnahme wird nicht behauptet.",
     "create_attention": "Behebe die gemeldeten Prüfungen der Anlage, bevor du sie als fertig ansiehst. ",
+    "skeleton_description": "Nicht umgesetztes Plugin-Gerüst; die fachlichen Anforderungen stehen noch aus.",
     "licensing_not_assessed": "nicht bewertet; melde die gesondert bestätigte Entscheidung und die tatsächlichen Lizenzdateien"
   },
   "licensing": {

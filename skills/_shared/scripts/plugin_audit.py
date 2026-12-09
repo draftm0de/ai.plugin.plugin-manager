@@ -172,7 +172,7 @@ def audit(root, *, ctx, language=None):
             'target_code_executed': False}
 
 
-def scaffold_plugin(source, output, languages=None, default_language=None, repository=None, author=None, plugin_name=None, *, ctx):
+def scaffold_plugin(source, output, languages=None, default_language=None, repository=None, author=None, plugin_name=None, description=None, *, ctx):
     """Internal current `create --kind plugin` builder; not a compatibility entry point."""
     from documentation import language_policy
     templates = ctx.templates
@@ -206,7 +206,7 @@ def scaffold_plugin(source, output, languages=None, default_language=None, repos
             if path.suffix in ('.pem','.key'):
                 raise failure('private_in_source', detail=f'Private key-like file in source: {relative}', path=path)
             files[str(Path('skills') / name / relative)] = path.read_bytes()
-    manifest = {'$schema': 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', 'name': plugin_name, 'description': ctx.texts.neutral('skeleton_description'),
+    manifest = {'$schema': 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', 'name': plugin_name, 'description': description or ctx.texts.section('generator', 'en')['skeleton_description'],
                 'extensions': {'io.draftmode.distribution': {'skillRoot': 'skills', 'catalogs': False}}}
     if repository:
         if not re.fullmatch(r'https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repository):

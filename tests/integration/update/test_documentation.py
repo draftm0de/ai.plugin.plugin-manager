@@ -15,6 +15,17 @@ from tests.support.delivery import Bound, CTX  # noqa: E402
 doc = Bound(doc, CTX)
 
 
+class JournalUndoTests(unittest.TestCase):
+    def test_a_failure_after_creating_nested_folders_leaves_nothing_behind(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary).resolve()
+            journal = doc.Journal()
+            journal.write(base / 'a/page.md', b'fictional')
+            journal.write(base / 'a/b/c/page.md', b'fictional')
+            journal.undo()
+            self.assertEqual([], list(base.iterdir()))
+
+
 class DocumentationTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()

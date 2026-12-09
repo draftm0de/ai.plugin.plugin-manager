@@ -732,7 +732,7 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
     if root == market or root.is_relative_to(market) or market.is_relative_to(root):
         raise failure('same_repository', detail='Use separate plugin and marketplace repositories')
     identity(name, display_name)
-    description = description or ctx.texts.neutral('skeleton_description')
+    description = description or ctx.texts.section('generator', state_helper(ctx).messages.language_for(root, message_language))['skeleton_description']
     if not author:  # the facts are checked before the first write, the clone included
         raise failure('facts_missing', detail='Confirmed publisher required; do not invent product facts')
     from licensing import plan as license_plan, document
@@ -767,7 +767,7 @@ def create_plugin(root, marketplace, *, name=None, display_name=None, descriptio
             stub.mkdir(parents=True)
             (stub/"SKILL.md").write_text((ctx.templates/'skeleton-skill/entry.md').read_text(encoding='utf-8')
                                          .replace('{{SKILL_NAME}}', name), encoding='utf-8')
-            scaffold_plugin(stub, stage, languages, default_language, origin, author, name, ctx=ctx)
+            scaffold_plugin(stub, stage, languages, default_language, origin, author, name, description, ctx=ctx)
             manifest = read(stage/'plugin.json')
             manifest['description'] = description
             manifest['extensions']['com.openai'] = {'interface': {'displayName': display_name}}

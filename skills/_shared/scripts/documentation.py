@@ -214,10 +214,9 @@ class Journal:
         while not folder.exists():
             missing.append(folder)
             folder = folder.parent
-        self.folders.extend(missing)
-        missing_first = list(reversed(missing))
-        for path in missing_first:
+        for path in reversed(missing):  # parent first, so that undoing in reverse removes the deepest folder first
             path.mkdir()
+            self.folders.append(path)
 
     def write(self, target, content):
         if target not in self.files:
@@ -231,7 +230,7 @@ class Journal:
                 target.unlink(missing_ok=True)
             else:
                 target.write_bytes(before)
-        for folder in self.folders:
+        for folder in reversed(self.folders):  # the deepest folder first, so that a parent is empty when its turn comes
             try:
                 folder.rmdir()
             except OSError:

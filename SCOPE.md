@@ -400,7 +400,9 @@ Test: tests/unit/verify/test_features.py
 Status: confirmed
 Acceptance: `installation.md` is produced from facts, not written freely; it is a generated page (R34) with a fixed text and these facts: for a plugin its name (`plugin.json`), the name of its marketplace (configuration evidence) and the marketplace address. The address is read from the `origin` of the marketplace checkout named in the local association and recorded as `marketplace_url` in `docs/documentation.json`; when `associate` moves the plugin to another marketplace, it replaces the recorded address with the `origin` of the new one (or removes it when the new one has none); without a checkout or `origin` the page states it as open and the report names it; it is never invented. A marketplace uses its own `origin`. Steps that a host supports only through its interface (Claude Desktop) are described as that path, not as commands. The facts of the page (names, address) come from verified repository data. The host steps (the commands of the Claude and Codex command lines and the path through the interface of a host) are fixed text of the page templates, set deliberately by the maintainers of the Manager; they are not checked against the repository, and the Manager does not claim a host acceptance for them.
 Source: skills/_shared/scripts/documentation.py
+Source: skills/_shared/scripts/workflows.py
 Test: tests/integration/update/test_documentation.py
+Test: tests/integration/associate/test_associate.py
 
 ## R36: The concepts page is generated
 

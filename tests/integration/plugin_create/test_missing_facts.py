@@ -50,6 +50,11 @@ class MissingFactTests(WorkflowFixture, unittest.TestCase):
         written = json.loads((self.plugin/'plugin.json').read_text(encoding='utf-8'))['description']
         self.assertEqual('Unimplemented plugin skeleton; domain requirements are pending.', written)
 
+    def test_a_missing_description_is_replaced_by_the_default_text_in_the_operator_language(self):
+        self.plugin_call(description=None, message_language='de')
+        written = json.loads((self.plugin/'plugin.json').read_text(encoding='utf-8'))['description']
+        self.assertEqual('Nicht umgesetztes Plugin-Gerüst; die fachlichen Anforderungen stehen noch aus.', written)
+
     def test_each_missing_marketplace_fact_stops_with_its_code_and_writes_nothing(self):
         target = self.repo('second-market')
         cases = {'name': (None, 'Fictional Market', 'Fictional Publisher', 'invalid_name'),

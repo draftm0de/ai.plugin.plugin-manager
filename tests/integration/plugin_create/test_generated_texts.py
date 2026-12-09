@@ -85,7 +85,9 @@ class GeneratedTexts(unittest.TestCase):
                                          'behavior is available.\n---\n'))
         self.assertIn('`../_shared/references/operator-language.md`', entry)
         self.assertEqual('Unimplemented plugin skeleton; domain requirements are pending.',
-                         REAL_TEXTS.neutral('skeleton_description'))
+                         REAL_TEXTS.section('generator', 'en')['skeleton_description'])
+        self.assertEqual('Nicht umgesetztes Plugin-Gerüst; die fachlichen Anforderungen stehen noch aus.',
+                         REAL_TEXTS.section('generator', 'de')['skeleton_description'])
 
 
 if __name__ == '__main__':
