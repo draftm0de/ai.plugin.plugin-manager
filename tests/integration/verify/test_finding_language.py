@@ -1,6 +1,7 @@
 """R51, R37, R26: the findings of the check scripts are worded in the message language of the call, from the message texts; the real
 scripts run unchanged on fictional repositories in temporary folders."""
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -9,6 +10,8 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
+# the scripts also print GitHub annotations when this variable is set, as it is on the CI runner: the tests read the plain result
+ENV = {name: value for name, value in os.environ.items() if name != 'GITHUB_ACTIONS'}
 TEMPLATE = ROOT / 'skills/_shared/templates/plugin/sync'
 
 
@@ -22,7 +25,7 @@ class FindingLanguageTests(unittest.TestCase):
 
     def run_check(self, script, *arguments):
         result = subprocess.run([sys.executable, '-B', f'scripts/verify/{script}.py', '--source', str(self.root), *arguments],
-                                cwd=self.root, capture_output=True, text=True)
+                                cwd=self.root, capture_output=True, text=True, env=ENV)
         return result.returncode, json.loads(result.stdout)
 
     def test_the_documentation_check_words_a_missing_page_in_the_language_of_the_call(self):
