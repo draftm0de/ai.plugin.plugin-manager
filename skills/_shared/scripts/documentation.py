@@ -149,10 +149,34 @@ def local_json(path):
     return data if isinstance(data, dict) else {}
 
 
-def installation_facts(root, recorded=None, marketplace=None, *, ctx):
+# the marketplace of a plugin stands in its plugin.json: the manifest format allows own data only below `extensions`
+MARKETPLACE_KEY = "io.draftmode.marketplace"
+
+
+def named_marketplace(manifest):
+    """The marketplace a plugin.json names, as {name, url}; empty when it names none."""
+    extensions = manifest.get("extensions")
+    entry = extensions.get(MARKETPLACE_KEY) if isinstance(extensions, dict) else None
+    named = isinstance(entry, dict) and isinstance(entry.get("name"), str) and entry["name"]
+    return entry if named else {}
+
+
+def marketplace_entry(folder):
+    """What plugin.json records about the marketplace checked out in `folder` (read-only)."""
+    if not (folder / "marketplace.json").is_file():
+        raise failure("marketplace_missing", path=folder)
+    name = local_json(folder / "marketplace.json").get("name")
+    if not isinstance(name, str) or not name:
+        raise failure("marketplace_unnamed", path=folder)
+    url = origin_of(folder)
+    return {"name": name, "url": url} if url else {"name": name}
+
+
+def installation_facts(root, recorded=None, marketplace=None, *, entry=None, ctx):
     """What the installation page states (R35): marketplace address and name, plugin id and label; None where unknown.
-    The address is the recorded one, else the origin of the marketplace checkout (a plugin: the associated or given one;
-    a marketplace: its own). Only the configuration evidence of the running plugin (`ctx.plugin`) counts. Nothing is invented."""
+    A plugin names its marketplace in plugin.json (`entry` replaces what stands there). Without that, the address is the
+    recorded one, else the origin of the associated or given marketplace checkout, and the name comes from the configuration
+    evidence of the running plugin (`ctx.plugin`). A marketplace uses its own name and origin. Nothing is invented."""
     from verify.docs import kind_of, repository_address
 
     root = Path(root)
@@ -171,6 +195,12 @@ def installation_facts(root, recorded=None, marketplace=None, *, ctx):
         else {}
     )
     facts["label"] = (interface.get("interface") or {}).get("displayName") or name
+    named = entry or named_marketplace(manifest)
+    if named:
+        facts["market"] = named["name"]
+        facts["url"] = repository_address(named.get("url")) or facts["url"]
+        facts["id"] = name + "@" + facts["market"] if name else None
+        return facts
     folder = root / ".project/plugins" / ctx.plugin
     identity = local_json(folder / "config.json").get("marketplace")
     if isinstance(identity, dict) and identity.get("name"):
@@ -589,7 +619,15 @@ def inspect(source):
 
 
 def scaffold(
-    source, output, title=None, languages=None, default_language=None, message_language=None, *, ctx
+    source,
+    output,
+    title=None,
+    languages=None,
+    default_language=None,
+    message_language=None,
+    *,
+    marketplace=None,
+    ctx,
 ):
     from verify.docs import (
         kind_of,
@@ -633,18 +671,32 @@ def scaffold(
     manifest_path = safe_target(root, "docs/documentation.json")
     manifest = read_manifest(root)
     policy = language_policy(root, languages, default_language)
-    facts = installation_facts(source_root, (manifest or {}).get("marketplace_url"), ctx=ctx)
+    entry, declared, plugin_file = None, None, None
+    if marketplace and kind == "plugin":
+        entry = marketplace_entry((source_root / Path(marketplace).expanduser()).resolve())
+        plugin_file = safe_target(source_root, "plugin.json")
+        data = strict_json(plugin_file.read_text(encoding="utf-8"), str(plugin_file))
+        if named_marketplace(data) != entry:
+            data.setdefault("extensions", {})[MARKETPLACE_KEY] = entry
+            declared = (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    facts = installation_facts(
+        source_root, (manifest or {}).get("marketplace_url"), entry=entry, ctx=ctx
+    )
+    # an address that plugin.json holds is not stored a second time
+    in_manifest = kind == "plugin" and bool(
+        entry or named_marketplace(local_json(source_root / "plugin.json"))
+    )
     recorded = (
         None  # the address is recorded once, in a new and in an existing manifest alike (R35)
     )
     if not manifest:
         manifest = {"schema_version": 1, "documentation": policy}
-        if facts["url"]:
+        if facts["url"] and not in_manifest:
             manifest["marketplace_url"] = facts["url"]
         plans.append(
             (manifest_path, (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode())
         )
-    elif facts["url"] and "marketplace_url" not in manifest:
+    elif facts["url"] and not in_manifest and "marketplace_url" not in manifest:
         recorded = dict(manifest, marketplace_url=facts["url"])
     for name, (template, _, language) in page_layout(policy, kind).items():
         target = safe_target(root, name)
@@ -671,6 +723,8 @@ def scaffold(
             ):  # a page that appeared meanwhile is a foreign file: never overwritten
                 raise failure("existing_differs", path=target)
             journal.write(target, content)
+        if declared is not None:
+            journal.write(plugin_file, declared)
         if recorded is not None:
             journal.write(
                 manifest_path,
@@ -691,6 +745,7 @@ def scaffold(
     return {
         "created": [str(p.relative_to(root)) for p, _ in plans] + generated,
         "existing_pages_preserved": True,
+        "marketplace_recorded": declared is not None,
         "missing_facts": sorted(key for key in ("url", "market", "id") if not facts.get(key)),
         "next": ctx.texts.section("docs_notes", operator_language(root, message_language))["next"],
     }
@@ -773,7 +828,15 @@ def result_message(root, created, updated, warnings, missing_facts, language, *,
 
 
 def run(
-    source, output, title=None, languages=None, default_language=None, message_language=None, *, ctx
+    source,
+    output,
+    title=None,
+    languages=None,
+    default_language=None,
+    message_language=None,
+    *,
+    marketplace=None,
+    ctx,
 ):
     """What the docs skill does in one call: generate and create, check, and say it in one finished message."""
     from verify.docs import kind_of, validate
@@ -783,7 +846,16 @@ def run(
         path.relative_to(root).as_posix()
         for path in [*root.glob("*.md"), *(root / "docs").rglob("*.md")]
     }
-    result = scaffold(source, output, title, languages, default_language, message_language, ctx=ctx)
+    result = scaffold(
+        source,
+        output,
+        title,
+        languages,
+        default_language,
+        message_language,
+        marketplace=marketplace,
+        ctx=ctx,
+    )
     pages = [name for name in result["created"] if name.endswith(".md")]
     language = operator_language(root, message_language)
     warnings = validate(root, language, texts=texts_of("docs", ctx=ctx))
@@ -795,7 +867,8 @@ def run(
     message = result_message(
         root,
         [name for name in pages if name not in before],
-        [name for name in pages if name in before],
+        [name for name in pages if name in before]
+        + (["plugin.json"] if result["marketplace_recorded"] else []),
         warnings,
         facts,
         language,
@@ -812,6 +885,9 @@ def add_arguments(parser):
     create.add_argument("--title")
     create.add_argument("--languages", nargs="+", choices=("de", "en"))
     create.add_argument("--default-language", choices=("de", "en"))
+    create.add_argument(
+        "--marketplace", type=Path, help="Folder of the marketplace; recorded in plugin.json"
+    )
     check_parser = sub.add_parser("validate")
     check_parser.add_argument("--output", type=Path, required=True)
 
@@ -828,6 +904,7 @@ def operate(args, language, out, *, ctx):
             args.languages,
             args.default_language,
             language,
+            marketplace=args.marketplace,
             ctx=ctx,
         )
         out.write(json.dumps(result, ensure_ascii=False, indent=2) + "\n")

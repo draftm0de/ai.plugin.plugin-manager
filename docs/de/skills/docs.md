@@ -106,11 +106,12 @@ Fehlt eine Angabe, zum Beispiel die Adresse des Marketplace, steht auf der Seite
 ## Ablauf
 
 1. Klärt beim ersten Mal die Dokumentationssprachen. Das Repository muss nicht mit `setup` eingerichtet sein.
+   Bei einem Plugin, das seinen Marketplace noch nicht kennt, fragt es auch nach dessen Ordner und trägt Name und Adresse in `plugin.json` ein.
 2. Schreibt die automatisch erstellten Seiten neu und legt fehlende Seiten an.
 3. Prüft Struktur und Links.
 4. Berichtet kurz, was geschrieben wurde und was noch offen ist. Texte schreibt es nicht.
 
-Gefragt wirst du nur beim ersten Mal nach den Dokumentationssprachen („Welche Dokumentationssprachen?“).
+Gefragt wirst du nur beim ersten Mal: nach den Dokumentationssprachen („Welche Dokumentationssprachen?“) und bei einem Plugin nach dem Marketplace („In welchen Marketplace gehört das Plugin?“).
 
 ## Beispiel
 
@@ -118,4 +119,4 @@ Gefragt wirst du nur beim ersten Mal nach den Dokumentationssprachen („Welche 
 
 ## Liest und schreibt
 
-Liest die Angaben deines Repositorys, zum Beispiel `plugin.json`, ohne Code auszuführen. Schreibt README und Seiten unter `docs/`; vorhandene eigene Texte ändert es nicht.
+Liest die Angaben deines Repositorys, zum Beispiel `plugin.json`, ohne Code auszuführen. Schreibt README und Seiten unter `docs/`; vorhandene eigene Texte ändert es nicht. Nennst du einen Marketplace, liest es dort Name und Adresse und schreibt beides in `plugin.json` unter `extensions` → `io.draftmode.marketplace`.

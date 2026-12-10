@@ -106,11 +106,12 @@ When a fact is missing, for example the address of the marketplace, the page say
 ## Workflow
 
 1. The first time, clarifies the documentation languages. The repository need not be set up with `setup`.
+   For a plugin that does not know its marketplace yet, it also asks for its folder and enters name and address in `plugin.json`.
 2. Writes the automatically created pages anew and creates missing pages.
 3. Checks structure and links.
 4. Reports briefly what was written and what is still open. It writes no texts.
 
-You are asked only the first time, for the documentation languages ("Which documentation languages?").
+You are asked only the first time: for the documentation languages ("Which documentation languages?") and, for a plugin, for the marketplace ("Which marketplace does the plugin belong to?").
 
 ## Example
 
@@ -118,4 +119,4 @@ You are asked only the first time, for the documentation languages ("Which docum
 
 ## Reads and writes
 
-Reads the facts of your repository, for example `plugin.json`, without running code. Writes the README and pages under `docs/`; it does not change your existing texts.
+Reads the facts of your repository, for example `plugin.json`, without running code. Writes the README and pages under `docs/`; it does not change your existing texts. When you name a marketplace, it reads name and address there and writes both into `plugin.json` under `extensions` → `io.draftmode.marketplace`.

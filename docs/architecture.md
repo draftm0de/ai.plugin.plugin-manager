@@ -158,3 +158,7 @@ Both texts are built in the helper, German and English. The helper's own evidenc
 - It depends only on `messages_base.py`, `runtime_context.py` and the message codes `ENSURE_*`, so that a plugin can carry a copy; it therefore has its own small writer instead of using `workflows.py`.
 - `setup` calls it only for a plugin the Manager never configured (`flows/existing.md`); the old configuration, skeleton and sync flows stay for every other folder until they are replaced. The templates of the Manager are `skills/_shared/templates/seed/{AGENTS.md,CLAUDE.md,assets/icon.png}` and `section/AGENTS.md`.
 - It is not in a sync list yet.
+
+### R35: Where a plugin names its marketplace
+
+`plugin.json` is closed at its top level by its format, so the entry stands below `extensions` as `io.draftmode.marketplace` `{name, url}` (`documentation.py`). It wins over the configuration evidence and `marketplace_url`, which only `setup` and `associate` still write. `docs --marketplace <folder>` writes it in the same rollback-capable run as the pages.

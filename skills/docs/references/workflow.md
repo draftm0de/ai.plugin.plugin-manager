@@ -11,7 +11,7 @@ The rules of the `docs` action. Paths are relative to `skills/_shared/` unless e
 - Use the requested repository as the output. Ask which only when it cannot be inferred from the current project.
 - Never inspect private CVs, state, runs, credentials, `.env` files, ignored test output, or unrelated repositories. Source files are never executed.
 - Never write, merge, translate or improve text on a page that exists, apart from the generated pages, which the helper writes.
-- Never invent a fact, and do not ask for a missing one: the page states it as open and the report names it.
+- Never invent a fact. The only missing fact to ask for is the marketplace of a plugin (step 2); every other one the page states as open and the report names it.
 
 ## Workflow
 
@@ -20,7 +20,11 @@ The rules of the `docs` action. Paths are relative to `skills/_shared/` unless e
 - Read `docs/documentation.json` → `documentation.languages` and `documentation.default_language`.
 - Honor an explicit user choice, including English only. With no saved policy and no clear instruction, ask with the question `documentation_languages` of `setup_state.py questions` (fixed wording, R55); read `references/languages.md`.
 
-### 2. Generate, create and check
+### 2. Marketplace of a plugin
+
+Only for a repository with a `plugin.json`, and only when neither its `extensions` → `io.draftmode.marketplace` nor `.project/plugins/plugin-manager/config.json` → `marketplace` names one: say that the answer is stored in `plugin.json`, then ask the question `marketplace` of `setup_state.py questions`. Suggest a folder next to the repository that holds a `marketplace.json`; without one, ask with no choices. Add `--marketplace "<folder>"` to the command below. Without an answer or a marketplace, run the command without it.
+
+### 3. Generate, create and check
 
 Run this one command, exactly as written. The helper lies in the shared folder, `../../_shared/scripts/documentation.py` relative to this file, not in the folder of this skill:
 
@@ -30,9 +34,10 @@ Add `--languages` and `--default-language` only for the first run. The command
 
 - writes the generated pages anew: `installation.md`, `concepts.md`, `development.md` and, for a plugin, `skills.md` and `files.md`
 - creates missing pages the person writes: `README` and, for a plugin, `skills/<skill>.md`
+- records a given marketplace (name and address) in `plugin.json`
 - checks the documentation; everything it finds is a warning, never a failure
 
-### 3. Answer
+### 4. Answer
 
 Write `result_message` of the answer unchanged as the whole final answer: no added sentences, no closing-summary or next-step card. On a failure follow the message rules instead.
 

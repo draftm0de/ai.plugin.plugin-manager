@@ -391,6 +391,64 @@ class DocumentationTests(unittest.TestCase):
         self.give_icon(repo)
         return repo
 
+    def unnamed_plugin(self, **market):
+        """A plugin that was never set up: nothing in it names its marketplace."""
+        repo = self.installation_repo(**market)
+        shutil.rmtree(repo / ".project")
+        return repo
+
+    def test_a_given_marketplace_is_recorded_in_plugin_json_and_fills_the_page_from_then_on(
+        self,
+    ):  # R35
+        repo = self.unnamed_plugin()
+        self.assertEqual(
+            ["id", "market", "url"], doc.scaffold(repo, repo, languages=["en"])["missing_facts"]
+        )
+        result = doc.run(repo, repo, marketplace="../market")
+        self.assertEqual([], result["missing_facts"])
+        self.assertIn("- plugin.json\n", result["result_message"])
+        manifest = json.loads((repo / "plugin.json").read_text())
+        self.assertEqual(
+            {"name": "demo-market", "url": "https://github.com/example/market"},
+            manifest["extensions"]["io.draftmode.marketplace"],
+        )
+        self.assertEqual(
+            "Demo Tool", manifest["extensions"]["com.openai"]["interface"]["displayName"]
+        )
+        self.assertNotIn(
+            "marketplace_url", json.loads((repo / "docs/documentation.json").read_text())
+        )
+        shutil.rmtree(self.root / "market")  # later runs need no checkout
+        before = (repo / "plugin.json").read_bytes()
+        again = doc.scaffold(repo, repo)
+        self.assertEqual(([], False), (again["missing_facts"], again["marketplace_recorded"]))
+        self.assertEqual(before, (repo / "plugin.json").read_bytes())
+        self.assertIn(
+            "/plugin install demo@demo-market", (repo / "docs/en/installation.md").read_text()
+        )
+
+    def test_a_marketplace_without_origin_is_recorded_by_name_and_the_address_stays_open(
+        self,
+    ):  # R35
+        repo = self.unnamed_plugin(origin=None)
+        result = doc.scaffold(repo, repo, languages=["en"], marketplace="../market")
+        self.assertEqual(["url"], result["missing_facts"])
+        self.assertEqual(
+            {"name": "demo-market"},
+            json.loads((repo / "plugin.json").read_text())["extensions"][
+                "io.draftmode.marketplace"
+            ],
+        )
+
+    def test_a_folder_that_is_no_marketplace_stops_before_anything_is_written(self):  # R35
+        repo = self.unnamed_plugin()
+        (self.root / "market/marketplace.json").unlink()
+        before = {str(p): p.read_bytes() for p in repo.rglob("*") if p.is_file()}
+        with self.assertRaises(ValueError) as caught:
+            doc.scaffold(repo, repo, languages=["en"], marketplace="../market")
+        self.assertEqual("marketplace_missing", caught.exception.code)
+        self.assertEqual(before, {str(p): p.read_bytes() for p in repo.rglob("*") if p.is_file()})
+
     def test_the_installation_page_is_filled_from_the_repository_facts_and_the_address_is_recorded(
         self,
     ):  # R35

@@ -21,11 +21,11 @@ Only `setup` changes configuration, skeleton files or sync decisions.
 
 ## Steps
 
-Follow `references/workflow.md`: languages, one command that generates, creates and checks, then its `result_message` as the answer.
+Follow `references/workflow.md`: languages, the marketplace of a plugin, one command that generates, creates and checks, then its `result_message` as the answer.
 
 ## Boundaries
 
-No texts of its own, no questions about missing facts, no failing on findings; it never commits, pushes, publishes or installs.
+No texts of its own, no questions about missing facts except the marketplace, no failing on findings; it never commits, pushes, publishes or installs.
 
 ## Messages
 
