@@ -6,11 +6,24 @@
 
 ## Description
 
-You start here. If you already have a plugin that `setup` never configured, it only adds `AGENTS.md`, `CLAUDE.md` and an icon. Otherwise `setup` configures your cloned repository as a plugin or a marketplace and asks you step by step for what it needs to know. The repository needs a GitHub address (`origin`); if it is missing, `setup` names the commands and stops. After that it keeps the shared files in sync. Before it writes, it names the files. If you changed one of them yourself, you decide whether your version stays or the template is adopted. You can call it again at any time.
+You start here. In an empty, cloned repository `setup` creates a new plugin or marketplace with few files. In a plugin that `setup` never configured it only adds `AGENTS.md`, `CLAUDE.md` and an icon. Only in a repository configured earlier does it still keep the shared files in sync. You can call it again at any time.
 
 ## Workflow
 
 The folder decides which way `setup` takes.
+
+### New repository
+
+The folder has no `plugin.json` and no `marketplace.json` yet.
+
+1. Resolve the language.
+2. Check the Git repository and the GitHub address (`origin`); if something is missing, `setup` names the commands and stops.
+3. Ask whether it becomes a plugin or a marketplace, and for the facts it needs.
+4. Create:
+   - Plugin: `plugin.json`, `.claude-plugin/plugin.json`, a first skill and `.gitignore`. If you name a marketplace, the plugin is listed there. Then the steps for an existing plugin follow (agent files, icon, license).
+   - Marketplace: `marketplace.json`, the catalogs for Claude and Codex and `.gitignore`.
+
+Nothing is committed.
 
 ### Existing plugin
 
@@ -27,7 +40,9 @@ The folder has a `plugin.json`, but `setup` never configured it.
 
 Existing files are not replaced. Git, `origin`, marketplace and shared files play no part here.
 
-### New or configured repository
+### Repository configured earlier
+
+The folder has `.project/plugins/plugin-manager/`.
 
 1. Resolve the language.
 2. Check the Git repository and `origin`.
@@ -74,6 +89,8 @@ Plugins also get a Git hook that checks the standards before every commit. It ru
 | Which documentation languages? | German, English or both, with a default | Each language means texts of its own to maintain. |
 | Which licence? | What others may do with your code | MIT allows almost everything. Another licence needs its complete text. "Decide later" means that no rights are granted yet. |
 | Which year goes into the copyright notice? (MIT only) | The year of the notice | |
+| What should the skill be called? | The name of the first skill | Lowercase letters, digits and hyphens; called as `/plugin:skill`. |
+| What does the skill do, in one sentence? | Its description | What it really does you write into its `SKILL.md`. |
 | Who holds the rights? (MIT only) | Whom the rights belong to | This may differ from the publisher, for example your company. |
 | Which marketplace does the plugin belong to? | The marketplace folder the plugin is listed in | It is cloned on your machine and set up with `setup`. Every plugin belongs to exactly one. |
 
@@ -88,10 +105,12 @@ Plugins also get a Git hook that checks the standards before every commit. It ru
 
 ## Example
 
-`/plugin-manager:setup` (Codex: `$plugin-manager:setup`) in your existing plugin or in an empty, cloned repository.
+`/plugin-manager:setup` (Codex: `$plugin-manager:setup`) in an empty, cloned repository or in your existing plugin.
 
 ## Reads and writes
 
 In an existing plugin `setup` writes only `AGENTS.md`, `CLAUDE.md` and `assets/icon.png` as described above, plus the license if you choose one, and the language if it is still missing.
 
-Otherwise it reads the folder, its Git settings and the selected marketplace. Writes management files under `.project/`, `.gitignore` (it only adds missing rules: `/.project/operator.json`, and when creating also the lines of the ignore template, for a plugin including `/.project/plugins/*/local.json`), the shared files, the writing style and, when creating, the skeleton. Creating a plugin or changing its marketplace also changes the selected marketplace folder, and a change touches the previous one too. Only shared files whose template was dropped are deleted: untouched ones automatically, changed ones only by your decision.
+In a new repository it writes only the files named above, and in the selected marketplace its entry, its catalogs and the note where the plugin lies on your machine.
+
+In a repository configured earlier it reads the folder, its Git settings and the selected marketplace. Writes management files under `.project/`, `.gitignore` (it only adds missing rules: `/.project/operator.json`, and when creating also the lines of the ignore template, for a plugin including `/.project/plugins/*/local.json`), the shared files, the writing style and, when creating, the skeleton. Creating a plugin or changing its marketplace also changes the selected marketplace folder, and a change touches the previous one too. Only shared files whose template was dropped are deleted: untouched ones automatically, changed ones only by your decision.

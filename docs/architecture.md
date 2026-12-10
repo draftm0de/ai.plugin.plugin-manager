@@ -162,3 +162,7 @@ Both texts are built in the helper, German and English. The helper's own evidenc
 ### R35: Where a plugin names its marketplace
 
 `plugin.json` is closed at its top level by its format, so the entry stands below `extensions` as `io.draftmode.marketplace` `{name, url}` (`documentation.py`). It wins over the configuration evidence and `marketplace_url`, which only `setup` and `associate` still write. `docs --marketplace <folder>` writes it in the same rollback-capable run as the pages.
+
+## A new plugin or marketplace (R64)
+
+`skills/setup/scripts/create.py` writes the few files of a new repository in one transaction, the entry in the named marketplace included. It reuses the writer of `workflows.py`, the manifest derivation of the plugin template and the skill template of `skill`. It records no configuration evidence, so a later `setup` treats the result like any repository it never configured. The former generator stays only for repositories configured earlier.

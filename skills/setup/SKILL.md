@@ -9,8 +9,8 @@ The state-guided skill of the Plugin Manager: it brings a repository into the co
 
 ## Read first
 
-- First look at the selected folder: with a `plugin.json` at its root and no folder `.project/plugins/plugin-manager/`, follow only `flows/existing.md`.
-- Otherwise follow `flows/entry.md` with `plugin = plugin-manager` (the helper takes the name of the running plugin from its `plugin.json`; no call passes it).
+- First look at the selected folder. Without the folder `.project/plugins/plugin-manager/`: with a `plugin.json` at its root follow only `flows/existing.md`, without one only `flows/new.md`.
+- With that folder (a repository configured earlier) follow `flows/entry.md` with `plugin = plugin-manager` (the helper takes the name of the running plugin from its `plugin.json`; no call passes it).
 - The rules every action shares are in `../_shared/WORKFLOWS.md`. Specialised actions stay in their own skills.
 - Helper: `scripts/setup_state.py`.
 - Language rules: `../_shared/references/operator-language.md`, which applies only where it does not conflict with the entry flow. Precedence: the entry's read-only rule and flow order win. In particular its direct `--set` before continuing does not apply here; the explicit change goes through `flows/change-language.md`.
@@ -22,6 +22,7 @@ No gate: `setup` is the skill that opens the gate of the others. The status answ
 
 | Flow | For |
 | --- | --- |
+| `flows/new.md` | an empty repository: a new plugin or marketplace |
 | `flows/existing.md` | an existing plugin the Manager never configured |
 | `flows/language.md` | the missing operator language |
 | `flows/configure.md`, `flows/marketplace.md` | plugin or marketplace configuration |

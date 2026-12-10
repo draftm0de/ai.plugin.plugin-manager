@@ -32,6 +32,8 @@ PAGES = {
         "differs",
         "resume_run",
         "template_gone",
+        "skill_name",
+        "skill_description",
     ),
     "modify": ("change", "new_value", "marketplace"),
     "docs": ("documentation_languages", "marketplace"),

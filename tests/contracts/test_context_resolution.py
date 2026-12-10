@@ -13,6 +13,7 @@ RUNTIME = [
 ENTRY_FILES = {
     "skills/setup/scripts/setup_state.py",
     "skills/setup/scripts/prerequisites.py",
+    "skills/setup/scripts/create.py",
     "skills/modify/scripts/modify.py",
     "skills/skill/scripts/skill.py",
     "skills/_shared/scripts/workflows.py",

@@ -34,7 +34,7 @@ Mit `modify` änderst du, was dein Repository über sich sagt: den technischen N
 
 `/plugin-manager:setup` · Codex: `$plugin-manager:setup`
 
-Hier beginnst du. Hast du schon ein Plugin, das `setup` noch nie konfiguriert hat, ergänzt es nur `AGENTS.md`, `CLAUDE.md` und ein Icon. Sonst konfiguriert `setup` dein geklontes Repository als Plugin oder als Marketplace und fragt dich dafür Schritt für Schritt, was es wissen muss. Das Repository braucht eine GitHub-Adresse (`origin`); fehlt sie, nennt `setup` die Befehle und hört auf. Danach hält es die gemeinsamen Dateien im Sync. Bevor es schreibt, nennt es die Dateien. Hast du eine davon selbst geändert, entscheidest du, ob deine Fassung bleibt oder die Vorlage übernommen wird. Du kannst es jederzeit erneut aufrufen.
+Hier beginnst du. In einem leeren, geklonten Repository legt `setup` ein neues Plugin oder einen neuen Marketplace mit wenigen Dateien an. Bei einem Plugin, das `setup` noch nie konfiguriert hat, ergänzt es nur `AGENTS.md`, `CLAUDE.md` und ein Icon. Nur in einem früher konfigurierten Repository hält es weiterhin die gemeinsamen Dateien im Sync. Du kannst es jederzeit erneut aufrufen.
 
 📖 [/plugin-manager:setup – Mehr dazu](skills/setup.md)
 
