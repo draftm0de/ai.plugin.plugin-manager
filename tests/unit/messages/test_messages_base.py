@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 SHARED = ROOT / "skills/_shared"
-ENSURE = SHARED / "ensure"
+ENSURE = ROOT / "skills/_plugins/plugin-manager/ensure"
 
 
 def load(name):
@@ -31,25 +31,25 @@ class MessagesBaseTests(unittest.TestCase):
         self.base = load("messages_base")
 
     def own(self, entry, commands=None):
-        """A folder skills/_shared with the texts of ensure plus one fictional own failure OWN."""
+        """A folder skills with the texts of ensure plus one fictional own failure OWN."""
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        shared = Path(directory.name)
-        shutil.copytree(ENSURE / "texts", shared / "ensure/texts")
-        folder = shared / "messages/plugin"
+        skills = Path(directory.name)
+        shutil.copytree(ENSURE / "texts", skills / "_plugins/plugin-manager/ensure/texts")
+        folder = skills / "_shared/messages/plugin"
         folder.mkdir(parents=True)
         for language in ("de", "en"):
             data = {"failures": {"OWN": {key: value[language] for key, value in entry.items()}}}
             (folder / (language + ".json")).write_text(json.dumps(data), encoding="utf-8")
         if commands:
             (folder / "neutral.json").write_text(json.dumps({"commands": {"OWN": commands}}))
-        return shared
+        return skills
 
     def test_a_code_without_a_wording_is_reported_as_not_known_and_own_texts_use_the_same_layout(
         self,
     ):
         text = self.base.render_failure(
-            self.base.Texts.of(SHARED), "NO_SUCH_CODE", "de", "demo", "count"
+            self.base.Texts.of(SHARED.parent), "NO_SUCH_CODE", "de", "demo", "count"
         )
         self.assertIn("weil die Ursache nicht bekannt ist", text)
         own = self.base.Texts.of(
@@ -89,7 +89,7 @@ class MessagesBaseTests(unittest.TestCase):
 
     def shipped_commands(self, shared):
         """Gives two codes of ensure fictional commands."""
-        (shared / "ensure/texts/neutral.json").write_text(
+        (shared / "_plugins/plugin-manager/ensure/texts/neutral.json").write_text(
             json.dumps({"commands": {"UNKNOWN": ["make check"], "ARGS_INVALID": ["make help"]}})
         )
 
@@ -103,7 +103,7 @@ class MessagesBaseTests(unittest.TestCase):
             }
         )
         self.shipped_commands(shared)
-        (shared / "messages/plugin/neutral.json").write_text(
+        (shared / "_shared/messages/plugin/neutral.json").write_text(
             json.dumps({"commands": {"OWN": ["git init"], "ARGS_INVALID": ["make usage"]}})
         )
         texts = self.base.Texts.of(shared)
@@ -123,7 +123,7 @@ class MessagesBaseTests(unittest.TestCase):
     def test_the_shipped_neutral_commands_work_without_own_texts(self):  # R30
         shared = self.own({"cause": {"en": "x", "de": "y"}, "fix": {"en": "a", "de": "b"}})
         self.shipped_commands(shared)
-        shutil.rmtree(shared / "messages")
+        shutil.rmtree(shared / "_shared")
         texts = self.base.Texts.of(shared)
         self.assertEqual(
             {"UNKNOWN": ["make check"], "ARGS_INVALID": ["make help"]}, texts.neutral("commands")
@@ -136,12 +136,12 @@ class MessagesBaseTests(unittest.TestCase):
     def test_missing_or_damaged_texts_give_the_emergency_message_never_an_error(self):
         entry = {"cause": {"en": "x", "de": "y"}, "fix": {"en": "Please z", "de": "Bitte w"}}
         damaged = [self.own(entry) for _ in range(4)]
-        (damaged[0] / "ensure/texts/de.json").unlink()
-        (damaged[1] / "messages/plugin/de.json").write_text("not json")
-        (damaged[2] / "messages/plugin/de.json").write_text(
+        (damaged[0] / "_plugins/plugin-manager/ensure/texts/de.json").unlink()
+        (damaged[1] / "_shared/messages/plugin/de.json").write_text("not json")
+        (damaged[2] / "_shared/messages/plugin/de.json").write_text(
             json.dumps({"layout": {}})
         )  # the layout is managed
-        (damaged[3] / "messages/plugin/de.json").write_text(
+        (damaged[3] / "_shared/messages/plugin/de.json").write_text(
             json.dumps({"failures": {"OWN": {"cause": "y"}}})
         )
         for folder in damaged:
@@ -162,7 +162,7 @@ class MessagesBaseTests(unittest.TestCase):
                 ["--skill", "count", "--message-language", "de"],
                 out,
                 err,
-                self.base.Texts.of(SHARED),
+                self.base.Texts.of(SHARED.parent),
                 "demo",
             ),
         )
@@ -178,7 +178,7 @@ class MessagesBaseTests(unittest.TestCase):
                 ["--message-language", "en"],
                 io.StringIO(),
                 err,
-                self.base.Texts.of(SHARED),
+                self.base.Texts.of(SHARED.parent),
                 "demo",
             ),
         )
@@ -186,7 +186,7 @@ class MessagesBaseTests(unittest.TestCase):
 
     def test_a_stop_says_was_stopped_and_a_named_change_replaces_nothing_was_changed(self):
         text = self.base.render_failure(
-            self.base.Texts.of(SHARED),
+            self.base.Texts.of(SHARED.parent),
             "UNKNOWN",
             "en",
             "demo",
@@ -359,7 +359,7 @@ class MessagesBaseTests(unittest.TestCase):
                     err,
                     configure,
                     body,
-                    base.Texts.of(SHARED),
+                    base.Texts.of(SHARED.parent),
                 ),
                 argv,
             )

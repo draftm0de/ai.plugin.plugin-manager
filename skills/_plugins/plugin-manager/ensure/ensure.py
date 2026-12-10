@@ -11,8 +11,9 @@ path below it is the path in the repository:
     section/  only the section of this plugin, between its markers, is added or updated; {plugin} stands for its name
 
 Without --apply nothing is written and one line per file says what would happen; no line means nothing is to do. With
---apply the whole change is written or none of it. The folder of this script, skills/_shared/ensure, is meant to be copied
-into other plugins unchanged and needs nothing outside itself; where a plugin puts its own texts says messages_base.py."""
+--apply the whole change is written or none of it. The folder of this script, skills/_plugins/plugin-manager/ensure, is
+meant to be copied into other plugins unchanged and needs nothing outside itself; the templates and own texts of a plugin
+in skills/_shared are optional. Where a plugin puts its own texts says messages_base.py."""
 
 import os
 import re

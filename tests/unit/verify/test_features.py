@@ -8,7 +8,7 @@ from verify import docs
 
 ROOT = Path(__file__).resolve().parents[3]
 
-TEXTS = messages_base.Texts.of(ROOT / "skills/_shared")
+TEXTS = messages_base.Texts.of(ROOT / "skills")
 
 
 def page(

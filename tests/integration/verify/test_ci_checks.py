@@ -15,7 +15,7 @@ from verify import docs
 
 R = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 
-TEXTS = messages_base.Texts.of(R / "skills/_shared")
+TEXTS = messages_base.Texts.of(R / "skills")
 
 
 class DocumentationCheck(unittest.TestCase):

@@ -8,7 +8,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 KINDS = ("unit", "integration", "contracts", "native")
-SHARED = ROOT / "skills/_shared"
 
 
 def add_arguments(parser):
@@ -74,12 +73,14 @@ def main(argv=None):
         sys.stderr,
         add_arguments,
         operate,
-        messages_base.Texts.of(SHARED),
+        messages_base.Texts.of(ROOT / "skills"),
         saved_language=lambda args: messages_base.saved_language_in(ROOT),
     )
 
 
 if __name__ == "__main__":
     sys.dont_write_bytecode = True
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/_shared/ensure"))
+    sys.path.insert(
+        0, str(Path(__file__).resolve().parents[1] / "skills/_plugins/plugin-manager/ensure")
+    )
     sys.exit(main())

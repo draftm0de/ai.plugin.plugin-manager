@@ -32,9 +32,9 @@ per line, and the remaining sentences follow the block. Nothing else uses a bloc
 
 ## Texts in files, layout in code
 
-- The layout lives once, in `skills/_shared/ensure/messages_base.py` (`render_failure`); no script builds it again.
+- The layout lives once, in `skills/_plugins/plugin-manager/ensure/messages_base.py` (`render_failure`); no script builds it again.
 - The wording is data, never a constant in code. It stands in static files, one per supported language, in two places,
-  and every message in only one of them: `skills/_shared/ensure/texts/<language>.json` holds the layout sentences and
+  and every message in only one of them: `skills/_plugins/plugin-manager/ensure/texts/<language>.json` holds the layout sentences and
   what `ensure` itself says (it comes from the plugin manager and is not edited in a plugin);
   `skills/_shared/messages/plugin/<language>.json` holds everything else. What is the same in every language (shell
   commands of a fix) stands in the `neutral.json` of the same two folders.
@@ -53,7 +53,7 @@ per line, and the remaining sentences follow the block. Nothing else uses a bloc
 - The one wording in code is the English emergency message of `messages_base.py`, used only when the text files
   themselves are missing or damaged.
 - When no script of the plugin reported the failure (a command fails, a tool is missing), the skill obtains that text with
-  `python3 -B skills/_shared/ensure/messages_base.py --skill <skill> --message-language <operator language>` and writes it
+  `python3 -B skills/_plugins/plugin-manager/ensure/messages_base.py --skill <skill> --message-language <operator language>` and writes it
   unchanged; it never words such a message itself.
 
 ## Evidence

@@ -90,7 +90,7 @@ def main(argv=None):
     here = Path(
         __file__
     ).resolve()  # the entry file locates its own texts and the plugin it belongs to
-    sys.path.insert(0, str(here.parents[1] / "ensure"))
+    sys.path.insert(0, str(here.parents[2] / "_plugins/plugin-manager/ensure"))
     import messages_base
 
     argv = sys.argv[1:] if argv is None else argv
@@ -123,7 +123,7 @@ def main(argv=None):
         sys.stderr,
         configure,
         operate,
-        messages_base.Texts.of(here.parents[1]),
+        messages_base.Texts.of(here.parents[2]),
         saved_language=saved,
     )
 

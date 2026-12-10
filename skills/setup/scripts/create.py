@@ -243,7 +243,7 @@ if __name__ == "__main__":
     sys.dont_write_bytecode = True
     skills_folder = Path(__file__).resolve().parents[2]
     sys.path.insert(0, str(skills_folder / "_shared/scripts"))
-    sys.path.insert(0, str(skills_folder / "_shared/ensure"))
+    sys.path.insert(0, str(skills_folder / "_plugins/plugin-manager/ensure"))
     sys.path.insert(0, str(skills_folder / "_shared/scripts/verify"))  # the checks as a package
     sys.path.insert(1, str(skills_folder / "skill/scripts"))  # renders the first skill
     from runtime_context import resolve

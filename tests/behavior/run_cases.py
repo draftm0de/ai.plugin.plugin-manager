@@ -15,7 +15,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skills/_shared/ensure"))
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[2] / "skills/_plugins/plugin-manager/ensure")
+)
 import messages_base
 import model_call  # the one place that starts a model
 
@@ -296,7 +298,7 @@ def main(argv=None):
         sys.stderr,
         add_arguments,
         operate,
-        messages_base.Texts.of(model_call.SHARED),
+        messages_base.Texts.of(model_call.SHARED.parent),
         saved_language=lambda args: messages_base.saved_language_in(ROOT),
     )
 

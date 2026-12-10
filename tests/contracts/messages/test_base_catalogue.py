@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 SHARED = ROOT / "skills/_shared"
-ENSURE = SHARED / "ensure"
+ENSURE = ROOT / "skills/_plugins/plugin-manager/ensure"
 FORBIDDEN = re.compile(
     r"\b(exit|json|stderr|traceback|schema|evidence|hash|lock|manifest|migration|generator)\b|\b(Ihr|Ihre|Ihren|Ihrer|Ihnen)\b",
     re.I,
@@ -102,7 +102,7 @@ class BaseCatalogueTests(unittest.TestCase):
     def test_the_sync_commands_of_the_managed_codes_stand_in_the_code_block_in_both_languages(
         self,
     ):  # R30
-        texts = self.base.Texts.of(SHARED)
+        texts = self.base.Texts.of(SHARED.parent)
         expected = {
             ("METADATA_STALE", "en"): [
                 "The count action could not be completed, because the committed host files are missing or out of date (a, b). Nothing was changed.",
@@ -145,7 +145,7 @@ class BaseCatalogueTests(unittest.TestCase):
         )
         self.assertTrue(codes)
         for language in ("de", "en"):
-            self.assertLessEqual(codes, set(self.base.Texts.of(SHARED).failures(language)))
+            self.assertLessEqual(codes, set(self.base.Texts.of(SHARED.parent).failures(language)))
 
 
 if __name__ == "__main__":

@@ -182,21 +182,22 @@ def outcome(check, source, run, texts, language="en"):
 def run_command(entry_file, argv, configure, operate):
     """The command frame of a check script: a bad call or an unforeseen failure ends as the finished message of the standard
     (messages_base.run, exit 1); a check that finds problems stays a result with exit 1. `entry_file` is the `__file__` of the
-    entry script, which is the only place that reads it. The folder ensure lies beside the shared scripts in the Manager's own
+    entry script, which is the only place that reads it. The folder ensure lies below skills/_plugins in the Manager's own
     runtime (then the plugin of the skill is named in the message) and below the repository root in a repository's copy
     (scripts/verify, no skill to call). `operate(args, language, out)` returns true when the check found problems; its
     `language` is that of the call, else English, as in CI. A failure speaks the language of the call, else the one saved in
     the checked repository, else English (`args.failure_language`). `--skill` names the action of the caller, else verify.
     A failure of a check says that nothing was changed unless the script sets `args.changed`."""
     folder = Path(entry_file).resolve().parent
-    own = (folder.parents[1] / "ensure/messages_base.py").is_file()
-    shared = folder.parents[1] if own else folder.parents[1] / "skills/_shared"
-    if str(shared / "ensure") not in sys.path:
-        sys.path.insert(0, str(shared / "ensure"))
+    own = (folder.parents[2] / "_plugins/plugin-manager/ensure/messages_base.py").is_file()
+    skills = folder.parents[2] if own else folder.parents[1] / "skills"
+    ensure = skills / "_plugins/plugin-manager/ensure"
+    if str(ensure) not in sys.path:
+        sys.path.insert(0, str(ensure))
     import messages_base
 
     plugin = messages_base.plugin_name_from(entry_file) if own else None
-    texts = messages_base.Texts.of(shared)
+    texts = messages_base.Texts.of(skills)
 
     argv = sys.argv[1:] if argv is None else argv
     skill = next(

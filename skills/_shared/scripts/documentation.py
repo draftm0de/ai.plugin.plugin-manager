@@ -949,7 +949,7 @@ if __name__ == "__main__":
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     sys.path.insert(0, str(Path(__file__).resolve().parent / "verify"))
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ensure"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager/ensure"))
     from runtime_context import resolve
 
     sys.exit(main(sys.argv[1:], resolve(__file__)))

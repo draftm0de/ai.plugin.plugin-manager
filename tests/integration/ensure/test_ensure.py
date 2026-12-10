@@ -16,9 +16,10 @@ from tests.support.workflow_fixture import load
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 SHARED = "skills/_shared"
+ENSURE = "skills/_plugins/plugin-manager/ensure"
 START, END = "<!-- plugin:demo-plugin -->", "<!-- /plugin:demo-plugin -->"
 RUNTIME = [
-    "create skills/_shared/ensure/" + name
+    "create skills/_plugins/plugin-manager/ensure/" + name
     for name in (
         "ensure.py",
         "messages_base.py",
@@ -48,8 +49,8 @@ class EnsureBase(unittest.TestCase):
         self.plugin, self.repo = base / "plugin", base / "repo"
         self.repo.mkdir()
         shutil.copytree(
-            ROOT / SHARED / "ensure",
-            self.plugin / SHARED / "ensure",
+            ROOT / ENSURE,
+            self.plugin / ENSURE,
             ignore=shutil.ignore_patterns("__pycache__"),
         )
         (self.plugin / "plugin.json").write_text(json.dumps({"name": "demo-plugin"}))
@@ -71,7 +72,7 @@ class EnsureBase(unittest.TestCase):
         return (self.repo / relative).read_bytes().decode()
 
     def run_script(self, *extra, skill="work", target=None):
-        script = self.plugin / SHARED / "ensure/ensure.py"
+        script = self.plugin / ENSURE / "ensure.py"
         return subprocess.run(
             [sys.executable, "-B", str(script), "--skill", skill, "--target",
              str(target or self.repo), "--message-language", "en", *extra],
@@ -280,7 +281,7 @@ class RollbackTests(EnsureBase):
         self.shared("sync/tool.py", "new\n")
         self.write(self.repo, "AGENTS.md", "# Own\n")
         self.write(self.repo, "tool.py", "old\n").chmod(0o755)
-        script = self.plugin / SHARED / "ensure/ensure.py"
+        script = self.plugin / ENSURE / "ensure.py"
         ensure = load(script, "ensure_under_test")
         ctx = bound.runtime_context.resolve(script)
         before = snapshot(self.repo)
@@ -312,7 +313,7 @@ class ShippedTemplatesTests(unittest.TestCase):
 
     def ensure(self, *extra):
         result = subprocess.run(
-            [sys.executable, "-B", str(ROOT / SHARED / "ensure/ensure.py"), "--skill", "setup",
+            [sys.executable, "-B", str(ROOT / ENSURE / "ensure.py"), "--skill", "setup",
              "--target", str(self.repo), *extra],
             capture_output=True,
             text=True,

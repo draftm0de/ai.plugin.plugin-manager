@@ -6,7 +6,7 @@
 
 ## Description
 
-You start here. In an empty, cloned repository `setup` creates a new plugin or marketplace with few files. In an existing plugin it only adds what is missing. It does not replace your files; only the folder `skills/_shared/ensure/`, which the Plugin Manager maintains, is brought to its version. You can call it again at any time.
+You start here. In an empty, cloned repository `setup` creates a new plugin or marketplace with few files. In an existing plugin it only adds what is missing. It does not replace your files; only the folder `skills/_plugins/plugin-manager/ensure/`, which the Plugin Manager maintains, is brought to its version. You can call it again at any time.
 
 ## Workflow
 
@@ -25,7 +25,7 @@ For a **plugin** four blocks follow, each with a short introduction:
 1. **Your plugin:** name, display name, publisher, description and, if you have one, the marketplace.
 2. **License:** what others may do with your plugin.
 3. **First skill:** if you want one now, its name and one sentence on what it does. Otherwise add it later with `skill`. Then `plugin.json`, `.claude-plugin/plugin.json`, the skill, `.gitignore`, the license and the marketplace entry are written.
-4. **Companion files:** `AGENTS.md`, `CLAUDE.md`, an icon and `skills/_shared/ensure/`, after your yes.
+4. **Companion files:** `AGENTS.md`, `CLAUDE.md`, an icon and `skills/_plugins/plugin-manager/ensure/`, after your yes.
 
 For a **marketplace** it asks for name, display name and publisher and writes `marketplace.json`, the catalogs for Claude and Codex and `.gitignore`.
 
@@ -41,7 +41,7 @@ The folder has a `plugin.json`.
    - `CLAUDE.md`: if there is none, it is created; it only points to `AGENTS.md`.
    - `assets/icon.png`: if there is no icon, a placeholder is created for you to replace with your own.
    - A section of the Plugin Manager in `AGENTS.md`, between `<!-- plugin:plugin-manager -->` and `<!-- /plugin:plugin-manager -->`. Of `AGENTS.md`, `setup` keeps only this section current.
-   - `skills/_shared/ensure/`: with it your plugin itself creates what its skills need, even without the Plugin Manager installed. The folder holds `ensure.py`, `messages_base.py`, `runtime_context.py` and, in `texts/`, their messages. It is maintained in the Plugin Manager: if a file differs, `setup` replaces it after your yes, and your own changes in it are lost. Put your own texts into `skills/_shared/messages/plugin/` (`de.json`, `en.json`, `neutral.json` if needed); the Plugin Manager writes nothing there.
+   - `skills/_plugins/plugin-manager/ensure/`: with it your plugin itself creates what its skills need, even without the Plugin Manager installed. The folder holds `ensure.py`, `messages_base.py`, `runtime_context.py` and, in `texts/`, their messages. It is maintained in the Plugin Manager: if a file differs, `setup` replaces it after your yes, and your own changes in it are lost. Put your own texts into `skills/_shared/messages/plugin/` (`de.json`, `en.json`, `neutral.json` if needed); `skills/_shared/` is yours, the Plugin Manager writes nothing there. Your own templates lie in `skills/_shared/templates/`.
 3. If your plugin has no license yet, ask for it, for MIT also for year and rights holder. It writes `LICENSE`, the entry in `plugin.json` and `.plugins/plugin-manager/docs/license.md`. With "Decide later" nothing is written.
 4. Say briefly what was written, or that nothing was missing.
 

@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SKILLS = ROOT / "skills"
 ENTRY_FILES = (
     "_shared/scripts/documentation.py",
-    "_shared/ensure/ensure.py",
+    "_plugins/plugin-manager/ensure/ensure.py",
     "modify/scripts/modify.py",
     "skill/scripts/skill.py",
     "setup/scripts/create.py",

@@ -16,7 +16,9 @@ class Resolve(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.plugin = Path(temporary.name).resolve()
-        (self.plugin / "skills/_shared/ensure").mkdir(parents=True)  # no folder scripts
+        (self.plugin / "skills/_plugins/plugin-manager/ensure").mkdir(
+            parents=True
+        )  # no folder _shared
         (self.plugin / "skills/demo/scripts").mkdir(parents=True)
         (self.plugin / "plugin.json").write_text(json.dumps({"name": "fictional-plugin"}))
         self.entry = self.plugin / "skills/demo/scripts/entry.py"
@@ -26,7 +28,9 @@ class Resolve(unittest.TestCase):
         self.assertEqual(self.plugin / "skills/_shared", found.data)
         self.assertEqual(self.plugin / "skills/_shared/templates", found.templates)
         self.assertEqual(self.plugin, found.plugin_root)
-        self.assertEqual(self.plugin / "skills/_shared/ensure/texts", found.texts.shipped)
+        self.assertEqual(
+            self.plugin / "skills/_plugins/plugin-manager/ensure/texts", found.texts.shipped
+        )
         self.assertEqual(self.plugin / "skills/_shared/messages/plugin", found.texts.own)
         self.assertEqual("fictional-plugin", found.plugin)
 

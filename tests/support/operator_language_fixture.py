@@ -40,8 +40,11 @@ def isolated_helper(directory):
     shared = Path(directory) / "installed plugin copy/skills/_shared"
     (shared / "scripts").mkdir(parents=True)
     shutil.copy2(GENERATOR / HELPER, shared / "scripts/operator_language.py")
-    for folder in ("ensure", "messages"):  # what a failure message is built from
-        shutil.copytree(GENERATOR / folder, shared / folder)
+    for folder in (
+        "_shared/messages",
+        "_plugins/plugin-manager/ensure",
+    ):  # what a message is built from
+        shutil.copytree(GENERATOR.parent / folder, shared.parent / folder)
     return shared / "scripts/operator_language.py"
 
 

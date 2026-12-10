@@ -7,8 +7,8 @@ DEFAULT_LANGUAGE ?=
 TITLE ?=
 
 .PHONY: test-native test-behavior-skills scaffold sync-templates
-# setup rolls out a copy of skills/_shared/ensure. Edit the original, then run this; a test fails when the copy differs.
-ENSURE := skills/_shared/ensure
+# setup rolls out a copy of skills/_plugins/plugin-manager/ensure. Edit the original, then run this; a test fails when the copy differs.
+ENSURE := skills/_plugins/plugin-manager/ensure
 ENSURE_COPY := skills/setup/templates/sync/$(ENSURE)
 sync-templates:
 	rm -rf $(ENSURE_COPY)

@@ -1,4 +1,4 @@
-"""setup rolls out the folder skills/_shared/ensure. The copy equals the original, and a plugin that holds nothing but it,
+"""setup rolls out the folder skills/_plugins/plugin-manager/ensure. The copy equals the original, and a plugin that holds nothing but it,
 a plugin.json and a skill with templates runs ensure without the Plugin Manager."""
 
 import json
@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 TEMPLATES = ROOT / "skills/setup/templates/sync"
-FOLDER = "skills/_shared/ensure"
+FOLDER = "skills/_plugins/plugin-manager/ensure"
 ENSURE = FOLDER + "/ensure.py"
 RUNTIME = tuple(
     FOLDER + "/" + name
@@ -115,6 +115,28 @@ class ForeignPluginTests(unittest.TestCase):
             encoding="utf-8",
             cwd=self.base,
         )  # fmt: skip
+
+    def test_the_plugin_has_no_folder_shared(self):
+        self.assertFalse((self.plugin / "skills/_shared").exists())
+
+    def test_what_a_plugin_gets_from_another_one_is_no_skill(self):
+        self.assertEqual([], list((self.plugin / "skills/_plugins").rglob("SKILL.md")))
+        check = ROOT / "skills/_shared/scripts/verify/structure.py"
+        write(self.plugin, "skills/work/SKILL.md", "---\nname: work\ndescription: Works.\n---\n")
+        manifest = {
+            "name": "foreign-plugin",
+            "description": "A foreign plugin.",
+            "repository": "https://github.com/example/foreign-plugin",
+        }
+        write(self.plugin, "plugin.json", json.dumps(manifest))
+        write(self.plugin, ".claude-plugin/plugin.json", json.dumps(manifest))
+        result = subprocess.run(
+            [sys.executable, "-B", str(check), "--source", str(self.plugin)],
+            capture_output=True,
+            encoding="utf-8",
+        )
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(1, json.loads(result.stdout)["skills"])
 
     def test_the_plugin_holds_only_ensure_its_manifest_and_its_skill(self):
         found = sorted(

@@ -508,7 +508,7 @@
       "choices": []
     },
     "intro_files": {
-      "question": "**Companion files.** Finally the files that help you carry on: AGENTS.md with working rules for the agent, CLAUDE.md that points to it, a placeholder icon, and the folder skills/_shared/ensure with which your plugin itself creates what its skills need. The Plugin Manager maintains this folder and replaces differing versions; your other files are not replaced.",
+      "question": "**Companion files.** Finally the files that help you carry on: AGENTS.md with working rules for the agent, CLAUDE.md that points to it, a placeholder icon, and the folder skills/_plugins/plugin-manager/ensure with which your plugin itself creates what its skills need. The Plugin Manager maintains this folder and replaces differing versions; your other files are not replaced.",
       "choices": []
     },
     "intro_marketplace": {

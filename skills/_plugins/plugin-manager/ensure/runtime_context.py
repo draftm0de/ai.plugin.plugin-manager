@@ -12,7 +12,8 @@ import messages_base
 
 
 class Context:
-    """data: the parent data (templates), `skills/_shared` in production; plugin_root: the root of the running plugin
+    """data: the parent data (templates), `skills/_shared` in production, which a
+    plugin need not have; plugin_root: the root of the running plugin
     (never a target); texts: the message texts; plugin: the name of the running plugin. Every part is required."""
 
     def __init__(self, data, plugin_root, texts, plugin):
@@ -38,11 +39,11 @@ def resolve(entry_file, data=None, plugin_root=None, texts=None, plugin=None):
     """The context of one call, from the location of the entry file (its `__file__`). The one place where a location is found.
     The other arguments let a code caller replace a part with its own data; the command line passes none of them."""
     here = Path(entry_file).resolve()
-    skills = next(folder for folder in here.parents if (folder / "_shared" / "ensure").is_dir())
-    shared = skills / "_shared"
+    skills = next(folder for folder in here.parents if (folder / messages_base.HOME).is_dir())
+    shared = skills / "_shared"  # the plugin's own; it may be missing
     return Context(
         data if data is not None else shared,
         plugin_root if plugin_root is not None else skills.parent,
-        texts if texts is not None else messages_base.Texts.of(shared),
+        texts if texts is not None else messages_base.Texts.of(skills),
         plugin if plugin is not None else messages_base.plugin_name_from(here),
     )

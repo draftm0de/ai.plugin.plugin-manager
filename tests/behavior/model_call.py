@@ -21,7 +21,9 @@ import tempfile
 import uuid
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skills/_shared/ensure"))
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[2] / "skills/_plugins/plugin-manager/ensure")
+)
 import messages_base
 
 SHARED = Path(__file__).resolve().parents[2] / "skills/_shared"

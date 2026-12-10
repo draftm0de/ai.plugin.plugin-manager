@@ -11,7 +11,7 @@ FORBIDDEN = re.compile(
     r"\b(Öffnen|Führen|Rufen|Prüfen|Starten|Wählen|Verwenden|Geben|Nutzen|Legen|Setzen) Sie\b|\b(Ihr|Ihre|Ihrem|Ihren|Ihrer|Ihnen)\b",
     re.I,
 )
-TEXT_FOLDERS = ("_shared/ensure/texts", "_shared/messages/plugin")
+TEXT_FOLDERS = ("_plugins/plugin-manager/ensure/texts", "_shared/messages/plugin")
 FACTS = {
     "path": "/Users/demo/plugin.a",
     "root": "/Users/demo",
@@ -55,7 +55,7 @@ class CatalogueTests(unittest.TestCase):
         import messages_base
 
         self.base = messages_base
-        self.texts = messages_base.Texts.of(ROOT / "skills/_shared")
+        self.texts = messages_base.Texts.of(ROOT / "skills")
 
     def render(self, code, facts, language, changed):
         failure = self.base.Failure(code, **facts)
@@ -177,7 +177,9 @@ class CatalogueTests(unittest.TestCase):
 
     def test_the_own_texts_extend_those_of_ensure_and_a_language_failure_is_a_known_cause(self):
         shipped = json.loads(
-            (ROOT / "skills/_shared/ensure/texts/en.json").read_text(encoding="utf-8")
+            (ROOT / "skills/_plugins/plugin-manager/ensure/texts/en.json").read_text(
+                encoding="utf-8"
+            )
         )["failures"]
         self.assertLessEqual(set(shipped), set(self.texts.failures("en")))
         text = self.render(

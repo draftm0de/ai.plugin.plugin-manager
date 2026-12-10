@@ -1,10 +1,11 @@
-"""Layout of failure messages and access to the message texts. Part of skills/_shared/ensure, which comes from the plugin
-manager and is identical in every plugin: change nothing here, the next setup replaces it.
+"""Layout of failure messages and access to the message texts. Part of
+skills/_plugins/plugin-manager/ensure, which comes from the plugin manager and is identical in every plugin: change nothing
+here, the next setup replaces it.
 
 This module is the only place that builds the layout of a failure message. The wording is data:
 
-    skills/_shared/ensure/texts/        the layout and what ensure itself says; comes with this folder
-    skills/_shared/messages/plugin/     the plugin's own texts; optional, never touched by the plugin manager
+    skills/_plugins/plugin-manager/ensure/texts/    the layout and what ensure itself says; comes with this folder
+    skills/_shared/messages/plugin/                 the plugin's own texts; optional, never touched by the plugin manager
 
 Both hold de.json, en.json and neutral.json. An own file may add `failures` (code: cause, fix and optionally after) and
 further sections, and neutral.json may add `commands` (code: shell lines); an own entry replaces the shipped one of the
@@ -18,6 +19,7 @@ from pathlib import Path
 
 LANGUAGES = ("en", "de")
 DEFAULT_LANGUAGE = "en"
+HOME = Path("_plugins/plugin-manager/ensure")  # where this folder lies below skills/
 
 
 class Failure(Exception):
@@ -88,9 +90,9 @@ class Texts:
         self.own = None if own is None else Path(own)
 
     @classmethod
-    def of(cls, shared):
-        """The texts of the plugin whose folder skills/_shared is `shared`."""
-        return cls(Path(shared) / "ensure" / "texts", Path(shared) / "messages" / "plugin")
+    def of(cls, skills):
+        """The texts of the plugin whose folder skills is `skills`."""
+        return cls(Path(skills) / HOME / "texts", Path(skills) / "_shared" / "messages" / "plugin")
 
     def _read(self, path, required=True):
         if not required and not path.exists():
@@ -339,7 +341,7 @@ if __name__ == "__main__":
             sys.argv[1:],
             sys.stdout,
             sys.stderr,
-            Texts.of(here.parents[1]),
+            Texts.of(here.parents[3]),
             plugin_name_from(here),
         )
     )
