@@ -16,8 +16,7 @@ class Resolve(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.plugin = Path(temporary.name).resolve()
-        (self.plugin / "skills/_shared/scripts").mkdir(parents=True)
-        (self.plugin / "skills/_shared/messages").mkdir()
+        (self.plugin / "skills/_shared/ensure").mkdir(parents=True)  # no folder scripts
         (self.plugin / "skills/demo/scripts").mkdir(parents=True)
         (self.plugin / "plugin.json").write_text(json.dumps({"name": "fictional-plugin"}))
         self.entry = self.plugin / "skills/demo/scripts/entry.py"
@@ -28,7 +27,8 @@ class Resolve(unittest.TestCase):
         self.assertEqual(self.plugin / "skills/_shared/templates", found.templates)
         self.assertEqual(self.plugin / "skills/_shared/manifests", found.manifests)
         self.assertEqual(self.plugin, found.manager_root)
-        self.assertEqual(self.plugin / "skills/_shared/messages", found.texts.folder)
+        self.assertEqual(self.plugin / "skills/_shared/ensure/texts", found.texts.shipped)
+        self.assertEqual(self.plugin / "skills/_shared/messages/plugin", found.texts.own)
         self.assertEqual("fictional-plugin", found.plugin)
 
     def test_a_code_caller_replaces_parts_but_never_the_code_folders(self):
@@ -37,12 +37,12 @@ class Resolve(unittest.TestCase):
             self.entry,
             data=other,
             manager_root=other / "m",
-            texts=messages_base.Texts(other / "t"),
+            texts=messages_base.Texts(other / "t", None),
             plugin="given",
         )
         self.assertEqual(
             (other, other / "m", other / "t", "given"),
-            (found.data, found.manager_root, found.texts.folder, found.plugin),
+            (found.data, found.manager_root, found.texts.shipped, found.plugin),
         )
 
     def test_the_context_carries_no_location_of_shared_scripts(self):

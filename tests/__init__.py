@@ -13,6 +13,7 @@ for folder in (
     "skills/setup/scripts",
     "skills/_shared/scripts/verify",
     "skills/_shared/scripts",
+    "skills/_shared/ensure",
 ):
     if str(ROOT / folder) not in sys.path:
         sys.path.insert(0, str(ROOT / folder))

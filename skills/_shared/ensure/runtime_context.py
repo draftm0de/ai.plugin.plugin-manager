@@ -1,4 +1,4 @@
-"""The one context of the Manager's runtime scripts: where the data they read from their parent lies, the message texts and
+"""The one context of a plugin's runtime scripts: where the data they read from their parent lies, the message texts and
 the name of the running plugin.
 
 No script keeps a location in a module global and none has a default context: every function that needs it receives it
@@ -39,11 +39,11 @@ def resolve(entry_file, data=None, manager_root=None, texts=None, plugin=None):
     """The context of one call, from the location of the entry file (its `__file__`). The one place where a location is found.
     The other arguments let a code caller replace a part with its own data; the command line passes none of them."""
     here = Path(entry_file).resolve()
-    skills = next(folder for folder in here.parents if (folder / "_shared" / "scripts").is_dir())
+    skills = next(folder for folder in here.parents if (folder / "_shared" / "ensure").is_dir())
     shared = skills / "_shared"
     return Context(
         data if data is not None else shared,
         manager_root if manager_root is not None else skills.parent,
-        texts if texts is not None else messages_base.Texts(shared / "messages"),
+        texts if texts is not None else messages_base.Texts.of(shared),
         plugin if plugin is not None else messages_base.plugin_name_from(here),
     )

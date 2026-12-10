@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/_shared/scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/_shared/ensure"))
 import messages_base
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -233,7 +233,7 @@ def main(argv, out, err):
         err,
         configure,
         body,
-        messages_base.Texts(ROOT / "skills/_shared/messages"),
+        messages_base.Texts.of(ROOT / "skills/_shared"),
     )
 
 

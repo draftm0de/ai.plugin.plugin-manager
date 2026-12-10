@@ -2,7 +2,7 @@
 
 Run before the skill works, from the folder of this file:
 
-`python3 -B "../scripts/ensure.py" --skill <skill> --target "<repository>" --message-language <operator language>`
+`python3 -B "../ensure/ensure.py" --skill <skill> --target "<repository>" --message-language <operator language>`
 
 - No output: everything is there. Go on with the skill and say nothing about it.
 - Lines `create <path>`, `update <path>` or `section <path>`: nothing is written yet. Name these files to the person in their language and ask whether they may be created or changed. For `update` say that own changes in that file are lost; for `section` say that only the section of this plugin changes.

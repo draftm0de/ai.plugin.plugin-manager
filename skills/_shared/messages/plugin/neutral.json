@@ -1,9 +1,14 @@
 {
   "commands": {
+    "METADATA_STALE": [
+      "make sync"
+    ],
+    "CATALOG_STALE": [
+      "make sync"
+    ],
     "no_origin": [
       "git remote add origin https://github.com/<owner>/{repo}.git"
-    ],
-    "UNKNOWN": []
+    ]
   },
   "language_question": {
     "question": "Welche Bediensprache soll ich verwenden? Ich speichere sie in .plugins/operator.json und ergänze dafür .gitignore. / Which operator language should I use? I will save it in .plugins/operator.json and add rules for it to .gitignore.",
@@ -11,5 +16,9 @@
       "Deutsch",
       "English"
     ]
+  },
+  "local_configuration": {
+    "plugin": ".plugins/plugin-manager/local.json",
+    "marketplace": ".local/marketplace.json"
   }
 }

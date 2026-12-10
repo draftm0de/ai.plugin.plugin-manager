@@ -17,8 +17,8 @@ ENTRY_FILES = {
     "skills/skill/scripts/skill.py",
     "skills/_shared/scripts/documentation.py",
     "skills/_shared/scripts/operator_language.py",
-    "skills/_shared/scripts/messages_base.py",
-    "skills/_shared/scripts/ensure.py",
+    "skills/_shared/ensure/messages_base.py",
+    "skills/_shared/ensure/ensure.py",
     "skills/_shared/scripts/verify/structure.py",
     "skills/_shared/scripts/verify/docs.py",
 }
@@ -83,7 +83,7 @@ class ContextResolution(unittest.TestCase):
                     if isinstance(n, ast.Constant)
                     and isinstance(n.value, str)
                     and "scripts" in n.value
-                    and n.value != "_shared/scripts"
+                    and n.value != "_shared/scripts"  # a shared folder, no skill's own
                 ]
         self.assertEqual([], found)
 

@@ -144,7 +144,9 @@ class DocsResult(unittest.TestCase):
         self.assertGreater(len(codes), 30)
         english, german = (
             json.loads(
-                (ROOT / f"skills/_shared/messages/base/{language}.json").read_text(encoding="utf-8")
+                (ROOT / f"skills/_shared/messages/plugin/{language}.json").read_text(
+                    encoding="utf-8"
+                )
             )["findings"]
             for language in ("en", "de")
         )

@@ -1,8 +1,15 @@
-"""Layout of failure messages and access to the message texts. Managed by the plugin manager, identical in every plugin.
+"""Layout of failure messages and access to the message texts. Part of skills/_shared/ensure, which comes from the plugin
+manager and is identical in every plugin: change nothing here, the next setup replaces it.
 
-This module is the only place that builds the layout of a failure message (standards/messages.md). The wording is data in
-the folder skills/_shared/messages: base/<language>.json and base/neutral.json are managed, plugin/<language>.json and
-plugin/neutral.json belong to the plugin. A plugin raises Failure with a code and facts and calls render_failure; it never builds the layout itself."""
+This module is the only place that builds the layout of a failure message. The wording is data:
+
+    skills/_shared/ensure/texts/        the layout and what ensure itself says; comes with this folder
+    skills/_shared/messages/plugin/     the plugin's own texts; optional, never touched by the plugin manager
+
+Both hold de.json, en.json and neutral.json. An own file may add `failures` (code: cause, fix and optionally after) and
+further sections, and neutral.json may add `commands` (code: shell lines); an own entry replaces the shipped one of the
+same code. The layout is never replaced. A plugin raises Failure with a code and facts and calls render_failure; it never
+builds the layout itself."""
 
 import argparse
 import json
@@ -72,14 +79,20 @@ class TextsError(ValueError):
 
 
 class Texts:
-    """The message texts of one plugin: the context every message is built from. The folder is always given: the entry
-    file of a command line locates it, code callers, tests included, pass their own. Reads only."""
+    """The message texts of one plugin: the context every message is built from. `shipped` is the folder of the texts that
+    come with ensure, `own` that of the plugin's own texts, which may be missing or None. Both are always given: the entry
+    file of a command line locates them, code callers, tests included, pass their own. Reads only."""
 
-    def __init__(self, folder):
-        self.folder = Path(folder)
+    def __init__(self, shipped, own):
+        self.shipped = Path(shipped)
+        self.own = None if own is None else Path(own)
 
-    def _read(self, relative, required=True):
-        path = self.folder / relative
+    @classmethod
+    def of(cls, shared):
+        """The texts of the plugin whose folder skills/_shared is `shared`."""
+        return cls(Path(shared) / "ensure" / "texts", Path(shared) / "messages" / "plugin")
+
+    def _read(self, path, required=True):
         if not required and not path.exists():
             return {}
         try:
@@ -90,17 +103,19 @@ class Texts:
             raise TextsError(str(path))
         return data
 
+    def _shipped(self, language):
+        return self._read(self.shipped / (pick_language(language) + ".json"))
+
     def _own(self, language):
-        data = self._read(
-            "plugin/" + pick_language(language) + ".json",
-            required=(self.folder / "plugin").is_dir(),
-        )
+        if self.own is None or not self.own.is_dir():
+            return {}
+        data = self._read(self.own / (pick_language(language) + ".json"))
         if "layout" in data:  # the layout is managed
-            raise TextsError(str(self.folder / "plugin"))
+            raise TextsError(str(self.own))
         return data
 
     def layout(self, language):
-        found = self._read("base/" + pick_language(language) + ".json").get("layout")
+        found = self._shipped(language).get("layout")
         if not isinstance(found, dict) or any(
             not isinstance(found.get(key), str) for key in LAYOUT_KEYS
         ):
@@ -108,9 +123,9 @@ class Texts:
         return found
 
     def failures(self, language):
-        """{code: entry}; an own entry replaces the base entry of the same code as a whole."""
+        """{code: entry}; an own entry replaces the shipped entry of the same code as a whole."""
         found = {}
-        for data in (self._read("base/" + pick_language(language) + ".json"), self._own(language)):
+        for data in (self._shipped(language), self._own(language)):
             entries = data.get("failures", {})
             if not isinstance(entries, dict) or any(
                 not isinstance(entry, dict)
@@ -123,10 +138,10 @@ class Texts:
         return found
 
     def findings(self, language):
-        """{code: wording} of the findings of the checks: the section `findings` of the managed base texts."""
-        found = self._read("base/" + pick_language(language) + ".json").get("findings")
+        """{code: wording} of the findings of a plugin's checks: the section `findings` of its own texts."""
+        found = self._own(language).get("findings")
         if not isinstance(found, dict) or any(not isinstance(text, str) for text in found.values()):
-            raise TextsError(str(self.folder / "base"))
+            raise TextsError(str(self.own))
         return found
 
     def section(self, name, language):
@@ -137,14 +152,14 @@ class Texts:
         return data[name]
 
     def neutral(self, name, default=None):
-        """A part of the neutral texts, what is the same in every language, such as shell commands: base/neutral.json
-        (managed) and plugin/neutral.json (own). Mappings are merged by key and an own entry replaces the base entry."""
+        """A part of the neutral texts, what is the same in every language, such as shell commands: neutral.json of the
+        shipped and of the own texts. Mappings are merged by key and an own entry replaces the shipped entry."""
+        files = [self.shipped / "neutral.json"]
+        if self.own is not None:
+            files.append(self.own / "neutral.json")
         found = [
             data[name]
-            for data in (
-                self._read("base/neutral.json", required=False),
-                self._read("plugin/neutral.json", required=False),
-            )
+            for data in (self._read(path, required=False) for path in files)
             if name in data
         ]
         if not found:
@@ -324,7 +339,7 @@ if __name__ == "__main__":
             sys.argv[1:],
             sys.stdout,
             sys.stderr,
-            Texts(here.parents[1] / "messages"),
+            Texts.of(here.parents[1]),
             plugin_name_from(here),
         )
     )

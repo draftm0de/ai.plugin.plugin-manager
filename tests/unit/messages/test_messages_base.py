@@ -12,17 +12,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 SHARED = ROOT / "skills/_shared"
-SYNC = SHARED / "scripts"
+ENSURE = SHARED / "ensure"
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location("managed_" + name, SYNC / (name + ".py"))
+    spec = importlib.util.spec_from_file_location("managed_" + name, ENSURE / (name + ".py"))
     module = importlib.util.module_from_spec(spec)
-    sys.path.insert(0, str(SYNC))
+    sys.path.insert(0, str(ENSURE))
     try:
         spec.loader.exec_module(module)
     finally:
-        sys.path.remove(str(SYNC))
+        sys.path.remove(str(ENSURE))
     return module
 
 
@@ -31,29 +31,28 @@ class MessagesBaseTests(unittest.TestCase):
         self.base = load("messages_base")
 
     def own(self, entry, commands=None):
-        """The base texts plus one fictional own failure OWN, in a temporary folder."""
+        """A folder skills/_shared with the texts of ensure plus one fictional own failure OWN."""
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        folder = Path(directory.name)
-        shutil.copytree(SHARED / "messages/base", folder / "base")
-        (folder / "plugin").mkdir()
+        shared = Path(directory.name)
+        shutil.copytree(ENSURE / "texts", shared / "ensure/texts")
+        folder = shared / "messages/plugin"
+        folder.mkdir(parents=True)
         for language in ("de", "en"):
             data = {"failures": {"OWN": {key: value[language] for key, value in entry.items()}}}
-            (folder / "plugin" / (language + ".json")).write_text(
-                json.dumps(data), encoding="utf-8"
-            )
+            (folder / (language + ".json")).write_text(json.dumps(data), encoding="utf-8")
         if commands:
-            (folder / "plugin/neutral.json").write_text(json.dumps({"commands": {"OWN": commands}}))
-        return folder
+            (folder / "neutral.json").write_text(json.dumps({"commands": {"OWN": commands}}))
+        return shared
 
     def test_a_code_without_a_wording_is_reported_as_not_known_and_own_texts_use_the_same_layout(
         self,
     ):
         text = self.base.render_failure(
-            self.base.Texts(SHARED / "messages"), "NO_SUCH_CODE", "de", "demo", "count"
+            self.base.Texts.of(SHARED), "NO_SUCH_CODE", "de", "demo", "count"
         )
         self.assertIn("weil die Ursache nicht bekannt ist", text)
-        own = self.base.Texts(
+        own = self.base.Texts.of(
             self.own(
                 {
                     "cause": {"en": "x {path}", "de": "y {path}"},
@@ -68,7 +67,7 @@ class MessagesBaseTests(unittest.TestCase):
         self.assertEqual("de", self.base.pick_language("de-AT"))
 
     def test_a_fix_made_of_commands_stands_in_one_code_block_between_request_and_repeat(self):
-        own = self.base.Texts(
+        own = self.base.Texts.of(
             self.own(
                 {
                     "cause": {"en": "x", "de": "y"},
@@ -88,67 +87,67 @@ class MessagesBaseTests(unittest.TestCase):
             parts[1:],
         )
 
-    def test_an_own_neutral_entry_of_the_same_code_replaces_the_managed_commands_and_others_stay(
-        self,
-    ):  # R30
-        folder = self.own(
-            {
-                "cause": {"en": "x", "de": "y"},
-                "fix": {"en": "Please run", "de": "Bitte f\u00fchre aus"},
-            },
-            ["git init"],
-        )
-        (folder / "plugin/neutral.json").write_text(
-            json.dumps({"commands": {"OWN": ["git init"], "METADATA_STALE": ["make sync-all"]}})
-        )
-        texts = self.base.Texts(folder)
-        self.assertEqual(
-            {
-                "UNKNOWN": ["make verify"],
-                "METADATA_STALE": ["make sync-all"],
-                "CATALOG_STALE": ["make sync"],
-                "OWN": ["git init"],
-            },
-            texts.neutral("commands"),
-        )
-        self.assertIn(
-            "```bash\nmake sync-all\n```",
-            self.base.render_failure(texts, "METADATA_STALE", "en", "demo", "count", files="a"),
-        )
-        self.assertIn(
-            "```bash\nmake sync\n```",
-            self.base.render_failure(texts, "CATALOG_STALE", "en", "demo", "count", files="a"),
+    def shipped_commands(self, shared):
+        """Gives two codes of ensure fictional commands."""
+        (shared / "ensure/texts/neutral.json").write_text(
+            json.dumps({"commands": {"UNKNOWN": ["make check"], "ARGS_INVALID": ["make help"]}})
         )
 
-    def test_the_managed_neutral_commands_work_without_a_plugin_neutral_file(self):  # R30
-        folder = self.own(
+    def test_an_own_neutral_entry_of_the_same_code_replaces_the_shipped_commands_and_others_stay(
+        self,
+    ):  # R30
+        shared = self.own(
             {
                 "cause": {"en": "x", "de": "y"},
                 "fix": {"en": "Please run", "de": "Bitte f\u00fchre aus"},
             }
         )
+        self.shipped_commands(shared)
+        (shared / "messages/plugin/neutral.json").write_text(
+            json.dumps({"commands": {"OWN": ["git init"], "ARGS_INVALID": ["make usage"]}})
+        )
+        texts = self.base.Texts.of(shared)
         self.assertEqual(
-            {
-                "UNKNOWN": ["make verify"],
-                "METADATA_STALE": ["make sync"],
-                "CATALOG_STALE": ["make sync"],
-            },
-            self.base.Texts(folder).neutral("commands"),
+            {"UNKNOWN": ["make check"], "ARGS_INVALID": ["make usage"], "OWN": ["git init"]},
+            texts.neutral("commands"),
+        )
+        self.assertIn(
+            "```bash\nmake usage\n```",
+            self.base.render_failure(texts, "ARGS_INVALID", "en", "demo", "count"),
+        )
+        self.assertIn(
+            "```bash\nmake check\n```",
+            self.base.render_failure(texts, "UNKNOWN", "en", "demo", "count"),
+        )
+
+    def test_the_shipped_neutral_commands_work_without_own_texts(self):  # R30
+        shared = self.own({"cause": {"en": "x", "de": "y"}, "fix": {"en": "a", "de": "b"}})
+        self.shipped_commands(shared)
+        shutil.rmtree(shared / "messages")
+        texts = self.base.Texts.of(shared)
+        self.assertEqual(
+            {"UNKNOWN": ["make check"], "ARGS_INVALID": ["make help"]}, texts.neutral("commands")
+        )
+        self.assertIn(
+            "because the cause is not known",
+            self.base.render_failure(texts, "UNKNOWN", "en", "demo", "count"),
         )
 
     def test_missing_or_damaged_texts_give_the_emergency_message_never_an_error(self):
         entry = {"cause": {"en": "x", "de": "y"}, "fix": {"en": "Please z", "de": "Bitte w"}}
         damaged = [self.own(entry) for _ in range(4)]
-        (damaged[0] / "base/de.json").unlink()
-        (damaged[1] / "plugin/de.json").write_text("not json")
-        (damaged[2] / "plugin/de.json").write_text(
+        (damaged[0] / "ensure/texts/de.json").unlink()
+        (damaged[1] / "messages/plugin/de.json").write_text("not json")
+        (damaged[2] / "messages/plugin/de.json").write_text(
             json.dumps({"layout": {}})
         )  # the layout is managed
-        (damaged[3] / "plugin/de.json").write_text(
+        (damaged[3] / "messages/plugin/de.json").write_text(
             json.dumps({"failures": {"OWN": {"cause": "y"}}})
         )
         for folder in damaged:
-            text = self.base.render_failure(self.base.Texts(folder), "OWN", "de", "demo", "count")
+            text = self.base.render_failure(
+                self.base.Texts.of(folder), "OWN", "de", "demo", "count"
+            )
             first, second = text.split("\n\n")
             self.assertIn("because the message texts of the plugin cannot be read", first)
             self.assertTrue(
@@ -163,7 +162,7 @@ class MessagesBaseTests(unittest.TestCase):
                 ["--skill", "count", "--message-language", "de"],
                 out,
                 err,
-                self.base.Texts(SHARED / "messages"),
+                self.base.Texts.of(SHARED),
                 "demo",
             ),
         )
@@ -179,7 +178,7 @@ class MessagesBaseTests(unittest.TestCase):
                 ["--message-language", "en"],
                 io.StringIO(),
                 err,
-                self.base.Texts(SHARED / "messages"),
+                self.base.Texts.of(SHARED),
                 "demo",
             ),
         )
@@ -187,7 +186,7 @@ class MessagesBaseTests(unittest.TestCase):
 
     def test_a_stop_says_was_stopped_and_a_named_change_replaces_nothing_was_changed(self):
         text = self.base.render_failure(
-            self.base.Texts(SHARED / "messages"),
+            self.base.Texts.of(SHARED),
             "UNKNOWN",
             "en",
             "demo",
@@ -236,7 +235,7 @@ class MessagesBaseTests(unittest.TestCase):
                     sys.executable,
                     "-B",
                     "-I",
-                    str(SYNC / "operator_language.py"),
+                    str(SHARED / "scripts/operator_language.py"),
                     "--root",
                     directory,
                     "--set",
@@ -260,7 +259,7 @@ class MessagesBaseTests(unittest.TestCase):
     def test_the_frame_falls_back_to_the_saved_language_and_takes_what_was_changed_as_a_fact(self):
         base, texts = (
             self.base,
-            self.base.Texts(
+            self.base.Texts.of(
                 self.own(
                     {"cause": {"en": "x", "de": "y"}, "fix": {"en": "Please z", "de": "Bitte w"}}
                 )
@@ -270,11 +269,9 @@ class MessagesBaseTests(unittest.TestCase):
             ("en", "The language was saved."),
             ("de", "Die Sprache wurde gespeichert."),
         ):
-            data = json.loads((texts.folder / "plugin" / (language + ".json")).read_text())
+            data = json.loads((texts.own / (language + ".json")).read_text())
             data["changed"] = {"language": sentence}
-            (texts.folder / "plugin" / (language + ".json")).write_text(
-                json.dumps(data), encoding="utf-8"
-            )
+            (texts.own / (language + ".json")).write_text(json.dumps(data), encoding="utf-8")
 
         def configure(parser):
             parser.add_argument("--changed")
@@ -362,7 +359,7 @@ class MessagesBaseTests(unittest.TestCase):
                     err,
                     configure,
                     body,
-                    base.Texts(SHARED / "messages"),
+                    base.Texts.of(SHARED),
                 ),
                 argv,
             )

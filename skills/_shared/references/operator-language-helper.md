@@ -1,7 +1,7 @@
 # Operator language: technical reference of the helper
 
 The helper needs Python 3.10+ and
-the standard library only (plus its managed sibling `messages_base.py`, imported only to print a failure message); it runs from any copy without a Manager checkout, Git
+the standard library only (plus `../ensure/messages_base.py` and the message texts, used only to print a failure message); it runs from any copy without a Manager checkout, Git
 repository or `PYTHONPATH`, and starts no external program or network access.
 
 CLI: `operator_language.py --root <project> [--set <language-tag>] [--skill <skill>] [--message-language <de|en>]`. `--skill` and `--message-language` only shape a failure message.

@@ -199,6 +199,7 @@ if __name__ == "__main__":
     sys.dont_write_bytecode = True
     # isolated mode (-I) does not put the scripts folders on the import path
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_shared/scripts"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_shared/ensure"))
     from runtime_context import resolve
 
     sys.exit(main(sys.argv[1:], resolve(__file__)))

@@ -17,6 +17,17 @@ from tests.support.workflow_fixture import load
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 SHARED = "skills/_shared"
 START, END = "<!-- plugin:demo-plugin -->", "<!-- /plugin:demo-plugin -->"
+RUNTIME = [
+    "create skills/_shared/ensure/" + name
+    for name in (
+        "ensure.py",
+        "messages_base.py",
+        "runtime_context.py",
+        "texts/de.json",
+        "texts/en.json",
+        "texts/neutral.json",
+    )
+]
 
 
 def snapshot(root):
@@ -36,11 +47,11 @@ class EnsureBase(unittest.TestCase):
         base = Path(temp.name).resolve()
         self.plugin, self.repo = base / "plugin", base / "repo"
         self.repo.mkdir()
-        scripts = self.plugin / SHARED / "scripts"
-        scripts.mkdir(parents=True)
-        for name in ("ensure.py", "messages_base.py", "runtime_context.py"):
-            shutil.copy(ROOT / SHARED / "scripts" / name, scripts / name)
-        shutil.copytree(ROOT / SHARED / "messages", self.plugin / SHARED / "messages")
+        shutil.copytree(
+            ROOT / SHARED / "ensure",
+            self.plugin / SHARED / "ensure",
+            ignore=shutil.ignore_patterns("__pycache__"),
+        )
         (self.plugin / "plugin.json").write_text(json.dumps({"name": "demo-plugin"}))
         self.write(self.plugin, "skills/work/SKILL.md", "# work\n")
 
@@ -60,7 +71,7 @@ class EnsureBase(unittest.TestCase):
         return (self.repo / relative).read_bytes().decode()
 
     def run_script(self, *extra, skill="work", target=None):
-        script = self.plugin / SHARED / "scripts/ensure.py"
+        script = self.plugin / SHARED / "ensure/ensure.py"
         return subprocess.run(
             [sys.executable, "-B", str(script), "--skill", skill, "--target",
              str(target or self.repo), "--message-language", "en", *extra],
@@ -269,7 +280,7 @@ class RollbackTests(EnsureBase):
         self.shared("sync/tool.py", "new\n")
         self.write(self.repo, "AGENTS.md", "# Own\n")
         self.write(self.repo, "tool.py", "old\n").chmod(0o755)
-        script = self.plugin / SHARED / "scripts/ensure.py"
+        script = self.plugin / SHARED / "ensure/ensure.py"
         ensure = load(script, "ensure_under_test")
         ctx = bound.runtime_context.resolve(script)
         before = snapshot(self.repo)
@@ -301,7 +312,7 @@ class ShippedTemplatesTests(unittest.TestCase):
 
     def ensure(self, *extra):
         result = subprocess.run(
-            [sys.executable, "-B", str(ROOT / SHARED / "scripts/ensure.py"), "--skill", "setup",
+            [sys.executable, "-B", str(ROOT / SHARED / "ensure/ensure.py"), "--skill", "setup",
              "--target", str(self.repo), *extra],
             capture_output=True,
             text=True,
@@ -309,9 +320,9 @@ class ShippedTemplatesTests(unittest.TestCase):
         self.assertEqual((0, ""), (result.returncode, result.stderr))
         return result.stdout.splitlines()
 
-    def test_an_empty_repository_gets_the_instruction_files_and_an_icon(self):
+    def test_an_empty_repository_gets_the_instruction_files_an_icon_and_the_runtime(self):
         self.assertEqual(
-            ["create AGENTS.md", "create CLAUDE.md", "create assets/icon.png"],
+            ["create AGENTS.md", "create CLAUDE.md", "create assets/icon.png", *RUNTIME],
             self.ensure("--apply"),
         )
         self.assertTrue((self.repo / "assets/icon.png").read_bytes().startswith(b"\x89PNG\r\n"))
@@ -327,7 +338,7 @@ class ShippedTemplatesTests(unittest.TestCase):
         (self.repo / "CLAUDE.md").write_text("own\n")
         (self.repo / "assets").mkdir()
         (self.repo / "assets/icon.png").write_bytes(b"own icon")
-        self.assertEqual(["section AGENTS.md"], self.ensure("--apply"))
+        self.assertEqual(["section AGENTS.md", *RUNTIME], self.ensure("--apply"))
         self.assertEqual(b"own icon", (self.repo / "assets/icon.png").read_bytes())
         self.assertTrue((self.repo / "AGENTS.md").read_text().startswith("# Own rules\n\n<!--"))
         self.assertEqual("own\n", (self.repo / "CLAUDE.md").read_text())

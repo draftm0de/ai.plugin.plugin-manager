@@ -11,6 +11,7 @@ FORBIDDEN = re.compile(
     r"\b(Öffnen|Führen|Rufen|Prüfen|Starten|Wählen|Verwenden|Geben|Nutzen|Legen|Setzen) Sie\b|\b(Ihr|Ihre|Ihrem|Ihren|Ihrer|Ihnen)\b",
     re.I,
 )
+TEXT_FOLDERS = ("_shared/ensure/texts", "_shared/messages/plugin")
 FACTS = {
     "path": "/Users/demo/plugin.a",
     "root": "/Users/demo",
@@ -54,7 +55,7 @@ class CatalogueTests(unittest.TestCase):
         import messages_base
 
         self.base = messages_base
-        self.texts = messages_base.Texts(ROOT / "skills/_shared/messages")
+        self.texts = messages_base.Texts.of(ROOT / "skills/_shared")
 
     def render(self, code, facts, language, changed):
         failure = self.base.Failure(code, **facts)
@@ -148,7 +149,9 @@ class CatalogueTests(unittest.TestCase):
                 for item in value:
                     yield from strings(item)
 
-        files = sorted((ROOT / "skills/_shared/messages").glob("*/*.json"))
+        files = sorted(
+            path for folder in TEXT_FOLDERS for path in (ROOT / "skills" / folder).glob("*.json")
+        )
         self.assertTrue(files)
         for path in files:
             if path.name == "neutral.json":
@@ -158,9 +161,25 @@ class CatalogueTests(unittest.TestCase):
                     re.search(r"\btransaktion|\btransaction", text, re.I), (str(path), text)
                 )
 
-    def test_the_own_texts_extend_the_base_ones_and_a_language_failure_is_a_known_cause(self):
-        base = json.loads((ROOT / "skills/_shared/messages/base/en.json").read_text())["failures"]
-        self.assertLessEqual(set(base), set(self.texts.failures("en")))
+    def test_every_message_stands_in_one_place_only(self):
+        for name, sections in (
+            ("de", ("failures", "findings", "layout")),
+            ("en", ("failures", "findings", "layout")),
+            ("neutral", ("commands",)),
+        ):
+            shipped, own = (
+                json.loads((ROOT / "skills" / folder / (name + ".json")).read_text("utf-8"))
+                for folder in TEXT_FOLDERS
+            )
+            for section in sections:
+                both = set(shipped.get(section, {})) & set(own.get(section, {}))
+                self.assertEqual(set(), both, (name, section))
+
+    def test_the_own_texts_extend_those_of_ensure_and_a_language_failure_is_a_known_cause(self):
+        shipped = json.loads(
+            (ROOT / "skills/_shared/ensure/texts/en.json").read_text(encoding="utf-8")
+        )["failures"]
+        self.assertLessEqual(set(shipped), set(self.texts.failures("en")))
         text = self.render(
             "LANGUAGE_FORMAT_UNSUPPORTED",
             {"path": "/Users/demo/p/.plugins/operator.json"},
@@ -192,12 +211,10 @@ class CatalogueTests(unittest.TestCase):
                 self.assertNotIn("was stopped, because", path.read_text(), path)
 
     def test_both_languages_carry_the_same_texts_with_the_same_placeholders(self):  # R30
-        for part in ("base", "plugin"):
+        for part in TEXT_FOLDERS:
             german, english = (
                 json.loads(
-                    (ROOT / "skills/_shared/messages" / part / (language + ".json")).read_text(
-                        encoding="utf-8"
-                    )
+                    (ROOT / "skills" / part / (language + ".json")).read_text(encoding="utf-8")
                 )
                 for language in ("de", "en")
             )

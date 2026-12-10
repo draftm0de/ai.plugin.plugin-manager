@@ -36,15 +36,13 @@ def tree(path):
 
 
 def isolated_helper(directory):
-    """Copy only the helper into a plugin-like tree that has no Manager checkout."""
-    target = Path(directory) / "installed plugin copy/skills/_shared/scripts"
-    target.mkdir(parents=True)
-    shutil.copy2(GENERATOR / HELPER, target / "operator_language.py")
-    shutil.copy2(
-        GENERATOR / "scripts/messages_base.py", target / "messages_base.py"
-    )  # its managed sibling for failure messages
-    shutil.copytree(GENERATOR / "messages/base", target.parent / "messages/base")
-    return target / "operator_language.py"
+    """Copy only the helper, ensure and the own texts into a plugin-like tree that has no Manager checkout."""
+    shared = Path(directory) / "installed plugin copy/skills/_shared"
+    (shared / "scripts").mkdir(parents=True)
+    shutil.copy2(GENERATOR / HELPER, shared / "scripts/operator_language.py")
+    for folder in ("ensure", "messages"):  # what a failure message is built from
+        shutil.copytree(GENERATOR / folder, shared / folder)
+    return shared / "scripts/operator_language.py"
 
 
 def run(helper, root, *args, cwd=None):

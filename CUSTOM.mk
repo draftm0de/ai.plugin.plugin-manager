@@ -6,7 +6,15 @@ LANGUAGES ?=
 DEFAULT_LANGUAGE ?=
 TITLE ?=
 
-.PHONY: test-native test-behavior-skills scaffold
+.PHONY: test-native test-behavior-skills scaffold sync-templates
+# setup rolls out a copy of skills/_shared/ensure. Edit the original, then run this; a test fails when the copy differs.
+ENSURE := skills/_shared/ensure
+ENSURE_COPY := skills/setup/templates/sync/$(ENSURE)
+sync-templates:
+	rm -rf $(ENSURE_COPY)
+	mkdir -p $(ENSURE_COPY)/texts
+	cp $(ENSURE)/*.py $(ENSURE_COPY)/
+	cp $(ENSURE)/texts/*.json $(ENSURE_COPY)/texts/
 test-native:
 	$(PYTHON) -B scripts/run_tests.py --kind native $(if $(TEST_GROUP),--group "$(TEST_GROUP)",)
 test-behavior-skills:

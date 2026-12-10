@@ -1,16 +1,14 @@
-"""R30: the shipped base texts."""
+"""R30: the texts that come with ensure, and the wording of the commands of a fix."""
 
 import importlib.util
 import re
-import shutil
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 SHARED = ROOT / "skills/_shared"
-SYNC = SHARED / "scripts"
+ENSURE = SHARED / "ensure"
 FORBIDDEN = re.compile(
     r"\b(exit|json|stderr|traceback|schema|evidence|hash|lock|manifest|migration|generator)\b|\b(Ihr|Ihre|Ihren|Ihrer|Ihnen)\b",
     re.I,
@@ -18,13 +16,13 @@ FORBIDDEN = re.compile(
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location("base_" + name, SYNC / (name + ".py"))
+    spec = importlib.util.spec_from_file_location("base_" + name, ENSURE / (name + ".py"))
     module = importlib.util.module_from_spec(spec)
-    sys.path.insert(0, str(SYNC))
+    sys.path.insert(0, str(ENSURE))
     try:
         spec.loader.exec_module(module)
     finally:
-        sys.path.remove(str(SYNC))
+        sys.path.remove(str(ENSURE))
     return module
 
 
@@ -32,11 +30,10 @@ class BaseCatalogueTests(unittest.TestCase):
     def setUp(self):
         self.base = load("messages_base")
 
-    def test_every_base_entry_has_the_layout_in_both_languages_without_technical_words(self):
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        shutil.copytree(SHARED / "messages/base", Path(directory.name) / "base")
-        texts = self.base.Texts(Path(directory.name))  # without this plugin's own wording
+    def test_every_entry_that_comes_with_ensure_has_the_layout_in_both_languages_without_technical_words(
+        self,
+    ):
+        texts = self.base.Texts(ENSURE / "texts", None)  # without this plugin's own wording
         for code in texts.failures("en"):
             for language, headline, please, again in (
                 (
@@ -105,7 +102,7 @@ class BaseCatalogueTests(unittest.TestCase):
     def test_the_sync_commands_of_the_managed_codes_stand_in_the_code_block_in_both_languages(
         self,
     ):  # R30
-        texts = self.base.Texts(SHARED / "messages")
+        texts = self.base.Texts.of(SHARED)
         expected = {
             ("METADATA_STALE", "en"): [
                 "The count action could not be completed, because the committed host files are missing or out of date (a, b). Nothing was changed.",
@@ -139,18 +136,16 @@ class BaseCatalogueTests(unittest.TestCase):
                     self.base.render_failure(texts, code, language, "demo", "count", files="a, b"),
                 )
 
-    def test_every_failure_code_of_the_language_helper_is_worded_in_the_base_texts(self):
+    def test_every_failure_code_of_the_language_helper_is_worded_in_the_texts(self):
         codes = set(
             re.findall(
                 r"OperatorLanguageError\([\"']([A-Z_]+)[\"']",
-                (SYNC / "operator_language.py").read_text(),
+                (SHARED / "scripts/operator_language.py").read_text(),
             )
         )
         self.assertTrue(codes)
         for language in ("de", "en"):
-            self.assertLessEqual(
-                codes, set(self.base.Texts(SHARED / "messages").failures(language))
-            )
+            self.assertLessEqual(codes, set(self.base.Texts.of(SHARED).failures(language)))
 
 
 if __name__ == "__main__":

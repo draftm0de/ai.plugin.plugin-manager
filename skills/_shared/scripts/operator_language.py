@@ -12,7 +12,7 @@ IGNORE_RULE = "/" + PATH
 
 
 class OperatorLanguageError(ValueError):
-    """A failure of this helper with a message code (messages/base) and the facts of its wording."""
+    """A failure of this helper with a message code and the facts of its wording."""
 
     def __init__(self, code, **facts):
         super().__init__(code)
@@ -90,7 +90,7 @@ def main(argv=None):
     here = Path(
         __file__
     ).resolve()  # the entry file locates its own texts and the plugin it belongs to
-    sys.path.insert(0, str(here.parent))
+    sys.path.insert(0, str(here.parents[1] / "ensure"))
     import messages_base
 
     argv = sys.argv[1:] if argv is None else argv
@@ -123,7 +123,7 @@ def main(argv=None):
         sys.stderr,
         configure,
         operate,
-        messages_base.Texts(here.parents[1] / "messages"),
+        messages_base.Texts.of(here.parents[1]),
         saved_language=saved,
     )
 

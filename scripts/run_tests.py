@@ -74,12 +74,12 @@ def main(argv=None):
         sys.stderr,
         add_arguments,
         operate,
-        messages_base.Texts(SHARED / "messages"),
+        messages_base.Texts.of(SHARED),
         saved_language=lambda args: messages_base.saved_language_in(ROOT),
     )
 
 
 if __name__ == "__main__":
     sys.dont_write_bytecode = True
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/_shared/scripts"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/_shared/ensure"))
     sys.exit(main())

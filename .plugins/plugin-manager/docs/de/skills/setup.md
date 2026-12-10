@@ -6,7 +6,7 @@
 
 ## Beschreibung
 
-Hier beginnst du. In einem leeren, geklonten Repository legt `setup` ein neues Plugin oder einen neuen Marketplace mit wenigen Dateien an. In einem bestehenden Plugin ergänzt es nur, was fehlt. Eigene Dateien ersetzt es nicht. Du kannst es jederzeit erneut aufrufen.
+Hier beginnst du. In einem leeren, geklonten Repository legt `setup` ein neues Plugin oder einen neuen Marketplace mit wenigen Dateien an. In einem bestehenden Plugin ergänzt es nur, was fehlt. Eigene Dateien ersetzt es nicht; nur den Ordner `skills/_shared/ensure/`, den der Plugin Manager pflegt, bringt es auf seinen Stand. Du kannst es jederzeit erneut aufrufen.
 
 ## Ablauf
 
@@ -25,7 +25,7 @@ Bei einem **Plugin** folgen vier Blöcke, jeder mit einer kurzen Einleitung:
 1. **Dein Plugin:** Name, Anzeigename, Herausgeber, Beschreibung und, wenn du einen hast, der Marketplace.
 2. **Lizenz:** was andere mit deinem Plugin dürfen.
 3. **Erster Skill:** wenn du gleich einen willst, sein Name und ein Satz, was er tut. Sonst legst du ihn später mit `skill` an. Geschrieben werden danach `plugin.json`, `.claude-plugin/plugin.json`, der Skill, `.gitignore`, die Lizenz und der Eintrag im Marketplace.
-4. **Begleitdateien:** `AGENTS.md`, `CLAUDE.md` und ein Icon, nach deinem Ja.
+4. **Begleitdateien:** `AGENTS.md`, `CLAUDE.md`, ein Icon und `skills/_shared/ensure/`, nach deinem Ja.
 
 Bei einem **Marketplace** fragt es nach Name, Anzeigename und Herausgeber und schreibt `marketplace.json`, die Kataloge für Claude und Codex und `.gitignore`.
 
@@ -40,7 +40,8 @@ Der Ordner hat eine `plugin.json`.
    - `AGENTS.md`: gibt es sie nicht, wird sie mit wenigen Arbeitsregeln angelegt.
    - `CLAUDE.md`: gibt es sie nicht, wird sie angelegt; sie verweist nur auf `AGENTS.md`.
    - `assets/icon.png`: gibt es kein Icon, wird ein Platzhalter angelegt, den du durch dein eigenes ersetzt.
-   - Ein Abschnitt des Plugin Managers in `AGENTS.md`, zwischen `<!-- plugin:plugin-manager -->` und `<!-- /plugin:plugin-manager -->`. Nur diesen Abschnitt hält `setup` aktuell.
+   - Ein Abschnitt des Plugin Managers in `AGENTS.md`, zwischen `<!-- plugin:plugin-manager -->` und `<!-- /plugin:plugin-manager -->`. Von `AGENTS.md` hält `setup` nur diesen Abschnitt aktuell.
+   - `skills/_shared/ensure/`: damit legt dein Plugin selbst an, was seine Skills brauchen, auch ohne installierten Plugin Manager. Der Ordner enthält `ensure.py`, `messages_base.py`, `runtime_context.py` und in `texts/` deren Meldungen. Er wird im Plugin Manager gepflegt: Weicht eine Datei ab, ersetzt `setup` sie nach deinem Ja, und eigene Änderungen darin gehen verloren. Eigene Texte legst du in `skills/_shared/messages/plugin/` ab (`de.json`, `en.json`, bei Bedarf `neutral.json`); dort schreibt der Plugin Manager nichts.
 3. Hat dein Plugin noch keine Lizenz, danach fragen, bei MIT auch nach Jahr und Rechteinhaber. Geschrieben werden `LICENSE`, der Eintrag in `plugin.json` und `.plugins/plugin-manager/docs/license.md`. Mit „Später entscheiden“ wird nichts geschrieben.
 4. Kurz melden, was geschrieben wurde oder dass nichts gefehlt hat.
 

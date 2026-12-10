@@ -12,4 +12,4 @@ Used when the selected folder has a `plugin.json` at its root.
    Then run `python3 -B "../scripts/create.py" license --root "<folder>" --license <identifier> --message-language <operator language>`, for MIT with `--copyright-year` and `--copyright-holder`, otherwise with `--license-file`, and write its `result_message` unchanged.
 4. Answer in the operator language with one or two sentences: the files written, or that nothing was missing. On a failure follow `../../_shared/references/messages.md`.
 
-Existing files are never replaced here: of `AGENTS.md` only the section of this plugin is added or updated.
+The files below `skills/_shared/ensure/` that the command lists belong to the Plugin Manager: an `update` replaces them. No other existing file is replaced here: of `AGENTS.md` only the section of this plugin is added or updated.

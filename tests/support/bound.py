@@ -36,7 +36,7 @@ def rule_context(**parts):
         "data": base / "data",
         "manager_root": base / "manager",
         "plugin": PLUGIN,
-        "texts": messages_base.Texts(ROOT / "skills/_shared/messages"),
+        "texts": messages_base.Texts.of(ROOT / "skills/_shared"),
     }
     return runtime_context.resolve(ENTRY, **{**given, **parts})
 
