@@ -2,7 +2,7 @@
 
 [Deutsch](../../de/skills/docs.md) | **English**
 
-[Home](../../../README.en.md) · [Installation](../installation.md) · [Skills](../skills.md) · [Concepts](../concepts.md) · [Development](../development.md) · [Shared files](../files.md)
+[Home](../../../README.en.md) · [Installation](../installation.md) · [Skills](../skills.md) · [Concepts](../concepts.md)
 
 ## Description
 
@@ -19,8 +19,6 @@ Which pages these are and what is checked depends on whether your repository is 
 | `docs/<lang>/installation.md` | fixed text, plus the name of your plugin from `plugin.json` and the name and address of your marketplace |
 | `docs/<lang>/skills.md` | fixed text, plus for each skill the section "Description" of its skill page |
 | `docs/<lang>/concepts.md` | fixed text |
-| `docs/<lang>/development.md` | fixed text |
-| `docs/<lang>/files.md` | fixed text, plus the file trees from what Plugin Manager delivers |
 
 #### Written by you
 
@@ -66,9 +64,8 @@ The `##` headings must have exactly these names and this order. In the README an
 | --- | --- |
 | `docs/<lang>/installation.md` | fixed text, plus the name and address of the marketplace; only add, update, remove |
 | `docs/<lang>/concepts.md` | fixed text, the same as in plugins |
-| `docs/<lang>/development.md` | fixed text: connecting plugins, local testing, commands and CI |
 
-There is no page per plugin, no plugin list and no page "Shared files".
+There is no page per plugin and no plugin list.
 
 #### Written by you
 

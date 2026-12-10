@@ -62,12 +62,12 @@ class FindingLanguageTests(unittest.TestCase):
         for arguments, page, call in (
             (
                 ("--message-language", "de"),
-                "docs/en/development.md: Seite fehlt",
+                "docs/en/concepts.md: Seite fehlt",
                 "Rufe /plugin-manager:docs (in Codex: $plugin-manager:docs) auf, um die fehlenden Seiten anzulegen; die Texte schreibst du selbst.",
             ),
             (
                 (),
-                "docs/en/development.md: missing page",
+                "docs/en/concepts.md: missing page",
                 "Run /plugin-manager:docs (in Codex: $plugin-manager:docs) to create the missing pages; write the texts yourself.",
             ),
         ):

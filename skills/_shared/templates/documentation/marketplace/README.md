@@ -4,7 +4,7 @@
 
 <img src="assets/icon.png" alt="{{TITLE}}" width="48">
 
-[Start](README.md) · [Installation](docs/de/installation.md) · [Begriffe](docs/de/concepts.md) · [Entwicklung](docs/de/development.md)
+[Start](README.md) · [Installation](docs/de/installation.md) · [Begriffe](docs/de/concepts.md)
 
 {{SUMMARY}}
 

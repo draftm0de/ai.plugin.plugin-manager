@@ -8,35 +8,22 @@ raised as `Failure` with a code and facts where it happens and worded by the com
 
 import messages_base
 import runtime_context
+from repo import language_for, saved_language, write_declined, write_request, write_result
+
+__all__ = [
+    "Failure",
+    "gate_message",
+    "gate_reason",
+    "language_for",
+    "render",
+    "saved_language",
+    "write_declined",
+    "write_request",
+    "write_result",
+]
 
 LANGUAGES = messages_base.LANGUAGES
 pick = messages_base.pick_language
-
-
-def write_request(entries, language=None, *, context):
-    """The question naming every file that is about to be written; `entries` are (path, create|change|delete)."""
-    if not entries:
-        return None
-    words = context.texts.section("write", pick(language))
-    lines = ["* %s (%s)" % (path, words[action]) for path, action in sorted(entries)]
-    return "\n\n".join((words["ask"], "\n".join(lines), words["may"]))
-
-
-def write_declined(language=None, *, context, skill="setup"):
-    return context.texts.section("write", pick(language))["declined"].format(
-        plugin=context.plugin, skill=skill
-    )
-
-
-def write_result(updated=(), created=(), removed=(), language=None, *, context):
-    """The files that were written, one list per kind of change; None when nothing was written."""
-    words = context.texts.section("write", pick(language))
-    blocks = [
-        words[key] + "\n" + "\n".join("- " + path for path in sorted(paths))
-        for key, paths in (("updated", updated), ("created", created), ("removed", removed))
-        if paths
-    ]
-    return "\n\n".join(blocks) or None
 
 
 def gate_reason(next_state, language=None, *, context):
@@ -48,17 +35,6 @@ def gate_reason(next_state, language=None, *, context):
 Failure = (
     runtime_context.Failure
 )  # defined in the shared context module, so that shared code needs no setup package for it
-
-
-def saved_language(root):
-    """The catalogue language of the operator language saved in the folder, else None."""
-    saved = messages_base.saved_language_in(root)
-    return messages_base.pick_language(saved) if saved else None
-
-
-def language_for(root, requested=None):
-    """The requested language, else the operator language saved in the folder, else English (never guessed)."""
-    return messages_base.pick_language(requested or saved_language(root))
 
 
 def render(action, code, facts=None, language=None, changed=None, stopped=False, *, context):

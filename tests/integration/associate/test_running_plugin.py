@@ -74,7 +74,7 @@ class RunningPluginName(WorkflowFixture, unittest.TestCase):
         modify = Bound(flow.module(MODIFY, "modify_running_plugin"), self.other)
         german = modify.modify(self.plugin, name="renamed-plugin", message_language="de")
         self.assertEqual(
-            "renamed-plugin", json.loads((self.plugin / CONFIG).read_text())["artifact"]
+            "renamed-plugin", json.loads((self.plugin / "plugin.json").read_text())["name"]
         )
         self.assertTrue(
             any(

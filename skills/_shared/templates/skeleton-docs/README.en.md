@@ -4,7 +4,7 @@
 
 <img src="assets/icon.png" alt="{{TITLE}}" width="48">
 
-[Home](README.en.md) · [Installation](docs/en/installation.md) · [Skills](docs/en/skills.md) · [Concepts](docs/en/concepts.md) · [Development](docs/en/development.md) · [Shared files](docs/en/files.md)
+[Home](README.en.md) · [Installation](docs/en/installation.md) · [Skills](docs/en/skills.md) · [Concepts](docs/en/concepts.md)
 
 Nonfunctional development skeleton. Domain requirements and implementation are pending. Confirm purpose and non-goals in SCOPE.md first.
 

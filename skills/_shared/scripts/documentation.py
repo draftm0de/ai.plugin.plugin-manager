@@ -44,7 +44,7 @@ def __getattr__(name):
 
 def failure(code, **facts):
     """A failure with a message code (see the generator's own `failure`); imported late, the generator imports this module."""
-    from workflows import failure as coded
+    from repo import failure as coded
 
     return coded(code, **facts)
 
@@ -236,51 +236,10 @@ def fill_installation(text, facts, language, *, ctx):
     return text
 
 
-def file_tree(paths):
-    root = {}
-    for path in paths:
-        node = root
-        for part in path.split("/"):
-            node = node.setdefault(part, {})
-    lines = ["."]
-
-    def walk(node, prefix):
-        entries = sorted(node, key=lambda name: (not node[name], name.lower()))  # folders first
-        for index, name in enumerate(entries):
-            last = index == len(entries) - 1
-            lines.append(prefix + ("└── " if last else "├── ") + name + ("/" if node[name] else ""))
-            walk(node[name], prefix + ("    " if last else "│   "))
-
-    walk(root, "")
-    return "```text\n" + "\n".join(lines) + "\n```"
-
-
-def shared_files(kind, part, *, ctx):
-    """The files a kind receives: `sync` from its hash file, `seed` from its folder; languages as <lang>."""
-    from verify.docs import strict_json
-
-    if part == "sync":
-        names = strict_json(
-            (ctx.manifests / (kind + ".sync.json")).read_text(encoding="utf-8"),
-            str(ctx.manifests / (kind + ".sync.json")),
-        )["files"]
-    else:
-        base = ctx.templates / kind / "seed"
-        names = [
-            path.relative_to(base).as_posix()
-            for path in base.rglob("*")
-            if path.is_file() and "__pycache__" not in path.parts
-        ]
-    return {
-        ".gitignore" if name == "gitignore.txt" else re.sub(r"^docs/(de|en)/", "docs/<lang>/", name)
-        for name in names
-    }
-
-
 # written anew by docs; the installation page of a plugin also carries the facts of its repository (R35)
 GENERATED_PAGES = {
-    "plugin": ("installation.md", "skills.md", "concepts.md", "development.md", "files.md"),
-    "marketplace": ("installation.md", "concepts.md", "development.md"),
+    "plugin": ("installation.md", "skills.md", "concepts.md"),
+    "marketplace": ("installation.md", "concepts.md"),
 }
 
 
@@ -314,8 +273,8 @@ def skill_entries(root, language, plugin, skills, *, ctx):
 def generated_page(
     policy, language, kind, name, facts=None, unknown=False, root=None, skills=(), *, ctx
 ):
-    """A page docs creates itself: fixed text per kind; "Shared files" also gets the trees of what the Manager delivers, the
-    installation page the facts. A missing fact stays a placeholder (verify reports it) unless `unknown` states it as open."""
+    """A page docs creates itself: fixed text per kind; the installation page also gets the facts. A missing fact stays
+    a placeholder (verify reports it) unless `unknown` states it as open."""
     page = template_text(f"docs/{language}/{name}", policy, kind=kind, ctx=ctx)
     if name == "skills.md":
         manifest = local_json(root / "plugin.json")
@@ -329,12 +288,6 @@ def generated_page(
     if unknown and name in ("installation.md", "skills.md"):
         # also the placeholder of a description that no skill page holds yet
         page = re.sub(r"\{\{[A-Z0-9_]+\}\}", ctx.texts.section("files", language)["not_set"], page)
-    for name in ("plugin", "marketplace"):
-        for part in ("sync", "seed"):
-            page = page.replace(
-                "{{%s_%s_TREE}}" % (name.upper(), part.upper()),
-                file_tree(shared_files(name, part, ctx=ctx)),
-            )
     return page
 
 

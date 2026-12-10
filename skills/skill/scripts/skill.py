@@ -22,43 +22,43 @@ DESCRIPTION = re.compile(r"^description:(.*)$")
 
 def plugin_root(root, *, ctx):
     """(root, manifest) of the plugin repository at `root`; anything else, a marketplace included, is refused."""
-    import workflows as flow
+    import repo
 
-    root = flow.safe_path(root)
+    root = repo.safe_path(root)
     if root.resolve() == ctx.manager_root:
-        raise flow.failure("manager_target", path=root)
+        raise repo.failure("manager_target", path=root)
     if (root / "marketplace.json").exists():
-        raise flow.failure("skill_in_marketplace", path=root)
-    path = flow.safe_path(root / "plugin.json")
+        raise repo.failure("skill_in_marketplace", path=root)
+    path = repo.safe_path(root / "plugin.json")
     try:
-        manifest = flow.read(path) if path.is_file() else {}
+        manifest = repo.read(path) if path.is_file() else {}
     except (ValueError, OSError) as exc:
-        raise flow.failure("no_plugin_repository", path=root) from exc
+        raise repo.failure("no_plugin_repository", path=root) from exc
     name, description = manifest.get("name"), manifest.get("description")
     if not (
         isinstance(name, str)
-        and flow.trusted_verify().NAME.fullmatch(name)
+        and repo.trusted_verify().NAME.fullmatch(name)
         and isinstance(description, str)
         and description.strip()
     ):
-        raise flow.failure("no_plugin_repository", path=root)
+        raise repo.failure("no_plugin_repository", path=root)
     return root, manifest
 
 
 def check_name(name):
-    import workflows as flow
+    import repo
 
-    if not flow.trusted_verify().NAME.fullmatch(name) or name == "_shared":
-        raise flow.failure("invalid_name")
+    if not repo.trusted_verify().NAME.fullmatch(name) or name == "_shared":
+        raise repo.failure("invalid_name")
 
 
 def checked_description(description):
     """The description as the one line the frontmatter holds."""
-    import workflows as flow
+    import repo
 
     line = " ".join(description.split())
     if not line:
-        raise flow.failure("empty_description")
+        raise repo.failure("empty_description")
     return line
 
 
@@ -79,21 +79,21 @@ def unquoted(value):
 
 def read_text(path):
     """(path, text) of a regular file of the target, its line endings kept."""
-    import workflows as flow
+    import repo
 
-    path = flow.safe_path(path)
+    path = repo.safe_path(path)
     try:
         return path, path.read_bytes().decode("utf-8")
     except UnicodeError as exc:
-        raise flow.failure("unsupported_format", path=path) from exc
+        raise repo.failure("unsupported_format", path=path) from exc
     except OSError as exc:
-        raise flow.failure("unreadable", path=path) from exc
+        raise repo.failure("unreadable", path=path) from exc
 
 
 def description_lines(path, text):
     """(lines, start, end, description): the lines of the file and those of the description in its frontmatter, with the
     indented lines that continue it."""
-    import workflows as flow
+    import repo
 
     lines = text.splitlines(keepends=True)
     if lines and lines[0].rstrip() == "---":
@@ -111,7 +111,7 @@ def description_lines(path, text):
             value = unquoted(" ".join(part for part in parts if part))
             if value:
                 return lines, start, end, value
-    raise flow.failure("unsupported_format", path=path)
+    raise repo.failure("unsupported_format", path=path)
 
 
 def description_of(path):
@@ -164,61 +164,60 @@ def skill_file(root, plugin, name, description, *, ctx):
 
 def add(root, name, description, *, message_language=None, ctx):
     """Create the file of a new skill."""
-    import workflows as flow
+    import repo
 
     root, manifest = plugin_root(root, ctx=ctx)
     check_name(name)
     description = checked_description(description)
     entry = root / "skills" / name / "SKILL.md"
-    if flow.safe_path(entry).exists():
-        raise flow.failure("skill_exists", path=entry)
+    if repo.safe_path(entry).exists():
+        raise repo.failure("skill_exists", path=entry)
     files = {entry: skill_file(root, manifest["name"], name, description, ctx=ctx)}
-    changed = flow.apply(files)
-    language = flow.state_helper().messages.language_for(root, message_language)
+    changed = repo.apply(files)
+    language = repo.language_for(root, message_language)
     return {
         "action": "add",
         "skill": name,
         "changed": changed,
         "published": False,
-        "result_message": flow.written(root, changed, set(), language, ctx=ctx),
+        "result_message": repo.written(root, changed, set(), language, ctx=ctx),
     }
 
 
 def describe(root, name, description, *, dry_run=False, message_language=None, ctx):
     """Replace the description in SKILL.md and, when there is one, in the command file of the skill. A dry run answers
     with the question that names these files and writes nothing."""
-    import workflows as flow
+    import repo
 
     root, _ = plugin_root(root, ctx=ctx)
     check_name(name)
     description = checked_description(description)
-    entry = flow.safe_path(root / "skills" / name / "SKILL.md")
+    entry = repo.safe_path(root / "skills" / name / "SKILL.md")
     if not entry.is_file():
-        raise flow.failure("skill_missing", path=entry)
+        raise repo.failure("skill_missing", path=entry)
     current = description_of(entry)
     files = {entry: with_description(entry, description)}
-    command = flow.safe_path(root / "commands" / (name + ".md"))
+    command = repo.safe_path(root / "commands" / (name + ".md"))
     if command.exists():
         files[command] = with_description(command, description)
-    messages = flow.state_helper().messages
-    language = messages.language_for(root, message_language)
+    language = repo.language_for(root, message_language)
     result = {"action": "describe", "skill": name, "from": current, "to": description}
     if dry_run:
         entries = [
-            (os.path.relpath(path, root), "change") for path in flow.apply(files, files, plan=True)
+            (os.path.relpath(path, root), "change") for path in repo.apply(files, files, plan=True)
         ]
         return dict(
             result,
             changed=[],
-            write_request=messages.write_request(entries, language, context=ctx),
-            write_declined=messages.write_declined(language, context=ctx, skill="skill"),
+            write_request=repo.write_request(entries, language, context=ctx),
+            write_declined=repo.write_declined(language, context=ctx, skill="skill"),
         )
-    changed = flow.apply(files, files)
+    changed = repo.apply(files, files)
     return dict(
         result,
         changed=changed,
         published=False,
-        result_message=flow.written(root, changed, set(changed), language, ctx=ctx),
+        result_message=repo.written(root, changed, set(changed), language, ctx=ctx),
     )
 
 
@@ -263,7 +262,7 @@ def operate(args, language, out, *, ctx):
 
 def main(argv, ctx):
     import messages_base
-    import workflows as flow
+    import repo
 
     return messages_base.run(
         "skill",
@@ -274,7 +273,7 @@ def main(argv, ctx):
         add_arguments,
         lambda args, language, out: operate(args, language, out, ctx=ctx),
         ctx.texts,
-        saved_language=lambda args: flow.state_helper().messages.saved_language(args.root),
+        saved_language=lambda args: repo.saved_language(args.root),
     )
 
 
@@ -286,7 +285,4 @@ if __name__ == "__main__":
     )  # the checks, imported as a package
     from runtime_context import resolve
 
-    sys.path.insert(
-        1, str(Path(__file__).resolve().parents[2] / "setup/scripts")
-    )  # the entry file makes the setup package (state) importable
     sys.exit(main(sys.argv[1:], resolve(__file__)))

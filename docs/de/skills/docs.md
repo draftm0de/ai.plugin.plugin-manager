@@ -2,7 +2,7 @@
 
 **Deutsch** | [English](../../en/skills/docs.md)
 
-[Start](../../../README.md) · [Installation](../installation.md) · [Skills](../skills.md) · [Begriffe](../concepts.md) · [Entwicklung](../development.md) · [Gemeinsame Dateien](../files.md)
+[Start](../../../README.md) · [Installation](../installation.md) · [Skills](../skills.md) · [Begriffe](../concepts.md)
 
 ## Beschreibung
 
@@ -19,8 +19,6 @@ Welche Seiten das sind und was geprüft wird, hängt davon ab, ob dein Repositor
 | `docs/<lang>/installation.md` | fester Text, dazu der Name deines Plugins aus `plugin.json` sowie Name und Adresse deines Marketplace |
 | `docs/<lang>/skills.md` | fester Text, dazu je Skill der Abschnitt „Beschreibung“ aus seiner Skill-Seite |
 | `docs/<lang>/concepts.md` | fester Text |
-| `docs/<lang>/development.md` | fester Text |
-| `docs/<lang>/files.md` | fester Text, dazu die Dateibäume aus dem, was der Plugin Manager ausliefert |
 
 #### Von dir geschrieben
 
@@ -66,9 +64,8 @@ Die `##`-Überschriften müssen genau so heißen und in dieser Reihenfolge stehe
 | --- | --- |
 | `docs/<lang>/installation.md` | fester Text, dazu Name und Adresse des Marketplace; nur hinzufügen, aktualisieren, entfernen |
 | `docs/<lang>/concepts.md` | fester Text, derselbe wie bei Plugins |
-| `docs/<lang>/development.md` | fester Text: Plugins verbinden, lokal testen, Befehle und CI |
 
-Es gibt keine Seite je Plugin, keine Plugin-Liste und keine Seite „Gemeinsame Dateien“.
+Es gibt keine Seite je Plugin und keine Plugin-Liste.
 
 #### Von dir geschrieben
 

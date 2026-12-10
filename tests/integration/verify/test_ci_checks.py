@@ -43,7 +43,7 @@ class DocumentationCheck(unittest.TestCase):
         )
         result = docs.check(self.root, texts=TEXTS)
         self.assertTrue(result["valid"])  # findings are warnings, never a failure
-        self.assertIn("docs/en/development.md: missing page", result["warnings"])
+        self.assertIn("docs/en/concepts.md: missing page", result["warnings"])
         for actions, annotated in (
             ("true", True),
             ("", False),
@@ -55,7 +55,7 @@ class DocumentationCheck(unittest.TestCase):
             ):
                 self.assertEqual(0, docs.main(["--source", str(self.root)]))
             self.assertEqual(
-                annotated, "::warning::docs/en/development.md: missing page" in output.getvalue()
+                annotated, "::warning::docs/en/concepts.md: missing page" in output.getvalue()
             )
         self.assertIn(
             '"Example" is still to be written: one fictional example',

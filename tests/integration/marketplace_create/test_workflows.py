@@ -330,7 +330,7 @@ class MarketplaceFlowAcceptanceTests(unittest.TestCase):
     def test_a_new_marketplace_has_its_pages_so_the_start_page_has_no_dead_link(self):  # R54
         self.create()
         for language in ("de", "en"):
-            for page in ("installation.md", "concepts.md", "development.md"):
+            for page in ("installation.md", "concepts.md"):
                 self.assertTrue((self.market / "docs" / language / page).is_file(), page)
             self.assertNotIn(
                 "{{",

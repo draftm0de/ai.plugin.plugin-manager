@@ -14,8 +14,6 @@ from tests.support.delivery import said
 from tests.support.workflow_fixture import ROOT, WorkflowFixture, flow
 
 MODIFY = ROOT / "skills/modify/scripts/modify.py"
-CONFIG = ".project/plugins/plugin-manager/config.json"
-LOCAL = ".project/plugins/plugin-manager/local.json"
 
 
 def load_modify():
@@ -46,21 +44,14 @@ class ModifyBase(WorkflowFixture, unittest.TestCase):
             e for e in data(self.market / "marketplace.json")["plugins"] if e.get("name") == name
         )
 
-    def record_market(self):
-        helper = flow.state_helper()
-        result = helper.record(
-            helper.Context(flow.ctx, "plugin-manager"),
-            str(self.market),
-            "marketplace",
-            "fictional-market",
-        )
-        self.assertTrue(result["ok"], result)
-
 
 class PluginModifyTests(ModifyBase):
     def test_description_and_display_name_follow_into_the_manifests_and_the_marketplace_entry(self):
         result = self.modify.modify(
-            self.plugin, display_name="Changed Plugin", description="A changed fictional capability"
+            self.plugin,
+            marketplace=self.market,
+            display_name="Changed Plugin",
+            description="A changed fictional capability",
         )
         self.assertEqual(
             ("modify", "plugin", False, False),
@@ -90,12 +81,12 @@ class PluginModifyTests(ModifyBase):
         ).marketplace(self.market)  # catalogs still valid
         self.assertTrue(result["changed"])
 
-    def test_rename_follows_name_artifact_entry_and_local_mapping_but_keeps_the_repository(self):
+    def test_rename_follows_name_entry_and_local_mapping_but_keeps_the_repository(self):
         repository = self.entry()["repository"]
-        result = self.modify.modify(self.plugin, name="renamed-plugin")
+        result = self.modify.modify(self.plugin, marketplace=self.market, name="renamed-plugin")
         self.assertEqual(
             ("renamed-plugin", "renamed-plugin"),
-            (data(self.plugin / "plugin.json")["name"], data(self.plugin / CONFIG)["artifact"]),
+            (data(self.plugin / "plugin.json")["name"], self.entry("renamed-plugin")["name"]),
         )
         self.assertEqual("renamed-plugin", data(self.plugin / ".claude-plugin/plugin.json")["name"])
         names = [e.get("name") for e in data(self.market / "marketplace.json")["plugins"]]
@@ -111,10 +102,17 @@ class PluginModifyTests(ModifyBase):
 
     def test_the_dry_run_asks_with_every_file_and_the_run_lists_what_it_wrote(self):  # R55
         asked = self.modify.modify(
-            self.plugin, display_name="Renamed Fixture", dry_run=True, message_language="de"
+            self.plugin,
+            marketplace=self.market,
+            display_name="Renamed Fixture",
+            dry_run=True,
+            message_language="de",
         )
         done = self.modify.modify(
-            self.plugin, display_name="Renamed Fixture", message_language="de"
+            self.plugin,
+            marketplace=self.market,
+            display_name="Renamed Fixture",
+            message_language="de",
         )
         self.assertTrue(asked["write_request"].endswith("Darf ich schreiben?"))
         self.assertTrue(done["changed"])
@@ -125,16 +123,19 @@ class PluginModifyTests(ModifyBase):
 
     def test_a_dry_run_lists_the_consequences_and_writes_nothing(self):
         before = snapshot(self.plugin, self.market)
-        result = self.modify.modify(self.plugin, name="renamed-plugin", dry_run=True)
+        result = self.modify.modify(
+            self.plugin, marketplace=self.market, name="renamed-plugin", dry_run=True
+        )
         self.assertEqual((True, []), (result["dry_run"], result["changed"]))
         names = {Path(path).name for path in result["would_change"]}
-        self.assertTrue({"plugin.json", "config.json", "marketplace.json"} <= names, names)
+        self.assertTrue({"plugin.json", "marketplace.json"} <= names, names)
         self.assertEqual(before, snapshot(self.plugin, self.market))
 
     def test_same_values_change_nothing(self):
         before = snapshot(self.plugin, self.market)
         result = self.modify.modify(
             self.plugin,
+            marketplace=self.market,
             description="Fictional acceptance capability",
             display_name="Fictional Plugin",
         )
@@ -144,7 +145,10 @@ class PluginModifyTests(ModifyBase):
     def test_a_dry_run_with_unchanged_values_asks_for_nothing_and_writes_nothing(self):  # R24
         before = snapshot(self.plugin, self.market)
         result = self.modify.modify(
-            self.plugin, description="Fictional acceptance capability", dry_run=True
+            self.plugin,
+            marketplace=self.market,
+            description="Fictional acceptance capability",
+            dry_run=True,
         )
         self.assertEqual(([], []), (result["changed"], result["would_change"]))
         self.assertIsNone(result["write_request"])
@@ -160,13 +164,12 @@ class PluginModifyTests(ModifyBase):
                 raise OSError("forced failure")
             return real(source, destination)
 
-        with patch.object(flow.os, "replace", side_effect=failing), self.assertRaises(OSError):
-            self.modify.modify(self.plugin, name="renamed-plugin")
+        with patch.object(os, "replace", side_effect=failing), self.assertRaises(OSError):
+            self.modify.modify(self.plugin, marketplace=self.market, name="renamed-plugin")
         self.assertGreaterEqual(calls["n"], 2)
         self.assertEqual(before, snapshot(self.plugin, self.market))
 
     def test_unavailable_marketplace_reports_the_remaining_catalog_entry_and_leaves_it_alone(self):
-        (self.plugin / LOCAL).unlink()
         market_before = snapshot(self.market)
         result = self.modify.modify(
             self.plugin, description="Changed while the marketplace is away"
@@ -202,7 +205,7 @@ class PluginModifyTests(ModifyBase):
             {"name": "taken-name"},
         ):
             with self.subTest(values=values), self.assertRaises(ValueError):
-                self.modify.modify(self.plugin, **values)
+                self.modify.modify(self.plugin, marketplace=self.market, **values)
             self.assertEqual(before, snapshot(self.plugin, self.market))
 
     def test_a_name_listed_for_another_repository_is_refused_with_the_code_name_taken_and_its_message(
@@ -226,7 +229,7 @@ class PluginModifyTests(ModifyBase):
         )  # catalogs follow the entry
         before = snapshot(self.plugin, self.market)
         with self.assertRaises(ValueError) as caught:
-            self.modify.modify(self.plugin, name="taken-name")
+            self.modify.modify(self.plugin, marketplace=self.market, name="taken-name")
         self.assertEqual(
             ("name_taken", "taken-name"), (caught.exception.code, caught.exception.facts["name"])
         )
@@ -276,7 +279,7 @@ class PluginModifyTests(ModifyBase):
         )  # the catalogs are not regenerated
         before = snapshot(self.plugin, self.market)
         with self.assertRaises(ValueError) as caught:
-            self.modify.modify(self.plugin, description="Changed")
+            self.modify.modify(self.plugin, marketplace=self.market, description="Changed")
         self.assertEqual("CATALOG_STALE", caught.exception.code)
         self.assertEqual(before, snapshot(self.plugin, self.market))
         self.assertIn(
@@ -337,8 +340,7 @@ class PluginModifyTests(ModifyBase):
 
 
 class MarketplaceModifyTests(ModifyBase):
-    def test_rename_changes_the_catalogs_and_evidence_and_lists_but_never_touches_the_plugins(self):
-        self.record_market()
+    def test_rename_changes_the_catalogs_and_lists_but_never_touches_the_plugins(self):
         plugin_before = snapshot(self.plugin)
         result = self.modify.modify(
             self.market, name="renamed-market", display_name="Renamed Market"
@@ -354,7 +356,6 @@ class MarketplaceModifyTests(ModifyBase):
         self.assertEqual(
             "renamed-market", data(self.market / ".claude-plugin/marketplace.json")["name"]
         )
-        self.assertEqual("renamed-market", data(self.market / CONFIG)["artifact"])
         self.assertEqual(
             [{"name": "new-plugin", "path": os.path.relpath(self.plugin, self.market)}],
             result["affected_plugins"],
@@ -362,7 +363,6 @@ class MarketplaceModifyTests(ModifyBase):
         self.assertEqual(plugin_before, snapshot(self.plugin))
 
     def test_a_change_of_the_display_name_alone_lists_no_affected_plugins(self):  # R24
-        self.record_market()
         plugin_before = snapshot(self.plugin)
         result = self.modify.modify(self.market, display_name="Renamed Market")
         self.assertEqual("Renamed Market", data(self.market / "marketplace.json")["displayName"])
@@ -370,19 +370,17 @@ class MarketplaceModifyTests(ModifyBase):
         self.assertEqual(plugin_before, snapshot(self.plugin))
 
     def test_a_marketplace_dry_run_asks_with_the_files_and_writes_nothing(self):  # R24, R55
-        self.record_market()
         before = snapshot(self.plugin, self.market)
         result = self.modify.modify(
             self.market, name="renamed-market", dry_run=True, message_language="en"
         )
         self.assertEqual((True, []), (result["dry_run"], result["changed"]))
         request = result["write_request"]
-        for relative in ("marketplace.json", ".claude-plugin/marketplace.json", CONFIG):
+        for relative in ("marketplace.json", ".claude-plugin/marketplace.json"):
             self.assertIn("* %s (change)" % relative, request)
         self.assertEqual(before, snapshot(self.plugin, self.market))
 
     def test_same_marketplace_values_change_nothing_and_ask_for_nothing(self):  # R24
-        self.record_market()
         before = snapshot(self.plugin, self.market)
         config = data(self.market / "marketplace.json")
         for dry_run in (True, False):
@@ -398,25 +396,10 @@ class MarketplaceModifyTests(ModifyBase):
                 self.assertEqual(before, snapshot(self.plugin, self.market))
 
     def test_a_description_is_not_a_marketplace_field(self):
-        self.record_market()
         before = snapshot(self.market)
         with self.assertRaises(ValueError):
             self.modify.modify(self.market, description="Marketplaces have none")
         self.assertEqual(before, snapshot(self.market))
-
-    def test_a_plugin_takes_the_new_marketplace_name_through_associate_without_catalog_changes(
-        self,
-    ):
-        self.record_market()
-        self.modify.modify(self.market, name="renamed-market")
-        before_market = snapshot(self.market)
-        result = flow.associate(self.plugin, self.market)
-        self.assertEqual("renamed-market", data(self.plugin / CONFIG)["marketplace"]["name"])
-        self.assertEqual(
-            before_market, snapshot(self.market)
-        )  # identity update only: no entry, no catalog
-        self.assertFalse(result["old_catalog_entry_remains"])
-        self.assertTrue(any(path.endswith("config.json") for path in result["changed"]))
 
 
 class ModifyCommandLineTests(ModifyBase):
@@ -430,7 +413,12 @@ class ModifyCommandLineTests(ModifyBase):
 
     def test_success_prints_the_answer_and_exits_zero(self):
         result = self.run_cli(
-            "--root", str(self.plugin), "--description", "Changed through the command line"
+            "--root",
+            str(self.plugin),
+            "--description",
+            "Changed through the command line",
+            "--marketplace",
+            str(self.market),
         )
         self.assertEqual(0, result.returncode, result.stderr + result.stdout)
         answer = json.loads(result.stdout)

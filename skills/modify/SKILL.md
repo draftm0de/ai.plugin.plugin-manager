@@ -28,8 +28,8 @@ Only `setup` changes configuration, skeleton files or sync decisions.
 
 ### What changes
 
-- The plugin and its derived host manifests, `artifact` in config.json and the marketplace entry change in one rollback-capable transaction.
-- The marketplace entry of a plugin is updated only when the marketplace checkout is known: from the ignored local.json, else give it with `--marketplace "<folder>"`. When `plugin.json` → `extensions` → `io.draftmode.marketplace` names a marketplace and there is no local.json, ask the question `marketplace` (suggest a folder next to the repository that holds a `marketplace.json`) before the dry run and pass the answer to both runs. Without a checkout `catalog_entry_remains` says what to change there.
+- The plugin, its derived Claude manifest and the marketplace entry change in one rollback-capable transaction.
+- The marketplace entry of a plugin is updated only when its checkout is given with `--marketplace "<folder>"`. When `plugin.json` → `extensions` → `io.draftmode.marketplace` names a marketplace, ask the question `marketplace` (suggest a folder next to the repository that holds a `marketplace.json`) before the dry run and pass the answer to both runs. Without a checkout `catalog_entry_remains` says what to change there.
 - A marketplace rename lists the affected plugin checkouts and writes nothing into them; each plugin keeps the old name in its `plugin.json` until the person changes it there.
 - The repository name and URL stay.
 

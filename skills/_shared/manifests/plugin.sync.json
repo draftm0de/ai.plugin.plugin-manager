@@ -66,7 +66,7 @@
       "executable": false
     },
     "scripts/verify/docs.py": {
-      "sha256": "21f6171c16db37ae51b3df8091e92641b5504594f010aba96dadef5c3d6a08c3",
+      "sha256": "e35709101cae951c9c3a87ff78c93087e699b7568c4fa52fa58176fd3a8d159b",
       "executable": false
     },
     "scripts/verify/hashes.py": {

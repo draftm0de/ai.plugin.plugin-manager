@@ -169,7 +169,7 @@ class DocumentationMessageTests(unittest.TestCase):
             ),
             warnings,
         )
-        self.assertIn("docs/en/development.md: missing page", warnings)
+        self.assertIn("docs/en/concepts.md: missing page", warnings)
 
     def test_the_generator_stops_with_the_finished_message_in_the_language_of_the_person(self):
         self.settings.write_text(

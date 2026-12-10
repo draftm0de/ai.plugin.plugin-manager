@@ -930,9 +930,7 @@ def complete_skeleton_documentation(stage, title, marketplace=None, root=None, *
         manifest["marketplace_url"] = facts["url"]
         manifest_path.write_bytes(encode(manifest))
     for relative, (template, _, language) in page_layout(policy).items():
-        if relative.endswith(
-            ("/installation.md", "/skills.md", "/concepts.md", "/development.md", "/files.md")
-        ):
+        if relative.endswith(("/installation.md", "/skills.md", "/concepts.md")):
             continue  # generated below
         text = template_text(template, policy, base=ctx.templates / "skeleton-docs", ctx=ctx)
         pending = ctx.texts.section("files", language)["not_implemented"]
@@ -1310,53 +1308,6 @@ def args_root(args):
     return args.get("root") or Path.cwd()
 
 
-def license_plugin(
-    root, license, license_file, copyright_year, copyright_holder, message_language=None, *, ctx
-):
-    """Give a plugin that exists without a license the chosen one (R6): the license file, the identifier in its
-    manifests and, when missing, the record docs/license.md. A license that is there is never replaced."""
-    from licensing import plan as license_plan
-    from licensing import record
-
-    root = safe_path(root)
-    if root.resolve() == ctx.manager_root:
-        raise failure("manager_target", path=root)
-    manifest = safe_path(root / "plugin.json")
-    if not manifest.is_file():
-        raise failure("no_plugin_repository", path=root)
-    decision = license_plan(root, license, license_file, copyright_year, copyright_holder, ctx=ctx)
-    if not decision["identifier"]:  # a deferred decision writes nothing: there is nothing to call
-        raise failure("license_missing")
-    files = {root / decision["file"]: decision["content"]}
-    for path in (
-        manifest,
-        root / ".claude-plugin/plugin.json",
-        root / ".codex-plugin/plugin.json",
-    ):
-        if not safe_path(path).is_file():
-            continue
-        data = read(path)
-        if data.get("license") not in (None, decision["identifier"]):
-            raise failure("license_conflict", path=path)
-        if "license" not in data:
-            files[path] = encode(dict(data, license=decision["identifier"]))
-    replace = set(files) - {root / decision["file"]}
-    page = safe_path(root / "docs/license.md")
-    if not page.exists():
-        files[page] = record(decision, ctx=ctx).encode("utf-8")
-    changed = apply(files, replace)
-    language = state_helper().messages.language_for(root, message_language)
-    return {
-        "action": "license",
-        "license": decision["identifier"],
-        "changed": changed,
-        "published": False,
-        "result_message": written(
-            root, changed, {str(path) for path in replace}, language, ctx=ctx
-        ),
-    }
-
-
 def add_arguments(parser):
     sub = parser.add_subparsers(dest="action", required=True)
     create = sub.add_parser("create", help="Create a marketplace or a plugin skeleton (--kind)")
@@ -1417,14 +1368,6 @@ def add_arguments(parser):
         action="store_true",
         help="Release only the local reference when the previous marketplace checkout is gone (its catalog entry then remains there)",
     )
-    license_parser = sub.add_parser("license", help="Add a license to a plugin that has none")
-    license_parser.add_argument("--root", type=Path, default=Path.cwd(), help="The plugin")
-    license_parser.add_argument("--license", required=True, help="Confirmed identifier")
-    license_parser.add_argument(
-        "--license-file", type=Path, help="Confirmed complete license text; copied unchanged"
-    )
-    license_parser.add_argument("--copyright-year", help="Confirmed MIT copyright year or range")
-    license_parser.add_argument("--copyright-holder", help="Confirmed MIT rights holder")
     for command in (create, associate_parser):
         command.add_argument(
             "--changed",
@@ -1447,8 +1390,6 @@ def operate(parsed, language, out, *, ctx):
         if key not in ("message_language", "changed")
     }
     action = args.pop("action")
-    if action == "license":
-        action = "license_plugin"
     if action == "create":
         kind = args.pop("kind")
         plugin_only = (

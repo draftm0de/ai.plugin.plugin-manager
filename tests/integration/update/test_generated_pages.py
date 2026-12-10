@@ -1,4 +1,4 @@
-"""R34, R46: writing the generated pages: refreshed, headings required by verify, a page of the person never replaced."""
+"""R34: writing the generated pages: refreshed, headings required by verify, a page of the person never replaced."""
 
 import json
 import tempfile
@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[3]
 TEXTS = messages_base.Texts(ROOT / "skills/_shared/messages")
 
 
-class SharedFilesPageWrites(unittest.TestCase):
+class GeneratedPageWrites(unittest.TestCase):
     def test_a_generated_page_is_refreshed_and_a_changed_heading_is_a_finding(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
@@ -30,33 +30,16 @@ class SharedFilesPageWrites(unittest.TestCase):
                 )
             )
             self.assertEqual(
-                [
-                    "docs/de/installation.md",
-                    "docs/de/skills.md",
-                    "docs/de/concepts.md",
-                    "docs/de/development.md",
-                    "docs/de/files.md",
-                ],
+                ["docs/de/installation.md", "docs/de/skills.md", "docs/de/concepts.md"],
                 documentation.write_generated_pages(root),
             )
             self.assertEqual([], documentation.write_generated_pages(root))
-            page = root / "docs/de/files.md"
-            self.assertFalse(
-                [
-                    e
-                    for e in docs.validate(root, texts=TEXTS)
-                    if e.startswith("docs/de/files.md: the headings")
-                ]
-            )
-            page.write_text(page.read_text().replace("### Seed", "### Eigenes", 1))
-            self.assertTrue(
-                [
-                    e
-                    for e in docs.validate(root, texts=TEXTS)
-                    if e.startswith("docs/de/files.md: the headings")
-                ]
-            )
-            self.assertEqual(["docs/de/files.md"], documentation.write_generated_pages(root))
+            page = root / "docs/de/concepts.md"
+            heading = "docs/de/concepts.md: the headings"
+            self.assertFalse([e for e in docs.validate(root, texts=TEXTS) if e.startswith(heading)])
+            page.write_text(page.read_text().replace("### Ein Beispiel", "### Eigenes", 1))
+            self.assertTrue([e for e in docs.validate(root, texts=TEXTS) if e.startswith(heading)])
+            self.assertEqual(["docs/de/concepts.md"], documentation.write_generated_pages(root))
 
     def test_a_page_of_the_person_at_a_generated_path_is_never_replaced_and_nothing_is_written(
         self,
@@ -72,7 +55,7 @@ class SharedFilesPageWrites(unittest.TestCase):
                     }
                 )
             )
-            (root / "docs/de/development.md").write_text(
+            (root / "docs/de/concepts.md").write_text(
                 "# Own development notes\n\nWritten by hand.\n"
             )
             before = {str(p): p.read_bytes() for p in root.rglob("*") if p.is_file()}

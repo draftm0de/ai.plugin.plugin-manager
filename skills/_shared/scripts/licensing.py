@@ -6,7 +6,7 @@ from pathlib import Path
 
 def failure(code, **facts):
     """A failure with a message code (see the generator's own `failure`); imported late, the generator imports this module."""
-    from workflows import failure as coded
+    from repo import failure as coded
 
     return coded(code, **facts)
 
@@ -167,4 +167,50 @@ def check(root, decision, language=None, *, ctx):
         "file": decision["file"],
         "valid": not errors,
         "errors": errors,
+    }
+
+
+def license_plugin(
+    root, license, license_file, copyright_year, copyright_holder, message_language=None, *, ctx
+):
+    """Give a plugin that exists without a license the chosen one (R6): the license file, the identifier in its
+    manifests and, when missing, the record docs/license.md. A license that is there is never replaced."""
+    import repo
+
+    root = repo.safe_path(root)
+    if root.resolve() == ctx.manager_root:
+        raise repo.failure("manager_target", path=root)
+    manifest = repo.safe_path(root / "plugin.json")
+    if not manifest.is_file():
+        raise repo.failure("no_plugin_repository", path=root)
+    decision = plan(root, license, license_file, copyright_year, copyright_holder, ctx=ctx)
+    if not decision["identifier"]:  # a deferred decision writes nothing: there is nothing to call
+        raise repo.failure("license_missing")
+    files = {root / decision["file"]: decision["content"]}
+    for path in (
+        manifest,
+        root / ".claude-plugin/plugin.json",
+        root / ".codex-plugin/plugin.json",
+    ):
+        if not repo.safe_path(path).is_file():
+            continue
+        data = repo.read(path)
+        if data.get("license") not in (None, decision["identifier"]):
+            raise repo.failure("license_conflict", path=path)
+        if "license" not in data:
+            files[path] = repo.encode(dict(data, license=decision["identifier"]))
+    replace = set(files) - {root / decision["file"]}
+    page = repo.safe_path(root / "docs/license.md")
+    if not page.exists():
+        files[page] = record(decision, ctx=ctx).encode("utf-8")
+    changed = repo.apply(files, replace)
+    language = repo.language_for(root, message_language)
+    return {
+        "action": "license",
+        "license": decision["identifier"],
+        "changed": changed,
+        "published": False,
+        "result_message": repo.written(
+            root, changed, {str(path) for path in replace}, language, ctx=ctx
+        ),
     }

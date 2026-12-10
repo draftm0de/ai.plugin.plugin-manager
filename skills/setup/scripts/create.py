@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Start a new plugin or marketplace in an empty Git repository (R64) with only the files its host needs.
+"""Start a new plugin or marketplace in an empty Git repository with only the files its host needs, and add a license
+to a plugin that has none.
 
 Nothing existing is replaced except `.gitignore`, which gets missing rules. All files of one call, those of the
 marketplace of a new plugin included, are written in one rollback-capable transaction. No clone, commit or push."""
@@ -14,18 +15,18 @@ SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 
 def check_target(root, *, ctx):
     """(root, address) of a Git repository with a GitHub origin that holds no plugin and no marketplace yet."""
-    import workflows as flow
+    import repo
 
-    root = flow.safe_path(root)
+    root = repo.safe_path(root)
     if root.resolve() == ctx.manager_root:
-        raise flow.failure("manager_target", path=root)
+        raise repo.failure("manager_target", path=root)
     for name, code in (
         ("plugin.json", "product_exists"),
         ("marketplace.json", "marketplace_in_plugin_folder"),
     ):
         if (root / name).exists() or (root / name).is_symlink():
-            raise flow.failure(code, path=root / name)
-    return root, flow.git_repository(root)
+            raise repo.failure(code, path=root / name)
+    return root, repo.git_repository(root)
 
 
 def new_plugin(
@@ -43,28 +44,28 @@ def new_plugin(
 ):
     """plugin.json, its Claude manifest, a first skill if one is wanted and, when a marketplace folder is given, its entry
     there."""
+    import repo
     import skill as skills
-    import workflows as flow
     from documentation import MARKETPLACE_KEY, marketplace_entry
 
     root, address = check_target(root, ctx=ctx)
-    flow.identity(name, display_name)
+    repo.identity(name, display_name)
     if not (author or "").strip():
-        raise flow.failure("facts_missing")
+        raise repo.failure("facts_missing")
     if skill is not None:
         skills.check_name(skill)
         skill_description = skills.checked_description(skill_description)
-    language = flow.state_helper().messages.language_for(root, message_language)
+    language = repo.language_for(root, message_language)
     description = (description or "").strip() or ctx.texts.section("generator", language)[
         "skeleton_description"
     ]
     extensions = {"com.openai": {"interface": {"displayName": display_name}}}
     market = None
     if marketplace is not None:
-        market = flow.safe_path(marketplace)
+        market = repo.safe_path(marketplace)
         if root == market or root.is_relative_to(market) or market.is_relative_to(root):
-            raise flow.failure("same_repository")
-        flow.market_identity(market)
+            raise repo.failure("same_repository")
+        repo.market_identity(market)
         extensions[MARKETPLACE_KEY] = marketplace_entry(market)
     manifest = {
         "$schema": SCHEMA,
@@ -74,15 +75,13 @@ def new_plugin(
         "repository": address,
         "extensions": extensions,
     }
-    files = {root / "plugin.json": flow.encode(manifest)}
-    engine = flow.module(ctx.templates / "plugin/sync/scripts/plugin.py", "trusted_payload")
-    for path, data in engine.repository_files(manifest).items():
-        files[root / path] = flow.encode(data)
+    files = {root / "plugin.json": repo.encode(manifest)}
+    files[root / ".claude-plugin/plugin.json"] = repo.encode(repo.claude_manifest(manifest))
     if skill is not None:
         files[root / "skills" / skill / "SKILL.md"] = skills.skill_file(
             root, name, skill, skill_description, ctx=ctx
         )
-    ignore, content = flow.ignore_file(root, new_plugin=True, ctx=ctx)
+    ignore, content = repo.ignore_file(root, ctx=ctx)
     files[ignore] = content
     replace = [ignore]
     if market is not None:
@@ -94,67 +93,67 @@ def new_plugin(
 
 def listing(root, market, manifest, address, *, ctx):
     """The files of the marketplace that list the new plugin and remember where it is checked out on this machine."""
-    import workflows as flow
+    import repo
 
     try:
-        flow.trusted_verify().structure.marketplace(market)
+        repo.trusted_verify().structure.marketplace(market)
     except ValueError as exc:
         if hasattr(exc, "code"):
             raise
-        raise flow.failure("structure_invalid", path=market) from exc
-    config = flow.read(market / "marketplace.json")
+        raise repo.failure("structure_invalid", path=market) from exc
+    config = repo.read(market / "marketplace.json")
     if any(entry.get("name") == manifest["name"] for entry in config["plugins"]):
-        raise flow.failure("name_taken", name=manifest["name"])
-    config["plugins"] = [*config["plugins"], flow.plugin_entry(manifest, address)]
-    files = {market / "marketplace.json": flow.encode(config)}
-    files.update(flow.catalog_files(market, config, ctx=ctx))
-    if flow.git_tracked(market, ".local"):
-        raise flow.failure("private_file_tracked", path=market / ".local")
-    local, sources = flow.marketplace_local(market)
+        raise repo.failure("name_taken", name=manifest["name"])
+    config["plugins"] = [*config["plugins"], repo.plugin_entry(manifest, address)]
+    files = {market / "marketplace.json": repo.encode(config)}
+    files.update(repo.catalog_files(market, config))
+    if repo.git_tracked(market, ".local"):
+        raise repo.failure("private_file_tracked", path=market / ".local")
+    local, sources = repo.marketplace_local(market)
     local["sources"] = dict(sources, **{manifest["name"]: os.path.relpath(root, market)})
-    files[market / ".local/marketplace.json"] = flow.encode(local)
-    ignore, content = flow.ignore_file(market, ctx=ctx)
+    files[market / ".local/marketplace.json"] = repo.encode(local)
+    ignore, content = repo.ignore_file(market, ctx=ctx)
     files[ignore] = content
     return files
 
 
 def new_marketplace(root, *, name, display_name, owner, message_language=None, ctx):
     """marketplace.json without plugins and the catalogs of both hosts."""
-    import workflows as flow
+    import repo
 
     root, _ = check_target(root, ctx=ctx)
-    flow.identity(name, display_name)
+    repo.identity(name, display_name)
     if not (owner or "").strip():
-        raise flow.failure("facts_missing")
+        raise repo.failure("facts_missing")
     config = {
         "name": name,
         "displayName": display_name,
         "owner": {"name": owner.strip()},
         "plugins": [],
     }
-    files = {root / "marketplace.json": flow.encode(config)}
-    files.update(flow.catalog_files(root, config, ctx=ctx))
-    ignore, content = flow.ignore_file(root, new_plugin=True, ctx=ctx)
+    files = {root / "marketplace.json": repo.encode(config)}
+    files.update(repo.catalog_files(root, config))
+    ignore, content = repo.ignore_file(root, ctx=ctx)
     files[ignore] = content
-    language = flow.state_helper().messages.language_for(root, message_language)
+    language = repo.language_for(root, message_language)
     return written("new-marketplace", root, files, [ignore], language, ctx=ctx)
 
 
 def written(action, root, files, replace, language, *, ctx):
-    import workflows as flow
+    import repo
 
     existing = {str(path) for path in files if path.exists()}
-    changed = flow.apply(files, replace)
+    changed = repo.apply(files, replace)
     return {
         "action": action,
         "changed": changed,
         "published": False,
-        "result_message": flow.written(root, changed, existing, language, ctx=ctx),
+        "result_message": repo.written(root, changed, existing, language, ctx=ctx),
     }
 
 
 def add_arguments(parser):
-    parser.add_argument("what", choices=("check", "plugin", "marketplace"))
+    parser.add_argument("what", choices=("check", "plugin", "marketplace", "license"))
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="The new repository")
     parser.add_argument("--name", help="Technical name (lowercase kebab-case)")
     parser.add_argument("--display-name", help="Display name")
@@ -165,19 +164,39 @@ def add_arguments(parser):
     parser.add_argument(
         "--marketplace", type=Path, help="Folder of the marketplace that lists the plugin"
     )
+    parser.add_argument("--license", help="license only: confirmed identifier")
+    parser.add_argument(
+        "--license-file", type=Path, help="Confirmed complete license text; copied unchanged"
+    )
+    parser.add_argument("--copyright-year", help="Confirmed MIT copyright year or range")
+    parser.add_argument("--copyright-holder", help="Confirmed MIT rights holder")
 
 
 def operate(args, language, out, *, ctx):
-    import workflows as flow
+    import repo
 
     if args.what == "check":
         args.changed = "none"  # the check writes nothing
         _, address = check_target(args.root, ctx=ctx)
         result = {"action": "check", "repository": address}
+    elif args.what == "license":
+        from licensing import license_plugin
+
+        if args.license is None:
+            raise repo.failure("ARGS_INVALID")
+        result = license_plugin(
+            args.root,
+            args.license,
+            args.license_file,
+            args.copyright_year,
+            args.copyright_holder,
+            message_language=language,
+            ctx=ctx,
+        )
     else:
         needed = [args.name, args.display_name, args.publisher]
         if None in needed or (args.skill is None) != (args.skill_description is None):
-            raise flow.failure("ARGS_INVALID")
+            raise repo.failure("ARGS_INVALID")
         if args.what == "plugin":
             result = new_plugin(
                 args.root,
@@ -205,7 +224,7 @@ def operate(args, language, out, *, ctx):
 
 def main(argv, ctx):
     import messages_base
-    import workflows as flow
+    import repo
 
     return messages_base.run(
         "setup",
@@ -216,7 +235,7 @@ def main(argv, ctx):
         add_arguments,
         lambda args, language, out: operate(args, language, out, ctx=ctx),
         ctx.texts,
-        saved_language=lambda args: flow.state_helper().messages.saved_language(args.root),
+        saved_language=lambda args: repo.saved_language(args.root),
     )
 
 
@@ -225,7 +244,6 @@ if __name__ == "__main__":
     skills_folder = Path(__file__).resolve().parents[2]
     sys.path.insert(0, str(skills_folder / "_shared/scripts"))
     sys.path.insert(0, str(skills_folder / "_shared/scripts/verify"))  # the checks as a package
-    sys.path.insert(1, str(skills_folder / "setup/scripts"))  # the setup package (state)
     sys.path.insert(1, str(skills_folder / "skill/scripts"))  # renders the first skill
     from runtime_context import resolve
 

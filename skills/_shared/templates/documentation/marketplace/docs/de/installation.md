@@ -2,7 +2,7 @@
 
 **Deutsch** | [English](../en/installation.md)
 
-[Start](../../README.md) · [Installation](installation.md) · [Begriffe](concepts.md) · [Entwicklung](development.md)
+[Start](../../README.md) · [Installation](installation.md) · [Begriffe](concepts.md)
 
 Hier fügst du den Marketplace hinzu. Das installiert noch kein Plugin: Es gibt dir nur die Möglichkeit, die Plugins dieses Marketplace zu installieren. Welche das sind, steht auf der [Startseite](../../README.md). Zugang, Repository-Berechtigungen und die Richtlinien deiner Organisation gelten. Die Menübezeichnungen entsprechen der jeweiligen App und können abweichen.
 

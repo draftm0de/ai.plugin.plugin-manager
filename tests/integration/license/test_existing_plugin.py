@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
-SCRIPT = ROOT / "skills/_shared/scripts/workflows.py"
+SCRIPT = ROOT / "skills/setup/scripts/create.py"
 MIT = ("--license", "MIT", "--copyright-year", "2031", "--copyright-holder", "Fictional Holder")
 
 

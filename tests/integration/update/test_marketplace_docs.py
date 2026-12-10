@@ -49,11 +49,9 @@ class MarketplaceDocs(unittest.TestCase):
     def pages(self):
         return sorted(p.relative_to(self.root).as_posix() for p in self.root.rglob("*.md"))
 
-    def test_four_pages_and_nothing_per_plugin(self):
+    def test_the_pages_of_a_marketplace_and_nothing_per_plugin(self):
         expected = ["README.en.md", "README.md"] + [
-            f"docs/{lang}/{n}.md"
-            for lang in ("de", "en")
-            for n in ("concepts", "development", "installation")
+            f"docs/{lang}/{n}.md" for lang in ("de", "en") for n in ("concepts", "installation")
         ]
         self.assertEqual(sorted(expected), self.pages())
         readme = (self.root / "README.md").read_text()
@@ -70,8 +68,6 @@ class MarketplaceDocs(unittest.TestCase):
         self.assertIn("That installs no plugin yet", english)
         self.assertNotIn("plugin install", english)
         self.assertNotIn("codex plugin add", english)
-        for name in self.pages():
-            self.assertNotIn("files.md", (self.root / name).read_text(), name)
 
     def test_every_generated_page_ends_with_the_footer_that_names_docs_in_both_call_forms(
         self,
@@ -81,25 +77,22 @@ class MarketplaceDocs(unittest.TestCase):
                 last = (self.root / name).read_text(encoding="utf-8").rstrip().split("\n")[-1]
                 self.assertIn("`/plugin-manager:docs` (in Codex: `$plugin-manager:docs`)", last)
 
-    def test_every_page_has_a_navigation_line_with_exactly_start_installation_concepts_and_development(
+    def test_every_page_has_a_navigation_line_with_exactly_start_installation_and_concepts(
         self,
     ):  # R54
         expected = {
-            "README.md": "[Start](README.md) · [Installation](docs/de/installation.md) · [Begriffe](docs/de/concepts.md) · [Entwicklung](docs/de/development.md)",
-            "README.en.md": "[Home](README.en.md) · [Installation](docs/en/installation.md) · [Concepts](docs/en/concepts.md) · [Development](docs/en/development.md)",
+            "README.md": "[Start](README.md) · [Installation](docs/de/installation.md) · [Begriffe](docs/de/concepts.md)",
+            "README.en.md": "[Home](README.en.md) · [Installation](docs/en/installation.md) · [Concepts](docs/en/concepts.md)",
         }
         for language, start, names in (
-            ("de", "[Start](../../README.md)", ("Installation", "Begriffe", "Entwicklung")),
-            ("en", "[Home](../../README.en.md)", ("Installation", "Concepts", "Development")),
+            ("de", "[Start](../../README.md)", ("Installation", "Begriffe")),
+            ("en", "[Home](../../README.en.md)", ("Installation", "Concepts")),
         ):
             line = " · ".join(
                 [start]
-                + [
-                    "[%s](%s.md)" % pair
-                    for pair in zip(names, ("installation", "concepts", "development"))
-                ]
+                + ["[%s](%s.md)" % pair for pair in zip(names, ("installation", "concepts"))]
             )
-            for page in ("installation", "concepts", "development"):
+            for page in ("installation", "concepts"):
                 expected["docs/%s/%s.md" % (language, page)] = line
         self.assertEqual(sorted(expected), self.pages())
         for name, line in expected.items():

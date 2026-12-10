@@ -32,7 +32,7 @@ Run this one command, exactly as written. The helper lies in the shared folder, 
 
 Add `--languages` and `--default-language` only for the first run. The command
 
-- writes the generated pages anew: `installation.md`, `concepts.md`, `development.md` and, for a plugin, `skills.md` and `files.md`
+- writes the generated pages anew: `installation.md`, `concepts.md` and, for a plugin, `skills.md`
 - creates missing pages the person writes: `README` and, for a plugin, `skills/<skill>.md`
 - records a given marketplace (name and address) in `plugin.json`
 - checks the documentation; everything it finds is a warning, never a failure
@@ -48,8 +48,8 @@ Fix nothing by hand and offer no text. When the person asks for texts afterwards
 | Page | Plugin | Marketplace |
 | --- | --- | --- |
 | `README` | by hand: introduction, Quick start, Features per skill | by hand: introduction, Plugins with one `### <plugin>` and a link to its README |
-| `installation.md`, `concepts.md`, `development.md` | generated | generated |
-| `skills.md`, `files.md` | generated | none |
+| `installation.md`, `concepts.md` | generated | generated |
+| `skills.md` | generated | none |
 | `skills/<skill>.md` | by hand | none |
 
 A marketplace has no page per plugin. The headings each page needs are in `scripts/verify/docs.py` (`OUTLINE`, `EXACT_HEADINGS`). Pages of the former structure are reported; nothing is converted or deleted.

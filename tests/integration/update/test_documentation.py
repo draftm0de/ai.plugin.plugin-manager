@@ -180,11 +180,11 @@ class DocumentationTests(unittest.TestCase):
 
     def test_scaffold_is_bilingual_preserves_existing_and_references_the_single_icon(self):
         result = doc.scaffold(self.source, self.output, languages=["de", "en"])
-        self.assertEqual(len(outline()), 12)
+        self.assertEqual(len(outline()), 8)
         skills = len(list(self.source.rglob("SKILL.md")))
         self.assertEqual(
-            len(result["created"]), 13 + 2 * skills
-        )  # documentation.json, two READMEs, ten pages and one per skill and language
+            len(result["created"]), 9 + 2 * skills
+        )  # documentation.json, two READMEs, six pages and one per skill and language
         self.assertFalse((self.output / "docs/assets").exists())  # no second copy of the icon
         self.assertIn("assets/icon.png", (self.output / "README.md").read_text())
         self.assertIn("assets/icon.png is missing", " ".join(doc.validate(self.output)))
@@ -246,7 +246,7 @@ class DocumentationTests(unittest.TestCase):
                 }
             )
         )
-        (self.output / "docs/en/development.md").write_text(
+        (self.output / "docs/en/concepts.md").write_text(
             "# Own development notes\n\nWritten by hand.\n"
         )
 
@@ -303,7 +303,7 @@ class DocumentationTests(unittest.TestCase):
                 doc.scaffold(self.source, output, languages=languages, default_language=default)
                 policy = doc.language_policy(output)
                 pages = doc.page_layout(policy)
-                self.assertEqual(6 * len(languages), len(pages))
+                self.assertEqual(4 * len(languages), len(pages))
                 for path in output.rglob("*.md"):  # also the page of every skill
                     path.write_text(
                         re.sub(r"\{\{[^}]+\}\}", "Fictional example.", path.read_text())
@@ -568,73 +568,10 @@ class DocumentationTests(unittest.TestCase):
             with self.subTest(language=language):
                 (plugin_body, plugin_nav), (market_body, market_nav) = body(plugin), body(market)
                 self.assertEqual(plugin_body, market_body)
-                for link in ("skills.md", "files.md"):
-                    self.assertIn("(" + link + ")", plugin_nav)
-                    self.assertNotIn("(" + link + ")", market_nav)
+                self.assertIn("(skills.md)", plugin_nav)
+                self.assertNotIn("(skills.md)", market_nav)
             for repo in (plugin, market):  # the next language starts from a fresh layout
                 shutil.rmtree(repo / "docs")
-
-    def test_the_development_page_is_one_text_per_kind_and_linked_from_every_page(self):  # R42
-        for kind, make in (
-            ("plugin", self.installation_repo),
-            ("marketplace", self.marketplace_repo),
-        ):
-            first = make()
-            with self.subTest(kind=kind):
-                doc.scaffold(first, first, languages=["en", "de"])
-                other = self.other_repo(kind)
-                doc.scaffold(other, other, languages=["en", "de"])
-                for language in ("en", "de"):
-                    self.assertEqual(
-                        (first / "docs" / language / "development.md").read_text(),
-                        (other / "docs" / language / "development.md").read_text(),
-                    )
-                for page in [first / "README.md", *(first / "docs").rglob("*.md")]:
-                    self.assertIn("development.md", page.read_text(), page.name)
-
-    def test_the_shared_files_page_is_linked_from_every_plugin_page_and_not_from_a_marketplace(
-        self,
-    ):  # R46
-        for kind, make, linked in (
-            ("plugin", self.installation_repo, True),
-            ("marketplace", self.marketplace_repo, False),
-        ):
-            repo = make()
-            doc.scaffold(repo, repo, languages=["en", "de"])
-            for language in ("en", "de"):
-                pages = sorted((repo / "docs" / language).glob("*.md"))
-                self.assertEqual(
-                    linked, (repo / "docs" / language / "files.md").exists(), (kind, language)
-                )
-                self.assertTrue(pages)
-                for page in pages:
-                    with self.subTest(kind=kind, language=language, page=page.name):
-                        navigation = next(
-                            line
-                            for line in page.read_text().splitlines()
-                            if line.startswith("[Home]") or line.startswith("[Start")
-                        )
-                        self.assertEqual(linked, "(files.md)" in navigation)
-
-    def test_the_shared_files_page_is_linked_from_the_readmes_and_every_subpage_of_a_plugin_only(
-        self,
-    ):  # R46
-        for kind, make, linked in (
-            ("plugin", self.installation_repo, True),
-            ("marketplace", self.marketplace_repo, False),
-        ):
-            repo = make()
-            doc.scaffold(repo, repo, languages=["en", "de"])
-            pages = sorted([*repo.glob("README*.md"), *(repo / "docs").rglob("*.md")])
-            self.assertIn("README.md", [page.name for page in pages])
-            self.assertIn(
-                "one.md" if kind == "plugin" else "concepts.md", [page.name for page in pages]
-            )
-            for page in pages:
-                if page.name == "files.md":
-                    continue
-                with self.subTest(kind=kind, page=str(page.relative_to(repo))):
-                    self.assertEqual(linked, "files.md" in page.read_text())
 
     def written_plugin(self):
         """A plugin with one skill and a completely written English documentation."""

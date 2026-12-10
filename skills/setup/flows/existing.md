@@ -9,7 +9,7 @@ Used when the selected folder has a `plugin.json` at its root.
    - MIT: `copyright_year` ({year}: the current year), then `rights_holder` ({publisher}: `author` → `name` in `plugin.json`; the publisher is not automatically the rights holder).
    - Another license: its identifier and the path of a file with its complete text, each as one text question.
 
-   Then run `python3 -B "../../_shared/scripts/workflows.py" license --root "<folder>" --license <identifier> --message-language <operator language>`, for MIT with `--copyright-year` and `--copyright-holder`, otherwise with `--license-file`, and write its `result_message` unchanged.
+   Then run `python3 -B "../scripts/create.py" license --root "<folder>" --license <identifier> --message-language <operator language>`, for MIT with `--copyright-year` and `--copyright-holder`, otherwise with `--license-file`, and write its `result_message` unchanged.
 4. Answer in the operator language with one or two sentences: the files written, or that nothing was missing. On a failure follow `../../_shared/references/messages.md`.
 
 Existing files are never replaced here: of `AGENTS.md` only the section of this plugin is added or updated.
