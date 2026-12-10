@@ -309,8 +309,12 @@ class ShippedTemplatesTests(unittest.TestCase):
         self.assertEqual((0, ""), (result.returncode, result.stderr))
         return result.stdout.splitlines()
 
-    def test_an_empty_repository_gets_both_instruction_files(self):
-        self.assertEqual(["create AGENTS.md", "create CLAUDE.md"], self.ensure("--apply"))
+    def test_an_empty_repository_gets_the_instruction_files_and_an_icon(self):
+        self.assertEqual(
+            ["create AGENTS.md", "create CLAUDE.md", "create assets/icon.png"],
+            self.ensure("--apply"),
+        )
+        self.assertTrue((self.repo / "assets/icon.png").read_bytes().startswith(b"\x89PNG\r\n"))
         agents = (self.repo / "AGENTS.md").read_text()
         self.assertTrue(agents.startswith("# Working rules\n"))
         self.assertIn("<!-- plugin:plugin-manager -->", agents)
@@ -321,7 +325,10 @@ class ShippedTemplatesTests(unittest.TestCase):
     def test_own_instruction_files_get_only_the_section(self):
         (self.repo / "AGENTS.md").write_text("# Own rules\n")
         (self.repo / "CLAUDE.md").write_text("own\n")
+        (self.repo / "assets").mkdir()
+        (self.repo / "assets/icon.png").write_bytes(b"own icon")
         self.assertEqual(["section AGENTS.md"], self.ensure("--apply"))
+        self.assertEqual(b"own icon", (self.repo / "assets/icon.png").read_bytes())
         self.assertTrue((self.repo / "AGENTS.md").read_text().startswith("# Own rules\n\n<!--"))
         self.assertEqual("own\n", (self.repo / "CLAUDE.md").read_text())
 

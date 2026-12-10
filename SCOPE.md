@@ -702,11 +702,12 @@ Test: tests/contracts/test_skill_set.py
 
 Status: confirmed
 Acceptance: A shared helper that can be copied into any plugin brings into the person's repository what a skill needs, from the template folders of the running plugin: those of all skills and those of this skill. The folder names the kind, the path below it is the path in the repository. `seed` creates a missing file and never overwrites one; `sync` creates it or overwrites it when it differs; `section` adds or updates only the section of this plugin and leaves every other byte. A check writes nothing, is silent when nothing is to do and otherwise names every file; writing happens only after a yes, as a whole or not at all. Refused without writing anything: a link in a template or target path, the installation of the running plugin, incomplete or doubled markers of a section, two templates for one file (except `seed` with `section`), something else where a file belongs.
-- `setup` uses it for a folder with a `plugin.json` that the Manager never configured: after the operator language it adds only what is missing (`AGENTS.md`, `CLAUDE.md`, the section of the Manager in `AGENTS.md`) and does nothing else: no configuration, skeleton, sync or Git check. Every other folder is handled as before.
+- `setup` uses it for a folder with a `plugin.json` that the Manager never configured: after the operator language it adds only what is missing (`AGENTS.md`, `CLAUDE.md`, a placeholder icon `assets/icon.png`, the section of the Manager in `AGENTS.md`) and does nothing else: no configuration, skeleton, sync or Git check. Every other folder is handled as before.
 Source: skills/_shared/scripts/ensure.py
 Source: skills/_shared/references/ensure.md
 Source: skills/_shared/templates/seed/AGENTS.md
 Source: skills/_shared/templates/seed/CLAUDE.md
 Source: skills/_shared/templates/section/AGENTS.md
+Source: skills/_shared/templates/seed/assets/icon.png
 Source: skills/setup/flows/existing.md
 Test: tests/integration/ensure/test_ensure.py

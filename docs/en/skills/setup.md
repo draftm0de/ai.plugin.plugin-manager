@@ -6,7 +6,7 @@
 
 ## Description
 
-You start here. If you already have a plugin that `setup` never configured, it only adds `AGENTS.md` and `CLAUDE.md`. Otherwise `setup` configures your cloned repository as a plugin or a marketplace and asks you step by step for what it needs to know. The repository needs a GitHub address (`origin`); if it is missing, `setup` names the commands and stops. After that it keeps the shared files in sync. Before it writes, it names the files. If you changed one of them yourself, you decide whether your version stays or the template is adopted. You can call it again at any time.
+You start here. If you already have a plugin that `setup` never configured, it only adds `AGENTS.md`, `CLAUDE.md` and an icon. Otherwise `setup` configures your cloned repository as a plugin or a marketplace and asks you step by step for what it needs to know. The repository needs a GitHub address (`origin`); if it is missing, `setup` names the commands and stops. After that it keeps the shared files in sync. Before it writes, it names the files. If you changed one of them yourself, you decide whether your version stays or the template is adopted. You can call it again at any time.
 
 ## Workflow
 
@@ -20,6 +20,7 @@ The folder has a `plugin.json`, but `setup` never configured it.
 2. Name what is missing and write it after your yes:
    - `AGENTS.md`: if there is none, it is created with a few working rules.
    - `CLAUDE.md`: if there is none, it is created; it only points to `AGENTS.md`.
+   - `assets/icon.png`: if there is no icon, a placeholder is created for you to replace with your own.
    - A section of the Plugin Manager in `AGENTS.md`, between `<!-- plugin:plugin-manager -->` and `<!-- /plugin:plugin-manager -->`. `setup` keeps only this section current.
 3. Say briefly what was written, or that nothing was missing.
 
@@ -90,6 +91,6 @@ Plugins also get a Git hook that checks the standards before every commit. It ru
 
 ## Reads and writes
 
-In an existing plugin `setup` writes only `AGENTS.md` and `CLAUDE.md` as described above, and the language if it is still missing.
+In an existing plugin `setup` writes only `AGENTS.md`, `CLAUDE.md` and `assets/icon.png` as described above, and the language if it is still missing.
 
 Otherwise it reads the folder, its Git settings and the selected marketplace. Writes management files under `.project/`, `.gitignore` (it only adds missing rules: `/.project/operator.json`, and when creating also the lines of the ignore template, for a plugin including `/.project/plugins/*/local.json`), the shared files, the writing style and, when creating, the skeleton. Creating a plugin or changing its marketplace also changes the selected marketplace folder, and a change touches the previous one too. Only shared files whose template was dropped are deleted: untouched ones automatically, changed ones only by your decision.

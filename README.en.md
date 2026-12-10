@@ -60,7 +60,7 @@ Build the skill only after I have confirmed the requirements.
 
 ### :setup
 
-Sets up your repository as a plugin or marketplace and keeps shared files in sync. An existing plugin only gets AGENTS.md and CLAUDE.md. It asks you before it writes.
+Sets up your repository as a plugin or marketplace and keeps shared files in sync. An existing plugin only gets AGENTS.md, CLAUDE.md and an icon. It asks you before it writes.
 
 📖 [/plugin-manager:setup – More](docs/en/skills/setup.md)
 

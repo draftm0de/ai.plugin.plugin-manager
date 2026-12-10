@@ -62,7 +62,7 @@ Baue den Skill erst, wenn ich die Anforderungen bestätigt habe.
 
 ### :setup
 
-Richtet dein Repository als Plugin oder Marketplace ein und hält gemeinsame Dateien im Sync. Ein bestehendes Plugin bekommt nur AGENTS.md und CLAUDE.md. Vor dem Schreiben fragt es dich.
+Richtet dein Repository als Plugin oder Marketplace ein und hält gemeinsame Dateien im Sync. Ein bestehendes Plugin bekommt nur AGENTS.md, CLAUDE.md und ein Icon. Vor dem Schreiben fragt es dich.
 
 📖 [/plugin-manager:setup – Mehr dazu](docs/de/skills/setup.md)
 
