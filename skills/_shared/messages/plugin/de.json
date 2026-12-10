@@ -409,6 +409,13 @@
       "one": "{kind} {name} Doku: 1 Warnung",
       "many": "{kind} {name} Doku: {count} Warnungen"
     },
+    "foreign": {
+      "question": "Unter .plugins/plugin-manager/docs liegen Dateien, die nicht von mir erstellt wurden:\n{files}\n\nSoll ich sie löschen und die Doku neu erstellen?",
+      "yes": "Ja, löschen und neu erstellen",
+      "no": "Nein",
+      "declined": "Die Doku wurde nicht erstellt und bleibt ungültig, solange diese Dateien dort liegen. Es wurde nichts geändert.\n{files}",
+      "verify": "`/plugin-manager:verify` (in Codex: `$plugin-manager:verify`) bemängelt sie."
+    },
     "fact_names": {
       "url": "Adresse des Marketplace",
       "market": "Name des Marketplace",

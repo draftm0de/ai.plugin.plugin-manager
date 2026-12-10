@@ -275,6 +275,7 @@
   },
   "findings": {
     "docs_skill_page_unknown": "{name}: no skill of the plugin has this name",
+    "docs_page_foreign": "{name}: not created by :docs; delete the file and run /plugin-manager:docs (in Codex: $plugin-manager:docs)",
     "docs_former_page": ".plugins/plugin-manager/docs/{language}/{page}: page of the former structure; remove it (nothing is converted)",
     "docs_page_missing": "{name}: missing page",
     "docs_placeholders": "{name}: unresolved template placeholders",

@@ -275,6 +275,7 @@
   },
   "findings": {
     "docs_skill_page_unknown": "{name}: kein Skill des Plugins trägt diesen Namen",
+    "docs_page_foreign": "{name}: nicht von :docs erstellt; lösche die Datei und rufe /plugin-manager:docs (in Codex: $plugin-manager:docs) auf",
     "docs_former_page": ".plugins/plugin-manager/docs/{language}/{page}: Seite der früheren Struktur; entferne sie (nichts wird umgewandelt)",
     "docs_page_missing": "{name}: Seite fehlt",
     "docs_placeholders": "{name}: nicht ersetzte Platzhalter der Vorlage",

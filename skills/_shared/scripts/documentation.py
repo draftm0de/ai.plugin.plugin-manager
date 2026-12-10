@@ -329,7 +329,7 @@ class Journal:
 
 
 def write_generated_pages(
-    output, policy=None, facts=None, unknown=False, skills=None, journal=None, *, ctx
+    output, policy=None, facts=None, unknown=False, skills=None, journal=None, *, replace=False, ctx
 ):
     """Create or refresh the generated pages in every selected language; returns the files written. A failure puts back
     everything written so far (with a journal handed in, the caller does)."""
@@ -337,7 +337,14 @@ def write_generated_pages(
     journal = Journal() if owned else journal
     try:
         return write_pages(
-            Path(output).expanduser().resolve(), policy, facts, unknown, skills, journal, ctx=ctx
+            Path(output).expanduser().resolve(),
+            policy,
+            facts,
+            unknown,
+            skills,
+            journal,
+            replace=replace,
+            ctx=ctx,
         )
     except Exception:
         if owned:
@@ -351,12 +358,13 @@ def last_line(data):
     return lines[-1] if lines else ""
 
 
-def render_generated_pages(root, policy, facts, unknown, skills, *, ctx):
-    """The generated pages of all languages, rendered without any write; an existing page of the person is never replaced."""
+def render_generated_pages(root, policy, facts, unknown, skills, *, replace=False, ctx):
+    """The generated pages of all languages, rendered without any write. A page at such a place that docs did not create is
+    replaced only with `replace`, after the person's yes; else the failure names all of them in `foreign`."""
     from verify.docs import DOCS, kind_of, safe_target
 
     kind = kind_of(root)
-    pages = {}
+    pages, foreign = {}, []
     for language in policy["languages"]:
         for name in GENERATED_PAGES[kind]:
             target = safe_target(root, f"{DOCS}/{language}/{name}")
@@ -364,13 +372,15 @@ def render_generated_pages(root, policy, facts, unknown, skills, *, ctx):
                 policy, language, kind, name, facts, unknown, root, skills, ctx=ctx
             ).encode("utf-8")
             if target.is_file() and last_line(target.read_bytes()) != last_line(pages[target]):
-                raise failure(
-                    "page_not_generated", path=target
-                )  # nothing is written by the caller before this check
+                foreign.append(target)
+    if foreign and not replace:  # nothing is written by the caller before this check
+        error = failure("page_not_generated", path=foreign[0])
+        error.foreign = foreign
+        raise error
     return pages
 
 
-def write_pages(root, policy, facts, unknown, skills, journal, *, ctx):
+def write_pages(root, policy, facts, unknown, skills, journal, *, replace=False, ctx):
     from verify.docs import DOCS, kind_of, language_policy, read_manifest, safe_target
 
     policy = policy or language_policy(root)
@@ -390,7 +400,7 @@ def write_pages(root, policy, facts, unknown, skills, journal, *, ctx):
             else []
         )
     written = []
-    pages = render_generated_pages(root, policy, facts, unknown, skills, ctx=ctx)
+    pages = render_generated_pages(root, policy, facts, unknown, skills, replace=replace, ctx=ctx)
     for language in policy["languages"]:
         for number, skill in enumerate(
             skills, 1
@@ -579,6 +589,7 @@ def scaffold(
     default_language=None,
     message_language=None,
     *,
+    replace_foreign=False,
     marketplace=None,
     ctx,
 ):
@@ -667,7 +678,7 @@ def scaffold(
                 text = fill_installation(text, facts, language, ctx=ctx)
             plans.append((target, text.encode("utf-8")))
     render_generated_pages(
-        root, policy, facts, True, [name for name, _ in skills], ctx=ctx
+        root, policy, facts, True, [name for name, _ in skills], replace=replace_foreign, ctx=ctx
     )  # a foreign generated page stops the run before the first write
     journal = Journal()
     try:
@@ -691,6 +702,7 @@ def scaffold(
             unknown=True,
             skills=[name for name, _ in skills],
             journal=journal,
+            replace=replace_foreign,
             ctx=ctx,
         )
     except Exception:
@@ -785,6 +797,25 @@ def result_message(root, created, updated, warnings, missing_facts, language, *,
     return "\n\n".join(blocks)
 
 
+def foreign_question(root, pages, language, *, ctx):
+    """The answer of docs when files stand where it writes its own pages: the question whether to delete them, and what to
+    say on a no. Nothing was written."""
+    from verify.docs import DOCS
+
+    words = ctx.texts.section("docs", language)["foreign"]
+    names = [page.relative_to(root).as_posix() for page in pages]
+    listed = "\n".join("- " + name for name in names)
+    declined = words["declined"].format(files=listed)
+    if (root / DOCS / "documentation.json").is_file():  # only then verify checks the pages
+        declined += "\n\n" + words["verify"]
+    return {
+        "foreign_pages": names,
+        "question": words["question"].format(files=listed),
+        "choices": [words["yes"], words["no"]],
+        "declined_message": declined,
+    }
+
+
 def run(
     source,
     output,
@@ -793,6 +824,7 @@ def run(
     default_language=None,
     message_language=None,
     *,
+    replace_foreign=False,
     marketplace=None,
     ctx,
 ):
@@ -804,16 +836,23 @@ def run(
         path.relative_to(root).as_posix()
         for path in [*root.glob("*.md"), *(root / DOCS).rglob("*.md")]
     }
-    result = scaffold(
-        source,
-        output,
-        title,
-        languages,
-        default_language,
-        message_language,
-        marketplace=marketplace,
-        ctx=ctx,
-    )
+    try:
+        result = scaffold(
+            source,
+            output,
+            title,
+            languages,
+            default_language,
+            message_language,
+            marketplace=marketplace,
+            replace_foreign=replace_foreign,
+            ctx=ctx,
+        )
+    except ValueError as exc:
+        if not getattr(exc, "foreign", None):
+            raise
+        language = operator_language(root, message_language)
+        return foreign_question(root, exc.foreign, language, ctx=ctx)
     pages = [name for name in result["created"] if name.endswith(".md")]
     language = operator_language(root, message_language)
     warnings = validate(root, language, texts=texts_of("docs", ctx=ctx))
@@ -846,6 +885,11 @@ def add_arguments(parser):
     create.add_argument(
         "--marketplace", type=Path, help="Folder of the marketplace; recorded in plugin.json"
     )
+    create.add_argument(
+        "--replace-foreign",
+        action="store_true",
+        help="Only after the person's yes: delete the files docs did not create where it writes its pages",
+    )
     check_parser = sub.add_parser("validate")
     check_parser.add_argument("--output", type=Path, required=True)
 
@@ -863,6 +907,7 @@ def operate(args, language, out, *, ctx):
             args.default_language,
             language,
             marketplace=args.marketplace,
+            replace_foreign=args.replace_foreign,
             ctx=ctx,
         )
         out.write(json.dumps(result, ensure_ascii=False, indent=2) + "\n")

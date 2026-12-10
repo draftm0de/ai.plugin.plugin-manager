@@ -94,6 +94,8 @@ Vor `## Plugins` darf ein Icon stehen.
 
 Die erzeugten Seiten schreibt `/plugin-manager:docs` bei jedem Lauf neu. Ändere sie nicht von Hand, deine Änderungen gingen verloren; jede trägt unten einen Hinweis darauf. Deine eigenen Seiten legt es nur an, wenn sie fehlen, und überschreibt sie nie.
 
+Liegt dort, wo `docs` eine dieser Seiten schreiben will, eine Datei, die nicht von `docs` stammt, fragt es, ob es sie löschen darf. Bei Nein ändert es nichts.
+
 Fehlt eine Angabe, zum Beispiel die Adresse des Marketplace, steht auf der Seite „(noch nicht festgelegt)“, und der Befehl meldet es.
 
 `/plugin-manager:verify`, `make verify` und die CI prüfen außerdem, ob jede Sprache verlinkt ist und keine internen Links ins Leere führen. Alles, was sie finden, ist eine **Warnung**: Die CI bleibt grün. Ob und wie du deine Dokumentation schreibst, ist deine Entscheidung.

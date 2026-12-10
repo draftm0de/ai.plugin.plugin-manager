@@ -409,6 +409,13 @@
       "one": "{kind} {name} docs: 1 warning",
       "many": "{kind} {name} docs: {count} warnings"
     },
+    "foreign": {
+      "question": "There are files under .plugins/plugin-manager/docs that I did not create:\n{files}\n\nShall I delete them and create the documentation anew?",
+      "yes": "Yes, delete and create anew",
+      "no": "No",
+      "declined": "The documentation was not created and stays invalid as long as these files are there. Nothing was changed.\n{files}",
+      "verify": "`/plugin-manager:verify` (in Codex: `$plugin-manager:verify`) reports them."
+    },
     "fact_names": {
       "url": "marketplace address",
       "market": "marketplace name",

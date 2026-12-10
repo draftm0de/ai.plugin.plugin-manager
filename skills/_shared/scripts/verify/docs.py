@@ -611,6 +611,10 @@ def validate(output, language="en", *, texts):
             errors.append(finding_of(texts, exc, language))
             continue
         by_hand = name.startswith("README") or "/skills/" in name
+        lines = [line for line in text.splitlines() if line.strip()]
+        # a page docs writes itself ends with the footer that names it
+        if not by_hand and "/plugin-manager:docs" not in (lines[-1] if lines else ""):
+            errors.append(say(texts, language, "docs_page_foreign", name=name))
         if by_hand:
             errors += open_sections(name, text, page_language, kind, texts, language)
         # a placeholder in no section of a hand-written page (in a heading) or on a generated page is reported for the page

@@ -39,7 +39,9 @@ Add `--languages` and `--default-language` only for the first run. The command
 
 ### 4. Answer
 
-Write `result_message` of the answer unchanged as the whole final answer: no added sentences, no closing-summary or next-step card. On a failure follow the message rules instead.
+When the answer holds a `question`, files stand where docs writes its own pages and nothing was written. Ask the `question` unchanged with its two `choices` and wait for an actual answer. On the first choice run the same command with `--replace-foreign`; it deletes exactly the listed files. On the second write `declined_message` unchanged and stop.
+
+Otherwise write `result_message` of the answer unchanged as the whole final answer: no added sentences, no closing-summary or next-step card. On a failure follow the message rules instead.
 
 Fix nothing by hand and offer no text. When the person asks for texts afterwards, that is ordinary work outside this action. Never commit, push, publish or install. The answer already names with each open section what belongs into it; add nothing to it.
 

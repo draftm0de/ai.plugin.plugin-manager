@@ -94,6 +94,8 @@ An icon may precede `## Plugins`.
 
 `/plugin-manager:docs` writes the created pages anew on every run. Do not edit them by hand, your changes would be lost; each carries a note saying so at the bottom. Your own pages are only created when they are missing and are never overwritten.
 
+If a file lies where `docs` wants to write one of these pages, and `docs` did not create it, it asks whether to delete it. On no it changes nothing.
+
 When a fact is missing, for example the address of the marketplace, the page says "(not set yet)" and the command reports it.
 
 `/plugin-manager:verify`, `make verify` and CI also check that every language is linked and no internal link leads nowhere. Everything they find is a **warning**: CI stays green. Whether and how you write your documentation is your decision.
