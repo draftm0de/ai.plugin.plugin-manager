@@ -222,10 +222,15 @@ class RefusalTests(SkillBase):
     def test_a_folder_that_is_no_plugin_repository(self):
         empty = self.root / "empty"
         empty.mkdir()
-        for root in (empty, self.market, self.root / "absent"):
+        for root in (empty, self.root / "absent"):
             for call in (("list",), self.adding(), self.describing()):
                 with self.subTest(root=root.name, call=call[0]):
                     self.refused("is not a plugin repository", *call, root=root)
+
+    def test_a_marketplace_is_refused_before_anything_is_listed_or_written(self):  # R62
+        for call in (("list",), self.adding(), self.describing()):
+            with self.subTest(call[0]):
+                self.refused("is a marketplace", *call, root=self.market)
 
     def test_an_invalid_plugin_json(self):
         for content in ("{broken", "[]", '{"name": "Not Valid", "description": "x"}', "{}"):

@@ -97,8 +97,6 @@ def plugin(root):
         raise failure("PLUGIN_REPOSITORY_INVALID", path=file)
     skills = safe(root, "skills")
     entries = list(skills.glob("*/SKILL.md"))
-    if not entries:
-        raise failure("PLUGIN_SKILLS_MISSING", path=str(root / "skills"))
     skeleton = False
     for entry in entries:
         entry = safe(root, str(entry.relative_to(root)))

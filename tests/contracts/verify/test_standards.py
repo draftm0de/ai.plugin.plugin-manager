@@ -3,8 +3,6 @@
 import unittest
 from pathlib import Path
 
-from tests.support.delivery import verify as skill_verify
-
 R = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 NAMES = ("coding.md", "messages.md", "testing.md", "skills.md", "documents.md")
 SOURCE = R / "skills/_shared/templates/plugin/sync/docs/standards"
@@ -45,13 +43,6 @@ class StandardsTextTests(unittest.TestCase):
             "`make test` runs unit, integration and contracts only, never native or model tests",
             text,
         )
-
-    def test_the_manager_follows_its_own_standards_and_all_copies_of_the_verifier_agree(self):
-        for name in NAMES:
-            self.assertEqual(
-                (SOURCE / name).read_bytes(), (R / "docs/standards" / name).read_bytes(), name
-            )
-        self.assertTrue(skill_verify.verify(R, "plugin")["structure_valid"])
 
 
 if __name__ == "__main__":

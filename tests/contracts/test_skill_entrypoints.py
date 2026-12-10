@@ -55,9 +55,8 @@ class SkillEntrypointTests(unittest.TestCase):
                 with self.subTest(host=host):
                     self.check_inventory(materialize(Path(directory) / host, host))
 
-    def test_former_actions_are_flows_of_setup_not_skills_of_their_own(self):
-        # R20: the marketplace setup is a flow of setup, not a skill or command of its own
+    def test_former_actions_are_not_skills_of_their_own(self):
+        # the marketplace creation belongs to setup, not to a skill or command of its own
         self.assertFalse((ROOT / "skills/marketplace-create").exists())
-        # R21: the marketplace association of a plugin is the flow associate of setup, not a skill or command of its own
+        # there is no skill that configures an association
         self.assertFalse((ROOT / "skills/configure").exists())
-        self.assertTrue((ROOT / "skills/setup/flows/associate.md").is_file())

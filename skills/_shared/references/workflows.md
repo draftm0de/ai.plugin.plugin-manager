@@ -10,7 +10,7 @@ Inspect existing files before any write. The helpers preflight collisions, prese
 
 ## `create --kind marketplace` (generator operation of the marketplace flow)
 
-The procedure for the person is the flow `../../setup/flows/marketplace.md` of the setup skill; there is no separate skill. This section is the technical reference of the helper operation. The GitHub repository must already exist and be cloned. Example with fictional inputs:
+No skill calls this operation any more; this section is its technical reference until it is removed. The GitHub repository must already exist and be cloned. Example with fictional inputs:
 
 ```sh
 python3 /path/to/installed/skills/_shared/scripts/workflows.py create --kind marketplace \
@@ -22,7 +22,7 @@ A marketplace needs a Git repository with a GitHub origin but records no reposit
 
 ## `create --kind plugin` (internal generator operation)
 
-The public entry is the skill `setup` (`/plugin-manager:setup`, in Codex: `$plugin-manager:setup`); there is no separate plugin creation skill or slash command. Its saved operator-language gate and state routing govern this internal creation flow. The Python operation and its creation checks remain unchanged.
+No skill calls this operation any more; `setup` creates a plugin with `../../setup/scripts/create.py`. This section is its technical reference until it is removed.
 
 ### Conversation language and licensing decisions
 
@@ -35,7 +35,7 @@ Use a structured question tool when the current host exposes one (such as Claude
 2. Create a skeleton only; do not ask for a creation mode or source skill path. Clarify a missing marketplace path. Translate choices to the resolved language. Reuse already confirmed paths and inspect only the authorized target and selected sources; do not explore unrelated sibling repositories to supply defaults.
 3. Clarify missing identity fields, then documentation languages and their default. Suggestions from the target name must be labelled as suggestions requiring selection; do not infer publisher, language or license from neighboring repositories. Keep questions small and coherent rather than bundling all missing inputs into one form or message. Do not ask again for confirmed facts.
 4. Resolve the license using the rules below. Offer choosing a specific license or explicitly deferring; request the actual license choice when needed, without recommending legal terms. An unanswered required question remains pending.
-5. After the required answers are available, call the helper first with `--plan`, show its `write_request` unchanged as the one question about the files and run the writing call only after an explicit yes (`../../setup/flows/configure.md`, step 4; R50, R56). This file question is not a blanket approval of the creation and is never skipped. Report actual checks and unresolved decisions after creation.
+5. After the required answers are available, call the helper first with `--plan`, show its `write_request` unchanged as the one question about the files and run the writing call only after an explicit yes. This file question is not a blanket approval of the creation and is never skipped. Report actual checks and unresolved decisions after creation.
 
 Documentation languages are resolved independently from the target's saved policy or the user's explicit choice; ask when missing or contradictory. They never change the operator language implicitly.
 
@@ -62,7 +62,7 @@ Scaffolding reports the outstanding documentation step explicitly; the documenta
 
 ## associate
 
-The operation of `skills/setup/flows/associate.md`; there is no separate configure skill or operation.
+No skill calls this operation any more.
 
 ```sh
 python3 /path/to/installed/skills/_shared/scripts/workflows.py associate \
@@ -113,20 +113,3 @@ Confirm SCOPE with the user, implement under skills/, add relevant tests, then c
 `/plugin-manager:verify` (in Codex: `$plugin-manager:verify`). No tests are run by verify.
 
 Creation rejects existing .claude/skills or .agents/skills before writing plugin files or associations. Skill import through `create --kind plugin` is unsupported; --source and --import are rejected before writes.
-
-## Rules of the setup configuration flows
-
-The **setup configuration flows** are:
-
-- plugin creation in `skills/setup/flows/configure.md`
-- marketplace setup in `skills/setup/flows/marketplace.md`
-- the marketplace association of a plugin in `skills/setup/flows/associate.md`
-
-For all of them:
-
-- Read `references/workflows.md`. Use `scripts/workflows.py` from this bundled shared directory, with the user's project as target.
-- Resolve known facts from project files and Git origin; ask only for missing or contradictory inputs.
-- `create --kind plugin` accepts only explicit --skeleton; skill import is unsupported.
-- A skeleton has no domain implementation; confirm SCOPE.md before implementing.
-- Preserve existing SCOPE.md, AGENTS.md and CLAUDE.md; conflicting owned files require review.
-- The documentation of the new repository is completed afterwards with `/plugin-manager:docs` (in Codex: `$plugin-manager:docs`); this action does not load its rules.

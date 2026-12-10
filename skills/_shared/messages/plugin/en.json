@@ -81,7 +81,7 @@
     "publish_note": "The changed files are committed files left unversioned; commit and push them yourself (plugin and marketplace repositories separately). Nothing was committed, pushed, installed or published.",
     "docs_note": "Call forms (/<name>:<skill> or $<name>:<skill>, <name>@<marketplace>), documentation and tests that name the old values are not rewritten here; refresh the documentation with /{plugin}:docs (in Codex: ${plugin}:docs).",
     "catalog_remains": "The marketplace folder is not available: change the catalog entry of the plugin there (name, display name, description), then regenerate its catalogs.",
-    "plugins_keep_name": "Plugin repositories keep the old marketplace name in their configuration; in each, run /{plugin}:setup (in Codex: ${plugin}:setup) (association) so associate takes the new name. They were not changed."
+    "plugins_keep_name": "Plugin repositories keep the old marketplace name in their plugin.json; change it there in each by hand. They were not changed."
   },
   "failures": {
     "ENSURE_SKILL_MISSING": {
@@ -119,6 +119,10 @@
     "no_plugin_repository": {
       "cause": "{path} is not a plugin repository (the file that describes a plugin is missing or not valid)",
       "fix": "Please select the folder of your plugin"
+    },
+    "skill_in_marketplace": {
+      "cause": "{path} is a marketplace, and skills belong only in a plugin",
+      "fix": "Please choose the folder of your plugin"
     },
     "skill_exists": {
       "cause": "{path} already exists",
@@ -432,6 +436,30 @@
     "sync": "a shared file needs your decision"
   },
   "questions": {
+    "first_skill": {
+      "question": "Next step: create the first skill? You can add and change skills at any time later with /{plugin}:skill (in Codex: ${plugin}:skill).",
+      "choices": ["Yes, create the first skill", "No, later"]
+    },
+    "intro_plugin": {
+      "question": "**Your plugin.** First the basics: what it is called, who publishes it and what it does. They are stored in plugin.json, and you can change them later with /{plugin}:modify (in Codex: ${plugin}:modify).",
+      "choices": []
+    },
+    "intro_license": {
+      "question": "**License.** It says what others may do with your plugin. MIT allows almost everything as long as your copyright notice stays. You can also decide later.",
+      "choices": []
+    },
+    "intro_skill": {
+      "question": "**First skill.** A skill is one task your plugin does. It is created as an empty template; what it does you write afterwards.",
+      "choices": []
+    },
+    "intro_files": {
+      "question": "**Companion files.** Finally the files that help you carry on: AGENTS.md with working rules for the agent, CLAUDE.md that points to it, and a placeholder icon. Files of your own are not replaced.",
+      "choices": []
+    },
+    "intro_marketplace": {
+      "question": "**Your marketplace.** It is the directory people install your plugins from. I need its name, its display name and the publisher.",
+      "choices": []
+    },
     "skill_task": {
       "question": "What should I work on?",
       "choices": [
@@ -510,27 +538,6 @@
       "choices": [
         "{folder}",
         "Another marketplace folder"
-      ]
-    },
-    "differs": {
-      "question": "{file} differs from the template.",
-      "choices": [
-        "Keep my file",
-        "Adopt template"
-      ]
-    },
-    "resume_run": {
-      "question": "Does the plugin.json in this folder come from an earlier run of this setup that stopped before its end?",
-      "choices": [
-        "Yes, resume that run",
-        "No, stop"
-      ]
-    },
-    "template_gone": {
-      "question": "The template of {file} is gone.",
-      "choices": [
-        "Keep file",
-        "Delete file"
       ]
     },
     "technical_details": {

@@ -24,14 +24,11 @@ PAGES = {
         "display_name",
         "publisher",
         "description",
-        "documentation_languages",
         "license",
         "copyright_year",
         "rights_holder",
         "marketplace",
-        "differs",
-        "resume_run",
-        "template_gone",
+        "first_skill",
         "skill_name",
         "skill_description",
     ),
@@ -86,6 +83,7 @@ class QuestionCatalogue(unittest.TestCase):
             for pattern in (
                 "skills/*/SKILL.md",
                 "skills/*/flows/*.md",
+                "skills/*/references/*.md",
                 "skills/_shared/flows/*.md",
                 "skills/_shared/references/*.md",
             )
@@ -160,10 +158,6 @@ class QuestionCatalogue(unittest.TestCase):
             "a `status` conflict that carries a `reason`",
             read("skills/_shared/references/messages.md"),
         )  # R25, R26
-        self.assertIn(
-            "when the conflict carries a `reason`, ask the question `technical_details`",
-            read("skills/setup/flows/entry.md"),
-        )
 
     def test_the_terms_of_the_person_stand_in_the_message_files_of_each_language_and_the_questions_use_no_other_name_for_the_publisher(
         self,

@@ -50,7 +50,6 @@ class DeliveredFailureCodeTests(unittest.TestCase):
             "PLUGIN_DESCRIPTION_MISSING",
             "PLUGIN_OWNS_CATALOG",
             "PLUGIN_LAYOUT_OBSOLETE",
-            "PLUGIN_SKILLS_MISSING",
             "DISTRIBUTION_ENTRY_FORBIDDEN",
             "DISTRIBUTION_SOURCE_MISSING",
             "DOCS_OUTPUT_PATH_UNSAFE",

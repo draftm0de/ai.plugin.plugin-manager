@@ -121,9 +121,6 @@ class SkillSetTests(unittest.TestCase):
                 'setup_state.py" sync',
             ):
                 self.assertNotIn(writer, skill, name)
-        self.assertTrue((ROOT / "skills/setup/flows").is_dir())
-        for name in ("configure", "marketplace", "associate"):
-            self.assertTrue((ROOT / "skills/setup/flows" / (name + ".md")).is_file(), name)
 
     def test_every_skill_and_failure_flow_follows_the_plain_message_rules(self):  # R25
         rules = text("skills/_shared/references/messages.md")
@@ -163,18 +160,7 @@ class SkillSetTests(unittest.TestCase):
                 "skills/_shared/flows/gate.md",
             ]
             + ["skills/%s/SKILL.md" % n for n in SKILLS]
-            + [
-                "skills/setup/flows/%s.md" % f
-                for f in (
-                    "language",
-                    "skeleton",
-                    "sync",
-                    "configure",
-                    "marketplace",
-                    "associate",
-                    "entry",
-                )
-            ]
+            + ["skills/setup/flows/%s.md" % f for f in ("language", "existing", "new")]
         ):
             body = text(path)
             for phrase in repeated:
@@ -183,15 +169,7 @@ class SkillSetTests(unittest.TestCase):
             self.assertIn(
                 "../_shared/references/messages.md", text("skills/%s/SKILL.md" % name), name
             )
-        for flow in (
-            "language",
-            "skeleton",
-            "sync",
-            "configure",
-            "marketplace",
-            "associate",
-            "entry",
-        ):
+        for flow in ("language", "existing", "new", "change-language"):
             self.assertIn(
                 "_shared/references/messages.md", text("skills/setup/flows/%s.md" % flow), flow
             )

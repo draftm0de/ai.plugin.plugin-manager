@@ -30,7 +30,7 @@ How the repositories are laid out, distributed and installed locally: `reference
 
 ## Current formats only / Nur aktuelle Formate
 
-The rule stands once, in the section "Data and formats" of `docs/standards/coding.md` of the project. / Die Regel steht einmal, im Abschnitt „Data and formats“ der `docs/standards/coding.md` des Projekts.
+Only the current format is read: no legacy layouts, fallbacks or automatic migration. / Nur das aktuelle Format wird gelesen: keine alten Layouts, Rückfälle oder automatische Umstellung.
 
 ## Call forms
 

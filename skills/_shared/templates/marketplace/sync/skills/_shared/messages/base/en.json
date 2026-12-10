@@ -93,11 +93,6 @@
       "fix": "Please move or remove it yourself (it is never converted or deleted)",
       "after": "Then run the command again."
     },
-    "PLUGIN_SKILLS_MISSING": {
-      "cause": "the folder {path} holds no skill",
-      "fix": "Please create at least one skill as skills/<name>/SKILL.md",
-      "after": "Then run the command again."
-    },
     "DISTRIBUTION_ENTRY_FORBIDDEN": {
       "cause": "the distribution entry {path} is reserved, private or generated and cannot be distributed",
       "fix": "Please remove it from the distributed files of the plugin",

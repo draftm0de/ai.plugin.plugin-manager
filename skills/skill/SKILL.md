@@ -14,7 +14,7 @@ Adds a skill to the person's plugin repository or changes the description of one
 
 ## Start
 
-No gate: the helper checks the folder itself. The target is the current folder or the path the person gave, never this plugin installation. First run `python3 -B "scripts/skill.py" list --root "<folder>" --message-language <language of the person's text>` (writes nothing); it names every skill with its description, so read no skill file. When it fails, write its message unchanged and stop. Then resolve the operator language.
+No gate: the helper checks the folder itself. This skill works only in a plugin repository; in a marketplace or any other folder it asks nothing. The target is the current folder or the path the person gave, never this plugin installation. First run `python3 -B "scripts/skill.py" list --root "<folder>" --message-language <language of the person's text>` (writes nothing); it names every skill with its description, so read no skill file. When it fails, write its message unchanged and stop. Then resolve the operator language.
 
 Take the fixed questions from `python3 -B "../setup/scripts/setup_state.py" questions --target "<folder>"` and add no sentence of your own to them.
 

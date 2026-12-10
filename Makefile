@@ -28,7 +28,6 @@ test:
 	$(PYTHON) -B scripts/run_tests.py --kind deterministic $(if $(TEST_GROUP),--group "$(TEST_GROUP)",)
 verify:
 	$(PYTHON) scripts/verify/structure.py --source "$(SOURCE)"
-	$(PYTHON) scripts/verify/standards.py --source "$(SOURCE)"
 	$(PYTHON) scripts/verify/conventions.py --source "$(SOURCE)"
 	$(PYTHON) scripts/verify/docs.py --source "$(SOURCE)"
 	$(PYTHON) scripts/verify/hashes.py --source "$(SOURCE)"

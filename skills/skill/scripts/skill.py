@@ -21,12 +21,14 @@ DESCRIPTION = re.compile(r"^description:(.*)$")
 
 
 def plugin_root(root, *, ctx):
-    """(root, manifest) of the plugin repository at `root`; anything else is refused."""
+    """(root, manifest) of the plugin repository at `root`; anything else, a marketplace included, is refused."""
     import workflows as flow
 
     root = flow.safe_path(root)
     if root.resolve() == ctx.manager_root:
         raise flow.failure("manager_target", path=root)
+    if (root / "marketplace.json").exists():
+        raise flow.failure("skill_in_marketplace", path=root)
     path = flow.safe_path(root / "plugin.json")
     try:
         manifest = flow.read(path) if path.is_file() else {}

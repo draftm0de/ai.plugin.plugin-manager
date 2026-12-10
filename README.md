@@ -15,8 +15,6 @@ erstellst, entwickelst und wartest.
 
 Eigene Skills (`:setup`, `:docs`, `:modify`, `:skill`, `:verify`) führen dich durch die einzelnen Schritte.
 
-Was dein Repository dafür braucht, rollt der Manager mit aus: gemeinsame Dateien und Ordner, Standards, Prüfskripte, `Makefile` und die GitHub-CI. Bevor er schreibt, nennt er die Dateien und fragt dich.
-
 ## ⚡ Schnellstart
 
 ### Installation
@@ -37,32 +35,25 @@ Du fügst den Marketplace einmal hinzu und installierst daraus den Plugin Manage
 
 `/plugin-manager:setup`
 
-Dein Ordner muss ein Git-Repository mit GitHub-Adresse (`origin`) sein. Am einfachsten legst du ein leeres Repository auf GitHub an und klonst es; `setup` stoppt bei anderem Inhalt im Ordner und übernimmt ihn nicht.
-
-Führe `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) aus, um deinen verbundenen Ordner als Plugin oder Marketplace zu konfigurieren. Der Skill führt dich mit Fragen durch die Konfiguration.
+In einem leeren, geklonten Repository mit GitHub-Adresse (`origin`) legt `setup` ein neues Plugin oder einen Marketplace an. In einem bestehenden Plugin ergänzt es nur, was fehlt.
 
 In Claude Code rufst du die Skills wie oben auf. In Codex schreibst du `$` statt `/`, zum Beispiel `$plugin-manager:setup`. In ChatGPT beschreibst du die Aufgabe oder wählst den Skill aus.
 
 ### Ein Plugin bauen
 
-Zum Entwickeln brauchst du keinen eigenen Skill-Aufruf. Nach der Einrichtung öffnest du den Ordner deines Plugins und beschreibst einfach, was du haben möchtest. Dein Repository bringt dem Assistenten die Spielregeln mit: Er liest `AGENTS.md`, deine Anforderungen in `SCOPE.md` und die gemeinsamen Standards für Code, Meldungen, Tests, Skills und Dokumente.
-
-Zuerst klärt ihr, was das Plugin können soll und was nicht, und haltet das in `SCOPE.md` fest. Was du nicht bestätigt hast, gilt nicht als Anforderung. Erst danach baut der Assistent die Skills unter `skills/`, samt Tests. Mit `make verify` oder `/plugin-manager:verify` prüfst du jederzeit, ob alles noch den Regeln entspricht.
-
-Ein Beispielprompt:
+Zum Entwickeln brauchst du keinen eigenen Skill-Aufruf. Nach der Einrichtung öffnest du den Ordner deines Plugins und beschreibst einfach, was du haben möchtest, zum Beispiel:
 
 ```text
 Ich möchte ein Plugin, das aus meinen Meeting-Notizen eine Aufgabenliste erstellt.
 Jede Aufgabe soll eine verantwortliche Person und, wenn genannt, einen Termin haben.
-Frag mich zuerst, was unklar ist, und halte die Anforderungen in SCOPE.md fest.
-Baue den Skill erst, wenn ich die Anforderungen bestätigt habe.
+Frag mich zuerst, was unklar ist.
 ```
 
 ## 🛠 Features
 
 ### :setup
 
-Richtet dein Repository als Plugin oder Marketplace ein und hält gemeinsame Dateien im Sync. Ein bestehendes Plugin bekommt nur AGENTS.md, CLAUDE.md und ein Icon. Vor dem Schreiben fragt es dich.
+Legt in einem leeren Repository ein neues Plugin oder einen Marketplace an. Ein bestehendes Plugin bekommt nur AGENTS.md, CLAUDE.md, ein Icon und auf Wunsch eine Lizenz.
 
 📖 [/plugin-manager:setup – Mehr dazu](docs/de/skills/setup.md)
 

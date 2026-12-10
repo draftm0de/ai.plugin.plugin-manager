@@ -98,6 +98,12 @@ class NewRepositoryTests(unittest.TestCase):
         self.assertIn("/fictional-plugin:greet", (plugin / "skills/greet/SKILL.md").read_text())
         self.assert_valid(plugin)
 
+    def test_the_first_skill_may_be_left_for_later(self):
+        plugin = self.repo("fictional-plugin")
+        self.create("plugin", plugin, *PLUGIN[:6])
+        self.assertEqual([".claude-plugin/plugin.json", ".gitignore", "plugin.json"], files(plugin))
+        self.assert_valid(plugin)
+
     def test_a_new_marketplace_has_no_plugins_and_passes_the_structure_check(self):
         market = self.repo("fictional-market")
         self.create("marketplace", market, *MARKET)
@@ -159,6 +165,7 @@ class NewRepositoryTests(unittest.TestCase):
             ("an invalid name", empty, wrong_name),
             ("no marketplace there", empty, (*PLUGIN, "--marketplace", str(plain))),
             ("a fact is missing", empty, PLUGIN[:4]),
+            ("a skill without description", empty, PLUGIN[:8]),
         ):
             with self.subTest(label):
                 before = snapshot(root)

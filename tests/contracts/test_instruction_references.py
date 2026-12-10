@@ -10,12 +10,11 @@ SCRIPT = re.compile(r"[\w./<>{},*-]*\.py\b")
 
 
 def instruction_files():
-    # seed templates show examples for a new repository; the managed standards are checked through their copy in docs/
+    # templates show examples for a new repository
     return sorted(
         [
             *(path for path in (ROOT / "skills").rglob("*.md") if "templates" not in path.parts),
-            *(ROOT / "docs/standards").glob("*.md"),
-            *(path for path in (ROOT / "AGENTS.md", ROOT / "CUSTOM.AGENTS.md") if path.is_file()),
+            ROOT / "AGENTS.md",
         ]
     )
 

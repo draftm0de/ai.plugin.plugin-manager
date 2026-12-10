@@ -53,7 +53,7 @@ class NoEntryDeliveryTests(WorkflowFixture, unittest.TestCase):
 
     def test_the_manager_keeps_its_own_helper_and_flows(self):
         self.assertTrue((ROOT / "skills/setup/scripts/setup_state.py").is_file())
-        for name in ("entry", "language", "skeleton", "sync", "gate"):
+        for name in ("existing", "language", "new", "gate"):
             self.assertTrue(
                 (ROOT / "skills/_shared/flows" / (name + ".md")).is_file()
                 or (ROOT / "skills/setup/flows" / (name + ".md")).is_file(),

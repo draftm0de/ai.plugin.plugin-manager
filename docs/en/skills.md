@@ -34,7 +34,7 @@ With `modify` you change what your repository says about itself: the technical n
 
 `/plugin-manager:setup` · Codex: `$plugin-manager:setup`
 
-You start here. In an empty, cloned repository `setup` creates a new plugin or marketplace with few files. In a plugin that `setup` never configured it only adds `AGENTS.md`, `CLAUDE.md` and an icon. Only in a repository configured earlier does it still keep the shared files in sync. You can call it again at any time.
+You start here. In an empty, cloned repository `setup` creates a new plugin or marketplace with few files. In an existing plugin it only adds what is missing. It does not replace your files. You can call it again at any time.
 
 📖 [/plugin-manager:setup – More](skills/setup.md)
 

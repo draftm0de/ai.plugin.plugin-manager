@@ -81,7 +81,7 @@
     "publish_note": "Die geänderten Dateien sind versionierte Dateien, die noch nicht eingecheckt sind; checke sie selbst ein und pushe sie (Plugin- und Marketplace-Repository getrennt). Es wurde nichts eingecheckt, gepusht, installiert oder veröffentlicht.",
     "docs_note": "Aufrufformen (/<name>:<skill> oder $<name>:<skill>, <name>@<marketplace>), Dokumentation und Tests, die die alten Werte nennen, werden hier nicht umgeschrieben; aktualisiere die Dokumentation mit /{plugin}:docs (in Codex: ${plugin}:docs).",
     "catalog_remains": "Der Marketplace-Ordner ist nicht verfügbar: Ändere den Katalogeintrag des Plugins dort (Name, Anzeigename, Beschreibung) und erzeuge die Kataloge neu.",
-    "plugins_keep_name": "Plugin-Repositories behalten den alten Marketplace-Namen in ihrer Konfiguration; rufe in jedem /{plugin}:setup (in Codex: ${plugin}:setup) auf (Zuordnung), damit die Zuordnung den neuen Namen übernimmt. Sie wurden nicht geändert."
+    "plugins_keep_name": "Plugin-Repositories behalten den alten Marketplace-Namen in ihrer plugin.json; ändere ihn dort in jedem von Hand. Sie wurden nicht geändert."
   },
   "failures": {
     "ENSURE_SKILL_MISSING": {
@@ -118,6 +118,10 @@
     },
     "no_plugin_repository": {
       "cause": "{path} kein Plugin-Repository ist (die Datei, die ein Plugin beschreibt, fehlt oder ist ungültig)",
+      "fix": "Bitte wähle den Ordner deines Plugins"
+    },
+    "skill_in_marketplace": {
+      "cause": "{path} ein Marketplace ist und Skills nur in ein Plugin gehören",
       "fix": "Bitte wähle den Ordner deines Plugins"
     },
     "skill_exists": {
@@ -432,6 +436,30 @@
     "sync": "eine gemeinsame Datei braucht deine Entscheidung"
   },
   "questions": {
+    "first_skill": {
+      "question": "Nächster Schritt: ersten Skill anlegen? Später kannst du mit /{plugin}:skill (in Codex: ${plugin}:skill) jederzeit Skills anlegen und ändern.",
+      "choices": ["Ja, ersten Skill anlegen", "Nein, später"]
+    },
+    "intro_plugin": {
+      "question": "**Dein Plugin.** Zuerst die Eckdaten: wie es heißt, wer es herausgibt und was es tut. Sie stehen in plugin.json, und du kannst sie später mit /{plugin}:modify (in Codex: ${plugin}:modify) ändern.",
+      "choices": []
+    },
+    "intro_license": {
+      "question": "**Lizenz.** Sie regelt, was andere mit deinem Plugin tun dürfen. MIT erlaubt fast alles, solange dein Copyright-Vermerk dabei bleibt. Du kannst dich auch später entscheiden.",
+      "choices": []
+    },
+    "intro_skill": {
+      "question": "**Erster Skill.** Ein Skill ist eine Aufgabe, die dein Plugin erledigt. Er wird als leere Vorlage angelegt; was er tut, schreibst du danach.",
+      "choices": []
+    },
+    "intro_files": {
+      "question": "**Begleitdateien.** Zum Schluss die Dateien, die beim Weiterarbeiten helfen: AGENTS.md mit Arbeitsregeln für den Agenten, CLAUDE.md, die darauf verweist, und ein Platzhalter-Icon. Eigene Dateien werden nicht ersetzt.",
+      "choices": []
+    },
+    "intro_marketplace": {
+      "question": "**Dein Marketplace.** Das ist das Verzeichnis, aus dem man deine Plugins installiert. Dafür brauche ich seinen Namen, seinen Anzeigenamen und den Herausgeber.",
+      "choices": []
+    },
     "skill_task": {
       "question": "Woran soll ich arbeiten?",
       "choices": [
@@ -510,27 +538,6 @@
       "choices": [
         "{folder}",
         "Anderer Marketplace-Ordner"
-      ]
-    },
-    "differs": {
-      "question": "{file} weicht von der Vorlage ab.",
-      "choices": [
-        "Meine Datei behalten",
-        "Vorlage übernehmen"
-      ]
-    },
-    "resume_run": {
-      "question": "Stammt die plugin.json in diesem Ordner aus einem früheren Lauf dieses Setups, der vor dem Ende abgebrochen wurde?",
-      "choices": [
-        "Ja, den Lauf fortsetzen",
-        "Nein, abbrechen"
-      ]
-    },
-    "template_gone": {
-      "question": "Die Vorlage zu {file} ist entfallen.",
-      "choices": [
-        "Datei behalten",
-        "Datei löschen"
       ]
     },
     "technical_details": {

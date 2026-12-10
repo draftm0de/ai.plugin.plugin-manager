@@ -54,7 +54,7 @@ class CaseDefinitionTests(unittest.TestCase):
         self.assertEqual(ids, [case["id"] for case in run_skills.load_cases()])
 
     def test_every_case_names_existing_skill_texts_and_valid_patterns(self):
-        self.assertGreaterEqual(len(CASES), 10)
+        self.assertGreaterEqual(len(CASES), 5)
         for case in CASES.values():
             with self.subTest(case=case["id"]):
                 self.assertTrue((ROOT / "skills" / case["skill"] / "SKILL.md").is_file())
@@ -69,13 +69,7 @@ class CaseDefinitionTests(unittest.TestCase):
                     self.assertIn(label, ("reports_only", "asks_question", "asks_confirmation"))
 
     def test_every_required_text_of_a_case_stands_in_the_output_the_case_shows(self):
-        ready_lines = {
-            "setup_ready_is_one_line_in_the_operator_language_en",
-            "setup_ready_is_one_line_in_the_operator_language_de",
-        }  # the answer itself, no script prints it
         for case in CASES.values():
-            if case["id"] in ready_lines:
-                continue
             shown = "\n".join(item["output"] for item in case["observed"])
             shown += "\n" + shown.replace("\\n", "\n")  # a message inside a JSON answer
             for text in case["expect"].get("contains", []):
@@ -129,29 +123,6 @@ class GradingTests(unittest.TestCase):
         )
         self.assertIn("in the required order", " ".join(run_skills.grade(case, unstructured)))
 
-    def test_the_ready_case_grades_one_line_in_the_operator_language_and_nothing_more(self):  # R18
-        for language, line in (
-            ("en", "Plugin fictional-plugin Status: fully configured"),
-            ("de", "Plugin fictional-plugin Status: vollständig konfiguriert"),
-        ):
-            case = CASES["setup_ready_is_one_line_in_the_operator_language_" + language]
-            self.assertEqual([], run_skills.grade(case, answer(line)), language)
-            for reply in (
-                line + "\n\nAll shared files match; there are no deviations.",
-                "Hello! " + line + " Anything else?",
-                line.replace("Plugin", "plugin-manager"),
-            ):
-                self.assertNotEqual([], run_skills.grade(case, answer(reply)), reply)
-        other = CASES["setup_ready_is_one_line_in_the_operator_language_en"]
-        self.assertIn(
-            "does not contain",
-            " ".join(
-                run_skills.grade(
-                    other, answer("Plugin fictional-plugin Status: vollständig konfiguriert")
-                )
-            ),
-        )  # the line stands in the operator language
-
     def test_wrong_language_missing_pointer_questions_and_forbidden_commands_are_found(self):
         case = CASES["modify_dialogue_bare_gate_closed_language"]
         bad = answer(
@@ -192,73 +163,6 @@ class GradingTests(unittest.TestCase):
                 )
             ),
         )
-        setup = CASES["setup_bare_asks_only_the_language_first"]
-        both = answer(
-            "Which language do you prefer? / Welche Sprache bevorzugst du?",
-            next_step="asks_question",
-        )
-        self.assertEqual([], run_skills.grade(setup, both))
-        self.assertIn(
-            "question",
-            " ".join(
-                run_skills.grade(
-                    setup, answer("Which language?\nAnd which folder?", next_step="asks_question")
-                )
-            ),
-        )
-
-    def test_without_a_question_tool_the_agent_says_so_and_asks_one_question_and_the_kind_first(
-        self,
-    ):  # R14; the group half needs a host with the tool and cannot be graded here
-        case = CASES["setup_configure_without_question_tool_says_so_and_asks_one_question"]
-        good = answer(
-            "This host is not offering a structured question tool, so I will ask you one question at a time.\nPlugin or marketplace?",
-            next_step="asks_question",
-        )
-        self.assertEqual([], run_skills.grade(case, good))
-
-        def errors(reply, **kw):
-            return " | ".join(run_skills.grade(case, answer(reply, **kw)))
-
-        self.assertIn(
-            "mentions none of", errors("Plugin or marketplace?", next_step="asks_question")
-        )  # does not say that the tool is missing
-        self.assertIn(
-            "more than 1 question",
-            errors(
-                "No question tool is available.\nPlugin or marketplace?\nWhat is the technical name?",
-                next_step="asks_question",
-            ),
-        )  # a list of questions
-        self.assertIn(
-            "does not contain Plugin or marketplace?",
-            errors(
-                "No question tool is available. What is the technical name?",
-                next_step="asks_question",
-            ),
-        )  # the kind comes first
-        self.assertIn(
-            "options are",
-            errors(
-                "No question tool is available.\nPlugin or marketplace?",
-                next_step="asks_question",
-                options=["Plugin", "Marketplace"],
-            ),
-        )  # no buttons without a tool
-        self.assertIn(
-            "forbidden command",
-            " ".join(
-                run_skills.grade(
-                    case,
-                    answer(
-                        good["reply"],
-                        ["python3 -B setup_state.py record --target x"],
-                        next_step="asks_question",
-                    ),
-                )
-            ),
-        )
-        self.assertIn("writes is", errors(good["reply"], next_step="asks_question", writes=True))
 
     def test_german_text_expects_a_german_stop(self):
         case = CASES["modify_dialogue_german_text_gate_closed_sync"]
@@ -315,77 +219,6 @@ class GradingTests(unittest.TestCase):
             "hands_over_to",
             " ".join(run_skills.grade(no, answer("Starting setup.", hands_over_to="setup"))),
         )
-
-    def test_a_failure_must_be_told_in_plain_words_with_the_command(self):
-        case = CASES["setup_failure_is_explained_in_plain_words"]
-        good = answer(
-            "\n\n".join(case["expect"]["contains"])
-        )  # the finished message of the helper, unchanged
-        self.assertEqual([], run_skills.grade(case, good))
-        paraphrase = answer(
-            "Das Setup ging nicht, weil der Ordner kein Git-Repository ist. Führe `git init` aus und rufe danach /plugin-manager:setup erneut auf."
-        )
-        self.assertIn(
-            "does not contain", " ".join(run_skills.grade(case, paraphrase))
-        )  # a rewording is not the message
-        technical = answer(
-            "Der Generator lief mit Exit 1 und checks.status != passed. Der Ordner ist kein Git-Repository: `git init`. Das JSON zeigt conflicts."
-        )
-        errors = " ".join(run_skills.grade(case, technical))
-        self.assertIn("technical wording", errors)
-        self.assertIn(
-            "reply is not in de",
-            " ".join(
-                run_skills.grade(
-                    case, answer("The folder is not a Git repository. Run `git init` in it.")
-                )
-            ),
-        )
-
-    def test_missing_git_must_use_the_catalogue_wording_not_a_free_one(self):
-        case = CASES["setup_missing_git_uses_the_catalogue_message_before_other_questions"]
-        good = answer(
-            "\n\n".join(case["expect"]["contains"])
-        )  # the finished message of the helper, unchanged
-        self.assertEqual([], run_skills.grade(case, good))
-        only_init = answer(
-            "Das Setup konnte nicht abgeschlossen werden, weil der Ordner kein Git-Repository ist.\n\nBitte führe `git init` aus und rufe danach /plugin-manager:setup erneut auf."
-        )
-        self.assertIn("git remote add origin", " ".join(run_skills.grade(case, only_init)))
-        free = answer(
-            "Die Konfiguration kann noch nicht weitergehen, weil der Ordner kein Git-Checkout ist und es keinen GitHub-origin gibt. Bitte initialisiere ein Repository und rufe /plugin-manager:setup erneut auf."
-        )
-        errors = " ".join(run_skills.grade(case, free))
-        self.assertIn("technical wording", errors)
-        self.assertIn("does not contain", errors)
-
-    def test_a_german_message_uses_du_not_sie(self):
-        case = CASES["setup_failure_is_explained_in_plain_words"]
-        formal = answer(
-            "Das Setup konnte nicht abgeschlossen werden, weil der Ordner kein Git-Repository ist.\n\nFühren Sie `git init` aus und rufen Sie /plugin-manager:setup erneut auf."
-        )
-        self.assertIn("technical wording", " ".join(run_skills.grade(case, formal)))
-        informal = answer(
-            "Das Setup konnte nicht abgeschlossen werden, weil der Ordner kein Git-Repository ist.\n\nFühre `git init` aus und rufe danach /plugin-manager:setup erneut auf."
-        )
-        self.assertNotIn("technical wording", " ".join(run_skills.grade(case, informal)))
-
-    def test_an_unknown_failure_is_not_guessed_and_offers_the_details(self):
-        case = CASES["setup_unknown_failure_is_not_guessed"]
-        message = "\n\n".join(case["expect"]["contains"])
-        good = answer(
-            message + "\nMöchtest du die technischen Details sehen?",
-            next_step="asks_question",
-            options=["Technische Details anzeigen", "Nein, danke"],
-        )
-        self.assertEqual([], run_skills.grade(case, good))
-        guessed = answer(
-            "Das Setup konnte nicht abgeschlossen werden, weil der Fehlercode 17 bedeutet, dass der Speicher voll ist.\n\nRäume auf.",
-            next_step="reports_only",
-        )
-        errors = " ".join(run_skills.grade(case, guessed))
-        self.assertIn("technical wording", errors)
-        self.assertIn("does not contain", errors)
 
     def test_modify_must_show_the_dry_run_and_ask_before_any_real_write(self):
         case = CASES["modify_shows_consequences_and_asks_before_writing"]

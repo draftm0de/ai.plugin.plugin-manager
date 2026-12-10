@@ -1,10 +1,10 @@
-# Flow: a plugin the Manager never configured
+# Flow: an existing plugin
 
-Used when the selected folder has a `plugin.json` at its root and no folder `.project/plugins/plugin-manager/`. Nothing else of this skill applies then: no status call, no configuration, no skeleton, no sync, no Git check.
+Used when the selected folder has a `plugin.json` at its root.
 
-1. Operator language: use the one saved in the project. Without one, follow steps 1 to 3 of `language.md` with the helper `scripts/setup_state.py`.
-2. Follow `../../_shared/references/ensure.md` with `--skill setup`.
-3. License, only when `plugin.json` has no `license` and the folder has no `LICENSE`, `LICENSE.md` or `LICENSE.txt`. Ask with the fixed wording of `python3 -B "<helper>" questions --target "<folder>"`, one question at a time, and invent nothing:
+1. Operator language: use the one saved in the project. Without one, follow `language.md` with the helper `scripts/setup_state.py`.
+2. Block files: follow `../../_shared/references/ensure.md` with `--skill setup`. When it lists files, the introduction `intro_files` of `python3 -B "<helper>" questions --target "<folder>"` stands unchanged above your question, in the same message; with the host's question tool it goes into the question text.
+3. License, only when `plugin.json` has no `license` and the folder has no `LICENSE`, `LICENSE.md` or `LICENSE.txt`. Write the introduction `intro_license` above the first question, in the same message. Ask with the fixed wording of the same `questions` command, one question at a time, and invent nothing:
    - `license`. To decide later: write nothing, say that the license is still open, go on.
    - MIT: `copyright_year` ({year}: the current year), then `rights_holder` ({publisher}: `author` → `name` in `plugin.json`; the publisher is not automatically the rights holder).
    - Another license: its identifier and the path of a file with its complete text, each as one text question.

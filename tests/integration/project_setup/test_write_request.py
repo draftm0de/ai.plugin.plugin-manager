@@ -51,10 +51,6 @@ class WriteRequest(unittest.TestCase):
         self.assertIsNone(
             messages.write_request(reporting.pending_writes(plan(pending=["c.md"])), "en")
         )
-        self.assertIn(
-            "writes only the Manager's own bookkeeping: ask nothing",
-            (ROOT / "skills/setup/flows/skeleton.md").read_text(encoding="utf-8"),
-        )
 
     def test_the_result_lists_the_files_per_kind_of_change(self):
         self.assertEqual(
@@ -162,30 +158,6 @@ class RealAnswers(unittest.TestCase):
         self.assertEqual(
             (0, "I removed:\n- delta.md"), (code, result["result_message"]), run.stderr
         )
-
-
-class FlowTexts(unittest.TestCase):
-    def test_the_skeleton_flow_asks_before_it_runs_setup(self):
-        text = (ROOT / "skills/setup/flows/skeleton.md").read_text(encoding="utf-8")
-        self.assertLess(text.index("write_request"), text.index("setup --target"))
-        self.assertIn("Only an explicit yes", text)
-
-
-class QuestionTextTests(unittest.TestCase):
-    def test_every_flow_that_asks_puts_the_whole_list_into_the_question_itself(self):  # R50
-        root = Path(__file__).resolve().parents[3]
-        for name in ("skeleton", "configure", "marketplace", "associate"):
-            text = (root / "skills/setup/flows" / (name + ".md")).read_text(encoding="utf-8")
-            self.assertIn("every file line included and unchanged, is the question", text, name)
-            self.assertIn('The choices are "Yes" and "No" in the operator language.', text, name)
-            self.assertIn("write nothing, write `write_declined` unchanged and end", text, name)
-            self.assertIn(
-                "Write nothing before it"
-                if name == "skeleton"
-                else "with no text before the question",
-                text,
-                name,
-            )
 
 
 if __name__ == "__main__":

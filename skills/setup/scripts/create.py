@@ -34,14 +34,15 @@ def new_plugin(
     name,
     display_name,
     author,
-    skill,
-    skill_description,
+    skill=None,
+    skill_description=None,
     description=None,
     marketplace=None,
     message_language=None,
     ctx,
 ):
-    """plugin.json, its Claude manifest, the first skill and, when a marketplace folder is given, its entry there."""
+    """plugin.json, its Claude manifest, a first skill if one is wanted and, when a marketplace folder is given, its entry
+    there."""
     import skill as skills
     import workflows as flow
     from documentation import MARKETPLACE_KEY, marketplace_entry
@@ -50,8 +51,9 @@ def new_plugin(
     flow.identity(name, display_name)
     if not (author or "").strip():
         raise flow.failure("facts_missing")
-    skills.check_name(skill)
-    skill_description = skills.checked_description(skill_description)
+    if skill is not None:
+        skills.check_name(skill)
+        skill_description = skills.checked_description(skill_description)
     language = flow.state_helper().messages.language_for(root, message_language)
     description = (description or "").strip() or ctx.texts.section("generator", language)[
         "skeleton_description"
@@ -76,9 +78,10 @@ def new_plugin(
     engine = flow.module(ctx.templates / "plugin/sync/scripts/plugin.py", "trusted_payload")
     for path, data in engine.repository_files(manifest).items():
         files[root / path] = flow.encode(data)
-    files[root / "skills" / skill / "SKILL.md"] = skills.skill_file(
-        root, name, skill, skill_description, ctx=ctx
-    )
+    if skill is not None:
+        files[root / "skills" / skill / "SKILL.md"] = skills.skill_file(
+            root, name, skill, skill_description, ctx=ctx
+        )
     ignore, content = flow.ignore_file(root, new_plugin=True, ctx=ctx)
     files[ignore] = content
     replace = [ignore]
@@ -157,7 +160,7 @@ def add_arguments(parser):
     parser.add_argument("--display-name", help="Display name")
     parser.add_argument("--publisher", help="Publisher of the plugin or marketplace")
     parser.add_argument("--description", help="Description of the plugin; may stay open")
-    parser.add_argument("--skill", help="Technical name of the first skill")
+    parser.add_argument("--skill", help="Technical name of a first skill; may be left for later")
     parser.add_argument("--skill-description", help="What the first skill does, in one sentence")
     parser.add_argument(
         "--marketplace", type=Path, help="Folder of the marketplace that lists the plugin"
@@ -173,9 +176,7 @@ def operate(args, language, out, *, ctx):
         result = {"action": "check", "repository": address}
     else:
         needed = [args.name, args.display_name, args.publisher]
-        if args.what == "plugin":
-            needed += [args.skill, args.skill_description]
-        if None in needed:
+        if None in needed or (args.skill is None) != (args.skill_description is None):
             raise flow.failure("ARGS_INVALID")
         if args.what == "plugin":
             result = new_plugin(

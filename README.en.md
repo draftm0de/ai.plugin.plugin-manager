@@ -13,8 +13,6 @@ Plugin Manager is a plugin that lets you create, develop and maintain, in one st
 
 Its own skills (`:setup`, `:docs`, `:modify`, `:skill`, `:verify`) guide you through each step.
 
-The manager also rolls out what your repository needs: shared files and folders, standards, check scripts, a `Makefile` and the GitHub CI. Before it writes, it names the files and asks you.
-
 ## ⚡ Quick start
 
 ### Installation
@@ -35,32 +33,25 @@ You add the marketplace once and install Plugin Manager from it.
 
 `/plugin-manager:setup`
 
-Your folder has to be a Git repository with a GitHub address (`origin`). The easiest way is to create an empty repository on GitHub and clone it; `setup` stops at other content in the folder and does not take it over.
-
-Run `/plugin-manager:setup` (in Codex: `$plugin-manager:setup`) to configure your connected folder as a plugin or a marketplace. The skill guides you through the configuration with questions.
+In an empty, cloned repository with a GitHub address (`origin`), `setup` creates a new plugin or marketplace. In an existing plugin it only adds what is missing.
 
 In Claude Code you call the skills as above. In Codex write `$` instead of `/`, for example `$plugin-manager:setup`. In ChatGPT you describe the task or pick the skill.
 
 ### Building a plugin
 
-You do not need a skill call to develop. After the setup you open the folder of your plugin and simply describe what you want. Your repository brings the rules for the assistant with it: it reads `AGENTS.md`, your requirements in `SCOPE.md` and the shared standards for code, messages, tests, skills and documents.
-
-First you clarify what the plugin should and should not do, and record that in `SCOPE.md`. What you have not confirmed does not count as a requirement. Only then does the assistant build the skills under `skills/`, with tests. With `make verify` or `/plugin-manager:verify` you can check at any time that everything still follows the rules.
-
-An example prompt:
+You do not need a skill call to develop. After the setup you open the folder of your plugin and simply describe what you want, for example:
 
 ```text
 I want a plugin that turns my meeting notes into a task list.
 Every task should have a responsible person and, if one is mentioned, a date.
-First ask me what is unclear and record the requirements in SCOPE.md.
-Build the skill only after I have confirmed the requirements.
+First ask me what is unclear.
 ```
 
 ## 🛠 Features
 
 ### :setup
 
-Sets up your repository as a plugin or marketplace and keeps shared files in sync. An existing plugin only gets AGENTS.md, CLAUDE.md and an icon. It asks you before it writes.
+Creates a new plugin or marketplace in an empty repository. An existing plugin only gets AGENTS.md, CLAUDE.md, an icon and, if you want, a license.
 
 📖 [/plugin-manager:setup – More](docs/en/skills/setup.md)
 

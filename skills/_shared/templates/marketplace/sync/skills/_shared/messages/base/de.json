@@ -93,11 +93,6 @@
       "fix": "Bitte verschiebe oder entferne ihn selbst (er wird nie umgewandelt oder gelöscht)",
       "after": "Führe danach den Befehl erneut aus."
     },
-    "PLUGIN_SKILLS_MISSING": {
-      "cause": "der Ordner {path} keinen Skill enthält",
-      "fix": "Bitte lege mindestens einen Skill als skills/<name>/SKILL.md an",
-      "after": "Führe danach den Befehl erneut aus."
-    },
     "DISTRIBUTION_ENTRY_FORBIDDEN": {
       "cause": "der Verteilungseintrag {path} reserviert, privat oder erzeugt ist und nicht verteilt werden kann",
       "fix": "Bitte entferne ihn aus den verteilten Dateien des Plugins",

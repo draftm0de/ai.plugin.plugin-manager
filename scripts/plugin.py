@@ -117,8 +117,6 @@ def configuration(root=None):
         if (root / obsolete).exists() or (root / obsolete).is_symlink():
             raise Failure("PLUGIN_LAYOUT_OBSOLETE", path=str(root / obsolete))
     source = source_path(root, skill_root)
-    if not source.is_dir() or not list(source.glob("*/SKILL.md")):
-        raise Failure("PLUGIN_SKILLS_MISSING", path=str(source))
     market = name
     if "marketplace" in config:
         raise Failure("FILE_FORMAT_UNSUPPORTED", path=str(root / "plugin.json"))
