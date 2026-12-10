@@ -183,7 +183,7 @@ def license_plugin(
     from verify.docs import DOCS
 
     root = repo.safe_path(root)
-    if root.resolve() == ctx.manager_root:
+    if root.resolve() == ctx.plugin_root:
         raise repo.failure("manager_target", path=root)
     manifest = repo.safe_path(root / "plugin.json")
     if not manifest.is_file():

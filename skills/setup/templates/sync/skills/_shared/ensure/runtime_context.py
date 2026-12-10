@@ -12,14 +12,13 @@ import messages_base
 
 
 class Context:
-    """data: the parent data (manifests, templates), `skills/_shared` in production; manager_root: the root of the running
-    Manager (never a target); texts: the message texts; plugin: the name of the running plugin. Every part is required."""
+    """data: the parent data (templates), `skills/_shared` in production; plugin_root: the root of the running plugin
+    (never a target); texts: the message texts; plugin: the name of the running plugin. Every part is required."""
 
-    def __init__(self, data, manager_root, texts, plugin):
+    def __init__(self, data, plugin_root, texts, plugin):
         self.data = Path(data).resolve()
         self.templates = self.data / "templates"
-        self.manifests = self.data / "manifests"
-        self.manager_root = Path(manager_root).resolve()
+        self.plugin_root = Path(plugin_root).resolve()
         self.texts = texts
         self.plugin = plugin
 
@@ -35,7 +34,7 @@ class Failure(messages_base.Failure, ValueError):
         return self.code + (" [" + self.facts["detail"] + "]" if "detail" in self.facts else "")
 
 
-def resolve(entry_file, data=None, manager_root=None, texts=None, plugin=None):
+def resolve(entry_file, data=None, plugin_root=None, texts=None, plugin=None):
     """The context of one call, from the location of the entry file (its `__file__`). The one place where a location is found.
     The other arguments let a code caller replace a part with its own data; the command line passes none of them."""
     here = Path(entry_file).resolve()
@@ -43,7 +42,7 @@ def resolve(entry_file, data=None, manager_root=None, texts=None, plugin=None):
     shared = skills / "_shared"
     return Context(
         data if data is not None else shared,
-        manager_root if manager_root is not None else skills.parent,
+        plugin_root if plugin_root is not None else skills.parent,
         texts if texts is not None else messages_base.Texts.of(shared),
         plugin if plugin is not None else messages_base.plugin_name_from(here),
     )

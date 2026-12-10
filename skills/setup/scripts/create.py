@@ -18,7 +18,7 @@ def check_target(root, *, ctx):
     import repo
 
     root = repo.safe_path(root)
-    if root.resolve() == ctx.manager_root:
+    if root.resolve() == ctx.plugin_root:
         raise repo.failure("manager_target", path=root)
     for name, code in (
         ("plugin.json", "product_exists"),

@@ -25,8 +25,7 @@ class Resolve(unittest.TestCase):
         found = runtime_context.resolve(self.entry)
         self.assertEqual(self.plugin / "skills/_shared", found.data)
         self.assertEqual(self.plugin / "skills/_shared/templates", found.templates)
-        self.assertEqual(self.plugin / "skills/_shared/manifests", found.manifests)
-        self.assertEqual(self.plugin, found.manager_root)
+        self.assertEqual(self.plugin, found.plugin_root)
         self.assertEqual(self.plugin / "skills/_shared/ensure/texts", found.texts.shipped)
         self.assertEqual(self.plugin / "skills/_shared/messages/plugin", found.texts.own)
         self.assertEqual("fictional-plugin", found.plugin)
@@ -36,20 +35,18 @@ class Resolve(unittest.TestCase):
         found = runtime_context.resolve(
             self.entry,
             data=other,
-            manager_root=other / "m",
+            plugin_root=other / "m",
             texts=messages_base.Texts(other / "t", None),
             plugin="given",
         )
         self.assertEqual(
             (other, other / "m", other / "t", "given"),
-            (found.data, found.manager_root, found.texts.shipped, found.plugin),
+            (found.data, found.plugin_root, found.texts.shipped, found.plugin),
         )
 
     def test_the_context_carries_no_location_of_shared_scripts(self):
         found = runtime_context.resolve(self.entry)
-        self.assertEqual(
-            {"data", "templates", "manifests", "manager_root", "texts", "plugin"}, set(vars(found))
-        )
+        self.assertEqual({"data", "templates", "plugin_root", "texts", "plugin"}, set(vars(found)))
 
     def test_the_context_itself_has_no_defaults(self):
         with self.assertRaises(TypeError):

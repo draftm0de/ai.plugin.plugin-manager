@@ -93,7 +93,7 @@ def change(
     if name is None and display_name is None and description is None:
         raise repo.failure("nothing_to_change")
     root = repo.safe_path(root)
-    if root.resolve() == ctx.manager_root:
+    if root.resolve() == ctx.plugin_root:
         raise repo.failure("manager_target", path=root)
     if kind_from_files(root) == "plugin":
         return modify_plugin(

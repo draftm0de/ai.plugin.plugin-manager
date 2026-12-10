@@ -1,7 +1,7 @@
 """Calls of the shared runtime modules with a given context, and the context of the rule tests.
 
 Runtime functions take the context as a required keyword; nothing here passes one by default. A rule test passes
-`rule_context()`: an invented parent without manifests and templates, an invented Manager root and plugin name. Only the
+`rule_context()`: an invented parent without templates, an invented plugin root and plugin name. Only the
 message texts are those of this checkout: they are the wording a rule test compares with, not data of the parent. A
 delivery test, whose subject is what the real parent data deliver, takes tests/support/delivery.py instead."""
 
@@ -30,11 +30,11 @@ PLUGIN = "fictional-manager"
 
 
 def rule_context(**parts):
-    """The context of a rule test; the given parts (data, manager_root, texts, plugin) replace the invented ones."""
+    """The context of a rule test; the given parts (data, plugin_root, texts, plugin) replace the invented ones."""
     base = Path(INVENTED.name).resolve()
     given = {
         "data": base / "data",
-        "manager_root": base / "manager",
+        "plugin_root": base / "manager",
         "plugin": PLUGIN,
         "texts": messages_base.Texts.of(ROOT / "skills/_shared"),
     }

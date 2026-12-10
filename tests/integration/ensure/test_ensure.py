@@ -204,8 +204,8 @@ class RefusalTests(EnsureBase):
         return result.stderr
 
     def test_the_message_names_the_call_of_the_skill(self):
-        message = self.refused("there is no skill", skill="absent")
-        self.assertIn("/demo-plugin:absent", message)
+        message = self.refused("does not exist", target=self.repo / "absent")
+        self.assertIn("/demo-plugin:work", message)
 
     def test_a_skill_name_that_leaves_the_folder(self):
         self.refused("there is no skill", skill="../work")

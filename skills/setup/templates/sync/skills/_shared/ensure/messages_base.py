@@ -51,7 +51,7 @@ def saved_language_in(root):
 def plugin_name_from(entry_file):
     """The name of the running plugin from its plugin.json, found from the location of an entry file.
     A local Codex package holds only .codex-plugin/plugin.json.
-    Allowed use of the file location (standards/coding.md): the name is never a constant."""
+    Allowed use of the file location: the name is never a constant."""
     for folder in Path(entry_file).resolve().parents:
         for relative in ("plugin.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
             path = folder / relative

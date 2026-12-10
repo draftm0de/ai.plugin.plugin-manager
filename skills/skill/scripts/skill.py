@@ -25,7 +25,7 @@ def plugin_root(root, *, ctx):
     import repo
 
     root = repo.safe_path(root)
-    if root.resolve() == ctx.manager_root:
+    if root.resolve() == ctx.plugin_root:
         raise repo.failure("manager_target", path=root)
     if (root / "marketplace.json").exists():
         raise repo.failure("skill_in_marketplace", path=root)
@@ -149,7 +149,7 @@ def filled(template, values):
 
 
 def template(name, *, ctx):
-    return (ctx.manager_root / TEMPLATES / name).read_text(encoding="utf-8")
+    return (ctx.plugin_root / TEMPLATES / name).read_text(encoding="utf-8")
 
 
 def skill_file(root, plugin, name, description, *, ctx):

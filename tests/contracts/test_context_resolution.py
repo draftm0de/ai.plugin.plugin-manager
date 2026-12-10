@@ -29,15 +29,14 @@ CONTEXT_NAMES = {
     "locations",
     "texts",
     "source_root",
-    "manager_root",
+    "plugin_root",
     "scripts_root",
     "plugin",
     "templates",
-    "manifests",
     "data",
     "managed",
 }
-OPTIONS = ("context", "locations", "source-root", "manager-root", "texts", "--plugin")
+OPTIONS = ("context", "locations", "source-root", "plugin-root", "texts", "--plugin")
 
 
 def tree(path):

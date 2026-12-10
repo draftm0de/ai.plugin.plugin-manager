@@ -55,7 +55,7 @@ def template_files(folder):
 
 def templates(skill, only, *, ctx):
     """{relative path: {kind: template file}} of the shared templates and those of the skill."""
-    folder = ctx.manager_root / "skills" / skill
+    folder = ctx.plugin_root / "skills" / skill
     if not NAME.fullmatch(skill) or not (folder / "SKILL.md").is_file():
         raise failure("ENSURE_SKILL_MISSING", path=folder)
     prefixes = [Path(prefix).as_posix() for prefix in only]
@@ -83,7 +83,7 @@ def target_root(target, *, ctx):
         raise failure("ENSURE_LINK", path=linked(root))
     if not root.is_dir():
         raise failure("ENSURE_TARGET_MISSING", path=root)
-    if root == ctx.manager_root or ctx.manager_root in root.parents:
+    if root == ctx.plugin_root or ctx.plugin_root in root.parents:
         raise failure("ENSURE_OWN_INSTALLATION", path=root)
     return root
 
@@ -224,19 +224,25 @@ def operate(args, out, *, ctx):
         out.write("%s %s\n" % (verb, relative))
 
 
+def called_skill(argv, *, ctx):
+    """The skill the arguments name, when the plugin has it; else None."""
+    values = [value for option, value in zip(argv, argv[1:]) if option == "--skill"]
+    name = values[-1] if values else ""
+    if NAME.fullmatch(name) and (ctx.plugin_root / "skills" / name / "SKILL.md").is_file():
+        return name
+    return None
+
+
 def main(argv, ctx):
     import messages_base
 
-    # a failure names the call the person made, which is the skill, not this script
-    named = [
-        value
-        for option, value in zip(argv, argv[1:])
-        if option == "--skill" and NAME.fullmatch(value)
-    ]
+    # A failure names the call the person made, which is the skill, not this script. Without a skill of the plugin there
+    # is no call to name: the plugin is left out, and with it the request to call again.
+    skill = called_skill(argv, ctx=ctx)
     return messages_base.run(
-        named[0] if named else "ensure",
+        skill or "ensure",
         argv,
-        ctx.plugin,
+        ctx.plugin if skill else None,
         sys.stdout,
         sys.stderr,
         add_arguments,

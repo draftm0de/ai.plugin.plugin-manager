@@ -151,6 +151,28 @@ class ForeignPluginTests(unittest.TestCase):
         self.assertEqual([], self.run_ensure(ROOT / ENSURE, "--skill", "setup", "--target",
                                              str(self.plugin), "--only", FOLDER))  # fmt: skip
 
+    def test_without_a_skill_of_the_plugin_no_call_is_named(self):
+        target = ["--target", str(self.repo)]
+        for case, arguments in (
+            ("no --skill", target),
+            ("--skill without a value", [*target, "--skill"]),
+            ("not a skill name", [*target, "--skill", "../work"]),
+            ("no such skill", [*target, "--skill", "absent"]),
+        ):
+            for language, (headline, _) in HEADLINE.items():
+                with self.subTest(case=case, language=language):
+                    result = subprocess.run(
+                        [sys.executable, "-I", "-B", str(self.plugin / ENSURE),
+                         "--message-language", language, *arguments],
+                        capture_output=True,
+                        encoding="utf-8",
+                        cwd=self.base,
+                    )  # fmt: skip
+                    self.assertEqual((1, ""), (result.returncode, result.stdout), result.stderr)
+                    self.assertIn(headline, result.stderr)
+                    self.assertNotIn("foreign-plugin:", result.stderr)  # neither / nor $
+                    self.assertNotIn("{", result.stderr)
+
     def assert_message(self, code, **call):
         """The finished message of `code` in both languages, with and without --apply."""
         for language, (headline, unchanged) in HEADLINE.items():
@@ -166,7 +188,10 @@ class ForeignPluginTests(unittest.TestCase):
                     self.assertIn(unchanged, result.stderr)
                     for part in (*entry["cause"].split("{path}"), entry["fix"]):
                         self.assertIn(part, result.stderr)
-                    self.assertIn("/foreign-plugin:" + call.get("skill", "work"), result.stderr)
+                    if "skill" in call:  # there is no such skill, so there is no call to name
+                        self.assertNotIn("foreign-plugin:", result.stderr)
+                    else:
+                        self.assertIn("/foreign-plugin:work", result.stderr)
                     self.assertNotIn("{", result.stderr)
 
     def case_skill_missing(self):

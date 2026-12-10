@@ -22,7 +22,7 @@ shutil.copytree(
 
 
 def make_context(**parts):
-    """The delivery context in which the given parts (data, manager_root, texts, plugin) are replaced."""
+    """The delivery context in which the given parts (data, plugin_root, texts, plugin) are replaced."""
     return bound.runtime_context.resolve(bound.ENTRY, **{"data": DATA, **parts})
 
 

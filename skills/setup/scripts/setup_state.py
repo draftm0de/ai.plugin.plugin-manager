@@ -38,7 +38,7 @@ def project(target, *, ctx):
     root = path.resolve()
     if not root.is_dir():
         raise repo.failure("folder_missing", path=root)
-    if root == ctx.manager_root:
+    if root == ctx.plugin_root:
         raise repo.failure("manager_target", path=root)
     return root
 
