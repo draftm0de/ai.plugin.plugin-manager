@@ -38,4 +38,4 @@ A failure without a message code gets the "cause not known" message from the sam
   show the raw error text (for a conflict the field `reason`) once in a code block under the heading "Technical details"; on no, end.
 - Never invent a cause, never run a repair command, never retry silently.
 
-The stop of `modify` at a closed gate (`flows/gate.md`) is produced the same way (`gate_message`).
+A stop at a closed gate (`flows/gate.md`) is produced the same way (`gate_message`).

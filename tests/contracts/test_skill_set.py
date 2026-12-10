@@ -7,7 +7,6 @@ from pathlib import Path
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 SKILLS = {"setup", "docs", "modify", "skill", "verify"}
 REMOVED_SKILLS = ("plugin-manager", "update", "publish")
-GATED = ("modify",)  # stop with a pointer to setup when `next` is not ready
 
 
 def text(relative):
@@ -71,18 +70,14 @@ class SkillSetTests(unittest.TestCase):
                     (path.parent / relative).exists(), "%s: %s" % (path.parent.name, relative)
                 )
 
-    def test_docs_has_no_gate_and_runs_on_any_repository(self):  # R23
-        docs = text("skills/docs/SKILL.md")
-        self.assertIn("No gate", docs)
-        self.assertNotIn("gate.md", docs)
-
-    def test_gated_skills_check_status_and_point_to_setup(self):
-        for name in GATED:
+    def test_docs_and_modify_have_no_gate_and_run_on_any_repository(self):  # R23
+        for name in ("docs", "modify"):
             skill = text("skills/%s/SKILL.md" % name)
             with self.subTest(skill=name):
-                self.assertIn("gate", skill)
-                self.assertIn("/plugin-manager:setup", skill)
-                self.assertIn("writes nothing", skill)
+                self.assertIn("No gate", skill)
+                self.assertNotIn("gate.md", skill)
+
+    def test_the_gate_flow_still_words_the_closed_gate(self):
         self.assertTrue((ROOT / "skills/_shared/flows/gate.md").is_file())
         gate = text("skills/_shared/flows/gate.md")
         for needle in (

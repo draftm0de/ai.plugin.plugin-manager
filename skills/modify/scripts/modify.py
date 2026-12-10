@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Change what a plugin or marketplace repository states about itself (R24): name, display name, description.
 
-The kind comes from the configuration evidence of the workpackage, never from the call. All files of one change are
+The repository needs no setup: the kind comes from its files, never from the call; a configuration evidence that
+`setup` wrote is kept in step. All files of one change are
 written in one rollback-capable transaction. Nothing is committed, pushed, installed or published, and no
 documentation or tests are rewritten. The shared generator library is imported from skills/_shared/scripts."""
 
@@ -31,6 +32,7 @@ def modify(
     name=None,
     display_name=None,
     description=None,
+    marketplace=None,
     dry_run=False,
     message_language=None,
     ctx,
@@ -42,7 +44,12 @@ def modify(
     messages = flow.state_helper().messages
     language = messages.language_for(root, message_language)
     values = dict(
-        name=name, display_name=display_name, description=description, language=language, ctx=ctx
+        name=name,
+        display_name=display_name,
+        description=description,
+        marketplace=marketplace,
+        language=language,
+        ctx=ctx,
     )
     planned = change(root, dry_run=True, **values)
     paths = planned["would_change"]
@@ -70,7 +77,15 @@ def modify(
 
 
 def change(
-    root, *, name=None, display_name=None, description=None, language="en", dry_run=False, ctx
+    root,
+    *,
+    name=None,
+    display_name=None,
+    description=None,
+    marketplace=None,
+    language="en",
+    dry_run=False,
+    ctx,
 ):
     """Change name, display name and/or description of the plugin or marketplace at `root`.
     dry_run writes nothing and lists the files that would change (`would_change`), to show the consequences first."""
@@ -80,22 +95,42 @@ def change(
     if name is None and display_name is None and description is None:
         raise flow.failure("nothing_to_change")
     root = flow.safe_path(root)
+    if root.resolve() == ctx.manager_root:
+        raise flow.failure("manager_target", path=root)
     evidence, _ = flow.load_evidence(root, ctx=ctx)
-    if evidence is None:
-        raise flow.failure("not_configured")
-    if evidence["kind"] == "plugin":
+    kind = evidence["kind"] if evidence else kind_from_files(root)
+    if kind == "plugin":
         return modify_plugin(
-            root, evidence, name, display_name, description, language, dry_run, ctx=ctx
+            root,
+            evidence,
+            name,
+            display_name,
+            description,
+            language,
+            dry_run,
+            marketplace=marketplace,
+            ctx=ctx,
         )
-    if evidence["kind"] == "marketplace":
+    if kind == "marketplace":
         return modify_marketplace(
             root, evidence, name, display_name, description, language, dry_run, ctx=ctx
         )
     raise flow.failure(
         "unsupported_format",
-        detail="Unsupported kind in the configuration evidence: " + str(evidence["kind"]),
+        detail="Unsupported kind in the configuration evidence: " + str(kind),
         path=root / flow.evidence_path(ctx),
     )
+
+
+def kind_from_files(root):
+    """marketplace.json without plugin.json is a marketplace, a plugin.json is a plugin (as `docs` decides)."""
+    import workflows as flow
+
+    if (root / "plugin.json").is_file():
+        return "plugin"
+    if (root / "marketplace.json").is_file():
+        return "marketplace"
+    raise flow.failure("no_plugin_repository", path=root)
 
 
 def write(files, dry_run):
@@ -119,21 +154,29 @@ def display_name_of(manifest):
     )
 
 
-def available_marketplace(root, evidence, *, ctx):
-    """The marketplace checkout named by the ignored local.json when it is present and carries the configured identity."""
+def available_marketplace(root, manifest, evidence, given=None, *, ctx):
+    """The marketplace checkout of the plugin: the given folder, else the one the ignored local.json names. It counts only
+    when it carries the name plugin.json (or else the configuration evidence) states; a given folder that does not is refused."""
     import workflows as flow
+    from documentation import named_marketplace
 
-    previous = flow.plugin_local_association(root, ctx=ctx)
+    wanted = named_marketplace(manifest).get("name") or (
+        (evidence or {}).get("marketplace") or {}
+    ).get("name")
+    previous = given or flow.plugin_local_association(root, ctx=ctx)
     if not previous:
         return None
     candidate = flow.checkout_path(root, previous)
     if not (candidate / "marketplace.json").is_file():
+        if given:
+            raise flow.failure("marketplace_missing", path=candidate)
         return None
-    return (
-        candidate
-        if flow.market_identity(candidate)["name"] == evidence["marketplace"]["name"]
-        else None
-    )
+    found = flow.market_identity(candidate)["name"]
+    if wanted and found != wanted:
+        if given:
+            raise flow.failure("checkout_differs", path=candidate)
+        return None
+    return candidate if wanted or given else None
 
 
 def structure_checked(check, root):
@@ -148,14 +191,26 @@ def structure_checked(check, root):
         raise flow.failure("structure_invalid", path=root) from exc
 
 
-def modify_plugin(root, evidence, name, display_name, description, language, dry_run=False, *, ctx):
+def modify_plugin(
+    root,
+    evidence,
+    name,
+    display_name,
+    description,
+    language,
+    dry_run=False,
+    *,
+    marketplace=None,
+    ctx,
+):
     import workflows as flow
 
     verifier = flow.trusted_verify()
     flow.check_distribution(root)
-    structure_checked(lambda: verifier.plugin(root, ctx=ctx), root)
+    # only the structure: a plugin that was never set up has none of the managed standards
+    structure_checked(lambda: verifier.structure.plugin(root), root)
     manifest = flow.read(root / "plugin.json")
-    if manifest["name"] != evidence["artifact"]:
+    if evidence and manifest["name"] != evidence["artifact"]:
         raise flow.failure(
             "identity_differs",
             detail="plugin.json carries another name than the configuration evidence ("
@@ -177,11 +232,13 @@ def modify_plugin(root, evidence, name, display_name, description, language, dry
     files = {root / "plugin.json": flow.encode(new)}
     for path, data in engine.repository_files(new).items():
         files[root / path] = flow.encode(data)
-    if new["name"] != manifest["name"]:
+    if evidence and new["name"] != manifest["name"]:
         updated = dict(evidence)
         updated["artifact"] = new["name"]
         files[root / flow.evidence_path(ctx)] = flow.encode(updated)
-    market = available_marketplace(root, evidence, ctx=ctx)
+    market = available_marketplace(root, manifest, evidence, marketplace, ctx=ctx)
+    if market is not None and "repository" not in new:
+        market = None  # the catalog entry is found by name and repository
     if market is not None:
         files.update(catalog_update(root, market, manifest, new, ctx=ctx))
     changed, pending = write(files, dry_run)
@@ -288,7 +345,7 @@ def modify_marketplace(
     verifier = flow.trusted_verify()
     structure_checked(lambda: verifier.marketplace(root), root)
     config = flow.read(root / "marketplace.json")
-    if config["name"] != evidence["artifact"]:
+    if evidence and config["name"] != evidence["artifact"]:
         raise flow.failure(
             "identity_differs",
             detail="marketplace.json carries another name than the configuration evidence ("
@@ -303,7 +360,7 @@ def modify_marketplace(
         new["displayName"] = display_name
     files = {root / "marketplace.json": flow.encode(new)}
     files.update(flow.catalog_files(root, new, ctx=ctx))
-    if new["name"] != config["name"]:
+    if evidence and new["name"] != config["name"]:
         updated = dict(evidence)
         updated["artifact"] = new["name"]
         files[root / flow.evidence_path(ctx)] = flow.encode(updated)
@@ -346,6 +403,9 @@ def add_arguments(parser):
     parser.add_argument("--display-name", help="New display name")
     parser.add_argument("--description", help="New description (plugin only)")
     parser.add_argument(
+        "--marketplace", type=Path, help="Folder of the plugin's marketplace; its entry follows"
+    )
+    parser.add_argument(
         "--dry-run", action="store_true", help="Write nothing; list the files that would change"
     )
 
@@ -364,6 +424,7 @@ def operate(args, language, out, *, ctx):
                 name=args.name,
                 display_name=args.display_name,
                 description=args.description,
+                marketplace=args.marketplace,
                 dry_run=args.dry_run,
                 message_language=language,
                 ctx=ctx,

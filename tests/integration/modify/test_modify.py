@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import unittest
@@ -288,11 +289,51 @@ class PluginModifyTests(ModifyBase):
             said(caught.exception, "de"),
         )
 
-    def test_an_unconfigured_workpackage_is_refused(self):
+    def never_set_up(self):
+        """The plugin as one that `setup` never configured: no .project folder and no managed standards."""
+        shutil.rmtree(self.plugin / ".project")
+        shutil.rmtree(self.plugin / "docs/standards")
+
+    def test_a_plugin_that_was_never_set_up_is_changed_and_gets_no_setup_state(self):  # R24
+        self.never_set_up()
+        market_before = snapshot(self.market)
+        result = self.modify.modify(self.plugin, description="Changed without a setup")
+        self.assertEqual(
+            "Changed without a setup", data(self.plugin / "plugin.json")["description"]
+        )
+        self.assertTrue(result["catalog_entry_remains"])
+        self.assertFalse((self.plugin / ".project").exists())
+        self.assertEqual(market_before, snapshot(self.market))
+
+    def test_the_given_marketplace_that_plugin_json_names_gets_the_new_entry(self):  # R24
+        self.never_set_up()
+        self.name_marketplace("fictional-market")
+        result = self.modify.modify(
+            self.plugin, description="Listed again", marketplace=self.market
+        )
+        self.assertFalse(result["catalog_entry_remains"])
+        self.assertEqual("Listed again", self.entry()["description"])
+
+    def test_a_given_folder_with_another_marketplace_is_refused_before_any_write(self):  # R24
+        self.never_set_up()
+        self.name_marketplace("another-market")
+        before = snapshot(self.plugin, self.market)
+        with self.assertRaises(ValueError) as caught:
+            self.modify.modify(self.plugin, description="x", marketplace=self.market)
+        self.assertEqual("checkout_differs", caught.exception.code)
+        self.assertEqual(before, snapshot(self.plugin, self.market))
+
+    def name_marketplace(self, name):
+        path = self.plugin / "plugin.json"
+        manifest = data(path)
+        manifest.setdefault("extensions", {})["io.draftmode.marketplace"] = {"name": name}
+        path.write_text(json.dumps(manifest, indent=2) + "\n")
+
+    def test_a_folder_that_is_no_repository_of_either_kind_is_refused(self):
         other = self.repo("other-plugin")
         with self.assertRaises(ValueError) as caught:
-            self.modify.modify(other, description="No evidence yet")
-        self.assertEqual("not_configured", caught.exception.code)
+            self.modify.modify(other, description="Nothing here")
+        self.assertEqual("no_plugin_repository", caught.exception.code)
 
 
 class MarketplaceModifyTests(ModifyBase):

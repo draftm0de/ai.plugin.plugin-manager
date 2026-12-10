@@ -33,7 +33,7 @@ PAGES = {
         "resume_run",
         "template_gone",
     ),
-    "modify": ("run_setup", "change", "new_value"),
+    "modify": ("change", "new_value", "marketplace"),
     "docs": ("documentation_languages", "marketplace"),
     "skill": ("skill_task", "skill_name", "skill_description", "skill_choose"),
 }

@@ -10,12 +10,12 @@ Changes what a plugin or marketplace states about itself: name, display name and
 ## Read first
 
 - `../_shared/WORKFLOWS.md` for the rules every action shares; the rules of this action are here.
-- `../_shared/references/operator-language.md` for the language of everything the person reads. The gate below comes first: while it is closed its finished message applies and nothing is saved (only `setup` saves the language here).
-- Helper: `scripts/modify.py`; it takes the kind from the configuration evidence of the workpackage, never from the call.
+- `../_shared/references/operator-language.md` for the language of everything the person reads, with the repository as the project.
+- Helper: `scripts/modify.py`; it takes the kind from the files of the repository, never from the call.
 
 ## Start
 
-Follow `../_shared/flows/gate.md` (`setup_state.py gate --action modify`) before asking anything. When the gate is closed, stop as that flow says: the finished stop message of the gate, unchanged, then the question whether to run `/plugin-manager:setup`; this skill writes nothing then.
+No gate: the repository needs no setup. The target is the current folder or the path the person gave, never this plugin installation. Resolve the operator language, then go on.
 
 Only `setup` changes configuration, skeleton files or sync decisions.
 
@@ -29,7 +29,7 @@ Only `setup` changes configuration, skeleton files or sync decisions.
 ### What changes
 
 - The plugin and its derived host manifests, `artifact` in config.json and the marketplace entry change in one rollback-capable transaction.
-- The entry is updated only when the marketplace checkout named by the ignored local.json is available, otherwise `catalog_entry_remains` says what to change there.
+- The marketplace entry of a plugin is updated only when the marketplace checkout is known: from the ignored local.json, else give it with `--marketplace "<folder>"`. When `plugin.json` → `extensions` → `io.draftmode.marketplace` names a marketplace and there is no local.json, ask the question `marketplace` (suggest a folder next to the repository that holds a `marketplace.json`) before the dry run and pass the answer to both runs. Without a checkout `catalog_entry_remains` says what to change there.
 - A marketplace rename lists the affected plugin checkouts and writes nothing into them; each plugin takes the new name through the `associate` flow of setup.
 - The repository name and URL stay.
 

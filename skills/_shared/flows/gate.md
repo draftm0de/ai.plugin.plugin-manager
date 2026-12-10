@@ -1,6 +1,6 @@
 # Gate: state check before a writing skill
 
-Used by `modify` before it prepares or writes anything. Only `setup` brings a repository into the configured state; the gate never does.
+No skill uses this flow at present; it stays until the former setup is removed. Only `setup` brings a repository into the configured state; the gate never does.
 
 1. Determine the explicitly selected folder (user input or current project). Never the installed plugin directory.
 2. Run `python3 -B "../../setup/scripts/setup_state.py" gate --target "<folder>" --action modify --message-language <operator language, else the language of the person's text>` (JSON, writes nothing, needs no Git, origin or marketplace). When the command itself cannot run (an error of the host), write the text of `python3 -B "../scripts/messages_base.py" --skill modify --message-language <operator language, else the language of the person's text>` unchanged (`../references/messages.md`).

@@ -10,8 +10,8 @@ With `modify` you change what your repository says about itself: the technical n
 
 ## Workflow
 
-1. Checks that the repository is set up.
-2. Asks what should change.
+1. Asks what should change. The repository need not be set up with `setup`.
+2. For a plugin with a marketplace it asks for its folder, so that the entry there changes too.
 3. Shows every affected file without writing.
 4. Writes only after your yes.
 5. Names the next steps: refresh the documentation with `docs`, commit and push the changes yourself.
@@ -20,9 +20,9 @@ With `modify` you change what your repository says about itself: the technical n
 
 | Question | What is it? | Mind |
 | --- | --- | --- |
-| Run /plugin-manager:setup (in Codex: $plugin-manager:setup) now? | The setup is missing or incomplete | `modify` changes nothing before it is done. Call it again afterwards. |
 | What should change? | Technical name, display name or description | A marketplace has no description. |
 | New value for "`<field>`" (currently: `<value>`)? | The new name or text | A new technical name changes the call forms and the installation. |
+| Which marketplace does the plugin belong to? | The folder of your marketplace on this machine | Without it you change the entry there yourself. |
 | May I write? | Above it stands the list of the files that change, also in the marketplace | On "No" everything stays as it is. |
 
 ## Example
@@ -31,4 +31,4 @@ With `modify` you change what your repository says about itself: the technical n
 
 ## Reads and writes
 
-Reads the configuration and the associated marketplace. Writes the manifests and, for a plugin, its marketplace entry if the marketplace folder is available on your machine. When you rename a marketplace, the affected plugins are only listed, not changed.
+Reads `plugin.json` or `marketplace.json` and the associated marketplace. Writes the manifests and, for a plugin, its marketplace entry if the marketplace folder is available on your machine. When you rename a marketplace, the affected plugins are only listed, not changed.
