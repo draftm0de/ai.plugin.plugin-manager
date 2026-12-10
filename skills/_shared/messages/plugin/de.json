@@ -84,6 +84,38 @@
     "plugins_keep_name": "Plugin-Repositories behalten den alten Marketplace-Namen in ihrer Konfiguration; rufe in jedem /{plugin}:setup (in Codex: ${plugin}:setup) auf (Zuordnung), damit die Zuordnung den neuen Namen übernimmt. Sie wurden nicht geändert."
   },
   "failures": {
+    "ENSURE_SKILL_MISSING": {
+      "cause": "es den Skill unter {path} nicht gibt",
+      "fix": "Bitte rufe einen Skill auf, den das Plugin hat"
+    },
+    "ENSURE_TARGET_MISSING": {
+      "cause": "es den Ordner {path} nicht gibt",
+      "fix": "Bitte wähle den Ordner deines Repositorys"
+    },
+    "ENSURE_OWN_INSTALLATION": {
+      "cause": "{path} zur Installation des laufenden Plugins gehört",
+      "fix": "Bitte wähle den Ordner deines eigenen Repositorys"
+    },
+    "ENSURE_LINK": {
+      "cause": "{path} eine Verknüpfung ist oder über eine führt",
+      "fix": "Bitte ersetze die Verknüpfung durch eine echte Datei oder einen echten Ordner"
+    },
+    "ENSURE_NOT_A_FILE": {
+      "cause": "an der Stelle {path} etwas anderes liegt, als dort gebraucht wird",
+      "fix": "Bitte verschiebe es oder benenne es um"
+    },
+    "ENSURE_MARKERS": {
+      "cause": "die Markierungen des Abschnitts in {path} unvollständig oder doppelt sind",
+      "fix": "Bitte sorge dafür, dass dort genau eine Anfangs- und danach eine Endmarkierung steht, oder entferne beide"
+    },
+    "ENSURE_CONFLICT": {
+      "cause": "zwei Vorlagen des Plugins dieselbe Datei beschreiben, eine davon ist {path}",
+      "fix": "Bitte aktualisiere das Plugin oder melde den Fehler dort"
+    },
+    "ENSURE_WRITE_FAILED": {
+      "cause": "{path} nicht geschrieben werden konnte",
+      "fix": "Bitte prüfe die Schreibrechte und den freien Speicherplatz"
+    },
     "no_plugin_repository": {
       "cause": "{path} kein Plugin-Repository ist (die Datei, die ein Plugin beschreibt, fehlt oder ist ungültig)",
       "fix": "Bitte wähle den Ordner deines Plugins"

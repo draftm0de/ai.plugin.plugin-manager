@@ -150,3 +150,11 @@ Both texts are built in the helper, German and English. The helper's own evidenc
 ### R51: Retired check scripts
 
 - The former `scripts/verify.py` and `scripts/docs_rules.py` are listed as removed in the hash files, so the removal rules of R16 delete untouched copies and keep changed ones for a decision.
+
+### R63: Prerequisites of a skill
+
+- `ensure.py` reads `skills/_shared/templates/{seed,sync,section}` and `skills/<skill>/templates/{seed,sync,section}`. Everything else below these template folders, such as the skeletons of `plugin/` and `marketplace/`, is not its concern.
+- Contents are compared directly; there are no hash files and no lock. The section is delimited by `<!-- plugin:<name> -->` and `<!-- /plugin:<name> -->`. `{plugin}` is replaced in `seed` and `section` only, so that synced code stays as it is.
+- It depends only on `messages_base.py`, `runtime_context.py` and the message codes `ENSURE_*`, so that a plugin can carry a copy; it therefore has its own small writer instead of using `workflows.py`.
+- `setup` calls it only for a plugin the Manager never configured (`flows/existing.md`); the old configuration, skeleton and sync flows stay for every other folder until they are replaced. The templates of the Manager are `skills/_shared/templates/seed/{AGENTS.md,CLAUDE.md}` and `section/AGENTS.md`.
+- It is not in a sync list yet.

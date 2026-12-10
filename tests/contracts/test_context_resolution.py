@@ -21,6 +21,7 @@ ENTRY_FILES = {
     "skills/_shared/scripts/standards_check.py",
     "skills/_shared/scripts/operator_language.py",
     "skills/_shared/scripts/messages_base.py",
+    "skills/_shared/scripts/ensure.py",
     *(
         "skills/_shared/scripts/verify/%s.py" % name
         for name in ("structure", "standards", "docs", "conventions", "hashes")

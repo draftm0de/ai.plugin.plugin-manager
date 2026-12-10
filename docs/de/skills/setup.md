@@ -6,9 +6,26 @@
 
 ## Beschreibung
 
-Hier beginnst du. `setup` konfiguriert dein geklontes Repository als Plugin oder als Marketplace und fragt dich dafür Schritt für Schritt, was es wissen muss. Das Repository braucht eine GitHub-Adresse (`origin`); fehlt sie, nennt `setup` die Befehle und hört auf. Danach hält es die gemeinsamen Dateien im Sync. Bevor es schreibt, nennt es die Dateien. Hast du eine davon selbst geändert, entscheidest du, ob deine Fassung bleibt oder die Vorlage übernommen wird. Du kannst es jederzeit erneut aufrufen.
+Hier beginnst du. Hast du schon ein Plugin, das `setup` noch nie konfiguriert hat, ergänzt es nur `AGENTS.md` und `CLAUDE.md`. Sonst konfiguriert `setup` dein geklontes Repository als Plugin oder als Marketplace und fragt dich dafür Schritt für Schritt, was es wissen muss. Das Repository braucht eine GitHub-Adresse (`origin`); fehlt sie, nennt `setup` die Befehle und hört auf. Danach hält es die gemeinsamen Dateien im Sync. Bevor es schreibt, nennt es die Dateien. Hast du eine davon selbst geändert, entscheidest du, ob deine Fassung bleibt oder die Vorlage übernommen wird. Du kannst es jederzeit erneut aufrufen.
 
 ## Ablauf
+
+Welchen Weg `setup` nimmt, entscheidet der Ordner.
+
+### Bestehendes Plugin
+
+Der Ordner hat eine `plugin.json`, aber `setup` hat ihn noch nie konfiguriert.
+
+1. Sprache klären, falls noch keine gespeichert ist.
+2. Nennen, was fehlt, und nach deinem Ja schreiben:
+   - `AGENTS.md`: gibt es sie nicht, wird sie mit wenigen Arbeitsregeln angelegt.
+   - `CLAUDE.md`: gibt es sie nicht, wird sie angelegt; sie verweist nur auf `AGENTS.md`.
+   - Ein Abschnitt des Plugin Managers in `AGENTS.md`, zwischen `<!-- plugin:plugin-manager -->` und `<!-- /plugin:plugin-manager -->`. Nur diesen Abschnitt hält `setup` aktuell.
+3. Kurz melden, was geschrieben wurde oder dass nichts gefehlt hat.
+
+Vorhandene Dateien werden nicht ersetzt. Git, `origin`, Marketplace und gemeinsame Dateien spielen hier keine Rolle.
+
+### Neues oder konfiguriertes Repository
 
 1. Sprache klären.
 2. Git-Repository und `origin` prüfen.
@@ -69,8 +86,10 @@ In Plugins liegt auch ein Git-Hook, der die Standards vor jedem Commit prüft. E
 
 ## Beispiel
 
-`/plugin-manager:setup` (Codex: `$plugin-manager:setup`) in einem leeren, geklonten Repository.
+`/plugin-manager:setup` (Codex: `$plugin-manager:setup`) in deinem bestehenden Plugin oder in einem leeren, geklonten Repository.
 
 ## Liest und schreibt
 
-Liest den Ordner, seine Git-Angaben und den ausgewählten Marketplace. Schreibt Verwaltungsdateien unter `.project/`, `.gitignore` (es ergänzt nur fehlende Regeln: `/.project/operator.json`, beim Anlegen auch die Zeilen der Ignore-Vorlage, bei einem Plugin einschließlich `/.project/plugins/*/local.json`), die gemeinsamen Dateien, den Schreibstil und beim Anlegen das Gerüst. Beim Anlegen eines Plugins und beim Wechsel des Marketplace ändert es auch den ausgewählten Marketplace-Ordner, beim Wechsel zusätzlich den bisherigen. Gelöscht werden nur gemeinsame Dateien, deren Vorlage entfallen ist: unveränderte von selbst, geänderte nur nach deiner Entscheidung.
+Bei einem bestehenden Plugin schreibt `setup` nur `AGENTS.md` und `CLAUDE.md`, wie oben beschrieben, und die Sprache, falls sie noch fehlt.
+
+Sonst liest es den Ordner, seine Git-Angaben und den ausgewählten Marketplace. Schreibt Verwaltungsdateien unter `.project/`, `.gitignore` (es ergänzt nur fehlende Regeln: `/.project/operator.json`, beim Anlegen auch die Zeilen der Ignore-Vorlage, bei einem Plugin einschließlich `/.project/plugins/*/local.json`), die gemeinsamen Dateien, den Schreibstil und beim Anlegen das Gerüst. Beim Anlegen eines Plugins und beim Wechsel des Marketplace ändert es auch den ausgewählten Marketplace-Ordner, beim Wechsel zusätzlich den bisherigen. Gelöscht werden nur gemeinsame Dateien, deren Vorlage entfallen ist: unveränderte von selbst, geänderte nur nach deiner Entscheidung.

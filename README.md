@@ -62,7 +62,7 @@ Baue den Skill erst, wenn ich die Anforderungen bestätigt habe.
 
 ### :setup
 
-Konfiguriert dein Repository als Plugin oder Marketplace und hält dessen gemeinsame Dateien im Sync. Vor dem Schreiben nennt es die Dateien und fragt dich.
+Richtet dein Repository als Plugin oder Marketplace ein und hält gemeinsame Dateien im Sync. Ein bestehendes Plugin bekommt nur AGENTS.md und CLAUDE.md. Vor dem Schreiben fragt es dich.
 
 📖 [/plugin-manager:setup – Mehr dazu](docs/de/skills/setup.md)
 
