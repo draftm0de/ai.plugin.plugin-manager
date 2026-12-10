@@ -390,11 +390,8 @@ class DocumentationTests(unittest.TestCase):
             subprocess.run(
                 ["git", "-C", str(market), "remote", "add", "origin", origin], check=True
             )
-        evidence = repo / ".project/plugins/plugin-manager"
+        evidence = repo / ".plugins/plugin-manager"
         evidence.mkdir(parents=True)
-        (evidence / "config.json").write_text(
-            json.dumps({"schema_version": 2, "marketplace": {"name": "demo-market"}})
-        )
         (evidence / "local.json").write_text(
             json.dumps({"schema_version": 1, "marketplace_path": "../market"})
         )
@@ -404,7 +401,7 @@ class DocumentationTests(unittest.TestCase):
     def unnamed_plugin(self, **market):
         """A plugin that was never set up: nothing in it names its marketplace."""
         repo = self.installation_repo(**market)
-        shutil.rmtree(repo / ".project")
+        shutil.rmtree(repo / ".plugins/plugin-manager")
         return repo
 
     def test_a_given_marketplace_is_recorded_in_plugin_json_and_fills_the_page_from_then_on(

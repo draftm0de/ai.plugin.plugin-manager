@@ -27,7 +27,7 @@ class CatalogIdentityTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         base = Path(temp.name)
         self.plugin, self.market = (base / "plugin").resolve(), (base / "market").resolve()
-        for folder in (self.plugin / ".project/plugins/plugin-manager", self.market / ".local"):
+        for folder in (self.plugin / ".plugins/plugin-manager", self.market / ".local"):
             folder.mkdir(parents=True)
         self.write(
             self.plugin / "plugin.json",
@@ -36,7 +36,7 @@ class CatalogIdentityTests(unittest.TestCase):
             extensions={"com.openai": {"interface": {"displayName": "Demo Manager"}}},
         )
         self.write(
-            self.plugin / ".project/plugins/plugin-manager/local.json",
+            self.plugin / ".plugins/plugin-manager/local.json",
             schema_version=1,
             marketplace_path=str(self.market),
         )

@@ -10,4 +10,4 @@ node_modules/
 
 # Machine-local paths and the operator preference of the workpackage.
 /.plugins/operator.json
-/.project/plugins/*/local.json
+/.plugins/*/local.json

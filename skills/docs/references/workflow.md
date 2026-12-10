@@ -22,7 +22,7 @@ The rules of the `docs` action. Paths are relative to `skills/_shared/` unless e
 
 ### 2. Marketplace of a plugin
 
-Only for a repository with a `plugin.json`, and only when neither its `extensions` → `io.draftmode.marketplace` nor `.project/plugins/plugin-manager/config.json` → `marketplace` names one: say that the answer is stored in `plugin.json`, then ask the question `marketplace` of `setup_state.py questions`. Suggest a folder next to the repository that holds a `marketplace.json`; without one, ask with no choices. Add `--marketplace "<folder>"` to the command below. Without an answer or a marketplace, run the command without it.
+Only for a repository with a `plugin.json`, and only when neither its `extensions` → `io.draftmode.marketplace` nor `.plugins/plugin-manager/local.json` → `marketplace_path` names one: say that the answer is stored in `plugin.json`, then ask the question `marketplace` of `setup_state.py questions`. Suggest a folder next to the repository that holds a `marketplace.json`; without one, ask with no choices. Add `--marketplace "<folder>"` to the command below. Without an answer or a marketplace, run the command without it.
 
 ### 3. Generate, create and check
 

@@ -175,8 +175,8 @@ def marketplace_entry(folder):
 def installation_facts(root, recorded=None, marketplace=None, *, entry=None, ctx):
     """What the installation page states (R35): marketplace address and name, plugin id and label; None where unknown.
     A plugin names its marketplace in plugin.json (`entry` replaces what stands there). Without that, the address is the
-    recorded one, else the origin of the associated or given marketplace checkout, and the name comes from the configuration
-    evidence of the running plugin (`ctx.plugin`). A marketplace uses its own name and origin. Nothing is invented."""
+    recorded one, else the origin of the given marketplace checkout or of the one named in local.json of the running plugin
+    (`ctx.plugin`), which also gives the name. A marketplace uses its own name and origin. Nothing is invented."""
     from verify.docs import kind_of, repository_address
 
     root = Path(root)
@@ -201,12 +201,10 @@ def installation_facts(root, recorded=None, marketplace=None, *, entry=None, ctx
         facts["url"] = repository_address(named.get("url")) or facts["url"]
         facts["id"] = name + "@" + facts["market"] if name else None
         return facts
-    folder = root / ".project/plugins" / ctx.plugin
-    identity = local_json(folder / "config.json").get("marketplace")
-    if isinstance(identity, dict) and identity.get("name"):
-        facts["market"] = identity["name"]
-        checkout = local_json(folder / "local.json").get("marketplace_path")
-        marketplace = marketplace or (root / checkout if checkout else None)
+    if not marketplace:
+        local = local_json(root / ".plugins" / ctx.plugin / "local.json")
+        checkout = local.get("marketplace_path")
+        marketplace = root / checkout if checkout else None
     if marketplace:
         facts["market"] = facts["market"] or local_json(Path(marketplace) / "marketplace.json").get(
             "name"

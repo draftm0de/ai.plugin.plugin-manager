@@ -22,7 +22,7 @@ def origin(folder, address):
 
 
 class RunningPluginEvidence(unittest.TestCase):
-    """installation_facts reads .project/plugins/<running plugin>/ and nothing else."""
+    """installation_facts reads .plugins/<running plugin>/local.json and that of no other plugin."""
 
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
@@ -39,11 +39,8 @@ class RunningPluginEvidence(unittest.TestCase):
             origin(self.root / name, "https://github.com/example/" + name + ".git")
 
     def evidence(self, plugin, market):
-        folder = self.repo / ".project/plugins" / plugin
+        folder = self.repo / ".plugins" / plugin
         folder.mkdir(parents=True)
-        (folder / "config.json").write_text(
-            json.dumps({"schema_version": 2, "marketplace": {"name": market}})
-        )
         (folder / "local.json").write_text(
             json.dumps({"schema_version": 1, "marketplace_path": "../" + market})
         )
