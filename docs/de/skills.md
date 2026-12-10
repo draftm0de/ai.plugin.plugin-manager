@@ -50,7 +50,7 @@ Mit `skill` legst du in deinem Plugin einen neuen Skill an oder änderst die Bes
 
 `/plugin-manager:verify` · Codex: `$plugin-manager:verify`
 
-`verify` sagt dir, ob dein Repository den Regeln entspricht. Es erkennt selbst, ob es ein Plugin oder ein Marketplace ist, und prüft Aufbau, gemeinsame Standards und Dokumentation. Es liest nur: Es ändert nichts und führt keinen Code deines Repositorys aus.
+`verify` sagt dir, ob dein Repository den Regeln entspricht. Es erkennt selbst, ob es ein Plugin oder ein Marketplace ist, und prüft Aufbau und Dokumentation. Eine Einrichtung mit `setup` ist nicht nötig. Es liest nur: Es ändert nichts und führt keinen Code deines Repositorys aus.
 
 📖 [/plugin-manager:verify – Mehr dazu](skills/verify.md)
 

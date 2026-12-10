@@ -202,19 +202,12 @@ class StandardsTests(unittest.TestCase):
     def errors(self):
         return " ".join(skill_verify.verify(self.plugin, "plugin").get("errors", []))
 
-    def test_a_plugin_with_exactly_one_skill_needs_no_command_file_and_with_several_each_skill_needs_one(
-        self,
-    ):  # R32
-        self.assertTrue(skill_verify.verify(self.plugin, "plugin")["structure_valid"])
+    def test_a_plugin_with_several_skills_needs_no_command_file(self):  # R32
         second = self.plugin / "skills/second"
         second.mkdir()
         (second / "SKILL.md").write_text(
             "---\nname: second\ndescription: A fictional second capability.\n---\n# Second\n"
         )
-        self.assertIn("has no command file", self.errors())
-        (self.plugin / "commands").mkdir(exist_ok=True)
-        for name in ("fictional-example", "second"):
-            (self.plugin / "commands" / (name + ".md")).write_text("Run the skill.\n")
         self.assertTrue(skill_verify.verify(self.plugin, "plugin")["structure_valid"])
 
     def test_the_failure_layout_exists_only_in_the_message_module(self):  # R32

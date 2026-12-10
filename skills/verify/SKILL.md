@@ -14,12 +14,12 @@ Detect plugin or marketplace structure and report production-readiness gaps. Dis
 
 ## Start
 
-No gate: first run `python3 -B "../setup/scripts/setup_state.py" status --target "<folder>"`. A pending setup or sync, also `next` = `stop`, is reported as a finding and the checks continue; verify never runs setup.
+No gate: the repository needs no setup, and no setup state is read. A missing setup is no finding.
 
 Ask for paths only if they cannot be determined.
 
 - TARGET comes from the user or current project root, never from this plugin installation. Reject ambiguous roots.
-- The kind is detected (`--kind auto`) and never a call argument of the command; an explicit `--kind plugin` or `--kind marketplace` stays possible (`structure.py`, `standards_check.py`). Wrong or ambiguous roots fail with guidance.
+- The kind is detected (`--kind auto`) and never a call argument of the command; an explicit `--kind plugin` or `--kind marketplace` stays possible (`structure.py`). Wrong or ambiguous roots fail with guidance.
 
 ## Steps
 
@@ -30,18 +30,14 @@ Run each check with `--source TARGET --message-language <operator language, else
 | Check | For |
 | --- | --- |
 | `../_shared/scripts/verify/structure.py` (it detects the kind) | plugin and marketplace |
-| `../_shared/scripts/standards_check.py` | plugin and marketplace |
 | `../_shared/scripts/verify/docs.py` | plugin and marketplace |
-| `../_shared/scripts/verify/conventions.py` | plugin |
 | `../_shared/scripts/verify/hashes.py` | plugin |
-
-A repository runs the same checks with `make verify`, in its CI and (plugin) before each commit.
 
 A check that finds problems answers with its result and exit 1. A wrong call or an unforeseen failure ends with the finished message on stderr (`../_shared/references/messages.md`, `ARGS_INVALID` for a wrong call): write it unchanged.
 
 ### Report
 
-- Report `structure_valid` independently from `local_development.complete`. Missing local checkout mappings on a fresh clone mean local checks are unavailable; they do not invalidate the published structure. Installation requires those checkouts, but verification never installs them.
+- Report `structure_valid` independently from `local_development.complete`. Missing local checkout mappings on a fresh clone mean local checks are unavailable; they do not invalidate the published structure. Installation requires those checkouts, but verification never installs them. For a TARGET without `.project/plugins/plugin-manager/`, leave `local_development` and its message out.
 - Report structural checks separately from host acceptance and unverified remote content.
 - `plugin_audit.py` is an internal scaffold/template audit, not the verification entry point.
 

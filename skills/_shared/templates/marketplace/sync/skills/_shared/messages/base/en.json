@@ -314,10 +314,6 @@
       "cause": "the file {path} copies text of a standard (\"{line}\")",
       "fix": "Please remove the copied text and refer to the standard instead"
     },
-    "COMMAND_FILE_MISSING": {
-      "cause": "the skill {skill_name} has no command file {path}",
-      "fix": "Please add that file, because a plugin with several skills needs one command file for each skill"
-    },
     "FAILURE_LAYOUT_REBUILT": {
       "cause": "the file {path} builds a failure message itself",
       "fix": "Please remove that and let the one shared place build the layout of failure messages"

@@ -314,10 +314,6 @@
       "cause": "die Datei {path} Text eines Standards kopiert („{line}“)",
       "fix": "Bitte entferne den kopierten Text und verweise stattdessen auf den Standard"
     },
-    "COMMAND_FILE_MISSING": {
-      "cause": "der Skill {skill_name} keine Befehlsdatei {path} hat",
-      "fix": "Bitte lege diese Datei an, denn ein Plugin mit mehreren Skills braucht für jeden Skill eine Befehlsdatei"
-    },
     "FAILURE_LAYOUT_REBUILT": {
       "cause": "die Datei {path} eine Fehlermeldung selbst aufbaut",
       "fix": "Bitte entferne das und lass die eine gemeinsame Stelle das Layout der Fehlermeldungen aufbauen"

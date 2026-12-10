@@ -22,7 +22,8 @@ Der Ordner hat eine `plugin.json`, aber `setup` hat ihn noch nie konfiguriert.
    - `CLAUDE.md`: gibt es sie nicht, wird sie angelegt; sie verweist nur auf `AGENTS.md`.
    - `assets/icon.png`: gibt es kein Icon, wird ein Platzhalter angelegt, den du durch dein eigenes ersetzt.
    - Ein Abschnitt des Plugin Managers in `AGENTS.md`, zwischen `<!-- plugin:plugin-manager -->` und `<!-- /plugin:plugin-manager -->`. Nur diesen Abschnitt hält `setup` aktuell.
-3. Kurz melden, was geschrieben wurde oder dass nichts gefehlt hat.
+3. Hat dein Plugin noch keine Lizenz, danach fragen („Welche Lizenz?“), bei MIT auch nach Jahr und Rechteinhaber. Geschrieben werden `LICENSE`, der Eintrag in `plugin.json` und `docs/license.md`. Mit „Später entscheiden“ wird nichts geschrieben.
+4. Kurz melden, was geschrieben wurde oder dass nichts gefehlt hat.
 
 Vorhandene Dateien werden nicht ersetzt. Git, `origin`, Marketplace und gemeinsame Dateien spielen hier keine Rolle.
 
@@ -91,6 +92,6 @@ In Plugins liegt auch ein Git-Hook, der die Standards vor jedem Commit prüft. E
 
 ## Liest und schreibt
 
-Bei einem bestehenden Plugin schreibt `setup` nur `AGENTS.md`, `CLAUDE.md` und `assets/icon.png`, wie oben beschrieben, und die Sprache, falls sie noch fehlt.
+Bei einem bestehenden Plugin schreibt `setup` nur `AGENTS.md`, `CLAUDE.md` und `assets/icon.png`, wie oben beschrieben, dazu die Lizenz, wenn du eine wählst, und die Sprache, falls sie noch fehlt.
 
 Sonst liest es den Ordner, seine Git-Angaben und den ausgewählten Marketplace. Schreibt Verwaltungsdateien unter `.project/`, `.gitignore` (es ergänzt nur fehlende Regeln: `/.project/operator.json`, beim Anlegen auch die Zeilen der Ignore-Vorlage, bei einem Plugin einschließlich `/.project/plugins/*/local.json`), die gemeinsamen Dateien, den Schreibstil und beim Anlegen das Gerüst. Beim Anlegen eines Plugins und beim Wechsel des Marketplace ändert es auch den ausgewählten Marketplace-Ordner, beim Wechsel zusätzlich den bisherigen. Gelöscht werden nur gemeinsame Dateien, deren Vorlage entfallen ist: unveränderte von selbst, geänderte nur nach deiner Entscheidung.

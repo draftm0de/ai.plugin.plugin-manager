@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Conventions check of a plugin (R32): command files, one message layout, a wording per failure code in every language and test folders. Read-only.
+"""Conventions check of a plugin (R32): one message layout, a wording per failure code in every language and test folders. Read-only.
 Usage: python3 -B scripts/verify/conventions.py --source <plugin>. Managed by the plugin manager: do not edit."""
 
 import json
@@ -110,21 +110,8 @@ def wording(root, problems):
 
 
 def conventions(root):
-    """R32: what the standards fix mechanically, read from the files without running anything: a command file for
-    every skill, the failure layout in one place, a wording per failure code in every language, no failure as free text and the test folders by type."""
+    """R32: what the standards fix mechanically, read from the files without running anything: the failure layout in one place, a wording per failure code in every language, no failure as free text and the test folders by type."""
     problems = []
-    skills = sorted(path.parent.name for path in (root / "skills").glob("*/SKILL.md"))
-    for name in (
-        skills if len(skills) > 1 else ()
-    ):  # a plugin with exactly one skill needs no command file
-        if not (root / "commands" / (name + ".md")).is_file():
-            problems.append(
-                failure(
-                    "COMMAND_FILE_MISSING",
-                    skill_name=name,
-                    path=str(root / "commands" / (name + ".md")),
-                )
-            )
     sources = [
         path
         for path in sorted((root / "skills").rglob("*.py"))

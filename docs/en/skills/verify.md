@@ -6,13 +6,12 @@
 
 ## Description
 
-`verify` tells you whether your repository follows the rules. It detects by itself whether it is a plugin or a marketplace and checks structure, shared standards and documentation. It only reads: it changes nothing and runs no code of your repository.
+`verify` tells you whether your repository follows the rules. It detects by itself whether it is a plugin or a marketplace and checks structure and documentation. It needs no setup with `setup`. It only reads: it changes nothing and runs no code of your repository.
 
 ## Workflow
 
 1. Detects plugin or marketplace itself.
-2. Checks the structure, the standards and shared instructions (plugin and marketplace), and the documentation.
-3. Reports a setup that is still open, without running it.
+2. Checks the structure, the documentation and, where a plugin keeps files in sync, the hash files.
 
 ### What the report says
 
@@ -20,9 +19,7 @@
 | --- | --- |
 | Structure valid | Manifests, catalogs, skills and folders follow the rules. It says nothing about whether your skill does the right thing. |
 | Local mapping incomplete | This machine lacks the path to the marketplace or the plugins. Normal after a fresh clone; needed for a local installation. |
-| Standards | `AGENTS.md`, the shared standards and, in a marketplace, `SCOPE.md` are unchanged. |
 | Documentation warnings | Missing pages, headings or links. They fail nothing. |
-| Setup open | A shared file is missing or outdated: run `/plugin-manager:setup`. |
 | Not checked | Whether Claude or Codex load the plugin and how the skill behaves there. |
 
 ## Example
@@ -31,4 +28,4 @@
 
 ## Reads and writes
 
-Reads the repository. Writes nothing and runs no code of the repository. The same check runs in CI, including the documentation structure and, where a plugin keeps files in sync, the hash files.
+Reads the repository. Writes nothing and runs no code of the repository. The CI of a repository set up with `setup` also checks the shared standards.

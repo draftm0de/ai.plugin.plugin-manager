@@ -86,6 +86,6 @@ Legt in deinem Plugin einen neuen Skill an oder ändert die Beschreibung eines b
 
 ### :verify
 
-Prüft nur lesend, ob Aufbau, Standards und Dokumentation den Regeln entsprechen.
+Prüft nur lesend, ob Aufbau und Dokumentation den Regeln entsprechen.
 
 📖 [/plugin-manager:verify – Mehr dazu](docs/de/skills/verify.md)

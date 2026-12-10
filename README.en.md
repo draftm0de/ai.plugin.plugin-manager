@@ -84,6 +84,6 @@ Adds a new skill to your plugin or changes the description of an existing one. I
 
 ### :verify
 
-Checks, read-only, that structure, standards and documentation follow the rules.
+Checks, read-only, that structure and documentation follow the rules.
 
 📖 [/plugin-manager:verify – More](docs/en/skills/verify.md)

@@ -34,7 +34,7 @@
       "executable": false
     },
     "docs/standards/skills.md": {
-      "sha256": "a556988695ec340a74b8beeb9ff3e1ecece07e4a1292fefe9c52ee334166b70c",
+      "sha256": "47d5a1e9608110d1c2c71dba00e839be897d9e9b253c16134a0d74e05e052831",
       "executable": false
     },
     "docs/standards/testing.md": {
@@ -62,7 +62,7 @@
       "executable": false
     },
     "scripts/verify/conventions.py": {
-      "sha256": "3fa234cc3812f3b7876516a2b91a1f8b49b228a9e05feeb32e142864ddcf49ae",
+      "sha256": "7508317b80a6fdd1195ed1f2cb48a6d9c60bf0e413b25e113bb9f67b9e69b8f7",
       "executable": false
     },
     "scripts/verify/docs.py": {
@@ -82,11 +82,11 @@
       "executable": false
     },
     "skills/_shared/messages/base/de.json": {
-      "sha256": "b35de8664504b2ae17c120226a92da4bc4c68d028eea3f7fbe3fce04cc395e3f",
+      "sha256": "e897ffc76e2932ef2aeeae7ffe9f2b6dc81935e41bea41a2dee9ff4252ee9e4b",
       "executable": false
     },
     "skills/_shared/messages/base/en.json": {
-      "sha256": "c8e383a7375cc5f1007e528fef5db149fb5f1e3c4bc9781385ab466a9c634c35",
+      "sha256": "074800567352955b5190e9ead214bbc5e59aeea384684826f544076b6d19832c",
       "executable": false
     },
     "skills/_shared/messages/base/neutral.json": {

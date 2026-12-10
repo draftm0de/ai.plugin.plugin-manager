@@ -184,7 +184,7 @@ Test: tests/contracts/test_skill_entrypoints.py
 ## R22: Uniform generator operations
 
 Status: confirmed
-Acceptance: The generator command line has exactly the operations `create --kind marketplace|plugin` and `associate`. Any other subcommand is an invalid call (its finished message and exit 1 as in R26, no alias, nothing written). `create` requires a known `--kind`; an argument that belongs to the other kind, or a plugin without `--marketplace`, is an invalid call before any write (same message and exit 1); the other facts a kind needs (name, display name, owner or author, licence) are asked for as facts, and when they are missing the call stops before any write, the clone of a missing checkout included, with the code of that fact (R6, R20); the description is no required fact of a plugin: a missing one is replaced by the default text of the skeleton. The answers name their operation in `action`: create-marketplace, create-plugin, associate.
+Acceptance: The generator command line has exactly the operations `create --kind marketplace|plugin`, `associate` and `license` (R63). Any other subcommand is an invalid call (its finished message and exit 1 as in R26, no alias, nothing written). `create` requires a known `--kind`; an argument that belongs to the other kind, or a plugin without `--marketplace`, is an invalid call before any write (same message and exit 1); the other facts a kind needs (name, display name, owner or author, licence) are asked for as facts, and when they are missing the call stops before any write, the clone of a missing checkout included, with the code of that fact (R6, R20); the description is no required fact of a plugin: a missing one is replaced by the default text of the skeleton. The answers name their operation in `action`: create-marketplace, create-plugin, associate.
 Source: skills/_shared/scripts/workflows.py
 Source: skills/setup/flows/configure.md
 Source: skills/setup/flows/marketplace.md
@@ -200,7 +200,7 @@ Acceptance: The Manager offers exactly five public skills, each invoked as `/plu
 - `modify`: changes name, display name and description of a plugin or marketplace (R24).
 - `skill`: adds a skill to a plugin or changes the description of one (R62).
 - `verify`: read-only structural verification; no writing helper, no target code execution. A passed check is no product acceptance.
-- State rule: `setup`, `modify` and `verify` first run the read-only `status`; `skill` (R62) and `docs` need no setup state and run on any repository of the person, never on the installed Manager. `setup` runs the open flow. `modify` stops with the reason and a pointer to `/plugin-manager:setup` when `next` is not `ready`, in the message layout of R25 and the language of R26, and write nothing; when the host offers a structured question tool, they ask once whether to run `/plugin-manager:setup` now: on yes the skill hands over to `setup` and ends, on no or without an answer it ends, and it never runs a setup flow itself. The gate stores nothing, asks no language and never guesses one (R9, R10). `verify` continues and reports a pending setup or sync as a finding. Only `setup` writes the configuration evidence, skeleton files and sync decisions.
+- State rule: `setup` and `modify` first run the read-only `status`; `skill` (R62), `docs` and `verify` need no setup state and run on any repository of the person, never on the installed Manager. `setup` runs the open flow. `modify` stops with the reason and a pointer to `/plugin-manager:setup` when `next` is not `ready`, in the message layout of R25 and the language of R26, and write nothing; when the host offers a structured question tool, they ask once whether to run `/plugin-manager:setup` now: on yes the skill hands over to `setup` and ends, on no or without an answer it ends, and it never runs a setup flow itself. The gate stores nothing, asks no language and never guesses one (R9, R10). `verify` runs the checks of structure, documentation and hash files; a missing setup is no finding, and it checks neither the standards nor their conventions (R27, R28, R32). Only `setup` writes the configuration evidence, skeleton files and sync decisions.
 - The five skill descriptions name their task and boundary; `setup` states that it brings a repository up to date and may be called repeatedly.
 - Generated plugins receive no setup flow and no setup_state.py; each plugin defines its own skills.
 Source: skills/setup/SKILL.md
@@ -278,7 +278,7 @@ Test: tests/integration/distribution/test_tool_failures.py
 ## R27: One set of standards for every plugin
 
 Status: confirmed
-Acceptance: Every plugin repository carries the same five standards under `docs/standards/` (`coding.md`, `messages.md`, `testing.md`, `skills.md`, `documents.md`), delivered and kept current by the Manager as managed files (sync, per-file decision on a deviation as for every managed file), and read by the agent before implementing: the managed `AGENTS.md` (R28) tells to read them and imports them for Claude Code. Their content stands only in these files. They have no plugin-specific exceptions; a deviation is a finding, never an accepted state, and where `SCOPE.md` contradicts a standard, the standard wins. `verify` reports read-only, as a structural error: a missing or changed standard, and standard text copied into `SCOPE.md` or `CUSTOM.AGENTS.md`. `documents.md` states which document holds which kind of fact; whether `SCOPE.md` holds tasks or solution text instead of requirements is not read mechanically. Marketplace repositories receive none of these five standards; their managed scope is R41. The Manager is a plugin and follows the same standards (its own copies equal the managed files).
+Acceptance: Every plugin repository carries the same five standards under `docs/standards/` (`coding.md`, `messages.md`, `testing.md`, `skills.md`, `documents.md`), delivered and kept current by the Manager as managed files (sync, per-file decision on a deviation as for every managed file), and read by the agent before implementing: the managed `AGENTS.md` (R28) tells to read them and imports them for Claude Code. Their content stands only in these files. They have no plugin-specific exceptions; a deviation is a finding, never an accepted state, and where `SCOPE.md` contradicts a standard, the standard wins. The standards check (R51) reports read-only, as a structural error: a missing or changed standard, and standard text copied into `SCOPE.md` or `CUSTOM.AGENTS.md`. `documents.md` states which document holds which kind of fact; whether `SCOPE.md` holds tasks or solution text instead of requirements is not read mechanically. Marketplace repositories receive none of these five standards; their managed scope is R41. The Manager is a plugin and follows the same standards (its own copies equal the managed files).
 Source: skills/_shared/templates/plugin/sync/docs/standards/coding.md
 Source: skills/_shared/templates/plugin/sync/docs/standards/messages.md
 Source: skills/_shared/templates/plugin/sync/docs/standards/testing.md
@@ -297,7 +297,7 @@ Test: tests/integration/project_setup/test_setup.py
 ## R28: Common agent instructions are managed, plugin-specific ones are the plugin's
 
 Status: confirmed
-Acceptance: Every plugin repository has two instruction files with separate owners. `AGENTS.md` carries the rules common to all plugins; the Manager delivers it as a managed file (sync, per-file decision on a deviation; the Manager converts nothing silently). `CUSTOM.AGENTS.md` holds only what is specific to the plugin; the generator seeds it once and the Manager never manages, overwrites or deletes it. A missing `CUSTOM.AGENTS.md` is not an error. For Claude Code, `AGENTS.md` imports `CUSTOM.AGENTS.md` and the five standards, and `CLAUDE.md` stays limited to importing `AGENTS.md`; other hosts read the named files as text. `verify` reports, read-only, a missing or changed `AGENTS.md` and standard text copied into `CUSTOM.AGENTS.md`; whether `CUSTOM.AGENTS.md` weakens a rule is not read mechanically. The same two files for marketplace repositories are R41.
+Acceptance: Every plugin repository has two instruction files with separate owners. `AGENTS.md` carries the rules common to all plugins; the Manager delivers it as a managed file (sync, per-file decision on a deviation; the Manager converts nothing silently). `CUSTOM.AGENTS.md` holds only what is specific to the plugin; the generator seeds it once and the Manager never manages, overwrites or deletes it. A missing `CUSTOM.AGENTS.md` is not an error. For Claude Code, `AGENTS.md` imports `CUSTOM.AGENTS.md` and the five standards, and `CLAUDE.md` stays limited to importing `AGENTS.md`; other hosts read the named files as text. The standards check (R51) reports, read-only, a missing or changed `AGENTS.md` and standard text copied into `CUSTOM.AGENTS.md`; whether `CUSTOM.AGENTS.md` weakens a rule is not read mechanically. The same two files for marketplace repositories are R41.
 Source: skills/_shared/templates/plugin/sync/AGENTS.md
 Source: skills/_shared/templates/plugin/seed/CUSTOM.AGENTS.md
 Source: skills/_shared/templates/plugin/sync/CLAUDE.md
@@ -351,10 +351,10 @@ Test: tests/unit/behavior/test_run_cases.py
 Test: tests/integration/project_setup/test_manifest.py
 Test: tests/contracts/test_makefile_targets.py
 
-## R32: verify checks the mechanical rules of the standards
+## R32: The conventions check covers the mechanical rules of the standards
 
 Status: confirmed
-Acceptance: Besides the managed files (R27, R28), `verify` reads a plugin repository and reports as a structural error, without running anything, what the standards fix mechanically: a missing `commands/<skill>.md` with several skills; a failure layout outside `messages_base.py`; a failure code used in a script (`Failure`, `failure`, `OperatorLanguageError`) that is not worded in both language files below `skills/_shared/messages/` (base or own), an error raised with a free text instead of a code unless the place is marked as caught there, languages of a folder that differ in codes or placeholders, and own files that carry a layout; and test folders other than those of `testing.md`, or a missing `__init__.py` on the way to a test file. All problems are listed in one answer with the path. What cannot be read mechanically is not checked. The checks apply to plugin repositories only.
+Acceptance: Besides the managed files (R27, R28), the conventions check (R51) reads a plugin repository and reports as a structural error, without running anything, what the standards fix mechanically: a failure layout outside `messages_base.py`; a failure code used in a script (`Failure`, `failure`, `OperatorLanguageError`) that is not worded in both language files below `skills/_shared/messages/` (base or own), an error raised with a free text instead of a code unless the place is marked as caught there, languages of a folder that differ in codes or placeholders, and own files that carry a layout; and test folders other than those of `testing.md`, or a missing `__init__.py` on the way to a test file. All problems are listed in one answer with the path. What cannot be read mechanically is not checked. The checks apply to plugin repositories only.
 Source: skills/_shared/scripts/verify/conventions.py
 Source: skills/_shared/templates/plugin/sync/docs/standards/skills.md
 Source: skills/_shared/templates/plugin/sync/docs/standards/testing.md
@@ -570,7 +570,7 @@ Test: tests/integration/plugin_create/test_generator_question.py
 ## R51: One script per check, called alike by make, CI and pre-commit
 
 Status: confirmed
-Acceptance: The checks of a repository are separate scripts in `scripts/verify/`: `structure.py`, `standards.py`, `docs.py` and for a plugin also `conventions.py` and `hashes.py`. Each runs alone, writes nothing and reports its own result. `make verify`, `dm-verify.yml` and (plugin) the pre-commit hook call exactly the same scripts, which a test compares; the verify skill runs the same ones, except that for the standards check it calls the Manager's own entry `standards_check.py` (the same check logic, with the hashes of the Manager's manifests instead of the lock of the repository). Untouched copies of the former single check scripts are deleted by setup.
+Acceptance: The checks of a repository are separate scripts in `scripts/verify/`: `structure.py`, `standards.py`, `docs.py` and for a plugin also `conventions.py` and `hashes.py`. Each runs alone, writes nothing and reports its own result. `make verify`, `dm-verify.yml` and (plugin) the pre-commit hook call exactly the same scripts, which a test compares; The verify skill runs only `structure.py`, `docs.py` and for a plugin `hashes.py` (R23). `standards_check.py` is the Manager's own entry of the standards check (the same check logic, with the hashes of the Manager's manifests instead of the lock of the repository). Untouched copies of the former single check scripts are deleted by setup.
 Source: skills/_shared/scripts/verify/structure.py
 Source: skills/_shared/templates/plugin/sync/Makefile
 Source: skills/_shared/templates/plugin/sync/githooks/pre-commit
@@ -687,13 +687,12 @@ Test: tests/unit/messages/test_messages_base.py
 
 Status: confirmed
 Acceptance: `/plugin-manager:skill` works on the plugin repository of the person (current folder or given path), never on the installed Manager, and needs no setup state. A call without a request asks what to work on: add a skill, or change the description of one of the listed skills. A call with a request is the order; only missing facts are asked for and none is invented.
-- Add (name and a description in one sentence): creates `skills/<name>/SKILL.md` with the frontmatter, the sections of a skill and references only to files the repository has, and `commands/<name>.md`; command files the other skills lack are added. The created files are named. What the new skill does is not written.
+- Add (name and a description in one sentence): creates `skills/<name>/SKILL.md` with the frontmatter, the sections of a skill and references only to files the repository has; it creates no file under `commands/`. The created file is named. What the new skill does is not written.
 - Change a description: shows the current one, proposes the new text and writes it only after a yes, into `SKILL.md` and, when it exists, `commands/<name>.md`; nothing else changes.
 - Refused without writing anything: a folder without a valid `plugin.json`, the installed Manager, an invalid name or `_shared`, an existing skill or target file, a skill to change that does not exist, an empty description, a link in a target path. A failed write leaves the repository as it was.
 Source: skills/skill/SKILL.md
 Source: skills/skill/scripts/skill.py
 Source: skills/skill/templates/skill.md
-Source: skills/skill/templates/command.md
 Source: skills/skill/templates/references.json
 Test: tests/integration/skill/test_skill.py
 Test: tests/contracts/test_skill_set.py
@@ -702,7 +701,7 @@ Test: tests/contracts/test_skill_set.py
 
 Status: confirmed
 Acceptance: A shared helper that can be copied into any plugin brings into the person's repository what a skill needs, from the template folders of the running plugin: those of all skills and those of this skill. The folder names the kind, the path below it is the path in the repository. `seed` creates a missing file and never overwrites one; `sync` creates it or overwrites it when it differs; `section` adds or updates only the section of this plugin and leaves every other byte. A check writes nothing, is silent when nothing is to do and otherwise names every file; writing happens only after a yes, as a whole or not at all. Refused without writing anything: a link in a template or target path, the installation of the running plugin, incomplete or doubled markers of a section, two templates for one file (except `seed` with `section`), something else where a file belongs.
-- `setup` uses it for a folder with a `plugin.json` that the Manager never configured: after the operator language it adds only what is missing (`AGENTS.md`, `CLAUDE.md`, a placeholder icon `assets/icon.png`, the section of the Manager in `AGENTS.md`) and does nothing else: no configuration, skeleton, sync or Git check. Every other folder is handled as before.
+- `setup` uses it for a folder with a `plugin.json` that the Manager never configured: after the operator language it adds only what is missing (`AGENTS.md`, `CLAUDE.md`, a placeholder icon `assets/icon.png`, the section of the Manager in `AGENTS.md`) and does nothing else: no configuration, skeleton, sync or Git check. When such a plugin has no license (neither `license` in `plugin.json` nor a license file), `setup` then asks as at creation (R6): the license and, for MIT, copyright year and rights holder. The chosen license is written as the license file, as `license` in the plugin's manifests and, when missing, as `docs/license.md`; an existing license is never replaced, and a decision for later writes nothing. Every other folder is handled as before.
 Source: skills/_shared/scripts/ensure.py
 Source: skills/_shared/references/ensure.md
 Source: skills/_shared/templates/seed/AGENTS.md
@@ -710,4 +709,6 @@ Source: skills/_shared/templates/seed/CLAUDE.md
 Source: skills/_shared/templates/section/AGENTS.md
 Source: skills/_shared/templates/seed/assets/icon.png
 Source: skills/setup/flows/existing.md
+Source: skills/_shared/scripts/workflows.py
 Test: tests/integration/ensure/test_ensure.py
+Test: tests/integration/license/test_existing_plugin.py

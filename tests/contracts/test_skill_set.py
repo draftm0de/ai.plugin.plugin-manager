@@ -7,7 +7,6 @@ from pathlib import Path
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 SKILLS = {"setup", "docs", "modify", "skill", "verify"}
 REMOVED_SKILLS = ("plugin-manager", "update", "publish")
-REMOVED_COMMANDS = ("plugin-manager", "update", "publish", "plugin-verify", "marketplace-verify")
 GATED = ("modify",)  # stop with a pointer to setup when `next` is not ready
 
 
@@ -25,25 +24,16 @@ class SkillSetTests(unittest.TestCase):
             )
         self.assertFalse((ROOT / "skills/_shared/SKILL.md").exists())
 
-    def test_former_skills_and_commands_do_not_exist_and_have_no_alias(self):
+    def test_former_skills_do_not_exist_and_have_no_alias(self):
         for name in REMOVED_SKILLS:
             self.assertFalse((ROOT / "skills" / name).exists(), name)
-        for name in REMOVED_COMMANDS:
-            self.assertFalse((ROOT / "commands" / (name + ".md")).exists(), name)
 
-    def test_every_skill_has_one_command_that_routes_to_it(self):
-        self.assertEqual(
-            {name + ".md" for name in SKILLS}, {p.name for p in (ROOT / "commands").glob("*.md")}
-        )
-        for name in SKILLS:
-            self.assertIn(
-                "${CLAUDE_PLUGIN_ROOT}/skills/%s/SKILL.md" % name, text("commands/%s.md" % name)
-            )
-            self.assertIn("never the installed plugin directory", text("commands/%s.md" % name))
+    def test_the_skills_need_no_command_files(self):
+        self.assertFalse((ROOT / "commands").exists())
 
     def test_the_kind_is_never_a_call_argument(self):
         for name in ("setup", "docs", "modify", "skill"):
-            head = text("commands/%s.md" % name).split("---")[1]
+            head = text("skills/%s/SKILL.md" % name).split("---")[1]
             self.assertNotIn("kind", head.lower(), name)
         verify = text("skills/verify/SKILL.md")
         self.assertIn("--kind auto", verify)
@@ -119,10 +109,11 @@ class SkillSetTests(unittest.TestCase):
         self.assertNotIn('setup_state.py" gate', skill)
         self.assertNotIn("flows/gate.md", skill)
 
-    def test_verify_stays_read_only_and_reports_pending_setup_as_finding(self):
+    def test_verify_stays_read_only_and_needs_no_setup(self):  # R23
         verify = text("skills/verify/SKILL.md")
-        for needle in ("read-only", "No repairs, code execution or tests during verify", "finding"):
+        for needle in ("read-only", "No repairs, code execution or tests during verify", "No gate"):
             self.assertIn(needle, verify)
+        self.assertNotIn('setup_state.py" status', verify)
         for writer in ("workflows.py", 'setup_state.py" setup', " record ", " sync --"):
             self.assertNotIn(writer, verify)
 

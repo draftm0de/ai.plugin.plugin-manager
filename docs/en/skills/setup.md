@@ -22,7 +22,8 @@ The folder has a `plugin.json`, but `setup` never configured it.
    - `CLAUDE.md`: if there is none, it is created; it only points to `AGENTS.md`.
    - `assets/icon.png`: if there is no icon, a placeholder is created for you to replace with your own.
    - A section of the Plugin Manager in `AGENTS.md`, between `<!-- plugin:plugin-manager -->` and `<!-- /plugin:plugin-manager -->`. `setup` keeps only this section current.
-3. Say briefly what was written, or that nothing was missing.
+3. If your plugin has no license yet, ask for it ("Which license?"), for MIT also for year and rights holder. It writes `LICENSE`, the entry in `plugin.json` and `docs/license.md`. With "Decide later" nothing is written.
+4. Say briefly what was written, or that nothing was missing.
 
 Existing files are not replaced. Git, `origin`, marketplace and shared files play no part here.
 
@@ -91,6 +92,6 @@ Plugins also get a Git hook that checks the standards before every commit. It ru
 
 ## Reads and writes
 
-In an existing plugin `setup` writes only `AGENTS.md`, `CLAUDE.md` and `assets/icon.png` as described above, and the language if it is still missing.
+In an existing plugin `setup` writes only `AGENTS.md`, `CLAUDE.md` and `assets/icon.png` as described above, plus the license if you choose one, and the language if it is still missing.
 
 Otherwise it reads the folder, its Git settings and the selected marketplace. Writes management files under `.project/`, `.gitignore` (it only adds missing rules: `/.project/operator.json`, and when creating also the lines of the ignore template, for a plugin including `/.project/plugins/*/local.json`), the shared files, the writing style and, when creating, the skeleton. Creating a plugin or changing its marketplace also changes the selected marketplace folder, and a change touches the previous one too. Only shared files whose template was dropped are deleted: untouched ones automatically, changed ones only by your decision.

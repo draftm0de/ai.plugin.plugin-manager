@@ -150,11 +150,6 @@ def template(name, *, ctx):
     return (ctx.manager_root / TEMPLATES / name).read_text(encoding="utf-8")
 
 
-def command_file(name, description, *, ctx):
-    values = {"NAME": name, "DESCRIPTION": scalar(description)}
-    return filled(template("command.md", ctx=ctx), values).encode("utf-8")
-
-
 def skill_file(root, plugin, name, description, *, ctx):
     """The new SKILL.md. A reference stands in it only when the file it names exists in the target."""
     parts = json.loads(template("references.json", ctx=ctx))
@@ -166,28 +161,16 @@ def skill_file(root, plugin, name, description, *, ctx):
 
 
 def add(root, name, description, *, message_language=None, ctx):
-    """Create the files of a new skill and, with it, the command files the other skills still lack."""
+    """Create the file of a new skill."""
     import workflows as flow
 
     root, manifest = plugin_root(root, ctx=ctx)
     check_name(name)
     description = checked_description(description)
-    folder = root / "skills" / name
-    entry, command = folder / "SKILL.md", root / "commands" / (name + ".md")
-    for path in (entry, command):
-        if flow.safe_path(path).exists():
-            raise flow.failure("skill_exists", path=path)
-    files = {
-        entry: skill_file(root, manifest["name"], name, description, ctx=ctx),
-        command: command_file(name, description, ctx=ctx),
-    }
-    others = skill_names(root)
-    for other in others:  # with the new skill the plugin has several: each needs its command
-        command = flow.safe_path(root / "commands" / (other + ".md"))
-        if not command.exists():
-            files[command] = command_file(
-                other, description_of(root / "skills" / other / "SKILL.md"), ctx=ctx
-            )
+    entry = root / "skills" / name / "SKILL.md"
+    if flow.safe_path(entry).exists():
+        raise flow.failure("skill_exists", path=entry)
+    files = {entry: skill_file(root, manifest["name"], name, description, ctx=ctx)}
     changed = flow.apply(files)
     language = flow.state_helper().messages.language_for(root, message_language)
     return {

@@ -244,7 +244,7 @@ class UniformOperationTests(WorkflowFixture, unittest.TestCase):
         parser = argparse.ArgumentParser()
         flow.add_arguments(parser)
         self.assertEqual(
-            {"create", "associate"}, set(parser._subparsers._group_actions[0].choices)
+            {"create", "associate", "license"}, set(parser._subparsers._group_actions[0].choices)
         )  # R22
 
 

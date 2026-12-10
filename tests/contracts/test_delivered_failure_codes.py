@@ -148,7 +148,6 @@ class DeliveredFailureCodeTests(unittest.TestCase):
             "STANDARD_TEXT_COPIED",
         }
         plugin_only = {
-            "COMMAND_FILE_MISSING",
             "FAILURE_LAYOUT_REBUILT",
             "FAILURE_RAISED_FREE",
             "FAILURE_WORDING_MISSING",

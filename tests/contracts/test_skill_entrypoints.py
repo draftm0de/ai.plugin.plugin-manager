@@ -55,16 +55,9 @@ class SkillEntrypointTests(unittest.TestCase):
                 with self.subTest(host=host):
                     self.check_inventory(materialize(Path(directory) / host, host))
 
-    def test_claude_commands_route_to_public_skills_and_explicit_variants(self):
-        for name in NAMES:
-            self.assertIn(
-                f"/skills/{name}/SKILL.md", (ROOT / "commands" / f"{name}.md").read_text()
-            )
-        self.assertFalse((ROOT / "commands/init.md").exists())
+    def test_former_actions_are_flows_of_setup_not_skills_of_their_own(self):
         # R20: the marketplace setup is a flow of setup, not a skill or command of its own
         self.assertFalse((ROOT / "skills/marketplace-create").exists())
-        self.assertFalse((ROOT / "commands/marketplace-create.md").exists())
         # R21: the marketplace association of a plugin is the flow associate of setup, not a skill or command of its own
         self.assertFalse((ROOT / "skills/configure").exists())
-        self.assertFalse((ROOT / "commands/configure.md").exists())
         self.assertTrue((ROOT / "skills/setup/flows/associate.md").is_file())

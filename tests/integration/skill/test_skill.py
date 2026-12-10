@@ -50,7 +50,7 @@ class SkillBase(WorkflowFixture, unittest.TestCase):
 
 
 class AddTests(SkillBase):
-    def test_a_new_skill_gets_its_two_files_and_the_answer_names_them(self):
+    def test_a_new_skill_gets_one_file_no_command_file_and_the_answer_names_it(self):
         result = self.add()
         entry = self.text("skills/count-words/SKILL.md")
         self.assertTrue(
@@ -65,12 +65,8 @@ class AddTests(SkillBase):
             [line[3:] for line in entry.splitlines() if line.startswith("## ")],
         )
         self.assertNotIn("{{", entry)
-        self.assertIn(
-            "${CLAUDE_PLUGIN_ROOT}/skills/count-words/SKILL.md",
-            self.text("commands/count-words.md"),
-        )
-        for name in ("skills/count-words/SKILL.md", "commands/count-words.md"):
-            self.assertIn(name, result["result_message"])
+        self.assertIn("skills/count-words/SKILL.md", result["result_message"])
+        self.assertFalse((self.plugin / "commands").exists())
 
     def test_the_new_skill_refers_only_to_files_the_repository_has(self):
         self.add()
@@ -85,18 +81,6 @@ class AddTests(SkillBase):
         self.add()
         self.assertNotIn("messages.md", self.text("skills/count-words/SKILL.md"))
 
-    def test_the_command_files_the_other_skills_lack_are_added_and_existing_ones_stay(self):
-        self.assertFalse((self.plugin / "commands").exists())
-        result = self.add()
-        self.assertEqual(
-            {"count-words.md", self.first + ".md"},
-            {p.name for p in (self.plugin / "commands").glob("*.md")},
-        )
-        self.assertIn("commands/%s.md" % self.first, result["result_message"])
-        (self.plugin / ("commands/%s.md" % self.first)).write_text("own command\n")
-        self.add("sort-words", "Sort the words of a fictional text.")
-        self.assertEqual("own command\n", self.text("commands/%s.md" % self.first))
-
     def test_a_description_that_needs_quotes_is_read_back_unchanged(self):
         description = 'Count words: "fictional" ones # only'
         self.add(description=description)
@@ -105,7 +89,7 @@ class AddTests(SkillBase):
         }
         self.assertEqual(description, listed["count-words"])
         self.assertIn(
-            "description: " + json.dumps(description), self.text("commands/count-words.md")
+            "description: " + json.dumps(description), self.text("skills/count-words/SKILL.md")
         )
 
     def test_a_description_over_several_lines_becomes_one(self):
@@ -150,6 +134,14 @@ class ListTests(SkillBase):
 
 
 class DescribeTests(SkillBase):
+    def add_with_command_file(self):
+        """A skill with a command file the repository already had."""
+        self.add()
+        (self.plugin / "commands").mkdir()
+        (self.plugin / "commands/count-words.md").write_text(
+            "---\ndescription: Count the words of a fictional text.\n---\nown\n"
+        )
+
     def describe(self, *extra):
         return self.done(
             "describe",
@@ -163,7 +155,7 @@ class DescribeTests(SkillBase):
         )
 
     def test_only_the_description_of_skill_and_command_changes(self):
-        self.add()
+        self.add_with_command_file()
         before = snapshot(self.plugin)
         result = self.describe()
         after = snapshot(self.plugin)
@@ -180,7 +172,7 @@ class DescribeTests(SkillBase):
         self.assertEqual("Count the words of a fictional text.", result["from"])
 
     def test_a_dry_run_asks_with_both_files_and_writes_nothing(self):
-        self.add()
+        self.add_with_command_file()
         before = snapshot(self.plugin)
         result = self.describe("--dry-run", "--message-language", "de")
         self.assertIn("skills/count-words/SKILL.md", result["write_request"])
@@ -259,12 +251,6 @@ class RefusalTests(SkillBase):
     def test_a_skill_that_already_exists(self):
         self.refused("already exists", *self.adding(self.first))
 
-    def test_a_target_file_that_already_exists(self):
-        path = self.plugin / "commands/count-words.md"
-        path.parent.mkdir(parents=True)
-        path.write_text("own\n")
-        self.refused("already exists", *self.adding())
-
     def test_a_skill_to_change_that_does_not_exist(self):
         self.refused("the skill does not exist", *self.describing("absent"))
 
@@ -276,21 +262,13 @@ class RefusalTests(SkillBase):
     def test_a_link_in_a_target_path(self):
         outside = self.root / "outside"
         outside.mkdir()
-        for relative in ("commands", "skills/count-words"):
-            with self.subTest(link=relative):
-                link = self.plugin / relative
-                link.symlink_to(outside, target_is_directory=True)
-                self.refused("is a link or leads through one", *self.adding())
-                link.unlink()
+        (self.plugin / "skills/count-words").symlink_to(outside, target_is_directory=True)
+        self.refused("is a link or leads through one", *self.adding())
 
     def test_a_linked_command_file_stops_a_change_of_the_description(self):
         (self.plugin / "commands").mkdir()
         (self.plugin / ("commands/%s.md" % self.first)).symlink_to(self.root / "nowhere.md")
         self.refused("is a link or leads through one", *self.describing(self.first))
-
-    def test_another_skill_without_a_description_stops_before_anything_is_written(self):
-        (self.plugin / ("skills/%s/SKILL.md" % self.first)).write_text("# no frontmatter\n")
-        self.refused("format this version does not read", *self.adding())
 
 
 class RollbackTests(SkillBase):
@@ -314,14 +292,14 @@ class RollbackTests(SkillBase):
 
     def test_a_failed_write_while_adding_takes_every_file_and_folder_back(self):
         before = snapshot(self.plugin)
-        for number in (1, 2, 3):
-            with self.subTest(write=number):
-                with self.failing_at(number), self.assertRaises(OSError):
-                    self.skill.add(self.plugin, "count-words", "Count words.")
-                self.assertEqual(before, snapshot(self.plugin))
+        with self.failing_at(1), self.assertRaises(OSError):
+            self.skill.add(self.plugin, "count-words", "Count words.")
+        self.assertEqual(before, snapshot(self.plugin))
 
     def test_a_failed_write_while_changing_a_description_restores_the_first_file(self):
         self.add()
+        (self.plugin / "commands").mkdir()
+        (self.plugin / "commands/count-words.md").write_text("---\ndescription: Old.\n---\n")
         before = snapshot(self.plugin)
         with self.failing_at(2), self.assertRaises(OSError):
             self.skill.describe(self.plugin, "count-words", "Count fictional words.")

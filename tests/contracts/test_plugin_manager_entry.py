@@ -707,13 +707,7 @@ class EntryTextTests(unittest.TestCase):
             self.assertIn(needle, self.text)
         self.assertNotIn("Git operations by this entry", self.text)
 
-    def test_command_wrapper_routes_to_entry_skill(self):
-        text = (ROOT / "commands/setup.md").read_text()
-        self.assertIn("${CLAUDE_PLUGIN_ROOT}/skills/setup/SKILL.md", text)
-        self.assertIn("never the installed plugin directory", text)
-
-    def test_command_wrapper_and_specialist_skills_unchanged(self):
-        self.assertIn("/skills/setup/SKILL.md", (ROOT / "commands/setup.md").read_text())
+    def test_specialist_skills_call_no_writing_setup_operation(self):
         # R23: docs uses the read-only gate, verify the read-only status; none of them calls a writing operation
         for name in ("docs", "verify"):
             skill = (ROOT / "skills" / name / "SKILL.md").read_text()

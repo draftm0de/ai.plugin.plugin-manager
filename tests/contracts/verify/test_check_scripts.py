@@ -28,21 +28,23 @@ class CheckScripts(unittest.TestCase):
                 self.assertEqual(names, called(base / ".github/workflows/dm-verify.yml"))
         self.assertEqual(CHECKS["plugin"], called(TEMPLATES / "plugin/sync/githooks/pre-commit"))
 
-    def test_the_verify_skill_lists_the_same_checks_with_standards_check_for_standards(self):  # R51
+    def test_the_verify_skill_runs_structure_docs_and_hashes_and_no_check_of_the_standards(
+        self,
+    ):  # R23, R51
         text = (ROOT / "skills/verify/SKILL.md").read_text(encoding="utf-8")
         rows = re.findall(
             r"^\| `\.\./_shared/scripts/(?:verify/)?(\w+)\.py` [^|]*\| ([^|]+) \|$", text, re.M
         )
-        expected = {
-            (name if name != "standards" else "standards_check"): (
-                "plugin and marketplace" if name in CHECKS["marketplace"] else "plugin"
-            )
-            for name in CHECKS["plugin"]
-        }
         self.assertEqual(
-            len(expected), len(rows)
-        )  # every check is named once; the order of the table is not part of the requirement
-        self.assertEqual(expected, {name: kind.strip() for name, kind in rows})
+            [
+                ("structure", "plugin and marketplace"),
+                ("docs", "plugin and marketplace"),
+                ("hashes", "plugin"),
+            ],
+            [(name, kind.strip()) for name, kind in rows],
+        )
+        self.assertNotIn("standards_check.py", text)
+        self.assertNotIn("conventions.py", text)
 
     def test_the_ci_runs_the_tests_and_the_host_check_directly_and_without_make(self):  # R44
         host = {
