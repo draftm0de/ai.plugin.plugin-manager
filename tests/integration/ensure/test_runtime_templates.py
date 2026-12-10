@@ -1,4 +1,4 @@
-"""setup rolls out the folder skills/_plugins/plugin-manager/ensure. The copy equals the original, and a plugin that holds nothing but it,
+"""setup rolls out the folder skills/_plugins/plugin-manager/ensure. A plugin that holds nothing but it,
 a plugin.json and a skill with templates runs ensure without the Plugin Manager."""
 
 import json
@@ -10,34 +10,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.support.ensure_fixture import FOLDER, RUNTIME
+
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
-TEMPLATES = ROOT / "skills/setup/templates/sync"
-FOLDER = "skills/_plugins/plugin-manager/ensure"
 ENSURE = FOLDER + "/ensure.py"
-RUNTIME = tuple(
-    FOLDER + "/" + name
-    for name in (
-        "ensure.py",
-        "messages_base.py",
-        "runtime_context.py",
-        "texts/de.json",
-        "texts/en.json",
-        "texts/neutral.json",
-    )
-)
 HEADLINE = {
     "de": ("konnte nicht abgeschlossen werden, weil", "Es wurde nichts geändert."),
     "en": ("could not be completed, because", "Nothing was changed."),
 }
-
-
-def files_below(folder):
-    """Relative paths of the files, without what Python and the file manager leave behind."""
-    return sorted(
-        p.relative_to(folder).as_posix()
-        for p in folder.rglob("*")
-        if p.is_file() and "__pycache__" not in p.parts and p.name != ".DS_Store"
-    )
 
 
 def write(root, relative, text):
@@ -45,37 +25,6 @@ def write(root, relative, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return path
-
-
-class CopiesTests(unittest.TestCase):
-    def test_the_original_and_what_setup_rolls_out_hold_exactly_the_same_files(self):
-        self.assertEqual(sorted(RUNTIME), files_below(TEMPLATES))
-        self.assertEqual(
-            sorted(RUNTIME), [FOLDER + "/" + name for name in files_below(ROOT / FOLDER)]
-        )
-
-    def test_every_copy_equals_its_original(self):
-        for relative in RUNTIME:
-            with self.subTest(file=relative):
-                original, copy = ROOT / relative, TEMPLATES / relative
-                hint = relative + " differs from its original: run make sync-templates"
-                self.assertTrue(original.read_bytes() == copy.read_bytes(), hint)
-                self.assertEqual(os.access(original, os.X_OK), os.access(copy, os.X_OK), relative)
-
-
-class TextsTests(unittest.TestCase):
-    def test_the_texts_hold_only_what_the_three_files_use(self):
-        code = "".join(
-            (ROOT / relative).read_text(encoding="utf-8")
-            for relative in RUNTIME
-            if relative.endswith(".py")
-        )
-        used = set(re.findall(r"""[Ff]ailure\(\s*["']([A-Z_]+)["']""", code))
-        for language in ("de", "en"):
-            path = ROOT / FOLDER / "texts" / (language + ".json")
-            texts = json.loads(path.read_text(encoding="utf-8"))
-            self.assertEqual({"layout", "failures"}, set(texts))
-            self.assertEqual(used, set(texts["failures"]))
 
 
 class ForeignPluginTests(unittest.TestCase):

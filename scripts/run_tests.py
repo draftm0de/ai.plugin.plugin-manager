@@ -12,7 +12,9 @@ KINDS = ("unit", "integration", "contracts", "native")
 
 def add_arguments(parser):
     parser.add_argument("--kind", choices=("deterministic",) + KINDS, default="deterministic")
-    parser.add_argument("--group", help="Optional skill/component, e.g. plugin-create or setup")
+    parser.add_argument(
+        "--group", help="Optional area, e.g. setup or operator_language (see tests/README.md)"
+    )
     parser.add_argument("--list", action="store_true", help="Collect tests without executing them")
 
 
@@ -44,7 +46,7 @@ def operate(args, language, out):
         return 1
     count = suite.countTestCases()
     if not count:
-        return 1 if group else 0  # every layer has reported NOT RUN above
+        return 1  # no test found never passes; every layer has reported NOT RUN above
     if args.list:
 
         def identifiers(items):

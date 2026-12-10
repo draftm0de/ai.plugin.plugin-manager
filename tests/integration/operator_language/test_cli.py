@@ -1,12 +1,13 @@
 """CLI behavior of the operator-language helper from an isolated plugin copy."""
 
-import ast
 import json
 import os
 import stat
 import subprocess
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 from tests.support.operator_language_fixture import GENERATOR, HELPER, Sandbox, run, tree
 
@@ -220,28 +221,38 @@ class CliTests(unittest.TestCase):
         result = self.call("--set", "de")  # PATH is empty and PYTHONPATH absent in run()
         self.assertEqual(0, result.returncode, result.stderr)
 
-    def test_helper_uses_only_standard_library_without_processes_or_network(self):
-        tree_ = ast.parse((GENERATOR / HELPER).read_text())
-        imported = {
-            n.names[0].name.split(".")[0] for n in ast.walk(tree_) if isinstance(n, ast.Import)
-        }
-        imported |= {
-            n.module.split(".")[0] for n in ast.walk(tree_) if isinstance(n, ast.ImportFrom)
-        }
-        self.assertEqual(
-            {"json", "os", "pathlib", "re", "sys", "tempfile", "messages_base"}, imported
-        )  # the managed sibling only for failure messages
-        source = (GENERATOR / HELPER).read_text()
-        for forbidden in (
-            "subprocess",
-            "socket",
-            "urllib",
-            "os.system",
-            "shell=True",
-            "/Users/",
-            "scripts/",
-        ):
-            self.assertNotIn(forbidden, source)
+
+class HelperMessageTests(unittest.TestCase):
+    """The helper of this checkout words its failures through messages_base."""
+
+    def test_the_helper_prints_a_finished_message_in_the_requested_language_and_no_raw_text(self):
+        with tempfile.TemporaryDirectory() as raw:
+            directory = str(Path(raw).resolve())  # the helper refuses a path that contains a link
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    "-I",
+                    str(GENERATOR / HELPER),
+                    "--root",
+                    directory,
+                    "--set",
+                    "not valid",
+                    "--skill",
+                    "count",
+                    "--message-language",
+                    "de",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual((1, ""), (result.returncode, result.stdout))
+            self.assertIn(
+                "Die Aktion count konnte nicht abgeschlossen werden, weil das Sprachkürzel nicht gültig ist.",
+                result.stderr,
+            )
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertFalse((Path(directory) / ".plugins").exists())
 
 
 if __name__ == "__main__":

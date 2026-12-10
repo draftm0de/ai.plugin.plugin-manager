@@ -51,9 +51,12 @@ class PluginRunnerLayers(unittest.TestCase):
         )
         self.assertIn("Ran 2 tests", result.stderr)
 
-    def test_a_suite_without_any_layer_names_all_three_and_is_not_a_pass_of_a_group(self):
+    def test_a_suite_without_any_test_names_every_layer_and_fails(self):
+        for arguments in (("--list",), ("--kind", "native"), ("--kind", "native", "--list")):
+            with self.subTest(arguments=arguments):
+                self.assertEqual(1, self.run_tests(*arguments).returncode)
         result = self.run_tests()
-        self.assertEqual(0, result.returncode)
+        self.assertEqual(1, result.returncode)
         self.assertEqual(
             [
                 "NOT RUN: no tests configured for " + layer
@@ -62,6 +65,22 @@ class PluginRunnerLayers(unittest.TestCase):
             result.stdout.splitlines(),
         )
         self.assertEqual(1, self.run_tests("--group", "unknown").returncode)
+
+    def test_a_selected_area_runs_only_its_tests_and_a_selection_without_any_test_fails(self):
+        for layer in ("unit", "integration"):
+            self.add(layer)
+            self.add(layer + "/some_area")
+        (self.root / "tests/unit/empty_area").mkdir()
+        (self.root / "tests/unit/empty_area/__init__.py").touch()
+        result = self.run_tests("--group", "some-area")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("Ran 2 tests", result.stderr)
+        for group in ("unknown", "empty_area"):
+            for extra in ((), ("--list",)):
+                with self.subTest(group=group, extra=extra):
+                    result = self.run_tests("--group", group, *extra)
+                    self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+                    self.assertNotIn("Ran ", result.stderr)
 
     def test_a_default_run_never_executes_the_native_layer(self):  # R57
         self.add("unit")

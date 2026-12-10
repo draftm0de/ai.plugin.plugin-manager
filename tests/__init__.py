@@ -1,4 +1,4 @@
-"""Plugin Manager test suite, grouped by public skill.
+"""Plugin Manager test suite; tests/README.md describes its structure.
 
 The runtime scripts are imported by their own names, as their entry files do; the folders they live in are put on the
 import path once, here."""

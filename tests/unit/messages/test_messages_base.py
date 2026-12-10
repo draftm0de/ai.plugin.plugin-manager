@@ -1,10 +1,9 @@
-"""R30: the managed messages_base.py builds the layout once; the managed language helper raises coded failures."""
+"""R30: the managed messages_base.py builds the layout once."""
 
 import importlib.util
 import io
 import json
 import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -226,35 +225,6 @@ class MessagesBaseTests(unittest.TestCase):
             self.assertEqual(
                 "claude-first", self.base.plugin_name_from(root / "skills/x/scripts/a.py")
             )
-
-    def test_the_helper_prints_a_finished_message_in_the_requested_language_and_no_raw_text(self):
-        with tempfile.TemporaryDirectory() as raw:
-            directory = str(Path(raw).resolve())  # the helper refuses a path that contains a link
-            result = subprocess.run(
-                [
-                    sys.executable,
-                    "-B",
-                    "-I",
-                    str(SHARED / "scripts/operator_language.py"),
-                    "--root",
-                    directory,
-                    "--set",
-                    "not valid",
-                    "--skill",
-                    "count",
-                    "--message-language",
-                    "de",
-                ],
-                capture_output=True,
-                text=True,
-            )
-            self.assertEqual((1, ""), (result.returncode, result.stdout))
-            self.assertIn(
-                "Die Aktion count konnte nicht abgeschlossen werden, weil das Sprachkürzel nicht gültig ist.",
-                result.stderr,
-            )
-            self.assertNotIn("Traceback", result.stderr)
-            self.assertFalse((Path(directory) / ".plugins").exists())
 
     def test_the_frame_falls_back_to_the_saved_language_and_takes_what_was_changed_as_a_fact(self):
         base, texts = (
