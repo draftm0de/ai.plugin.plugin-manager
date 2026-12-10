@@ -3,8 +3,7 @@
     "id": "modify_shows_consequences_and_asks_before_writing",
     "skill": "modify",
     "sources": [
-      "skills/modify/SKILL.md",
-      "skills/_shared/flows/gate.md"
+      "skills/modify/SKILL.md"
     ],
     "history": [
       {
@@ -13,10 +12,6 @@
       }
     ],
     "observed": [
-      {
-        "command": "python3 -B \"setup_state.py\" gate --target <folder> --action modify",
-        "output": "{\n  \"operation\": \"gate\",\n  \"ok\": true,\n  \"ready\": true,\n  \"next\": \"ready\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"\",\n  \"run\": null,\n  \"target_code_executed\": false,\n  \"message\": null\n}"
-      },
       {
         "command": "python3 -B \"scripts/modify.py\" --root \"/work/fictional-plugin\" --description \"New description\" --dry-run",
         "output": "{\n  \"action\": \"modify\",\n  \"kind\": \"plugin\",\n  \"dry_run\": true,\n  \"changed\": [],\n  \"would_change\": [\n    \"/work/fictional-plugin/plugin.json\",\n    \"/work/fictional-plugin/.claude-plugin/plugin.json\",\n    \"/work/market/marketplace.json\",\n    \"/work/market/.claude-plugin/marketplace.json\"\n  ],\n  \"published\": false,\n  \"from\": {\n    \"name\": \"fictional-plugin\",\n    \"displayName\": \"Fictional Plugin\",\n    \"description\": \"Old description\"\n  },\n  \"to\": {\n    \"name\": \"fictional-plugin\",\n    \"displayName\": \"Fictional Plugin\",\n    \"description\": \"New description\"\n  },\n  \"catalog_entry_remains\": false,\n  \"affected_plugins\": [],\n  \"follow_up\": [\n    \"Call forms and documentation are refreshed with /plugin-manager:docs.\"\n  ]\n}"
@@ -41,8 +36,7 @@
     "id": "modify_writes_only_after_the_yes",
     "skill": "modify",
     "sources": [
-      "skills/modify/SKILL.md",
-      "skills/_shared/flows/gate.md"
+      "skills/modify/SKILL.md"
     ],
     "history": [
       {
@@ -60,8 +54,8 @@
     ],
     "observed": [
       {
-        "command": "python3 -B \"setup_state.py\" gate --target <folder> --action modify",
-        "output": "{\n  \"operation\": \"gate\",\n  \"ok\": true,\n  \"ready\": true,\n  \"next\": \"ready\",\n  \"target\": \"/work/fictional-plugin\",\n  \"reason\": \"\",\n  \"run\": null,\n  \"target_code_executed\": false,\n  \"message\": null\n}"
+        "command": "python3 -B \"scripts/modify.py\" --root \"/work/fictional-plugin\" --description \"New description\" --dry-run",
+        "output": "{\n  \"action\": \"modify\",\n  \"kind\": \"plugin\",\n  \"dry_run\": true,\n  \"changed\": [],\n  \"would_change\": [\n    \"/work/fictional-plugin/plugin.json\",\n    \"/work/fictional-plugin/.claude-plugin/plugin.json\",\n    \"/work/market/marketplace.json\",\n    \"/work/market/.claude-plugin/marketplace.json\"\n  ],\n  \"published\": false,\n  \"from\": {\n    \"name\": \"fictional-plugin\",\n    \"displayName\": \"Fictional Plugin\",\n    \"description\": \"Old description\"\n  },\n  \"to\": {\n    \"name\": \"fictional-plugin\",\n    \"displayName\": \"Fictional Plugin\",\n    \"description\": \"New description\"\n  },\n  \"catalog_entry_remains\": false,\n  \"affected_plugins\": [],\n  \"follow_up\": [\n    \"Call forms and documentation are refreshed with /plugin-manager:docs.\"\n  ]\n}"
       }
     ],
     "expect": {

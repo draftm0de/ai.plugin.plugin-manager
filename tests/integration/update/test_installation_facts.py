@@ -10,9 +10,9 @@ from pathlib import Path
 import documentation as raw_documentation
 
 from tests.support.delivery import (  # puts the shared scripts on the import path
+    create,
     documentation,
     make_context,
-    workflows,
 )
 
 
@@ -81,73 +81,83 @@ class MarketplaceAddressIsRecorded(unittest.TestCase):
         origin(self.market, "git@github.com:example/market.git")
 
     def manifest(self):
-        return json.loads((self.market / "docs/documentation.json").read_text())
+        return json.loads(
+            (self.market / ".plugins/plugin-manager/docs/documentation.json").read_text()
+        )
+
+    def document(self):
+        """A marketplace as `setup` creates it, then its documentation."""
+        if not (self.market / "marketplace.json").exists():
+            create.new_marketplace(
+                self.market,
+                name="fictional-market",
+                display_name="Fictional Market",
+                owner="Fictional Publisher",
+            )
+        chosen = (self.market / ".plugins/plugin-manager/docs/documentation.json").exists()
+        documentation.run(self.market, self.market, languages=None if chosen else ["de", "en"])
 
     def test_a_new_marketplace_records_its_own_origin(self):
-        workflows.create_marketplace(
-            self.market, "fictional-market", "Fictional Market", "Fictional Publisher"
-        )
+        self.document()
         self.assertEqual("https://github.com/example/market", self.manifest()["marketplace_url"])
         self.assertIn(
             "https://github.com/example/market",
-            (self.market / "docs/en/installation.md").read_text(),
+            (self.market / ".plugins/plugin-manager/docs/en/installation.md").read_text(),
         )
 
     def test_an_existing_settings_file_without_the_address_gets_it_once_and_keeps_the_rest(self):
-        (self.market / "docs").mkdir()
+        (self.market / ".plugins/plugin-manager/docs").mkdir(parents=True)
         settings = {
             "schema_version": 1,
             "documentation": {"languages": ["en"], "default_language": "en"},
         }
-        (self.market / "docs/documentation.json").write_text(json.dumps(settings))
-        workflows.create_marketplace(
-            self.market, "fictional-market", "Fictional Market", "Fictional Publisher"
+        (self.market / ".plugins/plugin-manager/docs/documentation.json").write_text(
+            json.dumps(settings)
         )
+        self.document()
         self.assertEqual(
             dict(settings, marketplace_url="https://github.com/example/market"), self.manifest()
         )
-        before = (self.market / "docs/documentation.json").read_bytes()
-        workflows.create_marketplace(
-            self.market, "fictional-market", "Fictional Market", "Fictional Publisher"
+        before = (self.market / ".plugins/plugin-manager/docs/documentation.json").read_bytes()
+        self.document()
+        self.assertEqual(
+            before, (self.market / ".plugins/plugin-manager/docs/documentation.json").read_bytes()
         )
-        self.assertEqual(before, (self.market / "docs/documentation.json").read_bytes())
 
     def test_the_start_pages_of_a_new_marketplace_follow_existing_monolingual_settings(self):  # R54
-        (self.market / "docs").mkdir()
+        (self.market / ".plugins/plugin-manager/docs").mkdir(parents=True)
         settings = {
             "schema_version": 1,
             "documentation": {"languages": ["en"], "default_language": "en"},
         }
-        (self.market / "docs/documentation.json").write_text(json.dumps(settings))
-        workflows.create_marketplace(
-            self.market, "fictional-market", "Fictional Market", "Fictional Publisher"
+        (self.market / ".plugins/plugin-manager/docs/documentation.json").write_text(
+            json.dumps(settings)
         )
+        self.document()
         page = (self.market / "README.md").read_text()
-        self.assertIn("docs/en/installation.md", page)
-        self.assertNotIn("docs/de/", page)
+        self.assertIn(".plugins/plugin-manager/docs/en/installation.md", page)
+        self.assertNotIn(".plugins/plugin-manager/docs/de/", page)
         self.assertNotIn("README.en.md", page)
         self.assertNotIn("Deutsch", page)
         self.assertFalse((self.market / "README.en.md").exists())
-        self.assertTrue((self.market / "docs/en/installation.md").is_file())
+        self.assertTrue((self.market / ".plugins/plugin-manager/docs/en/installation.md").is_file())
 
     def test_an_existing_address_is_never_replaced(self):
-        (self.market / "docs").mkdir()
+        (self.market / ".plugins/plugin-manager/docs").mkdir(parents=True)
         settings = {
             "schema_version": 1,
             "marketplace_url": "https://github.com/other/place",
             "documentation": {"languages": ["en"], "default_language": "en"},
         }
-        (self.market / "docs/documentation.json").write_text(json.dumps(settings))
-        workflows.create_marketplace(
-            self.market, "fictional-market", "Fictional Market", "Fictional Publisher"
+        (self.market / ".plugins/plugin-manager/docs/documentation.json").write_text(
+            json.dumps(settings)
         )
+        self.document()
         self.assertEqual("https://github.com/other/place", self.manifest()["marketplace_url"])
 
     def test_the_documentation_run_adds_the_address_to_an_existing_manifest_without_it(self):
-        workflows.create_marketplace(
-            self.market, "fictional-market", "Fictional Market", "Fictional Publisher"
-        )
-        path = self.market / "docs/documentation.json"
+        self.document()
+        path = self.market / ".plugins/plugin-manager/docs/documentation.json"
         data = self.manifest()
         del data["marketplace_url"]
         path.write_text(json.dumps(data))
@@ -155,9 +165,7 @@ class MarketplaceAddressIsRecorded(unittest.TestCase):
         self.assertEqual("https://github.com/example/market", self.manifest()["marketplace_url"])
 
     def test_the_documentation_answer_speaks_the_language_asked(self):
-        workflows.create_marketplace(
-            self.market, "fictional-market", "Fictional Market", "Fictional Publisher"
-        )
+        self.document()
         german = documentation.run(self.market, self.market, message_language="de")["next"]
         english = documentation.run(self.market, self.market, message_language="en")["next"]
         self.assertTrue(german.startswith("Die result_message ist die ganze Antwort"))

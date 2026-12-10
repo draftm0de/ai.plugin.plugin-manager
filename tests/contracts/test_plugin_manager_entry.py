@@ -91,7 +91,7 @@ class SetupTextTests(unittest.TestCase):
             "only when the person explicitly asks",
             "question `language`",
             "only that project",
-            "writes only `.project/operator.json`",
+            "writes only `.plugins/operator.json`",
             "`result_message` unchanged",
             "Content and documentation languages stay independent",
         ):

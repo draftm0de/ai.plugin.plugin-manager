@@ -8,7 +8,7 @@
   },
   "MESSAGES": {
     "files": {
-      "docs/standards/messages.md": "Failures and stops follow `../../docs/standards/messages.md`."
+      ".plugins/plugin-manager/docs/standards/messages.md": "Failures and stops follow `../../.plugins/plugin-manager/docs/standards/messages.md`."
     },
     "none": "Say in plain words what happened and what was changed."
   }

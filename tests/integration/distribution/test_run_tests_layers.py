@@ -1,4 +1,4 @@
-"""testing.md: a missing test layer reports NOT RUN and never counts as passed; the plugin's managed runner, fictional tests."""
+"""testing.md: a missing test layer reports NOT RUN and never counts as passed; the runner of this repository, fictional tests."""
 
 import shutil
 import subprocess
@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-RUNNER = ROOT / "skills/_shared/templates/plugin/sync/scripts/run_tests.py"
+RUNNER = ROOT / "scripts/run_tests.py"
 PASSING = "import unittest\nclass Example(unittest.TestCase):\n    def test_ok(self): pass\n"
 
 
@@ -20,7 +20,7 @@ class PluginRunnerLayers(unittest.TestCase):
         (self.root / "scripts").mkdir()
         shutil.copy2(RUNNER, self.root / "scripts/run_tests.py")
         shutil.copytree(
-            RUNNER.parents[1] / "skills",
+            ROOT / "skills",
             self.root / "skills",
             ignore=shutil.ignore_patterns("__pycache__"),
         )
@@ -79,13 +79,6 @@ class PluginRunnerLayers(unittest.TestCase):
                 self.assertEqual(0, result.returncode, result.stderr)
                 self.assertFalse(marker.exists())
                 self.assertIn("Ran 1 test", result.stderr)
-
-    def test_the_managed_copies_of_the_runner_are_identical(self):
-        self.assertEqual(RUNNER.read_bytes(), (ROOT / "scripts/run_tests.py").read_bytes())
-        self.assertEqual(
-            RUNNER.read_bytes(),
-            (ROOT / "skills/_shared/templates/marketplace/sync/scripts/run_tests.py").read_bytes(),
-        )
 
 
 if __name__ == "__main__":

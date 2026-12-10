@@ -13,7 +13,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[3]
-RUNNER = ROOT / "skills/_shared/templates/plugin/sync/tests/behavior/run_cases.py"
+RUNNER = ROOT / "tests/behavior/run_cases.py"
 spec = importlib.util.spec_from_file_location("managed_run_cases", RUNNER)
 runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)

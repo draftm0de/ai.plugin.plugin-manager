@@ -2,7 +2,5 @@
 # Checks the repository before every commit.
 # Git runs it only after you activate it once per clone: make install-hooks
 run() { out=$(python3 -B "$@" --source . 2>&1) || { printf '%s\n' "$out" >&2; exit 1; }; }
-run scripts/verify/structure.py
-run scripts/verify/conventions.py
-run scripts/verify/docs.py
-run scripts/verify/hashes.py
+run skills/_shared/scripts/verify/structure.py
+run skills/_shared/scripts/verify/docs.py

@@ -1,8 +1,8 @@
-"""The context of the delivery tests: a copy of the real parent data (manifests, templates) of this checkout, the real
-message texts and the real plugin name, with the shared runtime modules bound to it.
+"""The context of the delivery tests: a copy of the real templates of this checkout, the real message texts and the real
+plugin name, with the shared runtime modules bound to it.
 
-Only a test whose subject is what these data deliver imports this module (docs/standards/testing.md, "Rules"); a rule
-test uses `rule_context` of tests/support/bound.py or its own invented parent."""
+Only a test whose subject is what these data deliver imports this module; a rule test uses `rule_context` of
+tests/support/bound.py or its own invented parent."""
 
 import functools
 import shutil
@@ -14,10 +14,11 @@ from tests.support.bound import ROOT
 
 COPY = tempfile.TemporaryDirectory(prefix="delivered parent ")  # removed when the test process ends
 DATA = Path(COPY.name).resolve()
-for part in ("manifests", "templates"):
-    shutil.copytree(
-        ROOT / "skills/_shared" / part, DATA / part, ignore=shutil.ignore_patterns("__pycache__")
-    )
+shutil.copytree(
+    ROOT / "skills/_shared/templates",
+    DATA / "templates",
+    ignore=shutil.ignore_patterns("__pycache__"),
+)
 
 
 def make_context(**parts):
@@ -26,9 +27,7 @@ def make_context(**parts):
 
 
 CTX = make_context()
-workflows = bound.bind("workflows", CTX)
 documentation = bound.bind("documentation", CTX)
-plugin_audit = bound.bind("plugin_audit", CTX)
 licensing = bound.bind("licensing", CTX)
-verify = bound.bind("verify", CTX)
+create = bound.bind("create", CTX)
 said = functools.partial(bound.said, ctx=CTX)

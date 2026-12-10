@@ -1,16 +1,12 @@
 {
   "commands": {
-    "no_repository": [
-      "git init",
-      "git remote add origin https://github.com/<owner>/{repo}.git"
-    ],
     "no_origin": [
       "git remote add origin https://github.com/<owner>/{repo}.git"
     ],
     "UNKNOWN": []
   },
   "language_question": {
-    "question": "Welche Bediensprache soll ich verwenden? Ich speichere sie in .project/operator.json und ergänze dafür .gitignore. / Which operator language should I use? I will save it in .project/operator.json and add rules for it to .gitignore.",
+    "question": "Welche Bediensprache soll ich verwenden? Ich speichere sie in .plugins/operator.json und ergänze dafür .gitignore. / Which operator language should I use? I will save it in .plugins/operator.json and add rules for it to .gitignore.",
     "choices": [
       "Deutsch",
       "English"

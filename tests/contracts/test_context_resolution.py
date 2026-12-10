@@ -12,21 +12,15 @@ RUNTIME = [
 ]
 ENTRY_FILES = {
     "skills/setup/scripts/setup_state.py",
-    "skills/setup/scripts/prerequisites.py",
     "skills/setup/scripts/create.py",
     "skills/modify/scripts/modify.py",
     "skills/skill/scripts/skill.py",
-    "skills/_shared/scripts/workflows.py",
     "skills/_shared/scripts/documentation.py",
-    "skills/_shared/scripts/plugin_audit.py",
-    "skills/_shared/scripts/standards_check.py",
     "skills/_shared/scripts/operator_language.py",
     "skills/_shared/scripts/messages_base.py",
     "skills/_shared/scripts/ensure.py",
-    *(
-        "skills/_shared/scripts/verify/%s.py" % name
-        for name in ("structure", "standards", "docs", "conventions", "hashes")
-    ),
+    "skills/_shared/scripts/verify/structure.py",
+    "skills/_shared/scripts/verify/docs.py",
 }
 CONTEXT_NAMES = {
     "ctx",

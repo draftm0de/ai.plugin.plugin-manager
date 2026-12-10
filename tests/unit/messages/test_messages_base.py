@@ -11,22 +11,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-SHARED = ROOT / "skills/_shared/templates/plugin/sync/skills/_shared"
+SHARED = ROOT / "skills/_shared"
 SYNC = SHARED / "scripts"
-
-# the failures of the synchronized files name the command that builds the list again
-SYNC_COMMANDS = {
-    code: ["make build-skeleton-hashes"]
-    for code in (
-        "SYNC_LIST_MISSING",
-        "SYNC_ENTRY_INVALID",
-        "SYNC_FILE_MISSING",
-        "SYNC_FILE_UNLISTED",
-        "SYNC_FILE_CHANGED",
-        "SYNC_FILE_MODE",
-        "SYNC_LIST_FORM",
-    )
-}
 
 
 def load(name):
@@ -118,7 +104,6 @@ class MessagesBaseTests(unittest.TestCase):
         texts = self.base.Texts(folder)
         self.assertEqual(
             {
-                **SYNC_COMMANDS,
                 "UNKNOWN": ["make verify"],
                 "METADATA_STALE": ["make sync-all"],
                 "CATALOG_STALE": ["make sync"],
@@ -144,7 +129,6 @@ class MessagesBaseTests(unittest.TestCase):
         )
         self.assertEqual(
             {
-                **SYNC_COMMANDS,
                 "UNKNOWN": ["make verify"],
                 "METADATA_STALE": ["make sync"],
                 "CATALOG_STALE": ["make sync"],
@@ -271,7 +255,7 @@ class MessagesBaseTests(unittest.TestCase):
                 result.stderr,
             )
             self.assertNotIn("Traceback", result.stderr)
-            self.assertFalse((Path(directory) / ".project").exists())
+            self.assertFalse((Path(directory) / ".plugins").exists())
 
     def test_the_frame_falls_back_to_the_saved_language_and_takes_what_was_changed_as_a_fact(self):
         base, texts = (

@@ -7,6 +7,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+PATH = ".plugins/operator.json"
+IGNORE_RULE = "/" + PATH
+
 
 class OperatorLanguageError(ValueError):
     """A failure of this helper with a message code (messages/base) and the facts of its wording."""
@@ -19,7 +22,7 @@ class OperatorLanguageError(ValueError):
 
 def preference(root, language=None):
     root = Path(root).absolute()
-    path = root / ".project" / "operator.json"
+    path = root / PATH
     if any(p.is_symlink() for p in (path, *path.parents)):
         raise OperatorLanguageError("LANGUAGE_PATH_UNSAFE", path=str(path))
     if not root.is_dir():

@@ -49,9 +49,9 @@ class LicenseTests(unittest.TestCase):
         self.assertIn("Copyright (c) 2031 Fictional Holder", (self.plugin / "LICENSE").read_text())
         for name in ("plugin.json", ".claude-plugin/plugin.json"):
             self.assertEqual("MIT", json.loads((self.plugin / name).read_text())["license"], name)
-        self.assertIn("MIT", (self.plugin / "docs/license.md").read_text())
+        self.assertIn("MIT", (self.plugin / ".plugins/plugin-manager/docs/license.md").read_text())
         message = json.loads(result.stdout)["result_message"]
-        for name in ("LICENSE", "plugin.json", "docs/license.md"):
+        for name in ("LICENSE", "plugin.json", ".plugins/plugin-manager/docs/license.md"):
             self.assertIn(name, message)
 
     def test_another_license_is_copied_unchanged_from_the_given_file(self):
@@ -63,9 +63,11 @@ class LicenseTests(unittest.TestCase):
         self.assertEqual("Fictional license terms.\n", (self.plugin / "LICENSE").read_text())
 
     def test_a_record_the_plugin_already_has_stays(self):
-        self.write("docs/license.md", "own\n")
+        self.write(".plugins/plugin-manager/docs/license.md", "own\n")
         self.assertEqual(0, self.run_license(*MIT).returncode)
-        self.assertEqual("own\n", (self.plugin / "docs/license.md").read_text())
+        self.assertEqual(
+            "own\n", (self.plugin / ".plugins/plugin-manager/docs/license.md").read_text()
+        )
 
     def test_an_existing_license_is_never_replaced(self):
         self.write("LICENSE", "own terms\n")

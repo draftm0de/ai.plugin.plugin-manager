@@ -1,7 +1,6 @@
 # Operator language: technical reference of the helper
 
-The canonical source is this generator template; the Plugin Manager and every newly
-generated plugin ship their own byte-identical copy. The helper needs Python 3.10+ and
+The helper needs Python 3.10+ and
 the standard library only (plus its managed sibling `messages_base.py`, imported only to print a failure message); it runs from any copy without a Manager checkout, Git
 repository or `PYTHONPATH`, and starts no external program or network access.
 
@@ -19,13 +18,12 @@ CLI: `operator_language.py --root <project> [--set <language-tag>] [--skill <ski
   message for an incomplete call, never as a usage text.
 - Every operation error with exit 1 (invalid call, invalid tag, corrupt JSON, unsupported `version`, wrong types,
   extra keys, symlink in the managed path, file/directory conflict (including a regular
-  file named `.project`, also when reading), missing project,
+  file named `.plugins`, also when reading), missing project,
   read or write failure) writes the finished failure message (layout and wording of `messages_base.py`; a failure without a code is reported as not known) to stderr and nothing to stdout. Write it to the person unchanged. Such states
   are never reported as missing and existing data is never overwritten.
 
 The caller is responsible for the explicit user choice and the dialogue; the helper
-cannot verify consent for a passed string. It manages only `.project/operator.json`
-and, when saving, the parent `.project/`. It never edits `.gitignore`; ignoring the file
-is a project-setup concern (newly generated plugin repositories ignore
-`/.project/operator.json`). Pass the project root with resolved (symlink-free) parents.
+cannot verify consent for a passed string. It manages only `.plugins/operator.json`
+and, when saving, the parent `.plugins/`. It never edits `.gitignore`; ignoring the file
+is a job of `setup` (`/.plugins/operator.json`). Pass the project root with resolved (symlink-free) parents.
 Atomic replacement does not protect against arbitrary concurrent foreign writers.

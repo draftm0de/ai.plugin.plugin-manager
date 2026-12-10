@@ -34,7 +34,7 @@ class CliTests(unittest.TestCase):
         return run(self.helper, root or self.project, *args, cwd=self.box.base)
 
     def stored(self, root=None):
-        return (root or self.project) / ".project/operator.json"
+        return (root or self.project) / ".plugins/operator.json"
 
     def test_read_in_empty_project_creates_nothing_and_reports_missing(self):
         plugin_before = tree(self.helper.parents[2])
@@ -61,7 +61,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(0, self.call("--set", "pt-BR").returncode)
         self.assertEqual("pt-BR", json.loads(self.call().stdout)["operator_language"])
         self.assertEqual(
-            {".project", ".project/operator.json"}, set(tree(self.project))
+            {".plugins", ".plugins/operator.json"}, set(tree(self.project))
         )  # no temp files left
 
     def test_invalid_input_and_existing_corrupt_state_stay_unchanged(self):
@@ -91,12 +91,12 @@ class CliTests(unittest.TestCase):
     def test_symlinks_and_conflicts_are_rejected_without_writes(self):
         target = self.box.base / "foreign"
         target.mkdir()
-        (self.project / ".project").symlink_to(target, target_is_directory=True)
+        (self.project / ".plugins").symlink_to(target, target_is_directory=True)
         for args in ((), ("--set", "de")):
             self.assertEqual(1, self.call(*args).returncode)
         self.assertEqual({}, tree(target))
-        (self.project / ".project").unlink()
-        (self.project / ".project").mkdir()
+        (self.project / ".plugins").unlink()
+        (self.project / ".plugins").mkdir()
         (target / "file.json").write_text('{"version": 1, "language": "fr"}')
         self.stored().symlink_to(target / "file.json")
         for args in ((), ("--set", "de")):
@@ -143,22 +143,22 @@ class CliTests(unittest.TestCase):
         self.assertIn("could not be completed", english.stderr)
 
     def test_regular_file_as_project_directory_is_a_path_conflict_on_read(self):
-        (self.project / ".project").write_text("not a directory")
+        (self.project / ".plugins").write_text("not a directory")
         before = tree(self.project)
         result = self.call()
         self.assertEqual((1, ""), (result.returncode, result.stdout))
         self.assertIn(
             "is not a folder", result.stderr
         )  # a finished message of the catalogue (R26 standards), not raw text
-        self.assertIn(".project", result.stderr)
+        self.assertIn(".plugins", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
         self.assertEqual(before, tree(self.project))
 
     def test_file_and_directory_conflicts_on_write_keep_state(self):
-        (self.project / ".project").write_text("not a directory")
+        (self.project / ".plugins").write_text("not a directory")
         self.assertEqual(1, self.call("--set", "de").returncode)
-        self.assertEqual("not a directory", (self.project / ".project").read_text())
-        (self.project / ".project").unlink()
+        self.assertEqual("not a directory", (self.project / ".plugins").read_text())
+        (self.project / ".plugins").unlink()
         self.stored().mkdir(parents=True)
         for args in ((), ("--set", "de")):
             result = self.call(*args)
@@ -183,9 +183,9 @@ class CliTests(unittest.TestCase):
     def test_write_failure_reports_error_and_leaves_no_success_or_temp_files(self):
         self.assertEqual(0, self.call("--set", "de").returncode)
         before = tree(self.project)
-        (self.project / ".project").chmod(stat.S_IRUSR | stat.S_IXUSR)
+        (self.project / ".plugins").chmod(stat.S_IRUSR | stat.S_IXUSR)
         result = self.call("--set", "en")
-        (self.project / ".project").chmod(0o755)
+        (self.project / ".plugins").chmod(0o755)
         self.assertEqual((1, ""), (result.returncode, result.stdout))
         self.assertIn(str(self.stored()), result.stderr)
         self.assertNotIn("not known", result.stderr)

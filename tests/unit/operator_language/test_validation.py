@@ -15,8 +15,8 @@ class ValidationTests(unittest.TestCase):
         self.root = Path(self.temp.name).resolve()
 
     def write(self, content):
-        (self.root / ".project").mkdir(exist_ok=True)
-        (self.root / ".project/operator.json").write_text(content, encoding="utf-8")
+        (self.root / ".plugins").mkdir(exist_ok=True)
+        (self.root / ".plugins/operator.json").write_text(content, encoding="utf-8")
 
     def test_valid_language_tags(self):
         for value in ("de", "en", "fr", "pt-BR", "zh-Hant", "haw", "sr-Latn-RS", "es-419"):
@@ -68,7 +68,7 @@ class ValidationTests(unittest.TestCase):
                 for call in ((), ("de",)):
                     with self.assertRaises(ValueError):
                         self.module.preference(self.root, *call)
-                self.assertEqual(content, (self.root / ".project/operator.json").read_text())
+                self.assertEqual(content, (self.root / ".plugins/operator.json").read_text())
 
     def test_an_unsupported_saved_value_is_an_unsupported_setting_with_its_path(self):  # R30
         self.write('{"version": 1, "language": "not valid"}')
@@ -81,7 +81,7 @@ class ValidationTests(unittest.TestCase):
         self.write("{")
         with self.assertRaises(ValueError):
             self.module.preference(self.root)
-        (self.root / ".project/operator.json").write_bytes(b"\xff\xfe\x00")
+        (self.root / ".plugins/operator.json").write_bytes(b"\xff\xfe\x00")
         with self.assertRaises(ValueError):
             self.module.preference(self.root)
 
@@ -98,7 +98,7 @@ class ValidationTests(unittest.TestCase):
         )
         self.assertEqual(
             '{\n  "version": 1,\n  "language": "pt-BR"\n}\n',
-            (self.root / ".project/operator.json").read_text(),
+            (self.root / ".plugins/operator.json").read_text(),
         )
 
     def test_missing_project_is_rejected(self):

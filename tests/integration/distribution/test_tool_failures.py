@@ -23,8 +23,8 @@ class ToolFailureTests(unittest.TestCase):
         self.root = Path(temp.name)
 
     def save_language(self, tag):
-        (self.root / ".project").mkdir()
-        (self.root / ".project/operator.json").write_text(
+        (self.root / ".plugins").mkdir()
+        (self.root / ".plugins/operator.json").write_text(
             json.dumps({"version": 1, "language": tag})
         )
 
@@ -60,7 +60,7 @@ class ToolFailureTests(unittest.TestCase):
             "import sys; sys.path.insert(0, sys.argv[1]); import common\nfrom pathlib import Path\n"
             'def operate(args, language, out): raise KeyError("fictional")\n'
             'configure = lambda parser: parser.add_argument("--source", type=Path)\n'
-            'sys.exit(common.run_command(sys.argv[1] + "/hashes.py", sys.argv[2:], configure, operate))\n'
+            'sys.exit(common.run_command(sys.argv[1] + "/structure.py", sys.argv[2:], configure, operate))\n'
         )
         self.assert_message(
             run(
@@ -73,18 +73,6 @@ class ToolFailureTests(unittest.TestCase):
                 "verify",
             ),
             "Die Aktion verify konnte nicht abgeschlossen werden, weil die Ursache nicht bekannt ist (ein unerwarteter Fehler). Es wurde nichts geändert.",
-        )
-
-    def test_the_findings_of_a_check_name_the_calling_action(self):
-        result = run(
-            ROOT / "skills/_shared/scripts/standards_check.py",
-            "--source",
-            self.root,
-            "--skill",
-            "verify",
-        )
-        self.assertTrue(
-            json.loads(result.stdout)["errors"][0].startswith("The verify action"), result.stdout
         )
 
 

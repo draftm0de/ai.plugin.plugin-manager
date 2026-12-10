@@ -120,7 +120,7 @@ def plan(root, license_id, license_file, copyright_year, copyright_holder, *, ct
 
 
 def record(decision, *, ctx):
-    """The text of docs/license.md for a decision, from its template."""
+    """The text of license.md for a decision, from its template."""
     name = "record.md" if decision["identifier"] else "record-deferred.md"
     text = (ctx.templates / "licenses" / name).read_text(encoding="utf-8")
     return text.replace("{{IDENTIFIER}}", decision["identifier"] or "").replace(
@@ -129,12 +129,16 @@ def record(decision, *, ctx):
 
 
 def document(stage, decision, *, ctx):
-    """Persist the decision once in docs/license.md; no start page gets a license line."""
-    (stage / "docs/license.md").write_text(record(decision, ctx=ctx), encoding="utf-8")
+    """Persist the decision once in license.md of the documentation; no start page gets a license line."""
+    from verify.docs import DOCS
+
+    (stage / DOCS / "license.md").write_text(record(decision, ctx=ctx), encoding="utf-8")
 
 
 def check(root, decision, language=None, *, ctx):
     import json
+
+    from verify.docs import DOCS
 
     words = ctx.texts.section("licensing", language or "en")
     errors = []
@@ -151,7 +155,7 @@ def check(root, decision, language=None, *, ctx):
             errors.append(words["file_changed"])
     elif any((root / name).exists() for name in ("LICENSE", "LICENSE.md", "LICENSE.txt")):
         errors.append(words["deferred_conflict"])
-    page = root / "docs/license.md"
+    page = root / DOCS / "license.md"
     if not page.is_file() or page.is_symlink():
         errors.append(words["decision_missing"])
     else:
@@ -174,8 +178,9 @@ def license_plugin(
     root, license, license_file, copyright_year, copyright_holder, message_language=None, *, ctx
 ):
     """Give a plugin that exists without a license the chosen one (R6): the license file, the identifier in its
-    manifests and, when missing, the record docs/license.md. A license that is there is never replaced."""
+    manifests and, when missing, the record license.md of the documentation. A license that is there is never replaced."""
     import repo
+    from verify.docs import DOCS
 
     root = repo.safe_path(root)
     if root.resolve() == ctx.manager_root:
@@ -200,7 +205,7 @@ def license_plugin(
         if "license" not in data:
             files[path] = repo.encode(dict(data, license=decision["identifier"]))
     replace = set(files) - {root / decision["file"]}
-    page = repo.safe_path(root / "docs/license.md")
+    page = repo.safe_path(root / DOCS / "license.md")
     if not page.exists():
         files[page] = record(decision, ctx=ctx).encode("utf-8")
     changed = repo.apply(files, replace)

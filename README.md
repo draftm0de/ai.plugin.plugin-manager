@@ -4,7 +4,7 @@
 
 <img src="assets/icon.png" alt="draftmode.io" width="48">
 
-[Start](README.md) · [Installation](docs/de/installation.md) · [Skills](docs/de/skills.md) · [Begriffe](docs/de/concepts.md)
+[Start](README.md) · [Installation](.plugins/plugin-manager/docs/de/installation.md) · [Skills](.plugins/plugin-manager/docs/de/skills.md) · [Begriffe](.plugins/plugin-manager/docs/de/concepts.md)
 
 Der Plugin Manager ist ein Plugin, mit dem du standardisiert
 
@@ -23,13 +23,13 @@ Du fügst den Marketplace einmal hinzu und installierst daraus den Plugin Manage
 
 #### Claude
 
-- [Claude CLI](docs/de/installation.md#claude-cli)
-- [Claude Desktop App](docs/de/installation.md#claude-desktop-app)
+- [Claude CLI](.plugins/plugin-manager/docs/de/installation.md#claude-cli)
+- [Claude Desktop App](.plugins/plugin-manager/docs/de/installation.md#claude-desktop-app)
 
 #### ChatGPT
 
-- [Codex CLI](docs/de/installation.md#codex-cli)
-- [ChatGPT Desktop App](docs/de/installation.md#chatgpt-desktop-app)
+- [Codex CLI](.plugins/plugin-manager/docs/de/installation.md#codex-cli)
+- [ChatGPT Desktop App](.plugins/plugin-manager/docs/de/installation.md#chatgpt-desktop-app)
 
 ### Einrichtung
 
@@ -55,28 +55,28 @@ Frag mich zuerst, was unklar ist.
 
 Legt in einem leeren Repository ein neues Plugin oder einen Marketplace an. Ein bestehendes Plugin bekommt nur AGENTS.md, CLAUDE.md, ein Icon und auf Wunsch eine Lizenz.
 
-📖 [/plugin-manager:setup – Mehr dazu](docs/de/skills/setup.md)
+📖 [/plugin-manager:setup – Mehr dazu](.plugins/plugin-manager/docs/de/skills/setup.md)
 
 ### :docs
 
 Prüft die Struktur der Dokumentation, schreibt die erzeugten Seiten neu und legt fehlende Seiten `skills/<skill>.md` an. Du bekommst einen Bericht, was wo fehlt und was jeder Bereich enthalten soll.
 
-📖 [/plugin-manager:docs – Mehr dazu](docs/de/skills/docs.md)
+📖 [/plugin-manager:docs – Mehr dazu](.plugins/plugin-manager/docs/de/skills/docs.md)
 
 ### :modify
 
 Ändert Name, Anzeigename und Beschreibung. Zeigt zuerst, was sich ändert, und schreibt erst nach deinem Ja.
 
-📖 [/plugin-manager:modify – Mehr dazu](docs/de/skills/modify.md)
+📖 [/plugin-manager:modify – Mehr dazu](.plugins/plugin-manager/docs/de/skills/modify.md)
 
 ### :skill
 
 Legt in deinem Plugin einen neuen Skill an oder ändert die Beschreibung eines bestehenden. Was der Skill tun soll, schreibt es nicht.
 
-📖 [/plugin-manager:skill – Mehr dazu](docs/de/skills/skill.md)
+📖 [/plugin-manager:skill – Mehr dazu](.plugins/plugin-manager/docs/de/skills/skill.md)
 
 ### :verify
 
 Prüft nur lesend, ob Aufbau und Dokumentation den Regeln entsprechen.
 
-📖 [/plugin-manager:verify – Mehr dazu](docs/de/skills/verify.md)
+📖 [/plugin-manager:verify – Mehr dazu](.plugins/plugin-manager/docs/de/skills/verify.md)

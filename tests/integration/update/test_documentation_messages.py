@@ -3,7 +3,6 @@ same message in English as its finding. Fictional repositories in temporary fold
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 # the scripts also print GitHub annotations when this variable is set, as it is on the CI runner: the tests read the plain result
 ENV = {name: value for name, value in os.environ.items() if name != "GITHUB_ACTIONS"}
-TEMPLATE = ROOT / "skills/_shared/templates/plugin/sync"
+CHECKS = ROOT / "skills/_shared/scripts/verify"
 
 
 class DocumentationMessageTests(unittest.TestCase):
@@ -21,18 +20,9 @@ class DocumentationMessageTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name).resolve() / "plugin"
-        shutil.copytree(
-            TEMPLATE / "scripts",
-            self.root / "scripts",
-            ignore=shutil.ignore_patterns("__pycache__"),
-        )
-        shutil.copytree(
-            TEMPLATE / "skills/_shared",
-            self.root / "skills/_shared",
-            ignore=shutil.ignore_patterns("__pycache__", "references"),
-        )
-        (self.root / "docs").mkdir()
-        self.settings = self.root / "docs/documentation.json"
+        self.root.mkdir()
+        (self.root / ".plugins/plugin-manager/docs").mkdir(parents=True)
+        self.settings = self.root / ".plugins/plugin-manager/docs/documentation.json"
         self.source = self.root.parent / "source"
         self.source.mkdir()
         (self.source / "SKILL.md").write_text(
@@ -42,7 +32,7 @@ class DocumentationMessageTests(unittest.TestCase):
     def check(self, content):
         self.settings.write_text(json.dumps(content))
         result = subprocess.run(
-            [sys.executable, "-B", "scripts/verify/docs.py", "--source", str(self.root)],
+            [sys.executable, "-B", str(CHECKS / "docs.py"), "--source", str(self.root)],
             cwd=self.root,
             capture_output=True,
             text=True,
@@ -89,7 +79,7 @@ class DocumentationMessageTests(unittest.TestCase):
     def test_a_duplicate_entry_in_the_settings_is_reported_as_an_ambiguous_file(self):
         self.settings.write_text('{"schema_version": 1, "schema_version": 1}')
         result = subprocess.run(
-            [sys.executable, "-B", "scripts/verify/docs.py", "--source", str(self.root)],
+            [sys.executable, "-B", str(CHECKS / "docs.py"), "--source", str(self.root)],
             cwd=self.root,
             capture_output=True,
             text=True,
@@ -112,7 +102,7 @@ class DocumentationMessageTests(unittest.TestCase):
             [
                 sys.executable,
                 "-B",
-                "scripts/verify/docs.py",
+                str(CHECKS / "docs.py"),
                 "--source",
                 str(self.root),
                 "--skill",
@@ -133,7 +123,7 @@ class DocumentationMessageTests(unittest.TestCase):
     def test_settings_that_cannot_be_parsed_are_a_coded_warning(self):
         self.settings.write_text("{broken")
         result = subprocess.run(
-            [sys.executable, "-B", "scripts/verify/docs.py", "--source", str(self.root)],
+            [sys.executable, "-B", str(CHECKS / "docs.py"), "--source", str(self.root)],
             cwd=self.root,
             capture_output=True,
             text=True,
@@ -169,7 +159,7 @@ class DocumentationMessageTests(unittest.TestCase):
             ),
             warnings,
         )
-        self.assertIn("docs/en/concepts.md: missing page", warnings)
+        self.assertIn(".plugins/plugin-manager/docs/en/concepts.md: missing page", warnings)
 
     def test_the_generator_stops_with_the_finished_message_in_the_language_of_the_person(self):
         self.settings.write_text(

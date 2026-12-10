@@ -2,22 +2,23 @@
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import repo
+
 from tests.support.bound import Bound
 from tests.support.delivery import said
-from tests.support.workflow_fixture import ROOT, WorkflowFixture, flow
+from tests.support.workflow_fixture import CTX, ROOT, WorkflowFixture, load
 
 MODIFY = ROOT / "skills/modify/scripts/modify.py"
 
 
 def load_modify():
-    return Bound(flow.module(MODIFY, "modify_under_test"), flow.ctx)
+    return Bound(load(MODIFY, "modify_under_test"), CTX)
 
 
 def snapshot(*roots):
@@ -37,7 +38,7 @@ class ModifyBase(WorkflowFixture, unittest.TestCase):
     def setUp(self):
         super().setUp()
         self.modify = load_modify()
-        self.create_configured()
+        self.create()
 
     def entry(self, name="new-plugin"):
         return next(
@@ -76,9 +77,9 @@ class PluginModifyTests(ModifyBase):
             "A changed fictional capability",
             data(self.plugin / ".claude-plugin/plugin.json")["description"],
         )
-        flow.module(
-            ROOT / "skills/_shared/scripts/verify/__init__.py", "trusted_verify"
-        ).marketplace(self.market)  # catalogs still valid
+        load(ROOT / "skills/_shared/scripts/verify/__init__.py", "trusted_verify").marketplace(
+            self.market
+        )  # catalogs still valid
         self.assertTrue(result["changed"])
 
     def test_rename_follows_name_entry_and_local_mapping_but_keeps_the_repository(self):
@@ -221,12 +222,8 @@ class PluginModifyTests(ModifyBase):
             }
         )
         (self.market / "marketplace.json").write_text(json.dumps(taken, indent=2) + "\n")
-        subprocess.run(
-            [sys.executable, "-B", "scripts/marketplace.py", "sync"],
-            cwd=self.market,
-            check=True,
-            capture_output=True,
-        )  # catalogs follow the entry
+        for path, content in repo.catalog_files(self.market, taken).items():
+            path.write_bytes(content)  # catalogs follow the entry
         before = snapshot(self.plugin, self.market)
         with self.assertRaises(ValueError) as caught:
             self.modify.modify(self.plugin, marketplace=self.market, name="taken-name")
@@ -292,24 +289,17 @@ class PluginModifyTests(ModifyBase):
             said(caught.exception, "de"),
         )
 
-    def never_set_up(self):
-        """The plugin as one that `setup` never configured: no .project folder and no managed standards."""
-        shutil.rmtree(self.plugin / ".project")
-        shutil.rmtree(self.plugin / "docs/standards")
-
-    def test_a_plugin_that_was_never_set_up_is_changed_and_gets_no_setup_state(self):  # R24
-        self.never_set_up()
+    def test_without_the_marketplace_folder_only_the_plugin_changes(self):  # R24
         market_before = snapshot(self.market)
         result = self.modify.modify(self.plugin, description="Changed without a setup")
         self.assertEqual(
             "Changed without a setup", data(self.plugin / "plugin.json")["description"]
         )
         self.assertTrue(result["catalog_entry_remains"])
-        self.assertFalse((self.plugin / ".project").exists())
+        self.assertFalse((self.plugin / ".project").exists())  # no setup state appears
         self.assertEqual(market_before, snapshot(self.market))
 
     def test_the_given_marketplace_that_plugin_json_names_gets_the_new_entry(self):  # R24
-        self.never_set_up()
         self.name_marketplace("fictional-market")
         result = self.modify.modify(
             self.plugin, description="Listed again", marketplace=self.market
@@ -318,7 +308,6 @@ class PluginModifyTests(ModifyBase):
         self.assertEqual("Listed again", self.entry()["description"])
 
     def test_a_given_folder_with_another_marketplace_is_refused_before_any_write(self):  # R24
-        self.never_set_up()
         self.name_marketplace("another-market")
         before = snapshot(self.plugin, self.market)
         with self.assertRaises(ValueError) as caught:

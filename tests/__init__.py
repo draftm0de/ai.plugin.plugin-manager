@@ -8,8 +8,8 @@ from pathlib import Path
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 for folder in (
-    "skills/_shared/templates/marketplace/sync/scripts",
     "skills/modify/scripts",
+    "skills/skill/scripts",
     "skills/setup/scripts",
     "skills/_shared/scripts/verify",
     "skills/_shared/scripts",

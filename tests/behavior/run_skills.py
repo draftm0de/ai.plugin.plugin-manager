@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opt-in prompt-only model evaluations of the Manager skills (setup, docs, modify, publish).
+"""Opt-in prompt-only model evaluations of the Manager skills (setup, docs, modify).
 
 The model gets the real skill texts, the output of the helper commands the skill starts with (fictional, already
 run) and the conversation so far. It has no tools and answers with what it would say and run next. The grading is
@@ -22,9 +22,6 @@ import model_call  # the one place that starts a model
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
 CASES = ROOT / "tests/fixtures/skills/cases.json"
-HANDOVER_CASES = (
-    ROOT / "tests/fixtures/skills/handover_cases.json"
-)  # expect hands_over_to, which the managed run_cases.py does not know
 
 
 def object_schema(properties):
@@ -261,7 +258,7 @@ def run_case(cli, case, output, timeout):
     return result
 
 
-def load_cases(files=(CASES, HANDOVER_CASES)):
+def load_cases(files=(CASES,)):
     return [case for file in files for case in json.loads(file.read_text())]
 
 

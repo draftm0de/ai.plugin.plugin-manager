@@ -20,8 +20,8 @@ class GeneratedPageWrites(unittest.TestCase):
     def test_a_generated_page_is_refreshed_and_a_changed_heading_is_a_finding(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
-            (root / "docs").mkdir()
-            (root / "docs/documentation.json").write_text(
+            (root / ".plugins/plugin-manager/docs").mkdir(parents=True)
+            (root / ".plugins/plugin-manager/docs/documentation.json").write_text(
                 json.dumps(
                     {
                         "schema_version": 1,
@@ -30,24 +30,31 @@ class GeneratedPageWrites(unittest.TestCase):
                 )
             )
             self.assertEqual(
-                ["docs/de/installation.md", "docs/de/skills.md", "docs/de/concepts.md"],
+                [
+                    ".plugins/plugin-manager/docs/de/installation.md",
+                    ".plugins/plugin-manager/docs/de/skills.md",
+                    ".plugins/plugin-manager/docs/de/concepts.md",
+                ],
                 documentation.write_generated_pages(root),
             )
             self.assertEqual([], documentation.write_generated_pages(root))
-            page = root / "docs/de/concepts.md"
-            heading = "docs/de/concepts.md: the headings"
+            page = root / ".plugins/plugin-manager/docs/de/concepts.md"
+            heading = ".plugins/plugin-manager/docs/de/concepts.md: the headings"
             self.assertFalse([e for e in docs.validate(root, texts=TEXTS) if e.startswith(heading)])
             page.write_text(page.read_text().replace("### Ein Beispiel", "### Eigenes", 1))
             self.assertTrue([e for e in docs.validate(root, texts=TEXTS) if e.startswith(heading)])
-            self.assertEqual(["docs/de/concepts.md"], documentation.write_generated_pages(root))
+            self.assertEqual(
+                [".plugins/plugin-manager/docs/de/concepts.md"],
+                documentation.write_generated_pages(root),
+            )
 
     def test_a_page_of_the_person_at_a_generated_path_is_never_replaced_and_nothing_is_written(
         self,
     ):  # R34
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
-            (root / "docs/de").mkdir(parents=True)
-            (root / "docs/documentation.json").write_text(
+            (root / ".plugins/plugin-manager/docs/de").mkdir(parents=True)
+            (root / ".plugins/plugin-manager/docs/documentation.json").write_text(
                 json.dumps(
                     {
                         "schema_version": 1,
@@ -55,7 +62,7 @@ class GeneratedPageWrites(unittest.TestCase):
                     }
                 )
             )
-            (root / "docs/de/concepts.md").write_text(
+            (root / ".plugins/plugin-manager/docs/de/concepts.md").write_text(
                 "# Own development notes\n\nWritten by hand.\n"
             )
             before = {str(p): p.read_bytes() for p in root.rglob("*") if p.is_file()}

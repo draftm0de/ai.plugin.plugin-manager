@@ -3,7 +3,6 @@ scripts run unchanged on fictional repositories in temporary folders."""
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 # the scripts also print GitHub annotations when this variable is set, as it is on the CI runner: the tests read the plain result
 ENV = {name: value for name, value in os.environ.items() if name != "GITHUB_ACTIONS"}
-TEMPLATE = ROOT / "skills/_shared/templates/plugin/sync"
+CHECKS = ROOT / "skills/_shared/scripts/verify"
 
 
 class FindingLanguageTests(unittest.TestCase):
@@ -21,23 +20,14 @@ class FindingLanguageTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name).resolve() / "plugin"
-        shutil.copytree(
-            TEMPLATE / "scripts",
-            self.root / "scripts",
-            ignore=shutil.ignore_patterns("__pycache__"),
-        )
-        shutil.copytree(
-            TEMPLATE / "skills/_shared",
-            self.root / "skills/_shared",
-            ignore=shutil.ignore_patterns("__pycache__", "references"),
-        )
+        self.root.mkdir()
 
     def run_check(self, script, *arguments):
         result = subprocess.run(
             [
                 sys.executable,
                 "-B",
-                f"scripts/verify/{script}.py",
+                str(CHECKS / f"{script}.py"),
                 "--source",
                 str(self.root),
                 *arguments,
@@ -50,8 +40,8 @@ class FindingLanguageTests(unittest.TestCase):
         return result.returncode, json.loads(result.stdout)
 
     def test_the_documentation_check_words_a_missing_page_in_the_language_of_the_call(self):
-        (self.root / "docs").mkdir()
-        (self.root / "docs/documentation.json").write_text(
+        (self.root / ".plugins/plugin-manager/docs").mkdir(parents=True)
+        (self.root / ".plugins/plugin-manager/docs/documentation.json").write_text(
             json.dumps(
                 {
                     "schema_version": 1,
@@ -62,12 +52,12 @@ class FindingLanguageTests(unittest.TestCase):
         for arguments, page, call in (
             (
                 ("--message-language", "de"),
-                "docs/en/concepts.md: Seite fehlt",
+                ".plugins/plugin-manager/docs/en/concepts.md: Seite fehlt",
                 "Rufe /plugin-manager:docs (in Codex: $plugin-manager:docs) auf, um die fehlenden Seiten anzulegen; die Texte schreibst du selbst.",
             ),
             (
                 (),
-                "docs/en/concepts.md: missing page",
+                ".plugins/plugin-manager/docs/en/concepts.md: missing page",
                 "Run /plugin-manager:docs (in Codex: $plugin-manager:docs) to create the missing pages; write the texts yourself.",
             ),
         ):

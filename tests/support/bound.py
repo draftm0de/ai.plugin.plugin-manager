@@ -22,7 +22,7 @@ for folder in (SCRIPTS, SETUP_SCRIPTS):
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
 
-ENTRY = SCRIPTS / "workflows.py"
+ENTRY = SCRIPTS / "repo.py"
 INVENTED = tempfile.TemporaryDirectory(
     prefix="invented parent "
 )  # removed when the test process ends

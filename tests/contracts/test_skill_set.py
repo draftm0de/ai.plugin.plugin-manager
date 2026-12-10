@@ -38,22 +38,16 @@ class SkillSetTests(unittest.TestCase):
         self.assertIn("--kind auto", verify)
         self.assertIn("--kind", verify.replace("--kind auto", ""))  # explicit --kind stays possible
 
-    def test_only_the_three_check_scripts_accept_kind_and_verify_passes_none_of_its_own(
-        self,
-    ):  # R23
-        scripts = sorted((ROOT / "skills/_shared/scripts/verify").glob("*.py")) + [
-            ROOT / "skills/_shared/scripts/standards_check.py"
-        ]
+    def test_only_the_structure_check_accepts_kind_and_verify_passes_none_of_its_own(self):  # R23
         accepting = {
             p.name
-            for p in scripts
+            for p in (ROOT / "skills/_shared/scripts/verify").glob("*.py")
             if re.search(r"add_argument\(\s*['\"]--kind['\"]", p.read_text(encoding="utf-8"))
         }
-        self.assertEqual({"structure.py", "standards.py", "standards_check.py"}, accepting)
-        for name in ("verify",):
-            for call in re.findall(r"`(python3 -B [^`]*)`", text("skills/%s/SKILL.md" % name)):
-                if "--kind" in call:
-                    self.assertEqual(("verify", True), (name, "--kind auto" in call), call)
+        self.assertEqual({"structure.py"}, accepting)
+        for call in re.findall(r"`(python3 -B [^`]*)`", text("skills/verify/SKILL.md")):
+            if "--kind" in call:
+                self.assertIn("--kind auto", call)
 
     def test_modify_names_the_checks_after_a_rename_as_hints_and_runs_none_of_them(self):  # R24
         after = (
@@ -76,27 +70,6 @@ class SkillSetTests(unittest.TestCase):
             with self.subTest(skill=name):
                 self.assertIn("No gate", skill)
                 self.assertNotIn("gate.md", skill)
-
-    def test_the_gate_flow_still_words_the_closed_gate(self):
-        self.assertTrue((ROOT / "skills/_shared/flows/gate.md").is_file())
-        gate = text("skills/_shared/flows/gate.md")
-        for needle in (
-            "setup_state.py",
-            "gate --target",
-            "`ready`",
-            "/plugin-manager:setup",
-            "writes nothing",
-            "else English",
-            "--message-language",
-            "never guess a language",
-            "--action",
-            "finished text",
-            "Do not translate, shorten or reword it",
-            "`run_setup`",
-            'setup_state.py" questions --target',
-            "hand over to the skill `setup`",
-        ):
-            self.assertIn(needle, gate)
 
     def test_skill_has_no_gate_because_its_helper_checks_the_folder_itself(self):  # R62
         skill = text("skills/skill/SKILL.md")
@@ -125,8 +98,7 @@ class SkillSetTests(unittest.TestCase):
     def test_every_skill_and_failure_flow_follows_the_plain_message_rules(self):  # R25
         rules = text("skills/_shared/references/messages.md")
         for needle in (
-            "../templates/plugin/sync/docs/standards/messages.md",
-            "docs/standards/messages.md",
+            "message-standard.md",
             "../messages/",
             "The wording is not yours",
             "Unknown causes",
@@ -137,9 +109,7 @@ class SkillSetTests(unittest.TestCase):
             "unchanged",
         ):
             self.assertIn(needle, rules)
-        self.assertTrue(
-            (ROOT / "skills/_shared/templates/plugin/sync/docs/standards/messages.md").is_file()
-        )
+        self.assertTrue((ROOT / "skills/_shared/references/message-standard.md").is_file())
         # the layout stays in the standard: neither the reference, a skill, a flow nor WORKFLOWS.md repeats it (skills.md)
         repeated = (
             "Mandatory structure",
@@ -157,7 +127,6 @@ class SkillSetTests(unittest.TestCase):
             [
                 "skills/_shared/references/messages.md",
                 "skills/_shared/WORKFLOWS.md",
-                "skills/_shared/flows/gate.md",
             ]
             + ["skills/%s/SKILL.md" % n for n in SKILLS]
             + ["skills/setup/flows/%s.md" % f for f in ("language", "existing", "new")]
@@ -173,7 +142,6 @@ class SkillSetTests(unittest.TestCase):
             self.assertIn(
                 "_shared/references/messages.md", text("skills/setup/flows/%s.md" % flow), flow
             )
-        self.assertIn("messages.md", text("skills/_shared/flows/gate.md"))
 
     def test_setup_description_says_it_may_be_called_repeatedly(self):
         description = text("skills/setup/SKILL.md").split("---")[1]

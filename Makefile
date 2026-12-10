@@ -1,4 +1,3 @@
-# Managed by the plugin manager: do not edit. Own targets and variables belong into CUSTOM.mk.
 export PYTHONDONTWRITEBYTECODE := 1
 PYTHON ?= python3
 SOURCE ?= .
@@ -7,7 +6,7 @@ RUFF ?= ruff
 CLI ?= claude
 .SUFFIXES:
 .DEFAULT_GOAL := help
-.PHONY: help sync check test verify lint ruff quality quality-fix build-skeleton-hashes test-behavior install-hooks
+.PHONY: help sync check test verify lint ruff quality quality-fix test-behavior install-hooks
 help:
 	@echo 'sync / check          Generate / validate the committed host metadata'
 	@echo 'test                  Deterministic tests; TEST_GROUP=<name> selects a component'
@@ -16,7 +15,6 @@ help:
 	@echo 'ruff                  Ruff formatting check (ruff format --check)'
 	@echo 'quality               lint and ruff'
 	@echo 'quality-fix           Apply ruff check --fix and ruff format'
-	@echo 'build-skeleton-hashes Rebuild the hash files of sync templates; without such templates nothing happens'
 	@echo 'test-behavior         Optional model cases, CLI=claude|codex (may consume credits)'
 	@echo 'install-hooks         Activate the pre-commit checks for this clone'
 	@echo 'Local installation: run make install-local in the marketplace of this plugin.'
@@ -27,10 +25,8 @@ check:
 test:
 	$(PYTHON) -B scripts/run_tests.py --kind deterministic $(if $(TEST_GROUP),--group "$(TEST_GROUP)",)
 verify:
-	$(PYTHON) scripts/verify/structure.py --source "$(SOURCE)"
-	$(PYTHON) scripts/verify/conventions.py --source "$(SOURCE)"
-	$(PYTHON) scripts/verify/docs.py --source "$(SOURCE)"
-	$(PYTHON) scripts/verify/hashes.py --source "$(SOURCE)"
+	$(PYTHON) skills/_shared/scripts/verify/structure.py --source "$(SOURCE)"
+	$(PYTHON) skills/_shared/scripts/verify/docs.py --source "$(SOURCE)"
 lint:
 	$(RUFF) check .
 ruff:
@@ -39,8 +35,6 @@ quality: lint ruff
 quality-fix:
 	$(RUFF) check --fix .
 	$(RUFF) format .
-build-skeleton-hashes:
-	$(PYTHON) -B scripts/build_hashes.py
 test-behavior:
 	$(PYTHON) -B tests/behavior/run_cases.py --cli $(CLI)
 install-hooks:

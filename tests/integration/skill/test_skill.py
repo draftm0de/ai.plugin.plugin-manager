@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from tests.support import bound
 from tests.support.bound import Bound
-from tests.support.workflow_fixture import ROOT, WorkflowFixture, flow
+from tests.support.workflow_fixture import ROOT, WorkflowFixture, load
 
 SKILL = ROOT / "skills/skill/scripts/skill.py"
 
@@ -68,7 +68,14 @@ class AddTests(SkillBase):
         self.assertIn("skills/count-words/SKILL.md", result["result_message"])
         self.assertFalse((self.plugin / "commands").exists())
 
+    def give(self, relative):
+        path = self.plugin / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("# Fictional rules\n")
+
     def test_the_new_skill_refers_only_to_files_the_repository_has(self):
+        self.give("skills/_shared/references/operator-language.md")
+        self.give("docs/standards/messages.md")
         self.add()
         entry = self.plugin / "skills/count-words/SKILL.md"
         referred = [part for part in entry.read_text().split("`") if part.startswith("../")]
@@ -77,7 +84,6 @@ class AddTests(SkillBase):
             self.assertTrue((entry.parent / relative).is_file(), relative)
 
     def test_a_missing_file_is_not_referred_to(self):
-        (self.plugin / "docs/standards/messages.md").unlink()
         self.add()
         self.assertNotIn("messages.md", self.text("skills/count-words/SKILL.md"))
 
@@ -99,22 +105,15 @@ class AddTests(SkillBase):
             self.text("skills/count-words/SKILL.md"),
         )
 
-    def test_the_new_skill_passes_the_structure_and_convention_check_of_the_plugin(self):
+    def test_the_new_skill_passes_the_structure_check(self):
         self.add()
-        for check in ("structure", "conventions"):
-            with self.subTest(check=check):
-                result = subprocess.run(
-                    [
-                        sys.executable,
-                        "-B",
-                        str(self.plugin / "scripts/verify" / (check + ".py")),
-                        "--source",
-                        str(self.plugin),
-                    ],
-                    capture_output=True,
-                    text=True,
-                )
-                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        check = ROOT / "skills/_shared/scripts/verify/structure.py"
+        result = subprocess.run(
+            [sys.executable, "-B", str(check), "--source", str(self.plugin)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
 
 class ListTests(SkillBase):
@@ -279,9 +278,7 @@ class RefusalTests(SkillBase):
 class RollbackTests(SkillBase):
     def setUp(self):
         super().setUp()
-        self.skill = Bound(
-            flow.module(SKILL, "skill_under_test"), bound.runtime_context.resolve(SKILL)
-        )
+        self.skill = Bound(load(SKILL, "skill_under_test"), bound.runtime_context.resolve(SKILL))
 
     def failing_at(self, number):
         """os.replace that fails on its `number`th call, as a full disk would, and works otherwise."""

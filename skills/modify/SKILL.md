@@ -17,8 +17,6 @@ Changes what a plugin or marketplace states about itself: name, display name and
 
 No gate: the repository needs no setup. The target is the current folder or the path the person gave, never this plugin installation. Resolve the operator language, then go on.
 
-Only `setup` changes configuration, skeleton files or sync decisions.
-
 ## Steps
 
 1. Ask what to change: name, display name, description (marketplace: name and display name only; offer only these two choices of the question `change` for a marketplace and never the description), with the fixed wording of `python3 -B "../setup/scripts/setup_state.py" questions --target "<folder>"` (R55): the question `change`, then `new_value` for each chosen field (replace only {field} with the chosen answer and {current} with the present value in plugin.json or marketplace.json; add no sentence of your own). Take values the person gave in the call; never invent them. One targeted question at a time; a cancelled or unanswered question is a pause.

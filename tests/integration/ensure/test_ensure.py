@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tests.support import bound
-from tests.support.workflow_fixture import flow
+from tests.support.workflow_fixture import load
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 SHARED = "skills/_shared"
@@ -270,7 +270,7 @@ class RollbackTests(EnsureBase):
         self.write(self.repo, "AGENTS.md", "# Own\n")
         self.write(self.repo, "tool.py", "old\n").chmod(0o755)
         script = self.plugin / SHARED / "scripts/ensure.py"
-        ensure = flow.module(script, "ensure_under_test")
+        ensure = load(script, "ensure_under_test")
         ctx = bound.runtime_context.resolve(script)
         before = snapshot(self.repo)
         real = os.replace

@@ -12,7 +12,5 @@ jobs:
           python-version: '3.12'
       - run: python3 -B scripts/run_tests.py
       - run: python3 -B scripts/plugin.py check
-      - run: python3 -B scripts/verify/structure.py --source .
-      - run: python3 -B scripts/verify/conventions.py --source .
-      - run: python3 -B scripts/verify/docs.py --source .
-      - run: python3 -B scripts/verify/hashes.py --source .
+      - run: python3 -B skills/_shared/scripts/verify/structure.py --source .
+      - run: python3 -B skills/_shared/scripts/verify/docs.py --source .

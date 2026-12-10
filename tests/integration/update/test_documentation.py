@@ -53,7 +53,7 @@ class DocumentationTests(unittest.TestCase):
 
     def fill(self):
         for name in outline():
-            path = self.output / name
+            path = self.output / name.replace("docs/", ".plugins/plugin-manager/docs/")
             text = path.read_text()
             text = re.sub(r"\{\{[^}]+\}\}", "Verified fictional example.", text)
             path.write_text(text)
@@ -75,8 +75,8 @@ class DocumentationTests(unittest.TestCase):
     def test_every_page_of_the_former_structure_of_a_plugin_is_a_warning_and_is_never_converted(
         self,
     ):  # R37
-        (self.output / "docs/en").mkdir(parents=True)
-        (self.output / "docs/documentation.json").write_text(
+        (self.output / ".plugins/plugin-manager/docs/en").mkdir(parents=True)
+        (self.output / ".plugins/plugin-manager/docs/documentation.json").write_text(
             json.dumps(
                 {
                     "schema_version": 1,
@@ -86,26 +86,28 @@ class DocumentationTests(unittest.TestCase):
         )
         formers = ("README.md", "usage.md", "screens.md", "faq.md", "storage.md", "plugins.md")
         for former in formers:
-            (self.output / "docs/en" / former).write_text("# old")
+            (self.output / ".plugins/plugin-manager/docs/en" / former).write_text("# old")
         found = doc.validate(self.output, "en")
         for former in formers:
             with self.subTest(page=former):
                 self.assertIn(
-                    f"docs/en/{former}: page of the former structure; remove it (nothing is converted)",
+                    f".plugins/plugin-manager/docs/en/{former}: page of the former structure; remove it (nothing is converted)",
                     found,
                 )
-                self.assertEqual("# old", (self.output / "docs/en" / former).read_text())
+                self.assertEqual(
+                    "# old", (self.output / ".plugins/plugin-manager/docs/en" / former).read_text()
+                )
         self.assertNotIn(
-            "docs/en/files.md: page of the former structure; remove it (nothing is converted)",
+            ".plugins/plugin-manager/docs/en/files.md: page of the former structure; remove it (nothing is converted)",
             found,
         )  # files.md belongs to a plugin
 
     def test_the_removed_source_pointer_is_rejected_with_a_reason_and_nothing_is_converted(self):
         repo = self.root / "repository"
-        (repo / "docs").mkdir(parents=True)
+        (repo / ".plugins/plugin-manager/docs").mkdir(parents=True)
         (repo / "skills/one").mkdir(parents=True)
         (repo / "skills/one/SKILL.md").write_text("---\nname: one\n---\n")
-        manifest = repo / "docs/documentation.json"
+        manifest = repo / ".plugins/plugin-manager/docs/documentation.json"
         text = json.dumps(
             {
                 "schema_version": 1,
@@ -126,15 +128,17 @@ class DocumentationTests(unittest.TestCase):
             doc.scaffold(self.source, self.output, languages=["en"])
         self.assertFalse(self.output.exists())
         (self.source / ".claude/skills").rmdir()
-        (self.source / "docs").mkdir()
-        (self.source / "docs/documentation.json").write_text('{"schema_version":true}')
+        (self.source / ".plugins/plugin-manager/docs").mkdir(parents=True)
+        (self.source / ".plugins/plugin-manager/docs/documentation.json").write_text(
+            '{"schema_version":true}'
+        )
         with self.assertRaisesRegex(ValueError, "DOCS_SETTINGS_UNSUPPORTED"):
             doc.scaffold(self.source, self.output, languages=["en"])
         self.assertFalse(self.output.exists())
 
     def test_noninteger_schema_rejected_before_scaffolding(self):
-        (self.output / "docs").mkdir(parents=True)
-        path = self.output / "docs/documentation.json"
+        (self.output / ".plugins/plugin-manager/docs").mkdir(parents=True)
+        path = self.output / ".plugins/plugin-manager/docs/documentation.json"
         for version in (True, 1.0):
             path.write_text(
                 json.dumps(
@@ -161,10 +165,10 @@ class DocumentationTests(unittest.TestCase):
         (repo / "SKILL.md").write_text("# Old pointer")
         with self.assertRaisesRegex(ValueError, "Unsupported source layout"):
             doc.source_skills(repo)
-        (repo / "docs/de").mkdir(parents=True)
-        (repo / "docs/en").mkdir()
+        (repo / ".plugins/plugin-manager/docs/de").mkdir(parents=True)
+        (repo / ".plugins/plugin-manager/docs/en").mkdir(parents=True)
         (repo / "README.en.md").write_text("Existing content")
-        (repo / "docs/documentation.json").write_text(
+        (repo / ".plugins/plugin-manager/docs/documentation.json").write_text(
             json.dumps(
                 {
                     "schema_version": 1,
@@ -185,7 +189,9 @@ class DocumentationTests(unittest.TestCase):
         self.assertEqual(
             len(result["created"]), 9 + 2 * skills
         )  # documentation.json, two READMEs, six pages and one per skill and language
-        self.assertFalse((self.output / "docs/assets").exists())  # no second copy of the icon
+        self.assertFalse(
+            (self.output / ".plugins/plugin-manager/docs/assets").exists()
+        )  # no second copy of the icon
         self.assertIn("assets/icon.png", (self.output / "README.md").read_text())
         self.assertIn("assets/icon.png is missing", " ".join(doc.validate(self.output)))
         self.give_icon()
@@ -199,7 +205,7 @@ class DocumentationTests(unittest.TestCase):
     def test_validation_rejects_unwritten_scaffold_then_accepts_complete_structure(self):
         doc.scaffold(self.source, self.output, languages=["de", "en"])
         self.assertTrue(any("still to be written" in item for item in doc.validate(self.output)))
-        generated = (self.output / "docs/en/skills.md").read_text()
+        generated = (self.output / ".plugins/plugin-manager/docs/en/skills.md").read_text()
         self.assertNotIn("{{", generated)  # a generated page never shows a raw placeholder
         self.fill()
         self.give_icon()
@@ -208,7 +214,7 @@ class DocumentationTests(unittest.TestCase):
     def test_validation_detects_broken_links_missing_locale_and_heading_drift(self):
         doc.scaffold(self.source, self.output, languages=["de", "en"])
         self.fill()
-        page = self.output / "docs/en/installation.md"
+        page = self.output / ".plugins/plugin-manager/docs/en/installation.md"
         page.write_text(
             page.read_text().replace("## Update", "## Changed heading") + "\n[Broken](missing.md)\n"
         )
@@ -226,19 +232,21 @@ class DocumentationTests(unittest.TestCase):
         self.give_icon()
         self.assertNotIn("machine-specific path", "\n".join(doc.validate(self.output)))
         self.assertNotIn("must be referenced", "\n".join(doc.validate(self.output)))
-        page = self.output / "docs/en/installation.md"
+        page = self.output / ".plugins/plugin-manager/docs/en/installation.md"
         page.write_text(page.read_text() + "\nFictional path /Users/fictional/project\n")
         readme = self.output / "README.md"
         readme.write_text(readme.read_text().replace("assets/icon.png", ""))
         errors = "\n".join(doc.validate(self.output))
-        self.assertIn("docs/en/installation.md: machine-specific path", errors)
+        self.assertIn(
+            ".plugins/plugin-manager/docs/en/installation.md: machine-specific path", errors
+        )
         self.assertIn("README.md: the icon assets/icon.png must be referenced", errors)
 
     def test_a_page_of_the_person_at_a_generated_path_stops_the_whole_scaffold_and_leaves_no_new_file(
         self,
     ):  # R34, R53
-        (self.output / "docs/en").mkdir(parents=True)
-        (self.output / "docs/documentation.json").write_text(
+        (self.output / ".plugins/plugin-manager/docs/en").mkdir(parents=True)
+        (self.output / ".plugins/plugin-manager/docs/documentation.json").write_text(
             json.dumps(
                 {
                     "schema_version": 1,
@@ -246,7 +254,7 @@ class DocumentationTests(unittest.TestCase):
                 }
             )
         )
-        (self.output / "docs/en/concepts.md").write_text(
+        (self.output / ".plugins/plugin-manager/docs/en/concepts.md").write_text(
             "# Own development notes\n\nWritten by hand.\n"
         )
 
@@ -265,7 +273,7 @@ class DocumentationTests(unittest.TestCase):
     def test_validation_checks_language_switch_and_anchor(self):
         doc.scaffold(self.source, self.output, languages=["de", "en"])
         self.fill()
-        page = self.output / "docs/en/installation.md"
+        page = self.output / ".plugins/plugin-manager/docs/en/installation.md"
         page.write_text(
             page.read_text().replace("[Deutsch](../de/installation.md)", "Deutsch")
             + "\n[Missing section](concepts.md#does-not-exist)\n"
@@ -277,8 +285,10 @@ class DocumentationTests(unittest.TestCase):
     def test_refuses_skill_output_symlinks(self):
         with self.assertRaisesRegex(ValueError, "outside"):
             doc.scaffold(self.source, self.source, languages=["de", "en"])
-        self.output.mkdir()
-        (self.output / "docs").symlink_to(self.source, target_is_directory=True)
+        (self.output / ".plugins/plugin-manager").mkdir(parents=True)
+        (self.output / ".plugins/plugin-manager/docs").symlink_to(
+            self.source, target_is_directory=True
+        )
         with self.assertRaisesRegex(ValueError, "DOCS_OUTPUT_PATH_UNSAFE"):
             doc.scaffold(self.source, self.output, languages=["de", "en"])
         self.assertFalse((self.output / "README.md").exists())
@@ -318,7 +328,7 @@ class DocumentationTests(unittest.TestCase):
                     self.assertFalse((output / "README.en.md").exists())
                     self.assertFalse((output / "README.de.md").exists())
                     other = "de" if default == "en" else "en"
-                    self.assertFalse((output / "docs" / other).exists())
+                    self.assertFalse((output / ".plugins/plugin-manager/docs" / other).exists())
                 else:
                     self.assertTrue((output / "README.de.md").is_file())
                 again = doc.scaffold(self.source, output)[
@@ -416,7 +426,8 @@ class DocumentationTests(unittest.TestCase):
             "Demo Tool", manifest["extensions"]["com.openai"]["interface"]["displayName"]
         )
         self.assertNotIn(
-            "marketplace_url", json.loads((repo / "docs/documentation.json").read_text())
+            "marketplace_url",
+            json.loads((repo / ".plugins/plugin-manager/docs/documentation.json").read_text()),
         )
         shutil.rmtree(self.root / "market")  # later runs need no checkout
         before = (repo / "plugin.json").read_bytes()
@@ -424,7 +435,8 @@ class DocumentationTests(unittest.TestCase):
         self.assertEqual(([], False), (again["missing_facts"], again["marketplace_recorded"]))
         self.assertEqual(before, (repo / "plugin.json").read_bytes())
         self.assertIn(
-            "/plugin install demo@demo-market", (repo / "docs/en/installation.md").read_text()
+            "/plugin install demo@demo-market",
+            (repo / ".plugins/plugin-manager/docs/en/installation.md").read_text(),
         )
 
     def test_a_marketplace_without_origin_is_recorded_by_name_and_the_address_stays_open(
@@ -457,10 +469,14 @@ class DocumentationTests(unittest.TestCase):
         self.assertEqual([], result["missing_facts"])
         self.assertEqual(
             "https://github.com/example/market",
-            json.loads((repo / "docs/documentation.json").read_text())["marketplace_url"],
+            json.loads((repo / ".plugins/plugin-manager/docs/documentation.json").read_text())[
+                "marketplace_url"
+            ],
         )
         for language in ("en", "de"):
-            text = (repo / "docs" / language / "installation.md").read_text()
+            text = (
+                repo / ".plugins/plugin-manager/docs" / language / "installation.md"
+            ).read_text()
             self.assertNotIn("{{", text)
             for line in (
                 "/plugin marketplace add https://github.com/example/market",
@@ -504,11 +520,13 @@ class DocumentationTests(unittest.TestCase):
     ):  # R35
         repo = self.marketplace_repo()
         doc.scaffold(repo, repo, languages=["en"])
-        text = (repo / "docs/en/installation.md").read_text()
+        text = (repo / ".plugins/plugin-manager/docs/en/installation.md").read_text()
         self.assertIn("/plugin marketplace add https://github.com/example/own-market\n", text)
         self.assertEqual(
             "https://github.com/example/own-market",
-            json.loads((repo / "docs/documentation.json").read_text())["marketplace_url"],
+            json.loads((repo / ".plugins/plugin-manager/docs/documentation.json").read_text())[
+                "marketplace_url"
+            ],
         )
         desktop = text.split("### Claude Desktop App")[1].split("### Claude CLI")[0]
         self.assertNotIn(
@@ -539,7 +557,9 @@ class DocumentationTests(unittest.TestCase):
         ):
             doc.scaffold(repo, repo, languages=["en", "de"])
             for language in ("en", "de"):
-                text = (repo / "docs" / language / "installation.md").read_text()
+                text = (
+                    repo / ".plugins/plugin-manager/docs" / language / "installation.md"
+                ).read_text()
                 for heading, names in paths[language].items():
                     section = text.split("### " + heading)[1].split("\n### ")[0].split("\n## ")[0]
                     for name in names:
@@ -561,7 +581,11 @@ class DocumentationTests(unittest.TestCase):
                 doc.scaffold(repo, repo, languages=[language])
 
             def body(repo):
-                lines = (repo / "docs" / language / "concepts.md").read_text().splitlines()
+                lines = (
+                    (repo / ".plugins/plugin-manager/docs" / language / "concepts.md")
+                    .read_text()
+                    .splitlines()
+                )
                 navigation = [line for line in lines if line.startswith(("[Home]", "[Start"))]
                 return [line for line in lines if line not in navigation], navigation[0]
 
@@ -571,13 +595,13 @@ class DocumentationTests(unittest.TestCase):
                 self.assertIn("(skills.md)", plugin_nav)
                 self.assertNotIn("(skills.md)", market_nav)
             for repo in (plugin, market):  # the next language starts from a fresh layout
-                shutil.rmtree(repo / "docs")
+                shutil.rmtree(repo / ".plugins/plugin-manager/docs")
 
     def written_plugin(self):
         """A plugin with one skill and a completely written English documentation."""
         repo = self.installation_repo()
         doc.scaffold(repo, repo, languages=["en"])
-        for path in [repo / "README.md", *(repo / "docs").rglob("*.md")]:
+        for path in [repo / "README.md", *(repo / ".plugins/plugin-manager/docs").rglob("*.md")]:
             path.write_text(
                 re.sub(r"\{\{[^}]+\}\}", "Verified fictional example.", path.read_text())
             )
@@ -587,32 +611,34 @@ class DocumentationTests(unittest.TestCase):
         self,
     ):  # R37
         repo = self.written_plugin()
-        skills = repo / "docs/en/skills.md"
+        skills = repo / ".plugins/plugin-manager/docs/en/skills.md"
         original = skills.read_text()
         skills.write_text(original.replace("### one", ""))  # the skill is missing from the page
         self.assertIn(
-            "docs/en/skills.md: the headings must be exactly those of the generated page",
+            ".plugins/plugin-manager/docs/en/skills.md: the headings must be exactly those of the generated page",
             "\n".join(doc.validate(repo)),
         )
         skills.write_text(
             original.replace("](skills/one.md)", "]()")
         )  # the entry has no link to its page
         self.assertIn(
-            "docs/en/skills.md: one is not linked to its page skills/one.md", doc.validate(repo)
+            ".plugins/plugin-manager/docs/en/skills.md: one is not linked to its page skills/one.md",
+            doc.validate(repo),
         )
         skills.write_text(original)
-        subpage = repo / "docs/en/skills/one.md"
+        subpage = repo / ".plugins/plugin-manager/docs/en/skills/one.md"
         subpage.write_text(subpage.read_text() + "\n## Invented section\n\nText.\n")
         self.assertIn(
-            "docs/en/skills/one.md: level-two headings must match outline order", doc.validate(repo)
+            ".plugins/plugin-manager/docs/en/skills/one.md: level-two headings must match outline order",
+            doc.validate(repo),
         )
 
     def test_the_skills_page_takes_over_the_description_of_the_subpage_up_to_its_first_sub_heading(
         self,
     ):  # R34
         repo = self.installation_repo()
-        (repo / "docs/en/skills").mkdir(parents=True)
-        (repo / "docs/en/skills/one.md").write_text(
+        (repo / ".plugins/plugin-manager/docs/en/skills").mkdir(parents=True)
+        (repo / ".plugins/plugin-manager/docs/en/skills/one.md").write_text(
             "# One\n\n## Description\n\nFictional own description of one.\n\n### Detail\n\nNot part of the entry.\n\n## Workflow\n\nOther text.\n"
         )
         entry = doc.skill_entries(repo, "en", "demo", ["one"])
@@ -625,9 +651,10 @@ class DocumentationTests(unittest.TestCase):
 
     def test_a_skill_subpage_without_a_skill_of_the_plugin_is_reported(self):  # R37
         repo = self.written_plugin()
-        (repo / "docs/en/skills/ghost.md").write_text("# Ghost\n")
+        (repo / ".plugins/plugin-manager/docs/en/skills/ghost.md").write_text("# Ghost\n")
         self.assertIn(
-            "docs/en/skills/ghost.md: no skill of the plugin has this name", doc.validate(repo)
+            ".plugins/plugin-manager/docs/en/skills/ghost.md: no skill of the plugin has this name",
+            doc.validate(repo),
         )
 
     def other_repo(self, kind):
@@ -688,12 +715,12 @@ class DocumentationTests(unittest.TestCase):
             ],
             check=True,
         )
-        for page in [repo / "README.md", *(repo / "docs").rglob("*.md")]:
+        for page in [repo / "README.md", *(repo / ".plugins/plugin-manager/docs").rglob("*.md")]:
             page.write_text(
                 re.sub(r"\{\{[^}]+\}\}", "Verified fictional example.", page.read_text())
             )
         self.assertIn(
-            "Rewritten:\n- docs/en/installation.md",
+            "Rewritten:\n- .plugins/plugin-manager/docs/en/installation.md",
             doc.run(repo, repo, message_language="en")["result_message"],
         )  # the address is now known
         self.assertEqual(
@@ -709,18 +736,19 @@ class DocumentationTests(unittest.TestCase):
         repo = self.installation_repo(origin=None)
         result = doc.scaffold(repo, repo, languages=["en"])
         self.assertEqual(["url"], result["missing_facts"])
-        text = (repo / "docs/en/installation.md").read_text()
+        text = (repo / ".plugins/plugin-manager/docs/en/installation.md").read_text()
         self.assertIn("(not set yet)", text)  # stated as open, reported, never invented
         self.assertNotIn("{{", text)
         self.assertIn("demo@demo-market", text)
         self.assertNotIn(
-            "marketplace_url", json.loads((repo / "docs/documentation.json").read_text())
+            "marketplace_url",
+            json.loads((repo / ".plugins/plugin-manager/docs/documentation.json").read_text()),
         )
 
     def test_the_recorded_address_wins_and_only_a_plain_github_address_is_accepted(self):  # R35
         repo = self.installation_repo()
-        (repo / "docs").mkdir()
-        manifest = repo / "docs/documentation.json"
+        (repo / ".plugins/plugin-manager/docs").mkdir(parents=True)
+        manifest = repo / ".plugins/plugin-manager/docs/documentation.json"
         base = {
             "schema_version": 1,
             "documentation": {"languages": ["en"], "default_language": "en"},
@@ -731,7 +759,7 @@ class DocumentationTests(unittest.TestCase):
         doc.scaffold(repo, repo)
         self.assertIn(
             "marketplace add https://github.com/other/place",
-            (repo / "docs/en/installation.md").read_text(),
+            (repo / ".plugins/plugin-manager/docs/en/installation.md").read_text(),
         )
         for bad in (
             "https://user:pw@github.com/o/n",

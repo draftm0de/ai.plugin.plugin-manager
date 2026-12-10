@@ -2,7 +2,7 @@
 
 **Deutsch** | [English](../en/skills.md)
 
-[Start](../../README.md) · [Installation](installation.md) · [Skills](skills.md) · [Begriffe](concepts.md)
+[Start](../../../../README.md) · [Installation](installation.md) · [Skills](skills.md) · [Begriffe](concepts.md)
 
 Ein Skill ist vergleichbar mit einer Arbeitsanleitung für einen Mitarbeiter.
 

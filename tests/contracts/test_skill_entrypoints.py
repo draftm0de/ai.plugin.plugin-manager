@@ -1,12 +1,9 @@
-"""Public skill inventory and shared resources must survive host distribution."""
+"""Public skill inventory and the shared resources the skills point to."""
 
 import json
 import re
-import tempfile
 import unittest
 from pathlib import Path
-
-from tests.support.plugin_fixture import materialize
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 NAMES = {"setup", "docs", "modify", "skill", "verify"}
@@ -28,12 +25,9 @@ class SkillEntrypointTests(unittest.TestCase):
         self.assertFalse((root / "skills/_shared/SKILL.md").exists())
         for relative in (
             "WORKFLOWS.md",
-            "references/prerequisites.md",
-            "scripts/workflows.py",
+            "scripts/repo.py",
             "scripts/verify/__init__.py",
             "scripts/documentation.py",
-            "templates/plugin/sync/Makefile",
-            "templates/marketplace/sync/Makefile",
         ):
             self.assertTrue((root / "skills/_shared" / relative).is_file(), relative)
 
@@ -43,17 +37,11 @@ class SkillEntrypointTests(unittest.TestCase):
         self.assertEqual(
             "./skills/verify/SKILL.md", manifest["extensions"]["com.openai"]["onboardingSkill"]
         )
-        config = json.loads((ROOT / "docs/documentation.json").read_text())
+        config = json.loads((ROOT / ".plugins/plugin-manager/docs/documentation.json").read_text())
         self.assertNotIn("source_skill", config)  # the documentation reads every skill (R29)
         self.assertEqual(
             set(), set(config) - {"schema_version", "documentation", "marketplace_url"}
         )
-
-    def test_both_host_payloads_keep_shared_rules_and_five_skills(self):
-        with tempfile.TemporaryDirectory() as directory:
-            for host in ("claude", "codex"):
-                with self.subTest(host=host):
-                    self.check_inventory(materialize(Path(directory) / host, host))
 
     def test_former_actions_are_not_skills_of_their_own(self):
         # the marketplace creation belongs to setup, not to a skill or command of its own

@@ -2,7 +2,7 @@
 
 **Deutsch** | [English](../en/installation.md)
 
-[Start](../../README.md) · [Installation](installation.md) · [Skills](skills.md) · [Begriffe](concepts.md)
+[Start](../../../../README.md) · [Installation](installation.md) · [Skills](skills.md) · [Begriffe](concepts.md)
 
 Du fügst den Marketplace einmal hinzu und installierst daraus {{PLUGIN_LABEL}}. Zugang, Repository-Berechtigungen und die Richtlinien deiner Organisation gelten. Die Menübezeichnungen entsprechen der jeweiligen App und können abweichen.
 

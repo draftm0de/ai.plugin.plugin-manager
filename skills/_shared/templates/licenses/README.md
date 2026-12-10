@@ -9,6 +9,6 @@ Its publisher and copyright notice are not inherited by generated plugins.
 Other license texts must be explicitly supplied and confirmed; this tool does not
 infer their identifier, assess their legal applicability or generate new terms.
 
-record.md and record-deferred.md are the text of docs/license.md in a created plugin
+record.md and record-deferred.md are the text of .plugins/plugin-manager/docs/license.md in a created plugin
 (the decision, in English and German). The paragraph after the heading states the
 decision; the creation check compares it.

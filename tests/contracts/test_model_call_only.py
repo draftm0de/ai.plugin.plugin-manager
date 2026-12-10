@@ -5,17 +5,13 @@ import unittest
 from pathlib import Path
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
-SYNC_BEHAVIOR = ROOT / "skills/_shared/templates/plugin/sync/tests/behavior"
 START = re.compile(
     r"""(?:subprocess\.\w+|_run|Popen)\(\s*(?:\[\s*)?(?:['"](?:claude|codex)['"]|\w+\s*\+\s*\[?\s*['"](?:claude|codex)['"])"""
 )
 
 
 def runners():
-    found = sorted(ROOT.glob("tests/behavior/run_*.py")) + sorted(
-        p for p in SYNC_BEHAVIOR.glob("*.py") if p.name != "model_call.py"
-    )
-    return [p for p in found if p.name.startswith("run_")]
+    return sorted(ROOT.glob("tests/behavior/run_*.py"))
 
 
 def starts_without_version(text):
@@ -27,7 +23,6 @@ class ModelCallOnlyContracts(unittest.TestCase):
     def test_there_are_runners_to_check(self):
         names = {p.relative_to(ROOT).as_posix() for p in runners()}
         self.assertIn("tests/behavior/run_cases.py", names)
-        self.assertIn("skills/_shared/templates/plugin/sync/tests/behavior/run_cases.py", names)
 
     def test_no_runner_starts_a_model_itself(self):
         for path in runners():

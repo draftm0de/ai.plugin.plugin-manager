@@ -14,13 +14,11 @@ All paths in this document are relative to `skills/_shared/` unless explicitly r
 
 | Action | Its rules |
 | --- | --- |
-| **setup** | `../setup/SKILL.md` and its flows (helper `../setup/scripts/setup_state.py`); plugin creation is an internal flow of setup, using the `create --kind plugin` Python operation |
+| **setup** | `../setup/SKILL.md` and its flows |
 | **docs** | `../docs/SKILL.md` and `../docs/references/workflow.md` |
 | **modify** | `../modify/SKILL.md` |
 | **skill** | `../skill/SKILL.md` |
 | **verify** | `../verify/SKILL.md` |
-
-How the repositories are laid out, distributed and installed locally: `references/repository-layout.md`, read only when a task needs it.
 
 ## Calling an action
 
@@ -34,4 +32,4 @@ Only the current format is read: no legacy layouts, fallbacks or automatic migra
 
 ## Call forms
 
-Messages and answers name the call forms as `templates/plugin/sync/docs/standards/messages.md` states.
+Messages and answers name the call forms as `references/message-standard.md` states.

@@ -9,5 +9,5 @@ __pycache__/
 node_modules/
 
 # Machine-local paths and the operator preference of the workpackage.
-/.project/operator.json
+/.plugins/operator.json
 /.project/plugins/*/local.json

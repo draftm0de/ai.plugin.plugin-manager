@@ -2,9 +2,9 @@
 
 [Deutsch](../de/installation.md) | **English**
 
-[Home](../../README.en.md) · [Installation](installation.md) · [Concepts](concepts.md)
+[Home](../../../../README.en.md) · [Installation](installation.md) · [Concepts](concepts.md)
 
-Here you add the marketplace. That installs no plugin yet: it only gives you the possibility to install the plugins of this marketplace. Which ones they are is listed on the [start page](../../README.en.md). Account access, repository permissions and your organisation's policies apply. Menu labels are those of the app and may differ.
+Here you add the marketplace. That installs no plugin yet: it only gives you the possibility to install the plugins of this marketplace. Which ones they are is listed on the [start page](../../../../README.en.md). Account access, repository permissions and your organisation's policies apply. Menu labels are those of the app and may differ.
 
 ## Claude
 

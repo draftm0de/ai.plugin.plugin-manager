@@ -127,21 +127,6 @@
       "fix": "Please either create that file or remove the entry that names it",
       "after": "Then run the command again."
     },
-    "DISTRIBUTION_DESTINATION_CONFLICT": {
-      "cause": "two different sources are distributed to the same place {path}",
-      "fix": "Please give one of them another destination",
-      "after": "Then run the command again."
-    },
-    "PAYLOAD_LINK": {
-      "cause": "the distributed source {path} is or contains a link",
-      "fix": "Please replace the link with the real file or folder",
-      "after": "Then run the command again."
-    },
-    "PAYLOAD_PRIVATE_FILE": {
-      "cause": "the distributed source holds the private file {path}",
-      "fix": "Please move it out of the distributed folders",
-      "after": "Then run the command again."
-    },
     "PAYLOAD_ASSET_MISSING": {
       "cause": "the packaged plugin lacks {name}, which the plugin file {path} refers to",
       "fix": "Please either add that file or remove the reference from the plugin file",
@@ -182,11 +167,6 @@
       "fix": "Please give every plugin its own name in that form",
       "after": "Then run the command again."
     },
-    "CATALOG_LINK": {
-      "cause": "the catalog path {path} is or leads through a link",
-      "fix": "Please replace the link with a real folder or file",
-      "after": "Then run the command again."
-    },
     "CATALOG_STALE": {
       "cause": "the catalogs of the marketplace are missing or out of date ({files})",
       "fix": "Please generate them again by running this command in a terminal in the repository folder",
@@ -205,31 +185,6 @@
     "LOCAL_IDENTITY_MISMATCH": {
       "cause": "the folder {path} does not hold the plugin {name}",
       "fix": "Please record the folder of that plugin for {name}",
-      "after": "Then run the command again."
-    },
-    "LOCAL_REPOSITORY_MISMATCH": {
-      "cause": "the repository address of the plugin {name} in {path} differs from the address in the marketplace",
-      "fix": "Please make both addresses the same",
-      "after": "Then run the command again."
-    },
-    "LOCAL_OUTPUT_LINK": {
-      "cause": "the folder {path} for the development copies is or leads through a link",
-      "fix": "Please remove the link yourself",
-      "after": "Then run the command again."
-    },
-    "LOCAL_OUTPUT_FOREIGN": {
-      "cause": "the folder {path} was not created by this tool and is not replaced",
-      "fix": "Please move or remove it yourself",
-      "after": "Then run the command again."
-    },
-    "LOCAL_CLI_MISSING": {
-      "cause": "the {target} command is not installed or cannot be found, so the prepared copies were not installed",
-      "fix": "Please either install it or repeat the call with --dry-run to only prepare the copies",
-      "after": "Then run the command again."
-    },
-    "LOCAL_HOST_COMMAND_FAILED": {
-      "cause": "the command {command} ended with an error",
-      "fix": "Please run that command yourself to see what the host reports",
       "after": "Then run the command again."
     },
     "DOCS_OUTPUT_PATH_UNSAFE": {
@@ -316,121 +271,11 @@
       "cause": "an entry in {path} has no display name or no description",
       "fix": "Please give every plugin both as a text that is not empty",
       "after": "Then run the command again."
-    },
-    "MANAGED_FILE_MISSING": {
-      "cause": "the managed file {path} is missing or is a link",
-      "fix": "Please bring the managed files back by running /plugin-manager:setup (in Codex: $plugin-manager:setup); never create them by hand"
-    },
-    "MANAGED_FILE_CHANGED": {
-      "cause": "the managed file {path} differs from the managed version",
-      "fix": "Please bring it back by running /plugin-manager:setup (in Codex: $plugin-manager:setup); a managed file is never edited in a repository, own instructions belong in CUSTOM.AGENTS.md"
-    },
-    "AGENTS_READING_MISSING": {
-      "cause": "the file {path} does not tell to read {named}",
-      "fix": "Please bring the managed file back by running /plugin-manager:setup (in Codex: $plugin-manager:setup)"
-    },
-    "STANDARD_TEXT_COPIED": {
-      "cause": "the file {path} copies text of a standard (\"{line}\")",
-      "fix": "Please remove the copied text and refer to the standard instead"
-    },
-    "FAILURE_LAYOUT_REBUILT": {
-      "cause": "the file {path} builds a failure message itself",
-      "fix": "Please remove that and let the one shared place build the layout of failure messages"
-    },
-    "FAILURE_RAISED_FREE": {
-      "cause": "a failure is raised as free text instead of with a code ({places})",
-      "fix": "Please either give each of them a code with a wording in both languages or mark a place that its own script catches with the comment \"# caught here\""
-    },
-    "FAILURE_WORDING_MISSING": {
-      "cause": "these failure codes have no wording in the message texts: {codes}, which belong in {path}",
-      "fix": "Please add each code with its wording to the message texts of both languages"
-    },
-    "MESSAGE_TEXTS_UNREADABLE": {
-      "cause": "the message texts in {path} are missing or cannot be read as failures with a cause and a fix",
-      "fix": "Please restore that file in the format the message standard describes"
-    },
-    "MESSAGE_LAYOUT_OWN": {
-      "cause": "the file {path} sets a layout of its own, but the layout is managed",
-      "fix": "Please remove the layout from that file"
-    },
-    "FAILURE_CODE_LANGUAGE": {
-      "cause": "the failure code {failure_code} is not worded in every language in {folder}",
-      "fix": "Please add the missing wording"
-    },
-    "FAILURE_CODE_PLACEHOLDERS": {
-      "cause": "the failure code {failure_code} has different placeholders in the languages of {folder}",
-      "fix": "Please use the same placeholders in every language"
-    },
-    "TEST_FOLDER_UNKNOWN": {
-      "cause": "the folder {path} is not a test folder of the standard",
-      "fix": "Please move the tests into one of the folders unit, integration, contracts, behavior, native, fixtures or support"
-    },
-    "TEST_INIT_MISSING": {
-      "cause": "the folder {path} holds tests but no file __init__.py",
-      "fix": "Please add an empty file __init__.py to that folder"
-    },
-    "SYNC_LIST_MISSING": {
-      "cause": "the list {path} of the synchronized files is missing",
-      "fix": "Please generate the list again by running this command in a terminal in the repository folder",
-      "after": "Then run the command again."
-    },
-    "SYNC_ENTRY_INVALID": {
-      "cause": "the list {path} of the synchronized files has the invalid entry {entry}",
-      "fix": "Please generate the list again by running this command in a terminal in the repository folder",
-      "after": "Then run the command again."
-    },
-    "SYNC_REMOVED_INVALID": {
-      "cause": "the list of removed files in {path} has invalid or repeated entries",
-      "fix": "Please correct that list by hand; it is never rewritten automatically",
-      "after": "Then run the command again."
-    },
-    "SYNC_LISTED_AND_REMOVED": {
-      "cause": "the list {path} of the synchronized files names the same file as synchronized and as removed ({files})",
-      "fix": "Please decide by hand whether the file stays synchronized or is removed, and correct the list",
-      "after": "Then run the command again."
-    },
-    "SYNC_FILE_LINK": {
-      "cause": "the synchronized files for {path} contain the link {file}",
-      "fix": "Please replace the link with the real file",
-      "after": "Then run the command again."
-    },
-    "SYNC_FILE_SPECIAL": {
-      "cause": "the synchronized files for {path} contain the special file {file}, which is neither a regular file nor a folder",
-      "fix": "Please either replace it with a regular file or remove it",
-      "after": "Then run the command again."
-    },
-    "SYNC_FILE_MISSING": {
-      "cause": "{path} lists the file {file}, but it is missing among the synchronized files",
-      "fix": "Please generate the list again by running this command in a terminal in the repository folder",
-      "after": "Then run the command again."
-    },
-    "SYNC_FILE_UNLISTED": {
-      "cause": "the file {file} is among the synchronized files but not listed in {path}",
-      "fix": "Please generate the list again by running this command in a terminal in the repository folder",
-      "after": "Then run the command again."
-    },
-    "SYNC_FILE_CHANGED": {
-      "cause": "the content of the file {file} differs from the state recorded in {path}",
-      "fix": "Please generate the list again by running this command in a terminal in the repository folder",
-      "after": "Then run the command again."
-    },
-    "SYNC_FILE_MODE": {
-      "cause": "the executable setting of the file {file} differs from the one in {path}",
-      "fix": "Please generate the list again by running this command in a terminal in the repository folder",
-      "after": "Then run the command again."
-    },
-    "SYNC_LIST_FORM": {
-      "cause": "the list {path} of the synchronized files is not in its canonical form (sorted, indented by two spaces, ending with a newline)",
-      "fix": "Please generate the list again by running this command in a terminal in the repository folder",
-      "after": "Then run the command again."
     }
-  },
-  "notices": {
-    "hashes_written": "I wrote {path}."
   },
   "findings": {
     "docs_skill_page_unknown": "{name}: no skill of the plugin has this name",
-    "docs_former_page": "docs/{language}/{page}: page of the former structure; remove it (nothing is converted)",
+    "docs_former_page": ".plugins/plugin-manager/docs/{language}/{page}: page of the former structure; remove it (nothing is converted)",
     "docs_page_missing": "{name}: missing page",
     "docs_placeholders": "{name}: unresolved template placeholders",
     "docs_fence_unclosed": "{name}: unclosed fenced block",
@@ -449,7 +294,7 @@
     "docs_next": "Run /plugin-manager:docs (in Codex: $plugin-manager:docs) to create the missing pages; write the texts yourself.",
     "docs_feature_missing": "{name}: Features lacks the entry ### :{skill}",
     "docs_feature_unknown": "{name}: Features names {title}, which is no skill of the plugin",
-    "docs_feature_link": "{name}: the feature :{skill} needs a link to docs/{language}/skills/{skill}.md",
+    "docs_feature_link": "{name}: the feature :{skill} needs a link to .plugins/plugin-manager/docs/{language}/skills/{skill}.md",
     "docs_feature_empty": "{name}: the feature :{skill} has no explanation",
     "docs_feature_long": "{name}: the explanation of :{skill} has {length} characters, at most {limit}",
     "docs_section_open": "{name}: \"{heading}\" is still to be written",

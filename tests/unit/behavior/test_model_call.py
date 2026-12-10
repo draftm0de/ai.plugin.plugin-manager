@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[3]
-MODULE = ROOT / "skills/_shared/templates/plugin/sync/tests/behavior/model_call.py"
+MODULE = ROOT / "tests/behavior/model_call.py"
 spec = importlib.util.spec_from_file_location("managed_model_call", MODULE)
 model_call = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(model_call)

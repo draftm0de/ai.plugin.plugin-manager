@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from state import questions
+import setup_state
 
 from tests.support.delivery import CTX
 
@@ -52,8 +52,8 @@ def fragments(question):
 class QuestionCatalogue(unittest.TestCase):
     def test_both_languages_carry_the_same_questions_and_placeholders(self):
         german, english = (
-            questions.questions("de", TEXTS, CTX.plugin),
-            questions.questions("en", TEXTS, CTX.plugin),
+            setup_state.questions("de", TEXTS, CTX.plugin),
+            setup_state.questions("en", TEXTS, CTX.plugin),
         )
         self.assertEqual(set(german), set(english))
         for key in german:
@@ -67,9 +67,9 @@ class QuestionCatalogue(unittest.TestCase):
 
     def test_the_skill_pages_show_the_wording_that_is_asked(self):
         for language in ("de", "en"):
-            catalogue = questions.questions(language, TEXTS, CTX.plugin)
+            catalogue = setup_state.questions(language, TEXTS, CTX.plugin)
             for page, keys in PAGES.items():
-                text = read("docs/%s/skills/%s.md" % (language, page))
+                text = read(".plugins/plugin-manager/docs/%s/skills/%s.md" % (language, page))
                 for key in keys:
                     with self.subTest(language=language, page=page, question=key):
                         for part in fragments(catalogue[key]["question"]):
@@ -84,38 +84,27 @@ class QuestionCatalogue(unittest.TestCase):
                 "skills/*/SKILL.md",
                 "skills/*/flows/*.md",
                 "skills/*/references/*.md",
-                "skills/_shared/flows/*.md",
                 "skills/_shared/references/*.md",
             )
             for path in sorted(ROOT.glob(pattern))
         ]
         combined = "\n".join(path.read_text(encoding="utf-8") for path in texts)
-        catalogue = set(questions.questions("en", TEXTS, CTX.plugin))
+        catalogue = set(setup_state.questions("en", TEXTS, CTX.plugin))
         for key in sorted(
             catalogue - {"write"}
         ):  # `write` is the question of the whole write request, which the flows quote from the status answer
             with self.subTest(question=key):
                 self.assertIn("`" + key + "`", combined)
         named = set(re.findall(r"(?:\b[Aa]sk|\bthe question) `([a-z_]+)`", combined))
-        self.assertIn("run_setup", named)
         self.assertEqual(set(), named - catalogue)
 
     def test_the_language_flow_reads_the_catalogue_question_and_does_not_copy_it(self):
         flow = read("skills/setup/flows/language.md")
         self.assertIn("ask `language`", flow)
         self.assertIn('questions --target "<folder>"', flow)
-        entry = questions.questions("en", TEXTS, CTX.plugin)["language"]
+        entry = setup_state.questions("en", TEXTS, CTX.plugin)["language"]
         for part in (entry["question"], *entry["choices"]):
             self.assertNotIn(part, flow)
-
-    def test_the_gate_reads_the_run_setup_question_from_the_catalogue_and_does_not_copy_it(self):
-        gate = read("skills/_shared/flows/gate.md")
-        self.assertIn("`run_setup`", gate)
-        self.assertIn('setup_state.py" questions --target', gate)
-        for language in ("de", "en"):
-            entry = questions.questions(language, TEXTS, CTX.plugin)["run_setup"]
-            for part in (entry["question"], *entry["choices"]):
-                self.assertNotIn(part, gate)
 
     def test_the_fixed_language_question_names_exactly_the_files_the_language_command_writes(self):
         helper = str(ROOT / "skills/setup/scripts/setup_state.py")
@@ -138,8 +127,8 @@ class QuestionCatalogue(unittest.TestCase):
             written = sorted(
                 str(p.relative_to(directory)) for p in Path(directory).rglob("*") if p.is_file()
             )
-        self.assertEqual([".gitignore", ".project/operator.json"], written)
-        asked = questions.questions("en", TEXTS, CTX.plugin)["language"]["question"]
+        self.assertEqual([".gitignore", ".plugins/operator.json"], written)
+        asked = setup_state.questions("en", TEXTS, CTX.plugin)["language"]["question"]
         for language_part in asked.split(" / "):
             for name in written:
                 self.assertIn(name, language_part)
@@ -151,13 +140,9 @@ class QuestionCatalogue(unittest.TestCase):
             ("en", "Show technical details?", ["Show technical details", "No, thanks"]),
             ("de", "Technische Details anzeigen?", ["Technische Details anzeigen", "Nein, danke"]),
         ):
-            found = questions.questions(language, TEXTS, CTX.plugin)["technical_details"]
+            found = setup_state.questions(language, TEXTS, CTX.plugin)["technical_details"]
             self.assertEqual((question, choices), (found["question"], found["choices"]))
         self.assertIn("`technical_details`", read("skills/_shared/references/messages.md"))
-        self.assertIn(
-            "a `status` conflict that carries a `reason`",
-            read("skills/_shared/references/messages.md"),
-        )  # R25, R26
 
     def test_the_terms_of_the_person_stand_in_the_message_files_of_each_language_and_the_questions_use_no_other_name_for_the_publisher(
         self,
@@ -168,8 +153,6 @@ class QuestionCatalogue(unittest.TestCase):
                 "technical name",
                 "display name",
                 "marketplace folder",
-                "shared file",
-                "template",
                 "operator language",
                 "documentation languages",
             ),
@@ -178,8 +161,6 @@ class QuestionCatalogue(unittest.TestCase):
                 "technische",
                 "Anzeigename",
                 "Marketplace-Ordner",
-                "gemeinsame Datei",
-                "Vorlage",
                 "Bediensprache",
                 "Dokumentationssprachen",
             ),

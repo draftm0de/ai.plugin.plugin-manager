@@ -1,0 +1,59 @@
+# 🛠 Skills
+
+**Deutsch** | [English](../en/skills.md)
+
+[Start](../../../../README.md) · [Installation](installation.md) · [Skills](skills.md) · [Begriffe](concepts.md)
+
+Ein Skill ist vergleichbar mit einer Arbeitsanleitung für einen Mitarbeiter.
+
+Er beschreibt, wie der KI-Assistent eine bestimmte Aufgabe erledigen soll, welche Regeln dabei gelten und welche Schritte einzuhalten sind.
+
+Plugin Manager bringt die folgenden Skills mit, je einen pro Aufgabe. In Claude Code rufst du sie mit `/` und ihrem Namen auf, in Codex mit `$`; beide Formen stehen bei jedem Skill. In ChatGPT beschreibst du die Aufgabe oder wählst den Skill aus.
+
+## 📖 Skills
+
+### docs
+
+`/plugin-manager:docs` · Codex: `$plugin-manager:docs`
+
+`docs` kümmert sich um den Aufbau deiner Dokumentation. Einen Teil der Seiten erstellt es selbst, bei den anderen schreibst du die Texte und es kommt nur auf die Struktur an. Fehlende Seiten legt es an. Was nicht passt, bekommst du gemeldet.
+
+Welche Seiten das sind und was geprüft wird, hängt davon ab, ob dein Repository ein Plugin oder ein Marketplace ist. `docs` erkennt das selbst.
+
+📖 [/plugin-manager:docs – Mehr dazu](skills/docs.md)
+
+### modify
+
+`/plugin-manager:modify` · Codex: `$plugin-manager:modify`
+
+Mit `modify` änderst du, was dein Repository über sich sagt: den technischen Namen, den Anzeigenamen und die Beschreibung. Ein Marketplace hat keine Beschreibung. Zuerst siehst du, welche Dateien sich ändern würden, auch im Eintrag des Marketplace. Geschrieben wird erst nach deinem Ja. Name und Adresse des Repositorys bleiben, die Dokumentation schreibt `modify` nicht um.
+
+📖 [/plugin-manager:modify – Mehr dazu](skills/modify.md)
+
+### setup
+
+`/plugin-manager:setup` · Codex: `$plugin-manager:setup`
+
+Hier beginnst du. In einem leeren, geklonten Repository legt `setup` ein neues Plugin oder einen neuen Marketplace mit wenigen Dateien an. In einem bestehenden Plugin ergänzt es nur, was fehlt. Eigene Dateien ersetzt es nicht. Du kannst es jederzeit erneut aufrufen.
+
+📖 [/plugin-manager:setup – Mehr dazu](skills/setup.md)
+
+### skill
+
+`/plugin-manager:skill` · Codex: `$plugin-manager:skill`
+
+Mit `skill` legst du in deinem Plugin einen neuen Skill an oder änderst die Beschreibung eines bestehenden. Ein neuer Skill bekommt seine Dateien mit dem festen Aufbau; was er tun soll, schreibst du danach selbst oder beschreibst es dem Assistenten.
+
+📖 [/plugin-manager:skill – Mehr dazu](skills/skill.md)
+
+### verify
+
+`/plugin-manager:verify` · Codex: `$plugin-manager:verify`
+
+`verify` sagt dir, ob dein Repository den Regeln entspricht. Es erkennt selbst, ob es ein Plugin oder ein Marketplace ist, und prüft Aufbau und Dokumentation. Eine Einrichtung mit `setup` ist nicht nötig. Es liest nur: Es ändert nichts und führt keinen Code deines Repositorys aus.
+
+📖 [/plugin-manager:verify – Mehr dazu](skills/verify.md)
+
+<hr>
+
+Diese Seite wird automatisch über `/plugin-manager:docs` (in Codex: `$plugin-manager:docs`) erstellt. Ändere sie nicht von Hand.

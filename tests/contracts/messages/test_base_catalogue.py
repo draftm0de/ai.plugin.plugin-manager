@@ -1,13 +1,15 @@
-"""R30: the shipped base texts and the copies of the managed message files."""
+"""R30: the shipped base texts."""
 
 import importlib.util
 import re
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-SHARED = ROOT / "skills/_shared/templates/plugin/sync/skills/_shared"
+SHARED = ROOT / "skills/_shared"
 SYNC = SHARED / "scripts"
 FORBIDDEN = re.compile(
     r"\b(exit|json|stderr|traceback|schema|evidence|hash|lock|manifest|migration|generator)\b|\b(Ihr|Ihre|Ihren|Ihrer|Ihnen)\b",
@@ -16,7 +18,7 @@ FORBIDDEN = re.compile(
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location("managed_" + name, SYNC / (name + ".py"))
+    spec = importlib.util.spec_from_file_location("base_" + name, SYNC / (name + ".py"))
     module = importlib.util.module_from_spec(spec)
     sys.path.insert(0, str(SYNC))
     try:
@@ -31,7 +33,10 @@ class BaseCatalogueTests(unittest.TestCase):
         self.base = load("messages_base")
 
     def test_every_base_entry_has_the_layout_in_both_languages_without_technical_words(self):
-        texts = self.base.Texts(SHARED / "messages")
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        shutil.copytree(SHARED / "messages/base", Path(directory.name) / "base")
+        texts = self.base.Texts(Path(directory.name))  # without this plugin's own wording
         for code in texts.failures("en"):
             for language, headline, please, again in (
                 (
@@ -145,18 +150,6 @@ class BaseCatalogueTests(unittest.TestCase):
         for language in ("de", "en"):
             self.assertLessEqual(
                 codes, set(self.base.Texts(SHARED / "messages").failures(language))
-            )
-
-    def test_the_manager_ships_byte_identical_copies(self):
-        for name in (
-            "scripts/messages_base.py",
-            "scripts/operator_language.py",
-            "messages/base/de.json",
-            "messages/base/en.json",
-            "messages/base/neutral.json",
-        ):
-            self.assertEqual(
-                (SHARED / name).read_bytes(), (ROOT / "skills/_shared" / name).read_bytes(), name
             )
 
 

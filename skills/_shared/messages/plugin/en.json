@@ -4,7 +4,7 @@
     "area_marketplace": "marketplace structure",
     "area_documentation": "documentation",
     "area_licensing": "license",
-    "associate_next": "Committed files changed and are unversioned: config.json of the plugin, on a change also its docs/documentation.json with the recorded marketplace address, marketplace.json and the host catalogs of the marketplaces involved. Review, commit and push them in their repositories yourself. Nothing was committed, pushed, installed or published.",
+    "associate_next": "Committed files changed and are unversioned: config.json of the plugin, on a change also its .plugins/plugin-manager/docs/documentation.json with the recorded marketplace address, marketplace.json and the host catalogs of the marketplaces involved. Review, commit and push them in their repositories yourself. Nothing was committed, pushed, installed or published.",
     "associate_next_local": "No committed file changed: only the local mapping of the checkout on this computer was written, and Git ignores it. Nothing was committed, pushed, installed or published.",
     "create_next": "Confirm SCOPE.md, implement agreed behavior under skills/, add tests, then run /{plugin}:verify (in Codex: ${plugin}:verify). No functional acceptance is claimed.",
     "create_attention": "Resolve the reported creation checks before claiming completion. ",
@@ -17,61 +17,6 @@
     "deferred_conflict": "Deferred decision conflicts with an existing license file",
     "decision_missing": "Persistent licensing decision missing",
     "decision_differs": "Persistent licensing decision differs"
-  },
-  "audit": {
-    "standard_ok": "Matches the managed standard",
-    "standard_fix": "Missing or changed; a standard is never edited in a plugin, run /{plugin}:setup (in Codex: ${plugin}:setup) to bring it back",
-    "agents_ok": "Matches the managed AGENTS.md",
-    "agents_fix": "Missing or changed; plugin-specific instructions belong into CUSTOM.AGENTS.md, run /{plugin}:setup (in Codex: ${plugin}:setup) to bring the managed file back",
-    "scope_copy": "SCOPE.md or CUSTOM.AGENTS.md copies standard text (keep only the plugin goal there): {line}...",
-    "scope_ok": "SCOPE.md and CUSTOM.AGENTS.md hold no copy of a standard; contradictions with the standards are not checked mechanically",
-    "make_ok": "Matches the managed Makefile",
-    "make_fix": "Missing or changed; own targets belong into CUSTOM.mk, run /{plugin}:setup (in Codex: ${plugin}:setup) to bring the managed file back",
-    "manifest_fields": "name and description are required",
-    "manifest_version": "version must be a string",
-    "manifest_ok": "Manifest is parseable and declares name/description",
-    "manifest_none": "No valid portable or Claude plugin manifest found",
-    "identity": "Plugin manifest names must agree",
-    "version": "Repository updates follow commits; omit manifest versions",
-    "layout_key": "Unsupported distribution key {key}",
-    "layout_root": "skillRoot must be skills",
-    "layout_unresolved": "Cannot resolve neutral skillRoot from plugin.json",
-    "layout_manifest": "Root plugin.json is required",
-    "layout_local": "Migrate host-local source {folder} to skills/",
-    "layout_ok": "Host-neutral skills/ source; committed host metadata is checked separately",
-    "skills": "At least one canonical skill with SKILL.md is required",
-    "truth_fail": "Duplicate canonical skill names: {names}",
-    "truth_ok": "No parallel skill copies with the same name detected; semantic drift still requires review",
-    "skill_front": "Skill requires name/description frontmatter",
-    "payload_fail": "Review unsafe/unexpected distributable paths: {paths}",
-    "payload_ok": "No obvious secret or unexpected paths or symlinks; ordinary Python caches are excluded by snapshot generation, not a secret-content scan",
-    "installer_ok": "Matches canonical installer template",
-    "installer_fix": "Missing or divergent installer; review and regenerate from documentation plugin template",
-    "python_ok": "Packaged Python syntax and static imports checked; dynamic dependencies and host execution still require tests",
-    "manifest_resolves": "Distribution configuration and payload resolve from plugin.json",
-    "present_development": "Makefile and development scripts",
-    "present_tests": "Deterministic test files; existence does not prove coverage or passing execution",
-    "present_ci": "CI workflow; not proof of a successful remote run",
-    "present_license": "Explicit licensing decision; do not invent terms",
-    "hygiene_ok": "Required ignore rules effective; no tracked local/generated files detected",
-    "documentation_ok": "Configured languages, structure, links and brand icon checked",
-    "manual_1": "Run appropriate tests and inspect their actual output; audit does not execute target code.",
-    "manual_2": "Test Python entry points from an installed copy outside the checkout; verify dynamic imports, dependencies, supported Python and filesystem ownership.",
-    "manual_3": "Test repository import, update, permissions and uninstall in each supported host; local snapshot tests do not certify account UI synchronization.",
-    "manual_4": "Verify product behavior, storage/privacy boundaries and unsupported claims.",
-    "manual_5": "Review distribution/licensing decisions and required publisher metadata.",
-    "manual_6": "Review German/English equivalence and screenshot provenance.",
-    "hygiene_gitignore": "A regular .gitignore file is required in the root folder",
-    "hygiene_symlink_ignore": "This ignore file is a link: {path}",
-    "hygiene_ineffective": "These required ignore rules do not take effect: {paths}",
-    "hygiene_tracked": "Generated or local files are already tracked: {paths}",
-    "hygiene_no_git": "There is no Git working tree here, so tracked files cannot be checked",
-    "hygiene_incomplete": "The Git hygiene check could not be completed",
-    "python_syntax": "{name} cannot be read as Python",
-    "python_import": "{name}: the import {module} is not found in the package; check the dependencies and the execution context",
-    "manifest_unreadable": "{path} cannot be read as a plugin description",
-    "installer_manifest_fail": "The packaging data of the plugin cannot be resolved",
-    "documentation_unreadable": "The documentation cannot be checked"
   },
   "docs_notes": {
     "next": "The result_message is the whole answer: write it unchanged and run no further command. The texts are written by the person.",
@@ -160,21 +105,9 @@
       "cause": "plugin and marketplace are the same folder",
       "fix": "Please select two separate repositories"
     },
-    "not_a_plugin": {
-      "cause": "only a plugin belongs to a marketplace and {path} is not one",
-      "fix": "Please select the folder of a plugin"
-    },
     "facts_missing": {
       "cause": "facts such as the publisher are missing",
       "fix": "Please give the missing facts"
-    },
-    "identity_differs": {
-      "cause": "the name or address in {path} does not match what is recorded for this folder",
-      "fix": "Please restore the previous state of the file"
-    },
-    "checks_need_attention": {
-      "cause": "the new plugin in {path} did not pass all checks after it was created: {areas}",
-      "fix": "Please resolve what the creation reported for these areas and remove the file {file}, because a plugin whose checks did not pass is not recorded as configured"
     },
     "product_exists": {
       "cause": "the file {path} already exists, so this folder already holds a plugin, and an existing plugin is not created again",
@@ -196,33 +129,13 @@
       "cause": "the documentation would be written into a delivered skill",
       "fix": "Please select a folder outside the skill"
     },
-    "new_docs_incomplete": {
-      "cause": "the newly created documentation does not pass the check",
-      "fix": "Please check the pages that already exist in {path}"
-    },
     "marketplace_unnamed": {
       "cause": "the marketplace in {path} has no name",
       "fix": "Please set it up with /{plugin}:setup (in Codex: ${plugin}:setup) first"
     },
-    "already_associated": {
-      "cause": "the plugin already belongs to the marketplace {name}",
-      "fix": "Please ask /{plugin}:setup (in Codex: ${plugin}:setup) to change the marketplace"
-    },
-    "not_associated": {
-      "cause": "no marketplace lists this plugin with its repository address yet",
-      "fix": "Please add this plugin with its repository address to the catalog of the marketplace folder you selected"
-    },
     "marketplace_missing": {
       "cause": "{path} holds no marketplace catalog and is therefore no marketplace",
       "fix": "Please select the folder of the marketplace repository"
-    },
-    "clone_failed": {
-      "cause": "the repository {address} could not be cloned",
-      "fix": "Please check the address and your access to the repository"
-    },
-    "old_marketplace_missing": {
-      "cause": "the previous marketplace {name} is missing on this computer and its entry cannot be removed",
-      "fix": "Please either clone it again or confirm that its entry stays there"
     },
     "not_listed": {
       "cause": "the marketplace in {path} does not list this plugin",
@@ -236,10 +149,6 @@
       "cause": "the files of the repository {path} are not in the state the checks expect",
       "fix": "Please run /{plugin}:verify (in Codex: ${plugin}:verify) on that folder and correct what it reports"
     },
-    "repository_listed": {
-      "cause": "this repository is already listed in the marketplace under another name",
-      "fix": "Please either use that name or remove the old entry"
-    },
     "checkout_differs": {
       "cause": "the marketplace already records another folder for this plugin",
       "fix": "Please check the entry in {path}"
@@ -248,49 +157,13 @@
       "cause": "Git tracks the file {path}, which is meant to stay on your computer",
       "fix": "Please remove it from Git"
     },
-    "ignore_ineffective": {
-      "cause": "the ignore rules in {path} do not exclude private files",
-      "fix": "Please check `.gitignore` and `.local/.gitignore`"
-    },
-    "git_check_failed": {
-      "cause": "Git could not run the check in {path}",
-      "fix": "Please check that Git works there"
-    },
     "description_marketplace": {
       "cause": "a marketplace has no description",
       "fix": "Please change the name or the display name"
     },
-    "already_configured": {
-      "cause": "this folder is already set up differently",
-      "fix": "Please check the file {path}"
-    },
-    "language_differs": {
-      "cause": "another operator language is already saved and a call that names a language does not change it",
-      "fix": "Please either call the action without naming another language, so that the saved language stays, or ask explicitly to change the operator language of this project"
-    },
     "language_not_saved": {
       "cause": "no operator language is saved yet in {path}, so there is nothing to change",
       "fix": "Please answer the question for the operator language"
-    },
-    "changed_meanwhile": {
-      "cause": "{path} changed while it was being written",
-      "fix": "Please close other programs that write there"
-    },
-    "content_differs": {
-      "cause": "{path} does not have the expected content after it was written",
-      "fix": "Please close other programs that change the file and check it"
-    },
-    "one_skill_source": {
-      "cause": "{path} does not hold exactly one skill to make a new plugin from",
-      "fix": "Please put exactly one skill into the folder"
-    },
-    "output_inside_source": {
-      "cause": "the output folder {path} and the source folder overlap",
-      "fix": "Please select a separate folder for the new plugin"
-    },
-    "private_in_source": {
-      "cause": "the source holds the private or temporary entry {path}",
-      "fix": "Please remove it from the skill folder before it is packaged"
     },
     "license_missing": {
       "cause": "no license is chosen yet",
@@ -320,11 +193,6 @@
       "cause": "the folder {path} is not recognised as a Git repository",
       "fix": "Please either initialise a Git repository in an IDE (for example VS Code) or run `git init` in a terminal in that folder"
     },
-    "no_repository": {
-      "cause": "the folder {path} is not recognised as a Git repository and has no GitHub address yet",
-      "fix": "Please run this in that folder (in a terminal or an IDE such as VS Code)",
-      "after": "The repository does not have to exist on GitHub yet."
-    },
     "no_origin": {
       "cause": "the folder {path} has no GitHub address yet",
       "fix": "Please run this in that folder (in a terminal or an IDE such as VS Code)",
@@ -342,10 +210,6 @@
       "cause": "the given address {address} differs from the GitHub address of the folder ({origin})",
       "fix": "Please either use the address of the folder or change the GitHub address of the folder first"
     },
-    "other_content": {
-      "cause": "the folder {path} already holds other files that are not part of a plugin",
-      "fix": "Please either start in an empty folder or move the other files out of the folder"
-    },
     "page_not_generated": {
       "cause": "the page {path} already exists but was not created by the documentation action, and it would be replaced",
       "fix": "Please either move your text to another page or delete {path} if it is meant to be created by the action"
@@ -362,10 +226,6 @@
       "cause": "the file {path} uses the entry {key}, which this version does not read",
       "fix": "Please rename that entry in the file to io.draftmode.distribution and leave its content as it is"
     },
-    "not_configured": {
-      "cause": "this folder is not configured yet",
-      "fix": "Please run /{plugin}:setup (in Codex: ${plugin}:setup) first"
-    },
     "invalid_name": {
       "cause": "the technical name is not valid",
       "fix": "Please give a name in lowercase kebab-case (letters, digits and single hyphens, for example `my-plugin`)"
@@ -381,26 +241,6 @@
     "nothing_to_change": {
       "cause": "no change was given",
       "fix": "Please give a name, a display name or a description"
-    },
-    "template_base": {
-      "cause": "the installed Plugin Manager is incomplete or damaged: its templates do not fit together",
-      "fix": "Please update or reinstall the Plugin Manager and open a new session"
-    },
-    "evidence_kind_unknown": {
-      "cause": "the configuration file {path} names a kind of repository this version does not know",
-      "fix": "Please move or rename the file (the Manager never converts or deletes it)"
-    },
-    "no_decision": {
-      "cause": "there is no open question for the file {path}",
-      "fix": "Please call /{plugin}:setup (in Codex: ${plugin}:setup) and say which kept file you want to take back"
-    },
-    "stale_decision": {
-      "cause": "the file {path} changed after the question was asked",
-      "fix": "Please answer the question again for the current state"
-    },
-    "gate_closed": {
-      "cause": "this folder is not set up yet, or only partly ({reason})",
-      "fix": "Please run /{plugin}:setup (in Codex: ${plugin}:setup) first"
     },
     "UNKNOWN": {
       "cause": "the cause is not known (an unexpected error)",
@@ -428,17 +268,13 @@
     "created": "I created:",
     "removed": "I removed:"
   },
-  "gate_reasons": {
-    "stop": "something in this folder blocks the setup",
-    "language": "the language is not set yet",
-    "configure": "this folder is not configured yet",
-    "skeleton": "some required files or settings are missing or outdated",
-    "sync": "a shared file needs your decision"
-  },
   "questions": {
     "first_skill": {
       "question": "Next step: create the first skill? You can add and change skills at any time later with /{plugin}:skill (in Codex: ${plugin}:skill).",
-      "choices": ["Yes, create the first skill", "No, later"]
+      "choices": [
+        "Yes, create the first skill",
+        "No, later"
+      ]
     },
     "intro_plugin": {
       "question": "**Your plugin.** First the basics: what it is called, who publishes it and what it does. They are stored in plugin.json, and you can change them later with /{plugin}:modify (in Codex: ${plugin}:modify).",
@@ -547,13 +383,6 @@
         "No, thanks"
       ]
     },
-    "run_setup": {
-      "question": "Run /{plugin}:setup (in Codex: ${plugin}:setup) now?",
-      "choices": [
-        "Yes, run it",
-        "No, stop"
-      ]
-    },
     "new_value": {
       "question": "New value for \"{field}\" (currently: {current})?",
       "choices": []
@@ -589,7 +418,7 @@
     }
   },
   "files": {
-    "marketplace_summary": "This marketplace lists plugins for Claude and Codex. Add it once and install what you need from it; [Installation](docs/en/installation.md) shows how.",
+    "marketplace_summary": "This marketplace lists plugins for Claude and Codex. Add it once and install what you need from it; [Installation](.plugins/plugin-manager/docs/en/installation.md) shows how.",
     "not_implemented": "Not implemented yet.",
     "more": "More",
     "not_set": "(not set yet)",

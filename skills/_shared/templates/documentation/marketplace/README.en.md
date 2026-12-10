@@ -4,7 +4,7 @@
 
 <img src="assets/icon.png" alt="{{TITLE}}" width="48">
 
-[Home](README.en.md) · [Installation](docs/en/installation.md) · [Concepts](docs/en/concepts.md)
+[Home](README.en.md) · [Installation](.plugins/plugin-manager/docs/en/installation.md) · [Concepts](.plugins/plugin-manager/docs/en/concepts.md)
 
 {{SUMMARY}}
 

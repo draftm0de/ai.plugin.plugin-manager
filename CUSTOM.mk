@@ -1,4 +1,4 @@
-# Own targets of the Manager; the managed Makefile includes this file.
+# Own targets of the Manager; the Makefile includes this file.
 CASE ?=
 BEHAVIOR_OUTPUT ?=
 OUTPUT ?=

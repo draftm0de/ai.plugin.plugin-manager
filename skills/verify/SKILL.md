@@ -31,7 +31,6 @@ Run each check with `--source TARGET --message-language <operator language, else
 | --- | --- |
 | `../_shared/scripts/verify/structure.py` (it detects the kind) | plugin and marketplace |
 | `../_shared/scripts/verify/docs.py` | plugin and marketplace |
-| `../_shared/scripts/verify/hashes.py` | plugin |
 
 A check that finds problems answers with its result and exit 1. A wrong call or an unforeseen failure ends with the finished message on stderr (`../_shared/references/messages.md`, `ARGS_INVALID` for a wrong call): write it unchanged.
 
@@ -39,14 +38,12 @@ A check that finds problems answers with its result and exit 1. A wrong call or 
 
 - Report `structure_valid` independently from `local_development.complete`. Missing local checkout mappings on a fresh clone mean local checks are unavailable; they do not invalidate the published structure. Installation requires those checkouts, but verification never installs them. For a TARGET without `.project/plugins/plugin-manager/`, leave `local_development` and its message out.
 - Report structural checks separately from host acceptance and unverified remote content.
-- `plugin_audit.py` is an internal scaffold/template audit, not the verification entry point.
 
 ## Boundaries
 
 - This action is read-only; configuration and repair belong to a separate action. No target code is executed, no repairs or installation occur.
 - No repairs, code execution or tests during verify.
 - Comparing requirements, source, texts and documentation is not part of this action.
-- A skeleton is not functional acceptance.
 
 ## Messages
 

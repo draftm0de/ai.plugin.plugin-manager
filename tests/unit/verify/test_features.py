@@ -11,7 +11,11 @@ ROOT = Path(__file__).resolve().parents[3]
 TEXTS = messages_base.Texts(ROOT / "skills/_shared/messages")
 
 
-def page(text="Counts fictional things.", link="docs/en/skills/count.md", title=":count"):
+def page(
+    text="Counts fictional things.",
+    link=".plugins/plugin-manager/docs/en/skills/count.md",
+    title=":count",
+):
     return f"# Demo\n\n## Features\n\n### {title}\n\n{text}\n\n[More]({link})\n\n## Documentation\n"
 
 
@@ -29,10 +33,13 @@ class Features(unittest.TestCase):
         self.assertIn("lacks the entry ### :other", self.errors(page(), ("count", "other")))
         self.assertIn(
             "no skill of the plugin",
-            self.errors(page(title=":gone", link="docs/en/skills/gone.md")),
+            self.errors(page(title=":gone", link=".plugins/plugin-manager/docs/en/skills/gone.md")),
         )
         self.assertIn("201 characters", self.errors(page("x" * (docs.FEATURE_LIMIT + 1))))
-        self.assertIn("needs a link", self.errors(page(link="docs/en/installation.md")))
+        self.assertIn(
+            "needs a link",
+            self.errors(page(link=".plugins/plugin-manager/docs/en/installation.md")),
+        )
         self.assertIn("no explanation", self.errors(page("")))
 
 

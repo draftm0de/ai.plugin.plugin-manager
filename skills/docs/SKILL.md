@@ -17,8 +17,6 @@ Creates the structure of the documentation, writes the generated pages anew and 
 
 No gate: the repository needs no setup. The target is the current folder or the path the person gave, never this plugin installation. Resolve the operator language, then go on.
 
-Only `setup` changes configuration, skeleton files or sync decisions.
-
 ## Steps
 
 Follow `references/workflow.md`: languages, the marketplace of a plugin, one command that generates, creates and checks, then its `result_message` as the answer.

@@ -5,11 +5,12 @@ import subprocess
 import sys
 import unittest
 
-from tests.support.delivery import verify
-from tests.support.marketplace_fixture import attach
+import structure
+
+from tests.support.delivery import CTX
 from tests.support.workflow_fixture import ROOT, WorkflowFixture
 
-HELPER = ROOT / "skills/_shared/scripts/verify/__init__.py"
+CHECK = ROOT / "skills/_shared/scripts/verify/structure.py"
 CLAUDE, CODEX = ".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json"
 
 
@@ -17,13 +18,10 @@ class VerifyContextTests(WorkflowFixture, unittest.TestCase):
     def setUp(self):
         super().setUp()
         self.create()
-        self.catalog = attach(self.plugin)
-        subprocess.run(
-            [sys.executable, "-B", "scripts/marketplace.py", "sync"],
-            cwd=self.catalog,
-            check=True,
-            capture_output=True,
-        )
+        self.catalog = self.market
+
+    def verify(self, source, kind="auto"):
+        return structure.verify(source, kind, texts=CTX.texts)
 
     def files(self):
         return {
@@ -43,27 +41,28 @@ class VerifyContextTests(WorkflowFixture, unittest.TestCase):
     def assert_rejected(self, root, path, update):
         original = self.change(path, update)
         before = self.files()
-        self.assertFalse(verify.verify(root)["valid"], path)
+        self.assertFalse(self.verify(root)["valid"], path)
         self.assertEqual(before, self.files())
         path.write_bytes(original)
-        self.assertTrue(verify.verify(root)["valid"], path)
+        self.assertTrue(self.verify(root)["valid"], path)
 
     def test_each_root_is_recognized_and_a_mismatching_kind_fails(self):
-        self.assertEqual("marketplace", verify.verify(self.catalog)["kind"])
-        self.assertEqual("plugin", verify.verify(self.plugin)["kind"])
-        self.assertFalse(verify.verify(self.catalog, "plugin")["valid"])
-        self.assertFalse(verify.verify(self.plugin, "marketplace")["valid"])
+        self.assertEqual("marketplace", self.verify(self.catalog)["kind"])
+        self.assertEqual("plugin", self.verify(self.plugin)["kind"])
+        self.assertFalse(self.verify(self.catalog, "plugin")["valid"])
+        self.assertFalse(self.verify(self.plugin, "marketplace")["valid"])
 
     def test_an_ambiguous_root_needs_an_explicit_kind(self):
         (self.catalog / "plugin.json").write_text("{}")
-        self.assertFalse(verify.verify(self.catalog)["valid"])
-        self.assertTrue(verify.verify(self.catalog, "marketplace")["valid"])
+        self.assertFalse(self.verify(self.catalog)["valid"])
+        self.assertTrue(self.verify(self.catalog, "marketplace")["valid"])
 
     def test_verification_is_read_only_and_never_executes_target_code(self):
         for path in (self.catalog / "scripts/marketplace.py", self.plugin / "scripts/plugin.py"):
+            path.parent.mkdir(exist_ok=True)
             path.write_text("raise RuntimeError('target code must never run')\n")
         before = self.files()
-        report = verify.verify(self.catalog)
+        report = self.verify(self.catalog)
         self.assertTrue(report["valid"], report)
         self.assertFalse(report["target_code_executed"])
         self.assertEqual(before, self.files())
@@ -72,7 +71,7 @@ class VerifyContextTests(WorkflowFixture, unittest.TestCase):
         empty = self.root / "empty"
         empty.mkdir()
         result = subprocess.run(
-            [sys.executable, "-B", str(HELPER.with_name("structure.py"))],
+            [sys.executable, "-B", str(CHECK)],
             cwd=empty,
             capture_output=True,
             text=True,
@@ -81,14 +80,14 @@ class VerifyContextTests(WorkflowFixture, unittest.TestCase):
         self.assertEqual(str(empty), json.loads(result.stdout)["source"])
 
     def test_remote_content_is_reported_as_not_verified(self):
-        self.assertFalse(verify.verify(self.catalog)["plugins"][0]["remote_content_verified"])
+        self.assertFalse(self.verify(self.catalog)["plugins"][0]["remote_content_verified"])
 
     def test_a_missing_or_broken_local_mapping_does_not_invalidate_the_structure(self):
         local = self.catalog / ".local/marketplace.json"
         for content in (None, "{broken"):
             with self.subTest(content=content):
                 local.unlink() if content is None else local.write_text(content)
-                report = verify.verify(self.catalog)
+                report = self.verify(self.catalog)
                 self.assertTrue(report["valid"], report)
                 self.assertEqual("unavailable", report["local_development"]["status"])
 
@@ -116,16 +115,16 @@ class VerifyContextTests(WorkflowFixture, unittest.TestCase):
         for quote in ("    " + marker, "`" + marker + "`", "```md\n" + marker + "\n```"):
             entry.write_text(original + "\n" + quote + "\n")
             self.assertEqual(
-                "not_assessed", verify.verify(self.plugin)["implementation_status"], quote
+                "not_assessed", self.verify(self.plugin)["implementation_status"], quote
             )
         entry.write_text(original + "\n" + marker + "\n")
-        self.assertEqual("skeleton", verify.verify(self.plugin)["implementation_status"])
+        self.assertEqual("skeleton", self.verify(self.plugin)["implementation_status"])
 
     def test_a_dangling_host_local_skill_link_is_rejected_and_kept(self):
         link = self.plugin / ".claude/skills"
         link.parent.mkdir(exist_ok=True)
         link.symlink_to(self.plugin / "missing")
-        self.assertFalse(verify.verify(self.plugin)["valid"])
+        self.assertFalse(self.verify(self.plugin)["valid"])
         self.assertTrue(link.is_symlink())
 
 

@@ -4,7 +4,7 @@
     "area_marketplace": "Marketplace-Aufbau",
     "area_documentation": "Dokumentation",
     "area_licensing": "Lizenz",
-    "associate_next": "Geänderte versionierte Dateien sind noch nicht eingecheckt: config.json des Plugins, beim Wechsel auch dessen docs/documentation.json mit der aufgezeichneten Marketplace-Adresse, marketplace.json und die Host-Kataloge der beteiligten Marketplaces. Prüfe sie, checke sie in ihren Repositories selbst ein und pushe sie. Es wurde nichts eingecheckt, gepusht, installiert oder veröffentlicht.",
+    "associate_next": "Geänderte versionierte Dateien sind noch nicht eingecheckt: config.json des Plugins, beim Wechsel auch dessen .plugins/plugin-manager/docs/documentation.json mit der aufgezeichneten Marketplace-Adresse, marketplace.json und die Host-Kataloge der beteiligten Marketplaces. Prüfe sie, checke sie in ihren Repositories selbst ein und pushe sie. Es wurde nichts eingecheckt, gepusht, installiert oder veröffentlicht.",
     "associate_next_local": "Es wurde keine eingecheckte Datei geändert: Geschrieben wurde nur die lokale Zuordnung des Checkouts auf diesem Rechner, die Git ignoriert. Es wurde nichts eingecheckt, gepusht, installiert oder veröffentlicht.",
     "create_next": "Bestätige SCOPE.md, setze das vereinbarte Verhalten unter skills/ um, ergänze Tests und führe dann /{plugin}:verify (in Codex: ${plugin}:verify) aus. Eine fachliche Abnahme wird nicht behauptet.",
     "create_attention": "Behebe die gemeldeten Prüfungen der Anlage, bevor du sie als fertig ansiehst. ",
@@ -17,61 +17,6 @@
     "deferred_conflict": "Die zurückgestellte Entscheidung widerspricht einer vorhandenen Lizenzdatei",
     "decision_missing": "Die festgehaltene Lizenzentscheidung fehlt",
     "decision_differs": "Die festgehaltene Lizenzentscheidung weicht ab"
-  },
-  "audit": {
-    "standard_ok": "Entspricht dem verwalteten Standard",
-    "standard_fix": "Fehlt oder wurde geändert; ein Standard wird in einem Plugin nie bearbeitet, rufe /{plugin}:setup (in Codex: ${plugin}:setup) auf, um ihn zurückzuholen",
-    "agents_ok": "Entspricht der verwalteten AGENTS.md",
-    "agents_fix": "Fehlt oder wurde geändert; plugin-eigene Anweisungen gehören in CUSTOM.AGENTS.md, rufe /{plugin}:setup (in Codex: ${plugin}:setup) auf, um die verwaltete Datei zurückzuholen",
-    "scope_copy": "SCOPE.md oder CUSTOM.AGENTS.md kopiert Standardtext (dort steht nur das Ziel des Plugins): {line}...",
-    "scope_ok": "SCOPE.md und CUSTOM.AGENTS.md enthalten keine Kopie eines Standards; Widersprüche zu den Standards werden nicht maschinell geprüft",
-    "make_ok": "Entspricht dem verwalteten Makefile",
-    "make_fix": "Fehlt oder wurde geändert; eigene Targets gehören in CUSTOM.mk, rufe /{plugin}:setup (in Codex: ${plugin}:setup) auf, um die verwaltete Datei zurückzuholen",
-    "manifest_fields": "Name und Beschreibung sind Pflicht",
-    "manifest_version": "version muss eine Zeichenkette sein",
-    "manifest_ok": "Das Manifest ist lesbar und nennt Name und Beschreibung",
-    "manifest_none": "Kein gültiges portables oder Claude-Manifest gefunden",
-    "identity": "Die Namen der Plugin-Manifeste müssen übereinstimmen",
-    "version": "Aktualisierungen folgen den Commits des Repositorys; lass die Version im Manifest weg",
-    "layout_key": "Nicht unterstützter Verteilungsschlüssel {key}",
-    "layout_root": "skillRoot muss skills sein",
-    "layout_unresolved": "Der neutrale skillRoot lässt sich aus plugin.json nicht bestimmen",
-    "layout_manifest": "Die plugin.json im Hauptordner ist Pflicht",
-    "layout_local": "Verschiebe die hostlokale Quelle {folder} nach skills/",
-    "layout_ok": "Hostneutrale Quelle in skills/; eingecheckte Host-Metadaten werden getrennt geprüft",
-    "skills": "Mindestens ein Skill mit SKILL.md ist Pflicht",
-    "truth_fail": "Doppelte Skill-Namen: {names}",
-    "truth_ok": "Keine parallelen Skill-Kopien mit gleichem Namen gefunden; inhaltliche Abweichungen brauchen weiterhin ein Review",
-    "skill_front": "Ein Skill braucht Name und Beschreibung im Kopf der Datei",
-    "payload_fail": "Prüfe unsichere oder unerwartete Pfade in der Auslieferung: {paths}",
-    "payload_ok": "Keine offensichtlichen Geheimnisse, unerwarteten Pfade oder Links; gewöhnliche Python-Zwischenspeicher fehlen im Abzug, der Inhalt wird nicht auf Geheimnisse durchsucht",
-    "installer_ok": "Entspricht der Vorlage des Installers",
-    "installer_fix": "Der Installer fehlt oder weicht ab; prüfe ihn und erzeuge ihn aus der Vorlage neu",
-    "python_ok": "Syntax und statische Importe des ausgelieferten Python geprüft; dynamische Abhängigkeiten und die Ausführung im Host brauchen weiterhin Tests",
-    "manifest_resolves": "Verteilungskonfiguration und Auslieferung ergeben sich aus plugin.json",
-    "present_development": "Makefile und Entwicklungsskripte",
-    "present_tests": "Deterministische Testdateien; ihr Vorhandensein belegt weder Abdeckung noch erfolgreiche Ausführung",
-    "present_ci": "CI-Workflow; kein Beleg für einen erfolgreichen Lauf im Repository auf dem Server",
-    "present_license": "Ausdrückliche Lizenzentscheidung; Bedingungen werden nicht erfunden",
-    "hygiene_ok": "Die nötigen Ignore-Regeln wirken; keine versionierten lokalen oder erzeugten Dateien gefunden",
-    "documentation_ok": "Eingestellte Sprachen, Struktur, Links und Markenzeichen geprüft",
-    "manual_1": "Führe passende Tests aus und prüfe ihre tatsächliche Ausgabe; die Prüfung führt keinen Code des Ziels aus.",
-    "manual_2": "Teste die Python-Einstiegspunkte aus einer installierten Kopie außerhalb des Checkouts; prüfe dynamische Importe, Abhängigkeiten, unterstützte Python-Versionen und Dateibesitz.",
-    "manual_3": "Teste Import, Aktualisierung, Berechtigungen und Entfernen des Repositorys in jedem unterstützten Host; lokale Abzüge belegen keine Synchronisierung der Kontooberfläche.",
-    "manual_4": "Prüfe das Verhalten des Produkts, die Grenzen von Speicherung und Datenschutz und nicht unterstützte Aussagen.",
-    "manual_5": "Prüfe die Entscheidungen zu Verteilung und Lizenz und die nötigen Angaben zum Herausgeber.",
-    "manual_6": "Prüfe die Gleichwertigkeit von Deutsch und Englisch und die Herkunft der Bildschirmfotos.",
-    "hygiene_gitignore": "Im Hauptordner wird eine normale .gitignore-Datei benötigt",
-    "hygiene_symlink_ignore": "Diese Ignore-Datei ist ein Link: {path}",
-    "hygiene_ineffective": "Diese vorgeschriebenen Ignore-Regeln wirken nicht: {paths}",
-    "hygiene_tracked": "Erzeugte oder lokale Dateien sind schon versioniert: {paths}",
-    "hygiene_no_git": "Hier gibt es keinen Git-Arbeitsbaum, versionierte Dateien lassen sich deshalb nicht prüfen",
-    "hygiene_incomplete": "Die Git-Prüfung der Dateien konnte nicht abgeschlossen werden",
-    "python_syntax": "{name} lässt sich nicht als Python lesen",
-    "python_import": "{name}: der Import {module} wird im Paket nicht gefunden; prüfe die Abhängigkeiten und den Ausführungskontext",
-    "manifest_unreadable": "{path} lässt sich nicht als Plugin-Beschreibung lesen",
-    "installer_manifest_fail": "Die Paketdaten des Plugins lassen sich nicht auflösen",
-    "documentation_unreadable": "Die Dokumentation lässt sich nicht prüfen"
   },
   "docs_notes": {
     "next": "Die result_message ist die ganze Antwort: Schreibe sie unverändert und führe keinen weiteren Befehl aus. Die Texte schreibt die Person.",
@@ -160,21 +105,9 @@
       "cause": "Plugin und Marketplace derselbe Ordner sind",
       "fix": "Bitte wähle zwei getrennte Repositorys"
     },
-    "not_a_plugin": {
-      "cause": "nur ein Plugin zu einem Marketplace gehört und {path} keines ist",
-      "fix": "Bitte wähle den Ordner eines Plugins"
-    },
     "facts_missing": {
       "cause": "Angaben wie der Herausgeber fehlen",
       "fix": "Bitte nenne die fehlenden Angaben"
-    },
-    "identity_differs": {
-      "cause": "Name oder Adresse in {path} nicht zu dem passen, was für diesen Ordner festgehalten ist",
-      "fix": "Bitte stelle den bisherigen Stand der Datei wieder her"
-    },
-    "checks_need_attention": {
-      "cause": "der neue Plugin-Ordner {path} nach der Anlage nicht alle Prüfungen besteht: {areas}",
-      "fix": "Bitte behebe, was die Anlage für diese Bereiche gemeldet hat, und entferne die Datei {file}, weil ein Plugin, dessen Prüfungen nicht bestanden sind, nicht als konfiguriert festgehalten wird"
     },
     "product_exists": {
       "cause": "die Datei {path} schon vorhanden ist, dieser Ordner also schon ein Plugin enthält, und ein vorhandenes Plugin nicht neu angelegt wird",
@@ -196,33 +129,13 @@
       "cause": "die Dokumentation in einen ausgelieferten Skill geschrieben würde",
       "fix": "Bitte wähle einen Ordner außerhalb des Skills"
     },
-    "new_docs_incomplete": {
-      "cause": "die neu erzeugte Dokumentation die Prüfung nicht besteht",
-      "fix": "Bitte prüfe die schon vorhandenen Seiten in {path}"
-    },
     "marketplace_unnamed": {
       "cause": "der Marketplace in {path} keinen Namen hat",
       "fix": "Bitte richte ihn zuerst mit /{plugin}:setup (in Codex: ${plugin}:setup) ein"
     },
-    "already_associated": {
-      "cause": "das Plugin schon zum Marketplace {name} gehört",
-      "fix": "Bitte lass den Marketplace über /{plugin}:setup (in Codex: ${plugin}:setup) wechseln"
-    },
-    "not_associated": {
-      "cause": "noch kein Marketplace dieses Plugin mit seiner Repository-Adresse aufführt",
-      "fix": "Bitte trage dieses Plugin mit seiner Repository-Adresse in den Katalog des gewählten Marketplace-Ordners ein"
-    },
     "marketplace_missing": {
       "cause": "in {path} kein Marketplace-Katalog liegt und der Ordner damit kein Marketplace ist",
       "fix": "Bitte wähle den Ordner des Marketplace-Repositorys"
-    },
-    "clone_failed": {
-      "cause": "das Repository {address} nicht geklont werden konnte",
-      "fix": "Bitte prüfe die Adresse und deinen Zugriff auf das Repository"
-    },
-    "old_marketplace_missing": {
-      "cause": "der bisherige Marketplace {name} auf diesem Rechner fehlt und sein Eintrag nicht entfernt werden kann",
-      "fix": "Bitte klone ihn entweder wieder oder bestätige, dass sein Eintrag dort stehen bleibt"
     },
     "not_listed": {
       "cause": "der Marketplace in {path} dieses Plugin nicht führt",
@@ -236,10 +149,6 @@
       "cause": "die Dateien des Repositorys {path} nicht in dem Zustand sind, den die Prüfungen erwarten",
       "fix": "Bitte rufe /{plugin}:verify (in Codex: ${plugin}:verify) für diesen Ordner auf und korrigiere, was gemeldet wird"
     },
-    "repository_listed": {
-      "cause": "dieses Repository im Marketplace schon unter einem anderen Namen steht",
-      "fix": "Bitte verwende entweder diesen Namen oder entferne den alten Eintrag"
-    },
     "checkout_differs": {
       "cause": "der Marketplace für dieses Plugin schon einen anderen Ordner führt",
       "fix": "Bitte prüfe den Eintrag in {path}"
@@ -248,49 +157,13 @@
       "cause": "Git die Datei {path} verfolgt, die nur auf deinem Rechner bleiben soll",
       "fix": "Bitte nimm sie aus Git heraus"
     },
-    "ignore_ineffective": {
-      "cause": "die Ignore-Regeln in {path} private Dateien nicht ausschließen",
-      "fix": "Bitte prüfe `.gitignore` und `.local/.gitignore`"
-    },
-    "git_check_failed": {
-      "cause": "Git die Prüfung in {path} nicht ausführen konnte",
-      "fix": "Bitte prüfe, ob Git dort funktioniert"
-    },
     "description_marketplace": {
       "cause": "ein Marketplace keine Beschreibung hat",
       "fix": "Bitte ändere den Namen oder den Anzeigenamen"
     },
-    "already_configured": {
-      "cause": "dieser Ordner schon anders eingerichtet ist",
-      "fix": "Bitte prüfe die Datei {path}"
-    },
-    "language_differs": {
-      "cause": "schon eine andere Bediensprache gespeichert ist und ein Aufruf, der eine Sprache nennt, sie nicht ändert",
-      "fix": "Bitte rufe die Aktion entweder ohne eine andere Sprache auf, die gespeicherte Sprache bleibt dann bestehen, oder bitte ausdrücklich darum, die Bediensprache dieses Projekts zu ändern"
-    },
     "language_not_saved": {
       "cause": "in {path} noch keine Bediensprache gespeichert ist und es nichts zu ändern gibt",
       "fix": "Bitte beantworte die Frage nach der Bediensprache"
-    },
-    "changed_meanwhile": {
-      "cause": "sich {path} während des Schreibens geändert hat",
-      "fix": "Bitte schließe andere Programme, die dort schreiben"
-    },
-    "content_differs": {
-      "cause": "{path} nach dem Schreiben nicht den erwarteten Inhalt hat",
-      "fix": "Bitte schließe andere Programme, die die Datei ändern, und prüfe sie"
-    },
-    "one_skill_source": {
-      "cause": "{path} nicht genau einen Skill enthält, aus dem ein neues Plugin entsteht",
-      "fix": "Bitte lege genau einen Skill in den Ordner"
-    },
-    "output_inside_source": {
-      "cause": "sich der Zielordner {path} und der Quellordner überschneiden",
-      "fix": "Bitte wähle einen eigenen Ordner für das neue Plugin"
-    },
-    "private_in_source": {
-      "cause": "die Quelle den privaten oder temporären Eintrag {path} enthält",
-      "fix": "Bitte entferne ihn aus dem Skill-Ordner, bevor er verpackt wird"
     },
     "license_missing": {
       "cause": "noch keine Lizenz gewählt ist",
@@ -320,11 +193,6 @@
       "cause": "der Ordner {path} nicht als Git-Repository erkannt wird",
       "fix": "Bitte initialisiere entweder in einer IDE (zum Beispiel VS Code) ein Git-Repository oder führe in einem Terminal in diesem Ordner `git init` aus"
     },
-    "no_repository": {
-      "cause": "der Ordner {path} nicht als Git-Repository erkannt wird und noch keine GitHub-Adresse hat",
-      "fix": "Bitte führe in diesem Ordner aus (im Terminal oder in einer IDE wie VS Code)",
-      "after": "Das Repository muss auf GitHub noch nicht existieren."
-    },
     "no_origin": {
       "cause": "der Ordner {path} noch keine GitHub-Adresse hat",
       "fix": "Bitte führe in diesem Ordner aus (im Terminal oder in einer IDE wie VS Code)",
@@ -342,10 +210,6 @@
       "cause": "die angegebene Adresse {address} von der GitHub-Adresse des Ordners ({origin}) abweicht",
       "fix": "Bitte verwende entweder die Adresse des Ordners oder ändere zuerst die GitHub-Adresse des Ordners"
     },
-    "other_content": {
-      "cause": "der Ordner {path} bereits andere Dateien enthält, die nicht zu einem Plugin gehören",
-      "fix": "Bitte beginne entweder in einem leeren Ordner oder verschiebe die anderen Dateien aus dem Ordner"
-    },
     "page_not_generated": {
       "cause": "die Seite {path} schon vorhanden ist, aber nicht von der Dokumentationsaktion erstellt wurde und ersetzt würde",
       "fix": "Bitte verschiebe deinen Text entweder auf eine andere Seite oder lösche {path}, falls die Aktion die Seite erstellen soll"
@@ -362,10 +226,6 @@
       "cause": "die Datei {path} den Eintrag {key} verwendet, den diese Version nicht liest",
       "fix": "Bitte benenne diesen Eintrag in der Datei in io.draftmode.distribution um und lass seinen Inhalt unverändert"
     },
-    "not_configured": {
-      "cause": "dieser Ordner noch nicht konfiguriert ist",
-      "fix": "Bitte führe zuerst /{plugin}:setup (in Codex: ${plugin}:setup) aus"
-    },
     "invalid_name": {
       "cause": "der technische Name nicht gültig ist",
       "fix": "Bitte gib einen Namen in Kleinbuchstaben mit Bindestrichen an (Buchstaben, Ziffern und einzelne Bindestriche, zum Beispiel `mein-plugin`)"
@@ -381,26 +241,6 @@
     "nothing_to_change": {
       "cause": "keine Änderung angegeben wurde",
       "fix": "Bitte gib einen Namen, einen Anzeigenamen oder eine Beschreibung an"
-    },
-    "template_base": {
-      "cause": "der installierte Plugin Manager unvollständig oder beschädigt ist: Seine Vorlagen passen nicht zusammen",
-      "fix": "Bitte aktualisiere oder installiere den Plugin Manager neu und öffne eine neue Sitzung"
-    },
-    "evidence_kind_unknown": {
-      "cause": "die Konfigurationsdatei {path} eine Art von Repository nennt, die diese Version nicht kennt",
-      "fix": "Bitte verschiebe die Datei oder benenne sie um (der Manager wandelt sie nie um und löscht sie nie)"
-    },
-    "no_decision": {
-      "cause": "es zur Datei {path} keine offene Entscheidung gibt",
-      "fix": "Bitte rufe /{plugin}:setup (in Codex: ${plugin}:setup) auf und nenne die behaltene Datei, die du zurückhaben willst"
-    },
-    "stale_decision": {
-      "cause": "sich die Datei {path} geändert hat, seit die Frage gestellt wurde",
-      "fix": "Bitte beantworte die Frage für den aktuellen Stand neu"
-    },
-    "gate_closed": {
-      "cause": "dieser Ordner noch nicht oder nur teilweise eingerichtet ist ({reason})",
-      "fix": "Bitte führe zuerst /{plugin}:setup (in Codex: ${plugin}:setup) aus"
     },
     "UNKNOWN": {
       "cause": "die Ursache nicht bekannt ist (ein unerwarteter Fehler)",
@@ -428,17 +268,13 @@
     "created": "Neu angelegt habe ich:",
     "removed": "Entfernt habe ich:"
   },
-  "gate_reasons": {
-    "stop": "etwas in diesem Ordner blockiert die Einrichtung",
-    "language": "die Sprache ist noch nicht gesetzt",
-    "configure": "dieser Ordner ist noch nicht konfiguriert",
-    "skeleton": "einige benötigte Dateien oder Einstellungen fehlen oder sind veraltet",
-    "sync": "eine gemeinsame Datei braucht deine Entscheidung"
-  },
   "questions": {
     "first_skill": {
       "question": "Nächster Schritt: ersten Skill anlegen? Später kannst du mit /{plugin}:skill (in Codex: ${plugin}:skill) jederzeit Skills anlegen und ändern.",
-      "choices": ["Ja, ersten Skill anlegen", "Nein, später"]
+      "choices": [
+        "Ja, ersten Skill anlegen",
+        "Nein, später"
+      ]
     },
     "intro_plugin": {
       "question": "**Dein Plugin.** Zuerst die Eckdaten: wie es heißt, wer es herausgibt und was es tut. Sie stehen in plugin.json, und du kannst sie später mit /{plugin}:modify (in Codex: ${plugin}:modify) ändern.",
@@ -547,13 +383,6 @@
         "Nein, danke"
       ]
     },
-    "run_setup": {
-      "question": "Soll ich /{plugin}:setup (in Codex: ${plugin}:setup) jetzt ausführen?",
-      "choices": [
-        "Ja, ausführen",
-        "Nein, abbrechen"
-      ]
-    },
     "new_value": {
       "question": "Neuer Wert für „{field}“ (bisher: {current})?",
       "choices": []
@@ -589,7 +418,7 @@
     }
   },
   "files": {
-    "marketplace_summary": "Dieser Marketplace listet Plugins für Claude und Codex. Füge ihn einmal hinzu und installiere daraus, was du brauchst; wie, steht unter [Installation](docs/de/installation.md).",
+    "marketplace_summary": "Dieser Marketplace listet Plugins für Claude und Codex. Füge ihn einmal hinzu und installiere daraus, was du brauchst; wie, steht unter [Installation](.plugins/plugin-manager/docs/de/installation.md).",
     "not_implemented": "Noch nicht implementiert.",
     "more": "Mehr dazu",
     "not_set": "(noch nicht festgelegt)",

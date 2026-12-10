@@ -111,8 +111,8 @@ def skill_page(skill, number, policy, language, base=None, text=None, *, ctx):
         )
     if policy["default_language"] == "en":
         page = (
-            page.replace("(../../../README.en.md)", "(../../../__EN__)")
-            .replace("(../../../README.md)", "(../../../README.de.md)")
+            page.replace("(../../../../../README.en.md)", "(../../../../../__EN__)")
+            .replace("(../../../../../README.md)", "(../../../../../README.de.md)")
             .replace("__EN__", "README.md")
         )
     page = page.replace("{{SKILL_NAME}}", skill)
@@ -256,12 +256,12 @@ def description_of(page, language):
 
 def skill_entries(root, language, plugin, skills, *, ctx):
     """One entry per skill: heading, call, its description and the link to its page. Every call names plugin and skill (R58)."""
-    from verify.docs import safe_target
+    from verify.docs import DOCS, safe_target
 
     entries = []
     more = ctx.texts.section("files", language)["more"]
     for number, name in enumerate(skills, 1):
-        page = safe_target(root, f"docs/{language}/skills/{name}.md")
+        page = safe_target(root, f"{DOCS}/{language}/skills/{name}.md")
         text = description_of(page.read_text(encoding="utf-8"), language) if page.is_file() else ""
         call = f"/{plugin}:{name}"
         entries.append(
@@ -355,13 +355,13 @@ def last_line(data):
 
 def render_generated_pages(root, policy, facts, unknown, skills, *, ctx):
     """The generated pages of all languages, rendered without any write; an existing page of the person is never replaced."""
-    from verify.docs import kind_of, safe_target
+    from verify.docs import DOCS, kind_of, safe_target
 
     kind = kind_of(root)
     pages = {}
     for language in policy["languages"]:
         for name in GENERATED_PAGES[kind]:
-            target = safe_target(root, f"docs/{language}/{name}")
+            target = safe_target(root, f"{DOCS}/{language}/{name}")
             pages[target] = generated_page(
                 policy, language, kind, name, facts, unknown, root, skills, ctx=ctx
             ).encode("utf-8")
@@ -373,7 +373,7 @@ def render_generated_pages(root, policy, facts, unknown, skills, *, ctx):
 
 
 def write_pages(root, policy, facts, unknown, skills, journal, *, ctx):
-    from verify.docs import kind_of, language_policy, read_manifest, safe_target
+    from verify.docs import DOCS, kind_of, language_policy, read_manifest, safe_target
 
     policy = policy or language_policy(root)
     kind = kind_of(root)
@@ -397,14 +397,14 @@ def write_pages(root, policy, facts, unknown, skills, journal, *, ctx):
         for number, skill in enumerate(
             skills, 1
         ):  # a missing page of a skill is created once and then belongs to the person
-            target = safe_target(root, f"docs/{language}/skills/{skill}.md")
+            target = safe_target(root, f"{DOCS}/{language}/skills/{skill}.md")
             if not target.exists():
                 journal.write(
                     target, skill_page(skill, number, policy, language, ctx=ctx).encode("utf-8")
                 )
                 written.append(str(target.relative_to(root)))
         for name in GENERATED_PAGES[kind]:
-            target = safe_target(root, f"docs/{language}/{name}")
+            target = safe_target(root, f"{DOCS}/{language}/{name}")
             content = pages[target]
             if not target.is_file() or target.read_bytes() != content:
                 journal.write(target, content)
@@ -413,12 +413,14 @@ def write_pages(root, policy, facts, unknown, skills, journal, *, ctx):
 
 
 def fill_listings(text, language, skills=(), plugins=(), section_text=None, *, ctx):
+    from verify.docs import DOCS
+
     more = ctx.texts.section("files", language)["more"]
     text = text.replace(
         "{{SKILL_FEATURES}}",
         "\n\n".join(
-            "### :%s\n\n%s\n\n📖 [:%s – %s](docs/%s/skills/%s.md)"
-            % (name, section_text or "{{FEATURE_%d}}" % number, name, more, language, name)
+            "### :%s\n\n%s\n\n📖 [:%s – %s](%s/%s/skills/%s.md)"
+            % (name, section_text or "{{FEATURE_%d}}" % number, name, more, DOCS, language, name)
             for number, (name, _) in enumerate(skills, 1)
         ),
     )
@@ -452,8 +454,8 @@ def template_text(template, policy, base=None, kind="plugin", *, ctx):
         text = (
             text.replace("(README.en.md)", "(__EN_ROOT__)").replace("(README.md)", "(README.de.md)")
             if template.startswith("README")
-            else text.replace("(../../README.en.md)", "(../../__EN_ROOT__)").replace(
-                "(../../README.md)", "(../../README.de.md)"
+            else text.replace("(../../../../README.en.md)", "(../../../../__EN_ROOT__)").replace(
+                "(../../../../README.md)", "(../../../../README.de.md)"
             )
         )
         text = text.replace("__EN_ROOT__", "README.md")
@@ -583,6 +585,7 @@ def scaffold(
     ctx,
 ):
     from verify.docs import (
+        DOCS,
         kind_of,
         language_policy,
         page_layout,
@@ -621,7 +624,7 @@ def scaffold(
                 path=root,
             )
     plans = []
-    manifest_path = safe_target(root, "docs/documentation.json")
+    manifest_path = safe_target(root, f"{DOCS}/documentation.json")
     manifest = read_manifest(root)
     policy = language_policy(root, languages, default_language)
     entry, declared, plugin_file = None, None, None
@@ -711,7 +714,7 @@ def operator_language(root, requested=None):
     from messages_base import pick_language
 
     return pick_language(
-        requested or local_json(Path(root) / ".project/operator.json").get("language")
+        requested or local_json(Path(root) / ".plugins/operator.json").get("language")
     )
 
 
@@ -727,7 +730,7 @@ def open_section_pattern(texts, language):
 
 def result_message(root, created, updated, warnings, missing_facts, language, *, ctx):
     """The finished answer of docs: only what happened and what is open, then one status line."""
-    from verify.docs import SECTION_LABELS, kind_of, say
+    from verify.docs import DOCS, SECTION_LABELS, kind_of, say
 
     own = ctx.texts.section("docs", language)
     words, kind = own["report"], kind_of(root)
@@ -735,7 +738,10 @@ def result_message(root, created, updated, warnings, missing_facts, language, *,
     opened = open_section_pattern(ctx.texts, language)
     still_open = set()
     for warning in warnings:
-        section, page = opened.match(warning), re.match(r"^docs/(\w+)/skills/", warning)
+        section, page = (
+            opened.match(warning),
+            re.match("^" + re.escape(DOCS) + r"/(\w+)/skills/", warning),
+        )
         if (
             section
             and page
@@ -747,7 +753,8 @@ def result_message(root, created, updated, warnings, missing_facts, language, *,
         warning
         for warning in warnings
         if not any(
-            warning == say(ctx.texts, language, "docs_placeholders", name=f"docs/{code}/skills.md")
+            warning
+            == say(ctx.texts, language, "docs_placeholders", name=f"{DOCS}/{code}/skills.md")
             for code in still_open
         )
     ]
@@ -792,12 +799,12 @@ def run(
     ctx,
 ):
     """What the docs skill does in one call: generate and create, check, and say it in one finished message."""
-    from verify.docs import kind_of, validate
+    from verify.docs import DOCS, kind_of, validate
 
     root = Path(output).expanduser().resolve()
     before = {
         path.relative_to(root).as_posix()
-        for path in [*root.glob("*.md"), *(root / "docs").rglob("*.md")]
+        for path in [*root.glob("*.md"), *(root / DOCS).rglob("*.md")]
     }
     result = scaffold(
         source,

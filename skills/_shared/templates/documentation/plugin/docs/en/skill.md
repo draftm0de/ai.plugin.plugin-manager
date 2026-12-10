@@ -2,7 +2,7 @@
 
 [Deutsch](../../de/skills/{{SKILL_NAME}}.md) | **English**
 
-[Home](../../../README.en.md) · [Installation](../installation.md) · [Skills](../skills.md) · [Concepts](../concepts.md)
+[Home](../../../../../README.en.md) · [Installation](../installation.md) · [Skills](../skills.md) · [Concepts](../concepts.md)
 
 ## Description
 

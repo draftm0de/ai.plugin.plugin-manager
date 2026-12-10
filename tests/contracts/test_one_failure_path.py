@@ -7,14 +7,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SKILLS = ROOT / "skills"
 ENTRY_FILES = (
-    "_shared/scripts/workflows.py",
     "_shared/scripts/documentation.py",
-    "_shared/scripts/plugin_audit.py",
-    "_shared/scripts/standards_check.py",
+    "_shared/scripts/ensure.py",
     "modify/scripts/modify.py",
     "skill/scripts/skill.py",
-    "setup/scripts/prerequisites.py",
-    "setup/scripts/state/cli.py",
+    "setup/scripts/create.py",
+    "setup/scripts/setup_state.py",
 )
 REMOVED = (
     "report_failure",
@@ -41,7 +39,7 @@ class OneFailurePathTests(unittest.TestCase):
             self.assertIn("messages_base.run(", (SKILLS / relative).read_text(), relative)
 
     def test_every_check_script_and_the_language_helper_start_through_the_frame(self):
-        for name in ("structure", "standards", "conventions", "docs", "hashes"):
+        for name in ("structure", "docs"):
             text = (SKILLS / "_shared/scripts/verify" / (name + ".py")).read_text()
             self.assertIn("run_command(__file__, argv, add_arguments, operate)", text, name)
             self.assertNotIn("argparse", text, name)
@@ -61,12 +59,6 @@ class OneFailurePathTests(unittest.TestCase):
             self.assertIsNone(
                 re.search(r"add_argument\('--language'[^)]*message", path.read_text()), path
             )
-        self.assertNotIn("explain", (SKILLS / "setup/scripts/state/cli.py").read_text())
-
-    def test_the_state_helper_answers_only_with_results_and_prints_failures_through_the_frame(self):
-        text = (SKILLS / "setup/scripts/state/cli.py").read_text()
-        self.assertNotIn("print(", text)
-        self.assertNotIn("'ok': False", text)
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ from verify import docs
 ROOT = Path(__file__).resolve().parents[3]
 
 TEXTS = messages_base.Texts(ROOT / "skills/_shared/messages")
-NAVIGATION = '**English** | [Deutsch](README.de.md)\n\n<img src="assets/icon.png" alt="Demo">\n\n[Start](README.md) · [Skills](docs/en/skills.md)'
+NAVIGATION = '**English** | [Deutsch](README.de.md)\n\n<img src="assets/icon.png" alt="Demo">\n\n[Start](README.md) · [Skills](.plugins/plugin-manager/docs/en/skills.md)'
 
 
 def found(name, text, kind="plugin"):
@@ -23,7 +23,7 @@ def headings(warnings):
 class EmptiedSections(unittest.TestCase):
     def test_every_emptied_section_of_a_skill_page_is_named_with_its_hint(self):
         page = "# :count\n\n## Description\n\n## Workflow\n\n<!-- later -->\n\n## Example\n\n### A call\n\n## Reads and writes\n\n---\n"
-        warnings = found("docs/en/skills/count.md", page)
+        warnings = found(".plugins/plugin-manager/docs/en/skills/count.md", page)
         labels = list(docs.SECTION_LABELS["en"])
         self.assertEqual(labels, headings(warnings))
         self.assertTrue(
@@ -36,7 +36,7 @@ class EmptiedSections(unittest.TestCase):
             "# :count\n\n## %s\n\nCounts.\n\n## %s\n\n```bash\n## a comment\ncount\n```\n\n"
             "## %s\n\n### A call\n\nCount these.\n\n## %s\n\n[Files](../files.md)\n"
         ) % tuple(labels)
-        self.assertEqual([], found("docs/en/skills/count.md", page))
+        self.assertEqual([], found(".plugins/plugin-manager/docs/en/skills/count.md", page))
 
     def test_the_introduction_and_the_quick_start_of_a_start_page(self):
         page = "# Demo\n\n" + NAVIGATION + "\n\n## ⚡ Quick start\n\n## 🛠 Features\n"
