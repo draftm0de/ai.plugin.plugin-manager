@@ -34,7 +34,7 @@ PAGES = {
         "template_gone",
     ),
     "modify": ("run_setup", "change", "new_value"),
-    "docs": ("run_setup", "documentation_languages"),
+    "docs": ("documentation_languages",),
     "skill": ("skill_task", "skill_name", "skill_description", "skill_choose"),
 }
 

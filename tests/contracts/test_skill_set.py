@@ -8,7 +8,7 @@ ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_f
 SKILLS = {"setup", "docs", "modify", "skill", "verify"}
 REMOVED_SKILLS = ("plugin-manager", "update", "publish")
 REMOVED_COMMANDS = ("plugin-manager", "update", "publish", "plugin-verify", "marketplace-verify")
-GATED = ("docs", "modify")  # stop with a pointer to setup when `next` is not ready
+GATED = ("modify",)  # stop with a pointer to setup when `next` is not ready
 
 
 def text(relative):
@@ -80,6 +80,11 @@ class SkillSetTests(unittest.TestCase):
                 self.assertTrue(
                     (path.parent / relative).exists(), "%s: %s" % (path.parent.name, relative)
                 )
+
+    def test_docs_has_no_gate_and_runs_on_any_repository(self):  # R23
+        docs = text("skills/docs/SKILL.md")
+        self.assertIn("No gate", docs)
+        self.assertNotIn("gate.md", docs)
 
     def test_gated_skills_check_status_and_point_to_setup(self):
         for name in GATED:

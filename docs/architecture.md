@@ -112,7 +112,7 @@ The command line is `skills/_shared/scripts/workflows.py`; the Python operations
 ### R23: Skill dispatch
 
 - `verify` detects the kind with `--kind auto`; only the check scripts `structure.py`, `standards.py` and `standards_check.py` accept an explicit `--kind`, as a development option.
-- The stop message of `docs` and `modify` is delivered by `gate` as `message` and written unchanged. Its layout is R25: "The <action> action was stopped, because this folder is not set up yet, or only partly (<plain reason>). Nothing was changed.", a blank line, "Please run `/plugin-manager:setup` first. Then call /plugin-manager:<action> again." with both call forms. Its language is that of R26.
+- `docs` has no gate: it runs on any repository. The stop message of `modify` is delivered by `gate` as `message` and written unchanged. Its layout is R25: "The <action> action was stopped, because this folder is not set up yet, or only partly (<plain reason>). Nothing was changed.", a blank line, "Please run `/plugin-manager:setup` first. Then call /plugin-manager:<action> again." with both call forms. Its language is that of R26.
 - The question after the stop message has two answers (run `/plugin-manager:setup` now: yes or no).
 
 ### R24: Modify

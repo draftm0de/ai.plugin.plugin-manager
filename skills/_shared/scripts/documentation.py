@@ -296,8 +296,9 @@ def generated_page(
         )
     if name == "installation.md":
         page = fill_installation(page, facts or {}, language, ctx=ctx)
-        if unknown:
-            page = re.sub(r"\{\{[A-Z_]+\}\}", ctx.texts.section("files", language)["not_set"], page)
+    if unknown and name in ("installation.md", "skills.md"):
+        # also the placeholder of a description that no skill page holds yet
+        page = re.sub(r"\{\{[A-Z0-9_]+\}\}", ctx.texts.section("files", language)["not_set"], page)
     for name in ("plugin", "marketplace"):
         for part in ("sync", "seed"):
             page = page.replace(

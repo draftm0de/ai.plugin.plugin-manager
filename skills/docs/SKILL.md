@@ -11,11 +11,11 @@ Creates the structure of the documentation, writes the generated pages anew and 
 
 - `../_shared/WORKFLOWS.md` for the rules every action shares.
 - `references/workflow.md` with the rules of this action.
-- `../_shared/references/operator-language.md` for the language of everything the person reads. The gate below comes first: while it is closed its finished message applies and nothing is saved (only `setup` saves the language here).
+- `../_shared/references/operator-language.md` for the language of everything the person reads, with the repository as the project.
 
 ## Start
 
-Follow `../_shared/flows/gate.md` (`setup_state.py gate --action docs`) before writing anything. When the gate is closed, stop as that flow says: the finished stop message of the gate, unchanged, then the question whether to run `/plugin-manager:setup`; this skill writes nothing then.
+No gate: the repository needs no setup. The target is the current folder or the path the person gave, never this plugin installation. Resolve the operator language, then go on.
 
 Only `setup` changes configuration, skeleton files or sync decisions.
 

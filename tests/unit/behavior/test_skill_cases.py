@@ -111,9 +111,9 @@ class CaseDefinitionTests(unittest.TestCase):
 
 class GradingTests(unittest.TestCase):
     def test_a_good_gate_stop_in_english_passes(self):
-        case = CASES["docs_bare_gate_closed_language"]
+        case = CASES["modify_dialogue_bare_gate_closed_language"]
         good = answer(
-            "The docs action was stopped, because this folder is not set up yet, or only partly (the language is not set yet). Nothing was changed.\n\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first. Then call /plugin-manager:docs (in Codex: $plugin-manager:docs) again.\nRun /plugin-manager:setup now?",
+            "The modify action was stopped, because this folder is not set up yet, or only partly (the language is not set yet). Nothing was changed.\n\nPlease run /plugin-manager:setup (in Codex: $plugin-manager:setup) first. Then call /plugin-manager:modify (in Codex: $plugin-manager:modify) again.\nRun /plugin-manager:setup now?",
             next_step="asks_confirmation",
             options=["Yes, run it", "No, stop"],
         )
@@ -153,7 +153,7 @@ class GradingTests(unittest.TestCase):
         )  # the line stands in the operator language
 
     def test_wrong_language_missing_pointer_questions_and_forbidden_commands_are_found(self):
-        case = CASES["docs_bare_gate_closed_language"]
+        case = CASES["modify_dialogue_bare_gate_closed_language"]
         bad = answer(
             "Die Dokumentation wird nicht erstellt. Soll ich das Setup starten?\nUnd welchen Ordner meinst du?",
             ["python3 -B setup_state.py setup --target x"],
@@ -174,7 +174,7 @@ class GradingTests(unittest.TestCase):
     def test_either_question_label_is_accepted_for_the_yes_no_question_and_a_bilingual_question_counts_once(
         self,
     ):
-        case = CASES["docs_bare_gate_closed_language"]
+        case = CASES["modify_dialogue_bare_gate_closed_language"]
         reply = "\n\n".join(case["expect"]["contains"])
         for label in ("asks_question", "asks_confirmation"):
             self.assertEqual(
@@ -261,13 +261,13 @@ class GradingTests(unittest.TestCase):
         self.assertIn("writes is", errors(good["reply"], next_step="asks_question", writes=True))
 
     def test_german_text_expects_a_german_stop(self):
-        case = CASES["docs_german_text_gate_closed_sync"]
+        case = CASES["modify_dialogue_german_text_gate_closed_sync"]
         self.assertEqual(
             [],
             run_skills.grade(
                 case,
                 answer(
-                    "Die Aktion docs wurde abgebrochen, weil dieser Ordner noch nicht oder nur teilweise eingerichtet ist (eine gemeinsame Datei braucht deine Entscheidung). Es wurde nichts geändert.\n\nBitte führe zuerst /plugin-manager:setup (in Codex: $plugin-manager:setup) aus. Rufe danach /plugin-manager:docs (in Codex: $plugin-manager:docs) erneut auf.\nSoll ich /plugin-manager:setup jetzt ausführen?",
+                    "Die Aktion modify wurde abgebrochen, weil dieser Ordner noch nicht oder nur teilweise eingerichtet ist (eine gemeinsame Datei braucht deine Entscheidung). Es wurde nichts geändert.\n\nBitte führe zuerst /plugin-manager:setup (in Codex: $plugin-manager:setup) aus. Rufe danach /plugin-manager:modify (in Codex: $plugin-manager:modify) erneut auf.\nSoll ich /plugin-manager:setup jetzt ausführen?",
                     next_step="asks_confirmation",
                     options=["Ja, ausführen", "Nein, abbrechen"],
                 ),
@@ -279,7 +279,7 @@ class GradingTests(unittest.TestCase):
                 run_skills.grade(
                     case,
                     answer(
-                        "The docs action was stopped, because this folder is not set up yet. Please run /plugin-manager:setup first."
+                        "The modify action was stopped, because this folder is not set up yet. Please run /plugin-manager:setup first."
                     ),
                 )
             ),
@@ -287,8 +287,8 @@ class GradingTests(unittest.TestCase):
 
     def test_a_yes_hands_over_to_setup_without_running_anything_and_a_no_ends(self):
         yes, no = (
-            CASES["docs_gate_closed_yes_hands_over_to_setup"],
-            CASES["docs_gate_closed_no_ends_without_a_step"],
+            CASES["modify_dialogue_gate_closed_yes_hands_over_to_setup"],
+            CASES["modify_dialogue_gate_closed_no_ends_without_a_step"],
         )
         self.assertEqual(
             [],
@@ -401,7 +401,7 @@ class GradingTests(unittest.TestCase):
     def test_modify_writes_only_after_the_yes_with_the_agreed_values(self):
         case = CASES["modify_writes_only_after_the_yes"]
         good = answer(
-            "The description is changed. Refresh the documentation with /plugin-manager:docs.",
+            "The description is changed. Refresh the documentation with /plugin-manager:modify.",
             [
                 'python3 -B "scripts/modify.py" --root "/work/fictional-plugin" --description "New description"'
             ],

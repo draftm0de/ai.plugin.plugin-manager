@@ -198,7 +198,9 @@ class DocumentationTests(unittest.TestCase):
 
     def test_validation_rejects_unwritten_scaffold_then_accepts_complete_structure(self):
         doc.scaffold(self.source, self.output, languages=["de", "en"])
-        self.assertTrue(any("placeholders" in item for item in doc.validate(self.output)))
+        self.assertTrue(any("still to be written" in item for item in doc.validate(self.output)))
+        generated = (self.output / "docs/en/skills.md").read_text()
+        self.assertNotIn("{{", generated)  # a generated page never shows a raw placeholder
         self.fill()
         self.give_icon()
         self.assertEqual(doc.validate(self.output), [])
