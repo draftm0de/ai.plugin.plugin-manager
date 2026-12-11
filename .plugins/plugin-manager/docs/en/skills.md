@@ -34,7 +34,7 @@ With `modify` you change what your repository says about itself: the technical n
 
 `/plugin-manager:setup` · Codex: `$plugin-manager:setup`
 
-You start here. In an empty, cloned repository `setup` creates a new plugin or marketplace with few files. In an existing plugin it only adds what is missing. It does not replace your files; only the folders `skills/_plugins/plugin-manager/`, `.plugins/plugin-manager/rules/` and `.plugins/plugin-manager/tools/` and the file `.plugins/plugin-manager/make.mk`, which the Plugin Manager maintains, are brought to its version. You can call it again at any time.
+You start here. In an empty, cloned repository `setup` creates a new plugin or marketplace with few files. In an existing plugin or marketplace it only adds what is missing. It does not replace your files; only the folders `skills/_plugins/plugin-manager/`, `.plugins/plugin-manager/rules/` and `.plugins/plugin-manager/tools/` and the file `.plugins/plugin-manager/make.mk`, which the Plugin Manager maintains, are brought to its version. You can call it again at any time.
 
 📖 [/plugin-manager:setup – More](skills/setup.md)
 

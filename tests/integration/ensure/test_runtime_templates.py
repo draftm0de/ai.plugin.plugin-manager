@@ -56,7 +56,8 @@ class ForeignPluginTests(unittest.TestCase):
         self.assertEqual((0, ""), (result.returncode, result.stderr))
         return result.stdout.splitlines()
 
-    def foreign(self, *extra, skill="work", target=None, language="en"):
+    def foreign(self, *extra, skill="work", target=None, language="en", variant=None):
+        extra = (*extra, "--variant", variant) if variant else extra
         return subprocess.run(
             [sys.executable, "-I", "-B", str(self.plugin / ENSURE), "--skill", skill, "--target",
              str(target or self.repo), "--message-language", language, *extra],
@@ -140,6 +141,16 @@ class ForeignPluginTests(unittest.TestCase):
         self.assertIn("Nothing was changed.", result.stderr)
         self.assertIn("/foreign-plugin:work", result.stderr)
 
+    def test_a_variant_brings_its_own_templates_and_no_others(self):
+        write(self.plugin, "skills/work/templates/other/seed/other.md", "Made by {plugin}.\n")
+        write(self.plugin, "skills/_shared/templates/seed/shared.md", "shared\n")
+        self.assertEqual(
+            ["create docs/start.md", "create shared.md"],
+            sorted(self.foreign().stdout.splitlines()),
+        )
+        self.assertEqual("create other.md\n", self.foreign("--apply", variant="other").stdout)
+        self.assertEqual(["other.md"], [path.name for path in self.repo.iterdir()])
+
     def test_without_a_skill_of_the_plugin_no_call_is_named(self):
         target = ["--target", str(self.repo)]
         for case, arguments in (
@@ -185,6 +196,9 @@ class ForeignPluginTests(unittest.TestCase):
 
     def case_skill_missing(self):
         return {"skill": "absent"}
+
+    def case_variant_missing(self):
+        return {"variant": "absent"}
 
     def case_target_missing(self):
         return {"target": self.base / "absent"}

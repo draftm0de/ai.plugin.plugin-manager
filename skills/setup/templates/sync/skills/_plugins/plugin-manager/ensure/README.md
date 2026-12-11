@@ -14,6 +14,8 @@ Preview, which writes nothing and lists `create`, `update`, `section` or `confli
 
 After the person agreed, the same call with `--apply`. `--only <path prefix>` restricts the call to files below that path.
 
+`--variant <name>` reads only `skills/<skill>/templates/<name>/`, with the same three folders below it, and nothing from `skills/_shared/templates/`. Use it when a skill sets up another kind of repository.
+
 ### Make targets
 
 A plugin can deliver targets for its repositories as `sync/.plugins/<plugin>/make.mk`. Name them `<method>-<plugin>` and attach each to the shared target without a recipe, such as `check: check-<plugin>`. The Plugin Manager's `setup` adds `-include .plugins/*/make.mk` to the Makefile, so a plugin ships no Makefile section of its own.

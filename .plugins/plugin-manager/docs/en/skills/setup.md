@@ -6,11 +6,11 @@
 
 ## Description
 
-You start here. In an empty, cloned repository `setup` creates a new plugin or marketplace with few files. In an existing plugin it only adds what is missing. It does not replace your files; only the folders `skills/_plugins/plugin-manager/`, `.plugins/plugin-manager/rules/` and `.plugins/plugin-manager/tools/` and the file `.plugins/plugin-manager/make.mk`, which the Plugin Manager maintains, are brought to its version. You can call it again at any time.
+You start here. In an empty, cloned repository `setup` creates a new plugin or marketplace with few files. In an existing plugin or marketplace it only adds what is missing. It does not replace your files; only the folders `skills/_plugins/plugin-manager/`, `.plugins/plugin-manager/rules/` and `.plugins/plugin-manager/tools/` and the file `.plugins/plugin-manager/make.mk`, which the Plugin Manager maintains, are brought to its version. You can call it again at any time.
 
 ## Workflow
 
-The folder decides which way `setup` takes. If there is a marketplace already, there is nothing to do.
+The folder decides which way `setup` takes.
 
 ### New repository
 
@@ -27,7 +27,7 @@ For a **plugin** four blocks follow, each with a short introduction:
 3. **First skill:** if you want one now, its name and one sentence on what it does. Otherwise add it later with `skill`. Then `plugin.json`, `.claude-plugin/plugin.json`, the skill, `.gitignore`, the license and the marketplace entry are written.
 4. **Companion files:** `AGENTS.md`, `CLAUDE.md`, an icon, the modules in `skills/_plugins/plugin-manager/`, the rules in `.plugins/plugin-manager/rules/` and the make targets with the `Makefile`, after your yes.
 
-For a **marketplace** it asks for name, display name and publisher and writes `marketplace.json`, the catalogs for Claude and Codex and `.gitignore`.
+For a **marketplace** it asks for name, display name and publisher and writes `marketplace.json`, the catalogs for Claude and Codex and `.gitignore`. Then the make targets follow as for an existing marketplace.
 
 Nothing is committed.
 
@@ -47,6 +47,25 @@ The folder has a `plugin.json`.
    - In the `Makefile` a section between `# plugin:plugin-manager` and `# /plugin:plugin-manager` with the line `-include .plugins/*/make.mk`. If there is no `Makefile`, it is created; there `make` without a target only names the targets and writes nothing. In an existing `Makefile` everything outside the section stays unchanged, including what `make` without a target runs. If your `Makefile` already has its own recipe for `sync`, `check` or `verify`, `setup` does not change it and names the conflict. Then rename your recipe, for example to `check-my-plugin`, attach it with `check: check-my-plugin` and call `setup` again.
 3. If your plugin has no license yet, ask for it, for MIT also for year and rights holder. It writes `LICENSE`, the entry in `plugin.json` and `.plugins/plugin-manager/docs/license.md`. With "Decide later" nothing is written.
 4. Say briefly what was written, or that nothing was missing.
+
+### Existing marketplace
+
+The folder has a `marketplace.json` and no `plugin.json`.
+
+1. Resolve the language, if none is saved yet.
+2. Add the make targets. They also run without the Plugin Manager installed (Python 3.10 or newer):
+   - `.plugins/plugin-manager/make.mk` and `.plugins/plugin-manager/tools/`. If they are missing, `setup` creates them without asking. If they differ, it replaces them only after your yes; your own changes in them are lost.
+   - In the `Makefile` the section with the line `-include .plugins/*/make.mk`, as for a plugin. If your `Makefile` already has its own recipe for `sync`, `check`, `verify` or `install-local`, `setup` does not change it and names the conflict.
+3. Say briefly what was written, or that nothing was missing.
+
+A marketplace gets nothing of what a plugin needs for its skills.
+
+| Command | What it does |
+| --- | --- |
+| `make sync` | generates the catalogs for Claude and Codex from `marketplace.json` |
+| `make check` | checks that the catalogs are current |
+| `make verify` | checks structure and documentation |
+| `make install-local` | builds packages from your local plugin folders and installs them as a separate development marketplace. `TARGET=codex` selects Codex, `DRY_RUN=1` only builds the packages. `.local/marketplace.json` says where the folders are, for example `{"sources": {"my-plugin": "../my-plugin"}}`. |
 
 ### Questions from the workflow
 
@@ -70,7 +89,7 @@ The folder has a `plugin.json`.
 
 ## Example
 
-`/plugin-manager:setup` (Codex: `$plugin-manager:setup`) in an empty, cloned repository or in your existing plugin.
+`/plugin-manager:setup` (Codex: `$plugin-manager:setup`) in an empty, cloned repository, in your existing plugin or in your marketplace.
 
 ## Reads and writes
 

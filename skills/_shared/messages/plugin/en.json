@@ -191,7 +191,7 @@
     },
     "LOCAL_CHECKOUT_MISSING": {
       "cause": "no local folder is recorded for the plugin {name} in {path}",
-      "fix": "Please either run /plugin-manager:setup (in Codex: $plugin-manager:setup) in this marketplace to record it or enter the folder in that file yourself",
+      "fix": "Please enter the folder of that plugin in that file under sources yourself",
       "after": "Then run the command again."
     },
     "LOCAL_IDENTITY_MISMATCH": {
@@ -464,6 +464,26 @@
     "nothing_to_change": {
       "cause": "no change was given",
       "fix": "Please give a name, a display name or a description"
+    },
+    "PAYLOAD_SKILLS_MISSING": {
+      "cause": "there is no skill below {path}",
+      "fix": "Please add a skill with a SKILL.md to that plugin",
+      "after": "Then run the command again."
+    },
+    "LOCAL_OUTPUT_FOREIGN": {
+      "cause": "the folder {path} was not written by this command and is therefore not replaced",
+      "fix": "Please move or remove it yourself",
+      "after": "Then run the command again."
+    },
+    "HOST_CLI_MISSING": {
+      "cause": "the command {cli} is not available on this computer; the packages lie ready in {path}, but nothing was installed",
+      "fix": "Please either install it yourself or choose the other host with TARGET",
+      "after": "Then run the command again."
+    },
+    "HOST_COMMAND_FAILED": {
+      "cause": "the command {command} reported an error",
+      "fix": "Please read its output above and remove that cause",
+      "after": "Then run the command again."
     }
   },
   "changed": {

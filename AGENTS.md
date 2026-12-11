@@ -11,6 +11,8 @@
 - The `Makefile` holds the targets of this repository only. What every plugin repository needs stands in
   `skills/setup/templates/sync/.plugins/plugin-manager/make.mk`, with targets named `<method>-plugin-manager`; the tools
   it runs are copies of `skills/_shared/scripts/verify/` and the module `messages`.
+- A marketplace gets its own set from `skills/setup/templates/marketplace/`: its `make.mk` stands there, its tools are
+  copies of `skills/_shared/scripts/marketplace/` and the checks.
 - Python 3.10+, standard library only.
 - What a person reads stands in `skills/_shared/messages/plugin/`, in German and English, never in code. The layout of a
   message stands only in `skills/_plugins/plugin-manager/messages/texts/`, what `ensure` says only in

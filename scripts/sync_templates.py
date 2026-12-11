@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Write the copies that setup rolls out, from their originals: the modules into the templates, make.mk and its tools into
-the templates and into .plugins/ of this repository. Edit an original, then run `make sync-templates`."""
+the templates and into .plugins/ of this repository, and the tools and Makefile templates of a marketplace into its
+templates. Edit an original, then run `make sync-templates`."""
 
 import ast
 import json
@@ -9,10 +10,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = "skills/setup/templates/sync"
+MARKETPLACE = "skills/setup/templates/marketplace"  # what setup rolls out into a marketplace
 MODULES = "skills/_plugins/plugin-manager"
 HOME = ".plugins/plugin-manager"
 TOOLS = HOME + "/tools"
-CHECKS = "skills/_shared/scripts/verify"
+SCRIPTS = "skills/_shared/scripts"
+PLUGIN_TOOLS = ("verify/common.py", "verify/docs.py", "verify/metadata.py", "verify/structure.py")
+MARKETPLACE_TOOLS = (
+    *PLUGIN_TOOLS,  # metadata.py reads the plugins that are packaged
+    "marketplace/local_plugins.py",
+    "marketplace/marketplace.py",
+    "marketplace/plugin_payload.py",
+)
 TEXTS = "skills/_shared/messages/plugin"
 LANGUAGE_FILES = ("de.json", "en.json", "neutral.json")
 
@@ -28,12 +37,9 @@ def module_files():
     return found
 
 
-def tool_files():
-    """{path in a repository: content} of the tools make.mk runs."""
-    code = {
-        "verify/" + name: ROOT / CHECKS / name
-        for name in ("common.py", "docs.py", "metadata.py", "structure.py")
-    }
+def tool_files(names):
+    """{path in a repository: content} of the tools make.mk runs, `names` being the scripts among them."""
+    code = {name: ROOT / SCRIPTS / name for name in names}
     code["messages/base.py"] = ROOT / MODULES / "messages/base.py"
     found = {TOOLS + "/" + name: path.read_bytes() for name, path in code.items()}
     for name in LANGUAGE_FILES:
@@ -68,18 +74,29 @@ def needed(name, texts, used):
 
 
 def expected():
-    """{path in this repository: content} of every copy. make.mk has its original in the templates."""
+    """{path in this repository: content} of every copy. Each make.mk has its original in the templates, the Makefile
+    templates of a marketplace are those of a plugin."""
     found = module_files()
-    tools = tool_files()
-    for relative, content in tools.items():
+    for relative, content in tool_files(PLUGIN_TOOLS).items():
         found[TEMPLATES + "/" + relative] = found[relative] = content
+    for relative, content in tool_files(MARKETPLACE_TOOLS).items():
+        found[MARKETPLACE + "/sync/" + relative] = content
+    for kind in ("seed", "section"):
+        found[MARKETPLACE + "/" + kind + "/Makefile"] = (
+            ROOT / "skills/setup/templates" / kind / "Makefile"
+        ).read_bytes()
     found[HOME + "/make.mk"] = (ROOT / TEMPLATES / HOME / "make.mk").read_bytes()
     return found
 
 
 def main():
     files = expected()  # every original is read before the first copy is removed
-    for folder in (TEMPLATES + "/" + MODULES, TEMPLATES + "/" + TOOLS, TOOLS):
+    for folder in (
+        TEMPLATES + "/" + MODULES,
+        TEMPLATES + "/" + TOOLS,
+        MARKETPLACE + "/sync/" + TOOLS,
+        TOOLS,
+    ):
         shutil.rmtree(ROOT / folder, ignore_errors=True)
     for relative, content in files.items():
         path = ROOT / relative

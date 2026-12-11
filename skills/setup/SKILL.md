@@ -1,11 +1,11 @@
 ---
 name: setup
-description: Creates a new plugin or marketplace in an empty repository, or adds the missing basic files to an existing plugin. Replaces nothing you wrote; may be called repeatedly.
+description: Creates a new plugin or marketplace in an empty repository, or adds the missing basic files to an existing one. Replaces nothing you wrote; may be called repeatedly.
 ---
 
 # setup (`/plugin-manager:setup`)
 
-Creates a new plugin or marketplace, or adds to an existing plugin what is missing.
+Creates a new plugin or marketplace, or adds to an existing one what is missing.
 
 ## Read first
 
@@ -20,7 +20,7 @@ Creates a new plugin or marketplace, or adds to an existing plugin what is missi
 | Folder | Flow |
 | --- | --- |
 | a `plugin.json` at its root | `flows/existing.md` |
-| a `marketplace.json`, no `plugin.json` | nothing to add: say so in one sentence in the operator language, write nothing and stop |
+| a `marketplace.json`, no `plugin.json` | `flows/marketplace.md` |
 | neither of both | `flows/new.md` |
 
 `flows/language.md` runs inside these flows while no operator language is saved. On request only: `flows/change-language.md`. A request to change the saved operator language goes directly there; writing in another language is no such request.

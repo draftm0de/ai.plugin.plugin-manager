@@ -26,4 +26,6 @@ A marketplace has no skills: ask nothing about a skill here.
 4. Block marketplace, `intro_marketplace`: ask `name`, `display_name`, `publisher`.
 5. Run `python3 -B "../scripts/create.py" marketplace --root "<folder>" --name <name> --display-name "<display name>" --publisher "<publisher>" --message-language <operator language>` and write its `result_message` unchanged.
 
+6. Go on with step 2 of `marketplace.md`.
+
 On a failure follow `../../_shared/references/messages.md`. Nothing is committed or pushed.

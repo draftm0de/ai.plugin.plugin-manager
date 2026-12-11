@@ -58,6 +58,24 @@ class CopiesTests(unittest.TestCase):
         )
 
 
+class MarketplaceTemplatesTests(unittest.TestCase):
+    def test_a_marketplace_gets_make_files_and_tools_only(self):
+        found = files_below(ROOT / "skills/setup/templates/marketplace")
+        tools = "sync/" + TOOLS_FOLDER + "/"
+        self.assertEqual(
+            ["section/Makefile", "seed/Makefile", "sync/" + MAKE_FILE],
+            [name for name in found if not name.startswith(tools)],
+        )
+
+    def test_every_tool_the_targets_run_is_rolled_out(self):
+        base = ROOT / "skills/setup/templates/marketplace/sync"
+        text = (base / MAKE_FILE).read_text(encoding="utf-8")
+        named = re.findall(r"\$\(PLUGIN_MANAGER_TOOLS\)/(\S+)", text)
+        self.assertTrue(named)
+        for name in named:
+            self.assertTrue((base / TOOLS_FOLDER / name).is_file(), name)
+
+
 class MakeFileTests(unittest.TestCase):
     def test_every_target_is_named_after_the_plugin_and_shared_targets_have_no_recipe(self):
         text = (TEMPLATES / MAKE_FILE).read_text(encoding="utf-8")

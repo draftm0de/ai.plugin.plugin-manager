@@ -4,6 +4,10 @@
       "cause": "es den Skill unter {path} nicht gibt",
       "fix": "Bitte rufe einen Skill auf, den das Plugin hat"
     },
+    "ENSURE_VARIANT_MISSING": {
+      "cause": "der Skill unter {path} keine Vorlagen hat",
+      "fix": "Bitte aktualisiere das Plugin oder melde den Fehler dort"
+    },
     "ENSURE_TARGET_MISSING": {
       "cause": "es den Ordner {path} nicht gibt",
       "fix": "Bitte wähle den Ordner deines Repositorys"

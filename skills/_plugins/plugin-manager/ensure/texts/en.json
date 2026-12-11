@@ -4,6 +4,10 @@
       "cause": "there is no skill at {path}",
       "fix": "Please call a skill the plugin has"
     },
+    "ENSURE_VARIANT_MISSING": {
+      "cause": "the skill has no templates at {path}",
+      "fix": "Please update the plugin or report the error there"
+    },
     "ENSURE_TARGET_MISSING": {
       "cause": "the folder {path} does not exist",
       "fix": "Please choose the folder of your repository"

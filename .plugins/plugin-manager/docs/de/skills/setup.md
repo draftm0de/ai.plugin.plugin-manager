@@ -6,11 +6,11 @@
 
 ## Beschreibung
 
-Hier beginnst du. In einem leeren, geklonten Repository legt `setup` ein neues Plugin oder einen neuen Marketplace mit wenigen Dateien an. In einem bestehenden Plugin ergänzt es nur, was fehlt. Eigene Dateien ersetzt es nicht; nur die Ordner `skills/_plugins/plugin-manager/`, `.plugins/plugin-manager/rules/` und `.plugins/plugin-manager/tools/` sowie die Datei `.plugins/plugin-manager/make.mk`, die der Plugin Manager pflegt, bringt es auf seinen Stand. Du kannst es jederzeit erneut aufrufen.
+Hier beginnst du. In einem leeren, geklonten Repository legt `setup` ein neues Plugin oder einen neuen Marketplace mit wenigen Dateien an. In einem bestehenden Plugin oder Marketplace ergänzt es nur, was fehlt. Eigene Dateien ersetzt es nicht; nur die Ordner `skills/_plugins/plugin-manager/`, `.plugins/plugin-manager/rules/` und `.plugins/plugin-manager/tools/` sowie die Datei `.plugins/plugin-manager/make.mk`, die der Plugin Manager pflegt, bringt es auf seinen Stand. Du kannst es jederzeit erneut aufrufen.
 
 ## Ablauf
 
-Welchen Weg `setup` nimmt, entscheidet der Ordner. Liegt dort schon ein Marketplace, gibt es nichts zu tun.
+Welchen Weg `setup` nimmt, entscheidet der Ordner.
 
 ### Neues Repository
 
@@ -27,7 +27,7 @@ Bei einem **Plugin** folgen vier Blöcke, jeder mit einer kurzen Einleitung:
 3. **Erster Skill:** wenn du gleich einen willst, sein Name und ein Satz, was er tut. Sonst legst du ihn später mit `skill` an. Geschrieben werden danach `plugin.json`, `.claude-plugin/plugin.json`, der Skill, `.gitignore`, die Lizenz und der Eintrag im Marketplace.
 4. **Begleitdateien:** `AGENTS.md`, `CLAUDE.md`, ein Icon, die Module in `skills/_plugins/plugin-manager/`, die Regeln in `.plugins/plugin-manager/rules/` und die Make-Targets mit dem `Makefile`, nach deinem Ja.
 
-Bei einem **Marketplace** fragt es nach Name, Anzeigename und Herausgeber und schreibt `marketplace.json`, die Kataloge für Claude und Codex und `.gitignore`.
+Bei einem **Marketplace** fragt es nach Name, Anzeigename und Herausgeber und schreibt `marketplace.json`, die Kataloge für Claude und Codex und `.gitignore`. Danach folgen die Make-Targets wie bei einem bestehenden Marketplace.
 
 Committet wird nichts.
 
@@ -47,6 +47,25 @@ Der Ordner hat eine `plugin.json`.
    - Im `Makefile` ein Abschnitt zwischen `# plugin:plugin-manager` und `# /plugin:plugin-manager` mit der Zeile `-include .plugins/*/make.mk`. Fehlt das `Makefile`, wird es angelegt; `make` ohne Target nennt dort nur die Targets und schreibt nichts. In einem vorhandenen `Makefile` bleibt alles außerhalb des Abschnitts unverändert, auch was `make` ohne Target ausführt. Hat dein `Makefile` schon ein eigenes Rezept für `sync`, `check` oder `verify`, ändert `setup` es nicht und nennt dir den Konflikt. Benenne dein Rezept dann um, zum Beispiel in `check-mein-plugin`, hänge es mit `check: check-mein-plugin` an und rufe `setup` erneut auf.
 3. Hat dein Plugin noch keine Lizenz, danach fragen, bei MIT auch nach Jahr und Rechteinhaber. Geschrieben werden `LICENSE`, der Eintrag in `plugin.json` und `.plugins/plugin-manager/docs/license.md`. Mit „Später entscheiden“ wird nichts geschrieben.
 4. Kurz melden, was geschrieben wurde oder dass nichts gefehlt hat.
+
+### Bestehender Marketplace
+
+Der Ordner hat eine `marketplace.json` und keine `plugin.json`.
+
+1. Sprache klären, falls noch keine gespeichert ist.
+2. Make-Targets ergänzen. Sie laufen auch ohne installierten Plugin Manager (Python 3.10 oder neuer):
+   - `.plugins/plugin-manager/make.mk` und `.plugins/plugin-manager/tools/`. Fehlen sie, legt `setup` sie ohne Rückfrage an. Weichen sie ab, ersetzt es sie erst nach deinem Ja; eigene Änderungen darin gehen verloren.
+   - Im `Makefile` der Abschnitt mit der Zeile `-include .plugins/*/make.mk`, wie beim Plugin. Hat dein `Makefile` schon ein eigenes Rezept für `sync`, `check`, `verify` oder `install-local`, ändert `setup` es nicht und nennt dir den Konflikt.
+3. Kurz melden, was geschrieben wurde oder dass nichts gefehlt hat.
+
+Alles, was ein Plugin für seine Skills braucht, bekommt ein Marketplace nicht.
+
+| Befehl | Was er tut |
+| --- | --- |
+| `make sync` | erzeugt die Kataloge für Claude und Codex aus `marketplace.json` |
+| `make check` | prüft, ob die Kataloge aktuell sind |
+| `make verify` | prüft Aufbau und Dokumentation |
+| `make install-local` | baut aus deinen lokalen Plugin-Ordnern Pakete und installiert sie als eigenen Entwicklungs-Marketplace. `TARGET=codex` wählt Codex, `DRY_RUN=1` baut nur die Pakete. Wo die Ordner liegen, steht in `.local/marketplace.json`, zum Beispiel `{"sources": {"mein-plugin": "../mein-plugin"}}`. |
 
 ### Fragen aus dem Ablauf
 
@@ -70,7 +89,7 @@ Der Ordner hat eine `plugin.json`.
 
 ## Beispiel
 
-`/plugin-manager:setup` (Codex: `$plugin-manager:setup`) in einem leeren, geklonten Repository oder in deinem bestehenden Plugin.
+`/plugin-manager:setup` (Codex: `$plugin-manager:setup`) in einem leeren, geklonten Repository, in deinem bestehenden Plugin oder in deinem Marketplace.
 
 ## Liest und schreibt
 

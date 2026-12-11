@@ -22,6 +22,8 @@ ENTRY_FILES = {
     "skills/_shared/scripts/verify/structure.py",
     "skills/_shared/scripts/verify/docs.py",
     "skills/_shared/scripts/verify/metadata.py",
+    "skills/_shared/scripts/marketplace/marketplace.py",
+    "skills/_shared/scripts/marketplace/local_plugins.py",
 }
 CONTEXT_NAMES = {
     "ctx",

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bring into a repository what a skill needs, from the template folders of the running plugin (R63).
 
-    ensure.py --skill <name> --target <repository> [--only <path prefix> ...] [--apply]
+    ensure.py --skill <name> --target <repository> [--variant <name>] [--only <path prefix> ...] [--apply]
 
 Templates lie in skills/_shared/templates (every skill) and skills/<skill>/templates. The folder below names the kind, the
 path below it is the path in the repository:
@@ -10,6 +10,9 @@ path below it is the path in the repository:
     sync/     created when missing, overwritten when content or executable bit differ
     section/  only the section of this plugin, between its markers, is added or updated; {plugin} stands for its name.
               The markers are HTML comments, in a Makefile or *.mk file `#` comments.
+
+With --variant only skills/<skill>/templates/<variant> counts, with the same three folders below it: for a skill that
+sets up another kind of repository, which gets nothing of what the other templates bring.
 
 A section is not written into a Makefile that has a recipe of its own for a shared target, which is one a make.mk
 attaches to (`check: check-<plugin>`): the line `conflict <file> <targets>` says so. A Makefile that holds the lines of
@@ -61,14 +64,20 @@ def template_files(folder):
     return found
 
 
-def templates(skill, only, *, ctx):
-    """{relative path: {kind: template file}} of the shared templates and those of the skill."""
+def templates(skill, only, variant=None, *, ctx):
+    """{relative path: {kind: template file}} of the shared templates and those of the skill, or, with a variant, of
+    that folder of the skill alone."""
     folder = ctx.plugin_root / "skills" / skill
     if not NAME.fullmatch(skill) or not (folder / "SKILL.md").is_file():
         raise failure("ENSURE_SKILL_MISSING", path=folder)
+    bases = (ctx.templates, folder / "templates")
+    if variant is not None:
+        bases = (folder / "templates" / variant,)
+        if not NAME.fullmatch(variant) or variant in KINDS or not bases[0].is_dir():
+            raise failure("ENSURE_VARIANT_MISSING", path=bases[0])
     prefixes = [Path(prefix).as_posix() for prefix in only]
     found = {}
-    for base in (ctx.templates, folder / "templates"):
+    for base in bases:
         for kind in KINDS:
             for relative, source in template_files(base / kind):
                 if prefixes and not any(
@@ -141,12 +150,12 @@ def with_section(path, data, body, plugin):
     return data[: first.start()] + section + last.group(1) + data[last.end() :]
 
 
-def shared_targets(root, skill, *, ctx):
+def shared_targets(root, skill, variant=None, *, ctx):
     """The targets a make.mk attaches to, in the repository or among all templates of the skill."""
     sources = [*root.glob(".plugins/*/make.mk")]
     sources += [
         source
-        for relative, kinds in templates(skill, (), ctx=ctx).items()
+        for relative, kinds in templates(skill, (), variant, ctx=ctx).items()
         if relative.endswith("/make.mk")
         for source in kinds.values()
     ]
@@ -180,7 +189,7 @@ def own_recipes(text, targets):
     return found
 
 
-def makefile_section(root, skill, path, before, content, *, ctx):
+def makefile_section(root, skill, path, before, content, variant=None, *, ctx):
     """What to do with a changed section of an existing Makefile: ("write", None), ("keep", None) when its lines are
     there already, or ("conflict", targets) when the Makefile has an own recipe for a shared target."""
     _, _, first, last = find_section(path, before, ctx.plugin)
@@ -193,15 +202,15 @@ def makefile_section(root, skill, path, before, content, *, ctx):
     wanted = [line.strip() for line in body.splitlines() if line.strip()]
     if all(line in present for line in wanted):
         return "keep", None
-    clashing = own_recipes(text, shared_targets(root, skill, ctx=ctx))
+    clashing = own_recipes(text, shared_targets(root, skill, variant, ctx=ctx))
     return ("conflict", sorted(clashing)) if clashing else ("write", None)
 
 
-def plan(skill, target, only, *, ctx):
+def plan(skill, target, only, variant=None, *, ctx):
     """(root, changes): every file that would be written, as (verb, relative, path, content, executable). A conflict is
     listed as ("conflict", "<file> <targets>", path, None, None) and is not written. Writes nothing; everything that can
     be refused is refused here."""
-    found = templates(skill, only, ctx=ctx)
+    found = templates(skill, only, variant, ctx=ctx)
     root = target_root(target, ctx=ctx)
     changes = []
     for relative, kinds in found.items():
@@ -228,7 +237,7 @@ def plan(skill, target, only, *, ctx):
         if content == before and not mode_differs:
             continue
         if before is not None and "section" in kinds and path.name in MAKEFILES:
-            action, targets = makefile_section(root, skill, path, before, content, ctx=ctx)
+            action, targets = makefile_section(root, skill, path, before, content, variant, ctx=ctx)
             if action == "keep":
                 continue
             if action == "conflict":
@@ -299,13 +308,14 @@ def apply(changes):
 def add_arguments(parser):
     parser.add_argument("--skill", required=True, help="The skill that needs the files")
     parser.add_argument("--target", type=Path, required=True, help="The repository")
+    parser.add_argument("--variant", help="Only the templates of this folder of the skill")
     parser.add_argument("--only", action="append", default=[], help="Only paths below this one")
     parser.add_argument("--apply", action="store_true", help="Write; without it nothing is written")
 
 
 def operate(args, out, *, ctx):
     args.changed = "none"  # a refusal comes before the first write, a failed write is rolled back
-    _, changes = plan(args.skill, args.target, args.only, ctx=ctx)
+    _, changes = plan(args.skill, args.target, args.only, args.variant, ctx=ctx)
     if args.apply:
         apply(changes)
     for verb, relative, *_ in changes:

@@ -35,7 +35,7 @@ Du fügst den Marketplace einmal hinzu und installierst daraus den Plugin Manage
 
 `/plugin-manager:setup`
 
-In einem leeren, geklonten Repository mit GitHub-Adresse (`origin`) legt `setup` ein neues Plugin oder einen Marketplace an. In einem bestehenden Plugin ergänzt es nur, was fehlt.
+In einem leeren, geklonten Repository mit GitHub-Adresse (`origin`) legt `setup` ein neues Plugin oder einen Marketplace an. In einem bestehenden Plugin oder Marketplace ergänzt es nur, was fehlt.
 
 In Claude Code rufst du die Skills wie oben auf. In Codex schreibst du `$` statt `/`, zum Beispiel `$plugin-manager:setup`. In ChatGPT beschreibst du die Aufgabe oder wählst den Skill aus.
 

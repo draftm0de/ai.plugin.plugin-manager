@@ -112,7 +112,7 @@
     },
     "LOCAL_CHECKOUT_MISSING": {
       "cause": "no local folder is recorded for the plugin {name} in {path}",
-      "fix": "Please either run /plugin-manager:setup (in Codex: $plugin-manager:setup) in this marketplace to record it or enter the folder in that file yourself",
+      "fix": "Please enter the folder of that plugin in that file under sources yourself",
       "after": "Then run the command again."
     },
     "LOCAL_IDENTITY_MISMATCH": {

@@ -33,7 +33,7 @@ You add the marketplace once and install Plugin Manager from it.
 
 `/plugin-manager:setup`
 
-In an empty, cloned repository with a GitHub address (`origin`), `setup` creates a new plugin or marketplace. In an existing plugin it only adds what is missing.
+In an empty, cloned repository with a GitHub address (`origin`), `setup` creates a new plugin or marketplace. In an existing plugin or marketplace it only adds what is missing.
 
 In Claude Code you call the skills as above. In Codex write `$` instead of `/`, for example `$plugin-manager:setup`. In ChatGPT you describe the task or pick the skill.
 

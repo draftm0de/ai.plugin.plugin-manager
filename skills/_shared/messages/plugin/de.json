@@ -191,7 +191,7 @@
     },
     "LOCAL_CHECKOUT_MISSING": {
       "cause": "für das Plugin {name} in {path} kein lokaler Ordner eingetragen ist",
-      "fix": "Bitte rufe entweder /plugin-manager:setup (in Codex: $plugin-manager:setup) in diesem Marketplace auf, um ihn einzutragen, oder trage den Ordner selbst in dieser Datei ein",
+      "fix": "Bitte trage den Ordner dieses Plugins selbst in dieser Datei unter sources ein",
       "after": "Führe danach den Befehl erneut aus."
     },
     "LOCAL_IDENTITY_MISMATCH": {
@@ -464,6 +464,26 @@
     "nothing_to_change": {
       "cause": "keine Änderung angegeben wurde",
       "fix": "Bitte gib einen Namen, einen Anzeigenamen oder eine Beschreibung an"
+    },
+    "PAYLOAD_SKILLS_MISSING": {
+      "cause": "unter {path} kein Skill liegt",
+      "fix": "Bitte lege in diesem Plugin einen Skill mit einer SKILL.md an",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "LOCAL_OUTPUT_FOREIGN": {
+      "cause": "der Ordner {path} nicht von diesem Befehl stammt und deshalb nicht ersetzt wird",
+      "fix": "Bitte verschiebe oder entferne ihn selbst",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "HOST_CLI_MISSING": {
+      "cause": "der Befehl {cli} auf diesem Rechner nicht verfügbar ist; die Pakete liegen in {path} bereit, installiert wurde aber nichts",
+      "fix": "Bitte installiere ihn entweder selbst oder wähle mit TARGET den anderen Host",
+      "after": "Führe danach den Befehl erneut aus."
+    },
+    "HOST_COMMAND_FAILED": {
+      "cause": "der Befehl {command} einen Fehler gemeldet hat",
+      "fix": "Bitte lies seine Ausgabe darüber und beseitige die Ursache",
+      "after": "Führe danach den Befehl erneut aus."
     }
   },
   "changed": {

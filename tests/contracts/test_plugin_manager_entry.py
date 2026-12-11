@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 SETUP = ROOT / "skills/setup"
-FLOWS = ("change-language", "existing", "language", "new")
+FLOWS = ("change-language", "existing", "language", "marketplace", "new")
 INTRODUCTIONS = (
     "intro_plugin",
     "intro_license",
@@ -29,7 +29,7 @@ class SetupTextTests(unittest.TestCase):
         self.assertEqual(
             sorted(FLOWS), sorted(path.stem for path in (SETUP / "flows").glob("*.md"))
         )
-        for needle in ("flows/existing.md", "flows/new.md", "nothing to add"):
+        for needle in ("flows/existing.md", "flows/marketplace.md", "flows/new.md"):
             self.assertIn(needle, self.skill)
 
     def test_a_new_plugin_is_asked_in_blocks_and_written_only_after_all_of_them(self):  # R64
