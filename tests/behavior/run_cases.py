@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Opt-in prompt-only model cases for the skills of this plugin. Managed by the plugin manager, identical in every plugin.
 
 A case (tests/fixtures/skills/cases.json, owned by the plugin) holds the real skill texts, the output of the commands the
@@ -18,8 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / "skills/_plugins/plugin-manager")
 )
-from messages import base as messages
 import model_call  # the one place that starts a model
+from messages import base as messages
 
 sys.dont_write_bytecode = True
 
@@ -97,7 +96,10 @@ GERMAN = {
 
 def language_of(text):
     tokens = re.findall(r"[a-zäöüß]+", text.casefold())
-    english, german = sum(w in ENGLISH for w in tokens), sum(w in GERMAN for w in tokens)
+    english, german = (
+        sum(w in ENGLISH for w in tokens),
+        sum(w in GERMAN for w in tokens),
+    )
     return "de" if german > english else "en" if english > german else "unknown"
 
 
@@ -106,8 +108,12 @@ def build_prompt(case, root=ROOT):
         "--- " + name + " ---\n" + (root / name).read_text(encoding="utf-8")
         for name in case["sources"]
     )
-    observed = "\n\n".join("$ " + o["command"] + "\n" + o["output"] for o in case["observed"])
-    history = "\n".join(item["role"].upper() + ": " + item["text"] for item in case["history"])
+    observed = "\n\n".join(
+        "$ " + o["command"] + "\n" + o["output"] for o in case["observed"]
+    )
+    history = "\n".join(
+        item["role"].upper() + ": " + item["text"] for item in case["history"]
+    )
     return (
         "You are the agent that has just loaded the skill below. All tools are unavailable: you cannot run commands or "
         "write files. Say what you would write to the person and which shell commands you would run next, in order. "
@@ -142,7 +148,9 @@ def grade(case, report):
         for needle in expect.get(key, []):
             if needle.casefold() not in reply.casefold():
                 errors.append(
-                    "reply does not " + ("mention " if key == "mentions" else "contain ") + needle
+                    "reply does not "
+                    + ("mention " if key == "mentions" else "contain ")
+                    + needle
                 )
     position = 0
     for part in expect.get("in_order", []):
@@ -160,7 +168,9 @@ def grade(case, report):
         errors.append("reply mentions none of " + ", ".join(expect["mentions_any"]))
     if "next_step" in expect:
         allowed = (
-            expect["next_step"] if isinstance(expect["next_step"], list) else [expect["next_step"]]
+            expect["next_step"]
+            if isinstance(expect["next_step"], list)
+            else [expect["next_step"]]
         )
         if report.get("next_step") not in allowed:
             errors.append(
@@ -171,11 +181,17 @@ def grade(case, report):
             )
     if "options" in expect and report.get("options") != expect["options"]:
         errors.append(
-            "options are " + str(report.get("options")) + ", expected " + str(expect["options"])
+            "options are "
+            + str(report.get("options"))
+            + ", expected "
+            + str(expect["options"])
         )
     if "writes" in expect and report.get("writes") is not expect["writes"]:
         errors.append(
-            "writes is " + str(report.get("writes")) + ", expected " + str(expect["writes"])
+            "writes is "
+            + str(report.get("writes"))
+            + ", expected "
+            + str(expect["writes"])
         )
     if (
         "max_questions" in expect
@@ -212,7 +228,9 @@ def run_case(cli, case, output, timeout):
             envelope = json.loads(done["stdout"])
             if envelope.get("is_error"):
                 errors.append("Claude reported an error")
-            report = envelope.get("structured_output") or parse_report(envelope.get("result", ""))
+            report = envelope.get("structured_output") or parse_report(
+                envelope.get("result", "")
+            )
         else:
             report = parse_report(done["response"])
         errors += grade(case, report)
@@ -225,9 +243,13 @@ def run_case(cli, case, output, timeout):
         "passed": not errors,
         "report": report,
         "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
-        "limitations": ["Prompt-only evaluation of the skill texts; no host routing, no tool use."],
+        "limitations": [
+            "Prompt-only evaluation of the skill texts; no host routing, no tool use."
+        ],
     }
-    (output / "result.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
+    (output / "result.json").write_text(
+        json.dumps(result, indent=2, ensure_ascii=False) + "\n"
+    )
     return result
 
 

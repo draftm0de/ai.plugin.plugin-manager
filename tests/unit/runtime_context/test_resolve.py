@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from messages import base as messages
 import runtime_context
+from messages import base as messages
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -20,7 +20,9 @@ class Resolve(unittest.TestCase):
             parents=True
         )  # no folder _shared
         (self.plugin / "skills/demo/scripts").mkdir(parents=True)
-        (self.plugin / "plugin.json").write_text(json.dumps({"name": "fictional-plugin"}))
+        (self.plugin / "plugin.json").write_text(
+            json.dumps({"name": "fictional-plugin"})
+        )
         self.entry = self.plugin / "skills/demo/scripts/entry.py"
 
     def test_every_part_comes_from_the_location_of_the_entry_file(self):
@@ -31,7 +33,9 @@ class Resolve(unittest.TestCase):
         modules = self.plugin / "skills/_plugins/plugin-manager"
         self.assertEqual(modules / "messages/texts", found.texts.shipped)
         self.assertEqual((modules / "ensure/texts",), found.texts.modules)
-        self.assertEqual(self.plugin / "skills/_shared/messages/plugin", found.texts.own)
+        self.assertEqual(
+            self.plugin / "skills/_shared/messages/plugin", found.texts.own
+        )
         self.assertEqual("fictional-plugin", found.plugin)
 
     def test_a_code_caller_replaces_parts_but_never_the_code_folders(self):
@@ -50,7 +54,9 @@ class Resolve(unittest.TestCase):
 
     def test_the_context_carries_no_location_of_shared_scripts(self):
         found = runtime_context.resolve(self.entry)
-        self.assertEqual({"data", "templates", "plugin_root", "texts", "plugin"}, set(vars(found)))
+        self.assertEqual(
+            {"data", "templates", "plugin_root", "texts", "plugin"}, set(vars(found))
+        )
 
     def test_the_context_itself_has_no_defaults(self):
         with self.assertRaises(TypeError):
@@ -59,7 +65,9 @@ class Resolve(unittest.TestCase):
             messages.Texts()
 
     def test_a_failure_text_is_its_code_and_detail_only(self):
-        self.assertEqual("no_origin [x]", str(runtime_context.Failure("no_origin", detail="x")))
+        self.assertEqual(
+            "no_origin [x]", str(runtime_context.Failure("no_origin", detail="x"))
+        )
 
 
 if __name__ == "__main__":

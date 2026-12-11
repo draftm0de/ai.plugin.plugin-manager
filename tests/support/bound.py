@@ -12,8 +12,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-from messages import base as messages
 import runtime_context
+from messages import base as messages
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 SCRIPTS = ROOT / "skills/_shared/scripts"
@@ -36,7 +36,9 @@ def rule_context(**parts):
         "data": base / "data",
         "plugin_root": base / "manager",
         "plugin": PLUGIN,
-        "texts": messages.Texts.of(ROOT / "skills", ROOT / "skills" / runtime_context.TEXTS),
+        "texts": messages.Texts.of(
+            ROOT / "skills", ROOT / "skills" / runtime_context.TEXTS
+        ),
     }
     return runtime_context.resolve(ENTRY, **{**given, **parts})
 

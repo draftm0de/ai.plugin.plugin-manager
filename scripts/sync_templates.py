@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write the copies that setup rolls out, from their originals: the modules into the templates, make.mk and its tools into
 the templates and into .plugins/ of this repository, and the tools and Makefile templates of a marketplace into its
 templates. Edit an original, then run `make sync-templates`."""
@@ -10,12 +9,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = "skills/setup/templates/sync"
-MARKETPLACE = "skills/setup/templates/marketplace"  # what setup rolls out into a marketplace
+MARKETPLACE = (
+    "skills/setup/templates/marketplace"  # what setup rolls out into a marketplace
+)
 MODULES = "skills/_plugins/plugin-manager"
 HOME = ".plugins/plugin-manager"
 TOOLS = HOME + "/tools"
 SCRIPTS = "skills/_shared/scripts"
-PLUGIN_TOOLS = ("verify/common.py", "verify/docs.py", "verify/metadata.py", "verify/structure.py")
+PLUGIN_TOOLS = (
+    "verify/common.py",
+    "verify/docs.py",
+    "verify/metadata.py",
+    "verify/structure.py",
+)
 MARKETPLACE_TOOLS = (
     *PLUGIN_TOOLS,  # metadata.py reads the plugins that are packaged
     "marketplace/local_plugins.py",
@@ -31,7 +37,11 @@ def module_files():
     found = {}
     for module in ("messages", "ensure"):
         folder = ROOT / MODULES / module
-        for path in [*folder.glob("*.py"), folder / "README.md", *folder.glob("texts/*.json")]:
+        for path in [
+            *folder.glob("*.py"),
+            folder / "README.md",
+            *folder.glob("texts/*.json"),
+        ]:
             relative = path.relative_to(ROOT).as_posix()
             found[TEMPLATES + "/" + relative] = path.read_bytes()
     return found
@@ -67,9 +77,16 @@ def constants(paths):
 def needed(name, texts, used):
     """The part of the plugin's own texts that the tools use."""
     if name == "neutral.json":
-        commands = {code: lines for code, lines in texts["commands"].items() if code in used}
-        return {"commands": commands, "local_configuration": texts["local_configuration"]}
-    failures = {code: entry for code, entry in texts["failures"].items() if code in used}
+        commands = {
+            code: lines for code, lines in texts["commands"].items() if code in used
+        }
+        return {
+            "commands": commands,
+            "local_configuration": texts["local_configuration"],
+        }
+    failures = {
+        code: entry for code, entry in texts["failures"].items() if code in used
+    }
     return {"failures": failures, "findings": texts["findings"]}
 
 

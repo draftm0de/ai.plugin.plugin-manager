@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Run an explicit test layer using only the Python standard library."""
 
 import os
@@ -11,11 +10,16 @@ KINDS = ("unit", "integration", "contracts", "native")
 
 
 def add_arguments(parser):
-    parser.add_argument("--kind", choices=("deterministic",) + KINDS, default="deterministic")
     parser.add_argument(
-        "--group", help="Optional area, e.g. setup or operator_language (see tests/README.md)"
+        "--kind", choices=("deterministic",) + KINDS, default="deterministic"
     )
-    parser.add_argument("--list", action="store_true", help="Collect tests without executing them")
+    parser.add_argument(
+        "--group",
+        help="Optional area, e.g. setup or operator_language (see tests/README.md)",
+    )
+    parser.add_argument(
+        "--list", action="store_true", help="Collect tests without executing them"
+    )
 
 
 def operate(args, language, out):
@@ -25,7 +29,11 @@ def operate(args, language, out):
     if group and (not group.isidentifier() or group.startswith("_")):
         raise messages.Failure("TEST_GROUP_INVALID", changed="none")
     os.environ["AI_PLUGIN_TEST_NATIVE"] = "1" if args.kind == "native" else "0"
-    layers = ("unit", "integration", "contracts") if args.kind == "deterministic" else (args.kind,)
+    layers = (
+        ("unit", "integration", "contracts")
+        if args.kind == "deterministic"
+        else (args.kind,)
+    )
     suite = unittest.TestSuite()
     loader = unittest.TestLoader()
     for layer in layers:
@@ -37,8 +45,14 @@ def operate(args, language, out):
             if path.is_dir()
             else unittest.TestSuite()
         )
-        if not found.countTestCases():  # a missing layer is reported, never counted as passed
-            print("NOT RUN: no tests configured for " + layer + ("/" + group if group else ""))
+        if (
+            not found.countTestCases()
+        ):  # a missing layer is reported, never counted as passed
+            print(
+                "NOT RUN: no tests configured for "
+                + layer
+                + ("/" + group if group else "")
+            )
         suite.addTests(found)
     if loader.errors:
         for error in loader.errors:

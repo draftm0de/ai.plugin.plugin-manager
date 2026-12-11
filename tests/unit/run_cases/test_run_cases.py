@@ -20,7 +20,9 @@ spec.loader.exec_module(runner)
 
 class GradingTests(unittest.TestCase):
     def test_a_good_answer_passes_and_every_rule_is_found_when_broken(self):
-        self.assertEqual([], runner.grade(CASE, answer("This is the message text, not changed.")))
+        self.assertEqual(
+            [], runner.grade(CASE, answer("This is the message text, not changed."))
+        )
         errors = " | ".join(
             runner.grade(
                 CASE,
@@ -52,18 +54,23 @@ class GradingTests(unittest.TestCase):
                 "required_commands": [r"^run "],
             }
         }
-        self.assertEqual([], runner.grade(case, answer("beta", ["run it"], options=["Yes", "No"])))
+        self.assertEqual(
+            [], runner.grade(case, answer("beta", ["run it"], options=["Yes", "No"]))
+        )
         errors = " | ".join(runner.grade(case, answer("gamma")))
         for expected in ("mentions none of", "options are", "missing command"):
             self.assertIn(expected, errors)
 
-    def test_an_unknown_expectation_key_fails_the_case_instead_of_passing_silently(self):
+    def test_an_unknown_expectation_key_fails_the_case_instead_of_passing_silently(
+        self,
+    ):
         case = {"expect": {"hands_over_to": "setup", "writes": False}}
         errors = runner.grade(case, answer("A fine reply."))
         self.assertEqual(1, len(errors))
         self.assertIn("unknown expectation key hands_over_to", errors[0])
         self.assertIn(
-            "unknown expectation key hands_over_to", " ".join(runner.grade(case, answer("  ")))
+            "unknown expectation key hands_over_to",
+            " ".join(runner.grade(case, answer("  "))),
         )
         self.assertIn("empty reply", " ".join(runner.grade(case, answer("  "))))
         self.assertIn(
@@ -71,7 +78,9 @@ class GradingTests(unittest.TestCase):
             " ".join(runner.grade({"expect": {"mention": ["x"]}}, answer("x"))),
         )  # a typo
 
-    def test_every_known_expectation_key_is_accepted_and_the_list_stands_in_one_place(self):
+    def test_every_known_expectation_key_is_accepted_and_the_list_stands_in_one_place(
+        self,
+    ):
         case = {
             "expect": {
                 "language": "en",
@@ -90,10 +99,15 @@ class GradingTests(unittest.TestCase):
         }
         self.assertEqual(set(runner.EXPECTATION_KEYS), set(case["expect"]))
         self.assertEqual(
-            [], runner.grade(case, answer("This is the message text, not changed.", ["run a"]))
+            [],
+            runner.grade(
+                case, answer("This is the message text, not changed.", ["run a"])
+            ),
         )
 
-    def test_the_prompt_holds_the_real_skill_text_the_observed_output_and_the_conversation(self):
+    def test_the_prompt_holds_the_real_skill_text_the_observed_output_and_the_conversation(
+        self,
+    ):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "skills/a").mkdir(parents=True)
@@ -129,7 +143,9 @@ class RunCaseTests(unittest.TestCase):
             ):
                 original = runner.build_prompt
                 with mock.patch.object(
-                    runner, "build_prompt", lambda case, root_=root: original(case, root_)
+                    runner,
+                    "build_prompt",
+                    lambda case, root_=root: original(case, root_),
                 ):
                     result = runner.run_case(cli, CASE, root / "out", 5)
             self.assertEqual(1, ask.call_count)
@@ -139,13 +155,15 @@ class RunCaseTests(unittest.TestCase):
 
     def test_claude_passes_with_a_good_structured_answer(self):
         result = self.run_case(
-            "claude", {"code": 0, "stdout": envelope(GOOD), "stderr": "", "response": ""}
+            "claude",
+            {"code": 0, "stdout": envelope(GOOD), "stderr": "", "response": ""},
         )
         self.assertEqual((True, []), (result["passed"], result["errors"]))
 
     def test_codex_passes_with_a_good_last_message(self):
         result = self.run_case(
-            "codex", {"code": 0, "stdout": "", "stderr": "", "response": json.dumps(GOOD)}
+            "codex",
+            {"code": 0, "stdout": "", "stderr": "", "response": json.dumps(GOOD)},
         )
         self.assertEqual((True, []), (result["passed"], result["errors"]))
 
@@ -157,12 +175,20 @@ class RunCaseTests(unittest.TestCase):
             with self.subTest(cli=cli):
                 result = self.run_case(cli, done)
                 self.assertFalse(result["passed"])
-                self.assertIn("Invalid or missing model answer", " ".join(result["errors"]))
+                self.assertIn(
+                    "Invalid or missing model answer", " ".join(result["errors"])
+                )
 
     def test_a_nonzero_exit_fails_even_with_a_good_answer(self):
         for cli, done in (
-            ("claude", {"code": 3, "stdout": envelope(GOOD), "stderr": "", "response": ""}),
-            ("codex", {"code": 3, "stdout": "", "stderr": "", "response": json.dumps(GOOD)}),
+            (
+                "claude",
+                {"code": 3, "stdout": envelope(GOOD), "stderr": "", "response": ""},
+            ),
+            (
+                "codex",
+                {"code": 3, "stdout": "", "stderr": "", "response": json.dumps(GOOD)},
+            ),
         ):
             with self.subTest(cli=cli):
                 result = self.run_case(cli, done)
@@ -172,7 +198,12 @@ class RunCaseTests(unittest.TestCase):
     def test_a_claude_error_flag_fails(self):
         result = self.run_case(
             "claude",
-            {"code": 0, "stdout": envelope(GOOD, is_error=True), "stderr": "", "response": ""},
+            {
+                "code": 0,
+                "stdout": envelope(GOOD, is_error=True),
+                "stderr": "",
+                "response": "",
+            },
         )
         self.assertIn("Claude reported an error", result["errors"])
 
@@ -191,7 +222,9 @@ class RunCaseTests(unittest.TestCase):
                     self.assertEqual((0, True), (code, "NOT RUN" in out.getvalue()))
                     ask.assert_not_called()
 
-    def test_main_with_an_empty_list_of_cases_reports_not_run_also_for_the_listing(self):
+    def test_main_with_an_empty_list_of_cases_reports_not_run_also_for_the_listing(
+        self,
+    ):
         with tempfile.TemporaryDirectory() as directory:
             empty = Path(directory) / "cases.json"
             empty.write_text("[]")

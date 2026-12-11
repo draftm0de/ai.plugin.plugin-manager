@@ -34,9 +34,12 @@ def files_below(folder):
 
 class CopiesTests(unittest.TestCase):
     def test_the_original_and_what_setup_rolls_out_hold_exactly_the_same_files(self):
-        self.assertEqual(sorted([*RULES, *RUNTIME, MAKE_FILE, *TOOLS]), files_below(TEMPLATES))
         self.assertEqual(
-            sorted(RUNTIME), [MODULES + "/" + name for name in files_below(ROOT / MODULES)]
+            sorted([*RULES, *RUNTIME, MAKE_FILE, *TOOLS]), files_below(TEMPLATES)
+        )
+        self.assertEqual(
+            sorted(RUNTIME),
+            [MODULES + "/" + name for name in files_below(ROOT / MODULES)],
         )
 
     def test_every_copy_equals_its_original(self):
@@ -45,7 +48,9 @@ class CopiesTests(unittest.TestCase):
                 original, copy = ROOT / relative, TEMPLATES / relative
                 hint = relative + " differs from its original: run make sync-templates"
                 self.assertTrue(original.read_bytes() == copy.read_bytes(), hint)
-                self.assertEqual(os.access(original, os.X_OK), os.access(copy, os.X_OK), relative)
+                self.assertEqual(
+                    os.access(original, os.X_OK), os.access(copy, os.X_OK), relative
+                )
 
     def test_every_copy_is_what_sync_templates_writes(self):
         expected = runpy.run_path(str(ROOT / "scripts/sync_templates.py"))["expected"]()
@@ -54,7 +59,8 @@ class CopiesTests(unittest.TestCase):
                 hint = relative + " is outdated: run make sync-templates"
                 self.assertTrue((ROOT / relative).read_bytes() == content, hint)
         self.assertEqual(
-            list(TOOLS), [TOOLS_FOLDER + "/" + name for name in files_below(ROOT / TOOLS_FOLDER)]
+            list(TOOLS),
+            [TOOLS_FOLDER + "/" + name for name in files_below(ROOT / TOOLS_FOLDER)],
         )
 
 
@@ -77,16 +83,23 @@ class MarketplaceTemplatesTests(unittest.TestCase):
 
 
 class MakeFileTests(unittest.TestCase):
-    def test_every_target_is_named_after_the_plugin_and_shared_targets_have_no_recipe(self):
+    def test_every_target_is_named_after_the_plugin_and_shared_targets_have_no_recipe(
+        self,
+    ):
         text = (TEMPLATES / MAKE_FILE).read_text(encoding="utf-8")
         shared = {"sync", "check", "verify"}
-        rules = re.findall(r"^([a-z][\w-]*):(?![=])(.*)\n((?:\t.*\n)*)", text, re.M)
+        rules = re.findall(
+            r"^([a-z][\w-]*):(?![=])(.*)\n((?:\t.*\n)*)", text, re.MULTILINE
+        )
         self.assertEqual(
-            shared | {name + "-plugin-manager" for name in shared}, {name for name, *_ in rules}
+            shared | {name + "-plugin-manager" for name in shared},
+            {name for name, *_ in rules},
         )
         for name, prerequisites, recipe in rules:
             if name in shared:
-                self.assertEqual((name + "-plugin-manager", ""), (prerequisites.strip(), recipe))
+                self.assertEqual(
+                    (name + "-plugin-manager", ""), (prerequisites.strip(), recipe)
+                )
             else:
                 self.assertTrue(recipe, name)
 
@@ -98,7 +111,10 @@ class MakeFileTests(unittest.TestCase):
 
 class TextsTests(unittest.TestCase):
     def test_the_texts_of_each_module_hold_only_what_its_files_use(self):
-        for folder, sections in ((FOLDER, {"failures"}), (MESSAGES, {"layout", "failures"})):
+        for folder, sections in (
+            (FOLDER, {"failures"}),
+            (MESSAGES, {"layout", "failures"}),
+        ):
             code = "".join(
                 (ROOT / relative).read_text(encoding="utf-8")
                 for relative in RUNTIME
@@ -124,7 +140,7 @@ class ModuleTests(unittest.TestCase):
             readme = (ROOT / folder / "README.md").read_text(encoding="utf-8")
             self.assertEqual(
                 ["Purpose", "Usage", "Limits"],
-                re.findall(r"^## (.+)$", readme, re.M),
+                re.findall(r"^## (.+)$", readme, re.MULTILINE),
                 folder,
             )
 

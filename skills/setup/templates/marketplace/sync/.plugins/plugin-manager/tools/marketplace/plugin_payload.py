@@ -14,7 +14,9 @@ from metadata import CONFIG_KEY, configuration, read_file, repository_files
 # and the `.plugins` folder a template delivers; every other dot path stays excluded.
 TEMPLATE_DOT_FILES = frozenset({".gitignore.tpl", ".gitkeep"})
 TEMPLATE_KINDS = ("seed", "sync", "section")
-TEMPLATE_VARIANTS = ("marketplace",)  # templates/<variant>/<kind>: what ensure --variant reads
+TEMPLATE_VARIANTS = (
+    "marketplace",
+)  # templates/<variant>/<kind>: what ensure --variant reads
 
 
 def delivered_plugins_folder(parts):
@@ -123,7 +125,9 @@ def payload(root):
         interface.get("composerIcon"),
     ):
         if value and value.removeprefix("./") not in files:
-            raise failure("PAYLOAD_ASSET_MISSING", name=value, path=str(root / "plugin.json"))
+            raise failure(
+                "PAYLOAD_ASSET_MISSING", name=value, path=str(root / "plugin.json")
+            )
     fingerprint = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode())
     for name, content in sorted({**files, **commands}.items()):
         fingerprint.update(name.encode() + b"\0" + content + b"\0")
@@ -161,6 +165,8 @@ def codex_payload(portable):
     interface = manifest.get("extensions", {}).get("com.openai", {}).get("interface")
     if interface:
         codex["interface"] = interface
-    files = {name: content for name, content in portable.items() if name != "plugin.json"}
+    files = {
+        name: content for name, content in portable.items() if name != "plugin.json"
+    }
     files[".codex-plugin/plugin.json"] = encode(codex)
     return files

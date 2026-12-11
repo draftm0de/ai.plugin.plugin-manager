@@ -46,7 +46,8 @@ class MarketplaceTargetTests(unittest.TestCase):
         )
         self.write(self.plugin / "plugin.json", json.dumps(manifest))
         self.write(
-            self.plugin / "skills/work/SKILL.md", "---\nname: work\ndescription: Works.\n---\n"
+            self.plugin / "skills/work/SKILL.md",
+            "---\nname: work\ndescription: Works.\n---\n",
         )
 
     def write(self, path, text):
@@ -55,11 +56,22 @@ class MarketplaceTargetTests(unittest.TestCase):
 
     def setup_rollout(self, *extra):
         result = subprocess.run(
-            [sys.executable, "-B", str(ENSURE), "--skill", "setup", "--variant", "marketplace",
-             "--target", str(self.repo), *extra],
+            [
+                sys.executable,
+                "-B",
+                str(ENSURE),
+                "--skill",
+                "setup",
+                "--variant",
+                "marketplace",
+                "--target",
+                str(self.repo),
+                *extra,
+            ],
             capture_output=True,
             encoding="utf-8",
-        )  # fmt: skip
+            check=False,
+        )
         self.assertEqual((0, ""), (result.returncode, result.stderr))
         return result.stdout.splitlines()
 
@@ -69,6 +81,7 @@ class MarketplaceTargetTests(unittest.TestCase):
             cwd=self.repo,
             capture_output=True,
             encoding="utf-8",
+            check=False,
         )
 
     def passes(self, *targets):
@@ -89,7 +102,12 @@ class MarketplaceTargetTests(unittest.TestCase):
         added = set(self.files()) - before
         self.assertIn("Makefile", added)
         self.assertEqual(
-            [], [n for n in added - {"Makefile"} if n != HOME + "make.mk" and "/tools/" not in n]
+            [],
+            [
+                n
+                for n in added - {"Makefile"}
+                if n != HOME + "make.mk" and "/tools/" not in n
+            ],
         )
         self.assertEqual([], self.setup_rollout())
 
@@ -104,14 +122,18 @@ class MarketplaceTargetTests(unittest.TestCase):
         for host in ("claude", "codex"):
             self.passes("install-local", "DRY_RUN=1", "TARGET=" + host)
             package = self.repo / "dist/local-development" / (host + "-marketplace")
-            self.assertTrue((package / "plugins/demo-plugin/skills/work/SKILL.md").is_file())
+            self.assertTrue(
+                (package / "plugins/demo-plugin/skills/work/SKILL.md").is_file()
+            )
 
     def test_a_failure_of_install_local_is_a_finished_message(self):
         self.setup_rollout("--apply")
         (self.repo / ".local/marketplace.json").unlink()
         result = self.make("install-local", "DRY_RUN=1")
         self.assertNotEqual(0, result.returncode)
-        self.assertIn("no local folder is recorded for the plugin demo-plugin", result.stderr)
+        self.assertIn(
+            "no local folder is recorded for the plugin demo-plugin", result.stderr
+        )
         self.assertNotIn("Traceback", result.stderr)
 
     def test_make_without_a_target_only_names_the_targets(self):
@@ -134,7 +156,8 @@ class MarketplaceTargetTests(unittest.TestCase):
         own = "sync:\n\ttrue\ncheck:\n\ttrue\nverify:\n\ttrue\ninstall-local:\n\ttrue\n"
         self.write(self.repo / "Makefile", own)
         self.assertIn(
-            "conflict Makefile check, install-local, sync, verify", self.setup_rollout("--apply")
+            "conflict Makefile check, install-local, sync, verify",
+            self.setup_rollout("--apply"),
         )
         self.assertEqual(own, (self.repo / "Makefile").read_text())
         self.assertTrue((self.repo / (HOME + "make.mk")).is_file())

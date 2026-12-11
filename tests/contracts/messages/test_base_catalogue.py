@@ -11,12 +11,14 @@ MESSAGES = ROOT / "skills/_plugins/plugin-manager/messages"
 ENSURE_TEXTS = ROOT / "skills/_plugins/plugin-manager/ensure/texts"
 FORBIDDEN = re.compile(
     r"\b(exit|json|stderr|traceback|schema|evidence|hash|lock|manifest|migration|generator)\b|\b(Ihr|Ihre|Ihren|Ihrer|Ihnen)\b",
-    re.I,
+    re.IGNORECASE,
 )
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location("catalogue_" + name, MESSAGES / (name + ".py"))
+    spec = importlib.util.spec_from_file_location(
+        "catalogue_" + name, MESSAGES / (name + ".py")
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -29,7 +31,9 @@ class BaseCatalogueTests(unittest.TestCase):
     def test_every_entry_that_comes_with_a_module_has_the_layout_in_both_languages_without_technical_words(
         self,
     ):
-        texts = self.base.Texts(MESSAGES / "texts", None, (ENSURE_TEXTS,))  # without this plugin's own wording
+        texts = self.base.Texts(
+            MESSAGES / "texts", None, (ENSURE_TEXTS,)
+        )  # without this plugin's own wording
         for code in texts.failures("en"):
             for language, headline, please, again in (
                 (
@@ -129,7 +133,9 @@ class BaseCatalogueTests(unittest.TestCase):
             with self.subTest(code=code, language=language):
                 self.assertEqual(
                     "\n\n".join(parts),
-                    self.base.render_failure(texts, code, language, "demo", "count", files="a, b"),
+                    self.base.render_failure(
+                        texts, code, language, "demo", "count", files="a, b"
+                    ),
                 )
 
     def test_every_failure_code_of_the_language_helper_is_worded_in_the_texts(self):
@@ -141,7 +147,9 @@ class BaseCatalogueTests(unittest.TestCase):
         )
         self.assertTrue(codes)
         for language in ("de", "en"):
-            self.assertLessEqual(codes, set(self.base.Texts.of(SHARED.parent).failures(language)))
+            self.assertLessEqual(
+                codes, set(self.base.Texts.of(SHARED.parent).failures(language))
+            )
 
 
 if __name__ == "__main__":

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Change what a plugin or marketplace repository states about itself (R24): name, display name, description.
 
 The repository needs no setup: the kind comes from its files, never from the call. All files of one change are
@@ -41,14 +40,14 @@ def modify(
     import repo
 
     language = repo.language_for(root, message_language)
-    values = dict(
-        name=name,
-        display_name=display_name,
-        description=description,
-        marketplace=marketplace,
-        language=language,
-        ctx=ctx,
-    )
+    values = {
+        "name": name,
+        "display_name": display_name,
+        "description": description,
+        "marketplace": marketplace,
+        "language": language,
+        "ctx": ctx,
+    }
     planned = change(root, dry_run=True, **values)
     paths = planned["would_change"]
     if dry_run:
@@ -106,7 +105,9 @@ def change(
             marketplace=marketplace,
             ctx=ctx,
         )
-    return modify_marketplace(root, name, display_name, description, language, dry_run, ctx=ctx)
+    return modify_marketplace(
+        root, name, display_name, description, language, dry_run, ctx=ctx
+    )
 
 
 def kind_from_files(root):
@@ -192,9 +193,9 @@ def modify_plugin(
     if name is not None:
         new["name"] = name
     if display_name is not None:
-        new.setdefault("extensions", {}).setdefault("com.openai", {}).setdefault("interface", {})[
-            "displayName"
-        ] = display_name
+        new.setdefault("extensions", {}).setdefault("com.openai", {}).setdefault(
+            "interface", {}
+        )["displayName"] = display_name
     if description is not None:
         new["description"] = description
     values_changed = new != manifest
@@ -209,7 +210,11 @@ def modify_plugin(
         files.update(catalog_update(root, market, manifest, new, ctx=ctx))
     changed, pending = write(files, dry_run)
     words = ctx.texts.section("modify", language)
-    notes = [words["docs_note"].format(plugin=ctx.plugin), words["publish_note"]] if pending else []
+    notes = (
+        [words["docs_note"].format(plugin=ctx.plugin), words["publish_note"]]
+        if pending
+        else []
+    )
     remains = market is None and values_changed
     if remains:
         notes.insert(0, words["catalog_remains"])
@@ -298,7 +303,9 @@ def catalog_update(root, market, old, new, *, ctx):
     return files
 
 
-def modify_marketplace(root, name, display_name, description, language, dry_run=False, *, ctx):
+def modify_marketplace(
+    root, name, display_name, description, language, dry_run=False, *, ctx
+):
     import repo
 
     if description is not None:
@@ -336,7 +343,10 @@ def modify_marketplace(root, name, display_name, description, language, dry_run=
         "changed": changed,
         "would_change": pending,
         "published": False,
-        "from": {"name": config["name"], "displayName": config.get("displayName", config["name"])},
+        "from": {
+            "name": config["name"],
+            "displayName": config.get("displayName", config["name"]),
+        },
         "to": {"name": new["name"], "displayName": new.get("displayName", new["name"])},
         "catalog_entry_remains": False,
         "affected_plugins": affected,
@@ -355,10 +365,14 @@ def add_arguments(parser):
     parser.add_argument("--display-name", help="New display name")
     parser.add_argument("--description", help="New description (plugin only)")
     parser.add_argument(
-        "--marketplace", type=Path, help="Folder of the plugin's marketplace; its entry follows"
+        "--marketplace",
+        type=Path,
+        help="Folder of the plugin's marketplace; its entry follows",
     )
     parser.add_argument(
-        "--dry-run", action="store_true", help="Write nothing; list the files that would change"
+        "--dry-run",
+        action="store_true",
+        help="Write nothing; list the files that would change",
     )
 
 
@@ -389,8 +403,8 @@ def operate(args, language, out, *, ctx):
 
 
 def main(argv, ctx):
-    from messages import base as messages
     import repo
+    from messages import base as messages
 
     return messages.run(
         "modify",
@@ -408,8 +422,12 @@ def main(argv, ctx):
 if __name__ == "__main__":
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_shared/scripts"))
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager/ensure"))
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager"))
+    sys.path.insert(
+        0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager/ensure")
+    )
+    sys.path.insert(
+        0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager")
+    )
     sys.path.insert(
         0, str(Path(__file__).resolve().parents[2] / "_shared/scripts/verify")
     )  # the checks, imported as a package

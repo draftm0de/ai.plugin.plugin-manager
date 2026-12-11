@@ -17,6 +17,7 @@ def call(project, *args):
         [sys.executable, "-B", "-I", str(HELPER), "--root", str(project), *args],
         capture_output=True,
         text=True,
+        check=False,
     )
 
 
@@ -41,7 +42,9 @@ class OperatorLanguageTests(unittest.TestCase):
             {"operator_language": "de", "needs_choice": False},
             json.loads(call(self.project, "--set", "de").stdout),
         )
-        self.assertEqual("de", json.loads(call(self.project).stdout)["operator_language"])
+        self.assertEqual(
+            "de", json.loads(call(self.project).stdout)["operator_language"]
+        )
         self.assertEqual(
             {"version": 1, "language": "de"},
             json.loads((self.project / ".plugins/operator.json").read_text()),
@@ -61,13 +64,25 @@ class OperatorLanguageTests(unittest.TestCase):
             {"operator_language": "en", "needs_choice": False},
             json.loads(call(self.project, "--set", "en").stdout),
         )
-        self.assertEqual("en", json.loads(call(self.project).stdout)["operator_language"])
+        self.assertEqual(
+            "en", json.loads(call(self.project).stdout)["operator_language"]
+        )
         self.assertEqual("de", json.loads(call(other).stdout)["operator_language"])
-        self.assertEqual(["operator.json"], [p.name for p in (self.project / ".plugins").iterdir()])
+        self.assertEqual(
+            ["operator.json"], [p.name for p in (self.project / ".plugins").iterdir()]
+        )
 
-    def test_an_invalid_tag_is_rejected_with_a_finished_message_and_nothing_is_written(self):
+    def test_an_invalid_tag_is_rejected_with_a_finished_message_and_nothing_is_written(
+        self,
+    ):
         result = call(
-            self.project, "--set", "not valid", "--skill", "count", "--message-language", "en"
+            self.project,
+            "--set",
+            "not valid",
+            "--skill",
+            "count",
+            "--message-language",
+            "en",
         )
         self.assertEqual((1, ""), (result.returncode, result.stdout))
         self.assertIn("The count action", result.stderr)

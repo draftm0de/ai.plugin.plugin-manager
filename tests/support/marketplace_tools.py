@@ -8,8 +8,8 @@ folder = str(ROOT / "skills/_shared/scripts/marketplace")
 if folder not in sys.path:
     sys.path.append(folder)
 
-import local_plugins  # noqa: E402
-import marketplace  # noqa: E402
-import plugin_payload  # noqa: E402
+import local_plugins
+import marketplace
+import plugin_payload
 
 __all__ = ["local_plugins", "marketplace", "plugin_payload"]

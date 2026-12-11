@@ -35,8 +35,14 @@ def operate(args, language, out):
 
 sys.exit(
     messages.run(
-        "<skill>", sys.argv[1:], messages.plugin_name_from(__file__), sys.stdout, sys.stderr,
-        add_arguments, operate, messages.Texts.of(SKILLS),
+        "<skill>",
+        sys.argv[1:],
+        messages.plugin_name_from(__file__),
+        sys.stdout,
+        sys.stderr,
+        add_arguments,
+        operate,
+        messages.Texts.of(SKILLS),
     )
 )
 ```

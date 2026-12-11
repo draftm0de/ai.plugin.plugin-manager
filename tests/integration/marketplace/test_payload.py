@@ -32,7 +32,9 @@ class PayloadTests(unittest.TestCase):
     def assert_packaged(self, expected, blocked):
         for files in self.packages():
             for relative, text in expected.items():
-                self.assertEqual(files.get("skills/" + relative), text.encode(), relative)
+                self.assertEqual(
+                    files.get("skills/" + relative), text.encode(), relative
+                )
             for relative in blocked:
                 self.assertNotIn("skills/" + relative, files)
 
@@ -43,7 +45,9 @@ class PayloadTests(unittest.TestCase):
             plugin_payload.payload(self.root)
         path.unlink()
 
-    def test_only_named_template_dot_files_are_packaged_and_private_files_are_refused(self):
+    def test_only_named_template_dot_files_are_packaged_and_private_files_are_refused(
+        self,
+    ):
         expected = {
             "example/templates/site/.gitignore.tpl": "dist/\n",
             "example/templates/site/public/.gitkeep": "",

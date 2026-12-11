@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate or validate the committed host metadata of a plugin. Never publishes or installs.
 Usage: python3 -B verify/metadata.py check|sync --source <repository>; in a repository: make sync, make check.
 Managed by the plugin manager: do not edit."""
@@ -21,10 +20,14 @@ def read_file(path):
 def distribution(manifest, root):
     """The distribution configuration. Another `*.distribution` key is an unsupported format, never ignored."""
     extensions = manifest.get("extensions", {})
-    other = sorted(key for key in extensions if key.endswith(".distribution") and key != CONFIG_KEY)
+    other = sorted(
+        key for key in extensions if key.endswith(".distribution") and key != CONFIG_KEY
+    )
     if other:
         raise failure(
-            "DISTRIBUTION_KEY_UNSUPPORTED", path=str(root / "plugin.json"), key=", ".join(other)
+            "DISTRIBUTION_KEY_UNSUPPORTED",
+            path=str(root / "plugin.json"),
+            key=", ".join(other),
         )
     return extensions.get(CONFIG_KEY, {})
 
@@ -38,7 +41,10 @@ def configuration(root):
         raise failure("PLUGIN_NAME_INVALID", path=str(root / "plugin.json"))
     if "version" in manifest:
         raise failure("PLUGIN_VERSION_PINNED", path=str(root / "plugin.json"))
-    if not isinstance(manifest.get("description"), str) or not manifest["description"].strip():
+    if (
+        not isinstance(manifest.get("description"), str)
+        or not manifest["description"].strip()
+    ):
         raise failure("PLUGIN_DESCRIPTION_MISSING", path=str(root / "plugin.json"))
     if not isinstance(manifest.get("extensions", {}), dict):
         raise failure("FILE_FORMAT_UNSUPPORTED", path=str(root / "plugin.json"))
@@ -72,7 +78,10 @@ def configuration(root):
             not isinstance(destination, str)
             or not destination
             or Path(destination).is_absolute()
-            or any(part in (".", "..") or part.startswith(".") for part in destination.split("/"))
+            or any(
+                part in (".", "..") or part.startswith(".")
+                for part in destination.split("/")
+            )
             or destination == "plugin.json"
         ):
             raise failure("DISTRIBUTION_ENTRY_FORBIDDEN", path=str(destination))
@@ -119,7 +128,10 @@ def repository_files(manifest):
         if key in manifest
     }
     display_name = (
-        manifest.get("extensions", {}).get("com.openai", {}).get("interface", {}).get("displayName")
+        manifest.get("extensions", {})
+        .get("com.openai", {})
+        .get("interface", {})
+        .get("displayName")
     )
     if display_name:
         claude["displayName"] = display_name
@@ -141,18 +153,24 @@ def repository_metadata(source, check=False):
         for relative in drift:
             path = targets[relative]
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(expected[relative], ensure_ascii=False, indent=2) + "\n")
+            path.write_text(
+                json.dumps(expected[relative], ensure_ascii=False, indent=2) + "\n"
+            )
     return {"valid": True, "files": list(expected), "updated": [] if check else drift}
 
 
 def add_arguments(parser):
     parser.add_argument("command", choices=("check", "sync"))
-    parser.add_argument("--source", type=Path, default=Path.cwd(), help="Plugin repository root")
+    parser.add_argument(
+        "--source", type=Path, default=Path.cwd(), help="Plugin repository root"
+    )
 
 
 def operate(args, language, out):
     if args.command == "sync":
-        args.changed = None  # it writes, so a failure does not claim that nothing was changed
+        args.changed = (
+            None  # it writes, so a failure does not claim that nothing was changed
+        )
     result = repository_metadata(args.source, check=args.command == "check")
     out.write(json.dumps(result, indent=2) + "\n")
 

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """What the checks in this folder share: reading repository files without following symlinks or running code. Managed by the plugin manager: do not edit."""
 
 import json
@@ -78,7 +77,8 @@ def skeleton_marker(text, python=False):
                 (
                     t.start[0]
                     for t in tokenize.generate_tokens(io.StringIO(text).readline)
-                    if t.type == tokenize.COMMENT and t.string.lstrip("#").strip() == marker
+                    if t.type == tokenize.COMMENT
+                    and t.string.lstrip("#").strip() == marker
                 ),
                 None,
             )
@@ -156,7 +156,9 @@ def finding(error, texts, language="en"):
 
 def findings(error, texts, language="en"):
     """The findings of a check for an error: one for each failure of a `Problems`, else the one of `finding`."""
-    return [finding(item, texts, language) for item in getattr(error, "failures", [error])]
+    return [
+        finding(item, texts, language) for item in getattr(error, "failures", [error])
+    ]
 
 
 def outcome(check, source, run, texts, language="en"):
@@ -167,7 +169,11 @@ def outcome(check, source, run, texts, language="en"):
     root = Path(source).expanduser().resolve()
     try:
         return dict(
-            run(root) or {}, valid=True, check=check, source=str(root), target_code_executed=False
+            run(root) or {},
+            valid=True,
+            check=check,
+            source=str(root),
+            target_code_executed=False,
         )
     except (messages.Failure, Problems, OSError, UnicodeError) as exc:
         return {

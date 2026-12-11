@@ -26,7 +26,9 @@ class MakeTargetTests(unittest.TestCase):
         self.repo = Path(temp.name).resolve() / "repo"
         self.repo.mkdir()
         self.write("plugin.json", json.dumps(MANIFEST))
-        self.write("skills/work/SKILL.md", "---\nname: work\ndescription: Works.\n---\n")
+        self.write(
+            "skills/work/SKILL.md", "---\nname: work\ndescription: Works.\n---\n"
+        )
 
     def write(self, relative, text):
         path = self.repo / relative
@@ -35,11 +37,20 @@ class MakeTargetTests(unittest.TestCase):
 
     def setup_rollout(self):
         result = subprocess.run(
-            [sys.executable, "-B", str(ENSURE), "--skill", "setup", "--target", str(self.repo),
-             "--apply"],
+            [
+                sys.executable,
+                "-B",
+                str(ENSURE),
+                "--skill",
+                "setup",
+                "--target",
+                str(self.repo),
+                "--apply",
+            ],
             capture_output=True,
             encoding="utf-8",
-        )  # fmt: skip
+            check=False,
+        )
         self.assertEqual((0, ""), (result.returncode, result.stderr))
         return result.stdout.splitlines()
 
@@ -49,6 +60,7 @@ class MakeTargetTests(unittest.TestCase):
             cwd=self.repo,
             capture_output=True,
             encoding="utf-8",
+            check=False,
         )
 
     def passes(self, *targets):
@@ -67,7 +79,10 @@ class MakeTargetTests(unittest.TestCase):
 
     def test_a_shared_target_runs_what_the_repository_and_other_plugins_attach(self):
         self.write("Makefile", "check: check-demo\ncheck-demo:\n\t@echo own check\n")
-        self.write(".plugins/other/make.mk", "check: check-other\ncheck-other:\n\t@echo other\n")
+        self.write(
+            ".plugins/other/make.mk",
+            "check: check-other\ncheck-other:\n\t@echo other\n",
+        )
         self.assertIn("section Makefile", self.setup_rollout())
         self.passes("sync")
         output = self.passes("check").stdout
@@ -91,21 +106,31 @@ class MakeTargetTests(unittest.TestCase):
             output.splitlines(),
         )
 
-    def test_the_default_target_stays_that_of_the_repository_wherever_the_include_stands(self):
+    def test_the_default_target_stays_that_of_the_repository_wherever_the_include_stands(
+        self,
+    ):
         self.setup_rollout()
         include = "-include .plugins/*/make.mk\n"
         own = "mine:\n\t@echo mine\n"
         for case, makefile in (
             ("include first", include + own),
             ("include last", own + include),
-            ("include between", "FLAG := 1\n" + include + own + "other:\n\t@echo other\n"),
-            ("default named", ".DEFAULT_GOAL := mine\nother:\n\t@echo other\n" + include + own),
+            (
+                "include between",
+                "FLAG := 1\n" + include + own + "other:\n\t@echo other\n",
+            ),
+            (
+                "default named",
+                ".DEFAULT_GOAL := mine\nother:\n\t@echo other\n" + include + own,
+            ),
         ):
             with self.subTest(case=case):
                 self.write("Makefile", makefile)
                 self.assertEqual("mine\n", self.passes().stdout)
 
-    def test_make_without_a_target_writes_nothing_when_the_repository_has_no_target(self):
+    def test_make_without_a_target_writes_nothing_when_the_repository_has_no_target(
+        self,
+    ):
         self.setup_rollout()
         self.write("Makefile", "-include .plugins/*/make.mk\n")
         before = self.files()
@@ -126,7 +151,9 @@ class MakeTargetTests(unittest.TestCase):
     def test_every_conflicting_target_is_named_also_one_of_another_plugin(self):
         self.write(".plugins/other/make.mk", "local-setup: local-setup-other\n")
         self.write("Makefile", "verify:\n\ttrue\nsync:\n\ttrue\nlocal-setup:\n\ttrue\n")
-        self.assertIn("conflict Makefile local-setup, sync, verify", self.setup_rollout())
+        self.assertIn(
+            "conflict Makefile local-setup, sync, verify", self.setup_rollout()
+        )
 
     def test_what_is_no_own_recipe_is_no_conflict(self):
         own = ".PHONY: check\ncheck: check-demo\nverify := yes\ncheckout:\n\ttrue\n"
@@ -141,7 +168,9 @@ class MakeTargetTests(unittest.TestCase):
     def test_a_makefile_that_has_the_include_already_stays(self):
         own = "-include .plugins/*/make.mk\n"
         self.write("Makefile", own)
-        self.assertEqual([], [line for line in self.setup_rollout() if "Makefile" in line])
+        self.assertEqual(
+            [], [line for line in self.setup_rollout() if "Makefile" in line]
+        )
         self.assertEqual(own, (self.repo / "Makefile").read_text())
 
 

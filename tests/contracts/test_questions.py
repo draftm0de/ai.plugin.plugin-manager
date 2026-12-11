@@ -58,7 +58,9 @@ class QuestionCatalogue(unittest.TestCase):
         self.assertEqual(set(german), set(english))
         for key in german:
             if key not in ("language", "write"):
-                self.assertEqual(len(german[key]["choices"]), len(english[key]["choices"]), key)
+                self.assertEqual(
+                    len(german[key]["choices"]), len(english[key]["choices"]), key
+                )
                 self.assertEqual(
                     re.findall(r"\{[a-z_]+\}", german[key]["question"]),
                     re.findall(r"\{[a-z_]+\}", english[key]["question"]),
@@ -69,7 +71,7 @@ class QuestionCatalogue(unittest.TestCase):
         for language in ("de", "en"):
             catalogue = setup_state.questions(language, TEXTS, CTX.plugin)
             for page, keys in PAGES.items():
-                text = read(".plugins/plugin-manager/docs/%s/skills/%s.md" % (language, page))
+                text = read(f".plugins/plugin-manager/docs/{language}/skills/{page}.md")
                 for key in keys:
                     with self.subTest(language=language, page=page, question=key):
                         for part in fragments(catalogue[key]["question"]):
@@ -106,7 +108,9 @@ class QuestionCatalogue(unittest.TestCase):
         for part in (entry["question"], *entry["choices"]):
             self.assertNotIn(part, flow)
 
-    def test_the_fixed_language_question_names_exactly_the_files_the_language_command_writes(self):
+    def test_the_fixed_language_question_names_exactly_the_files_the_language_command_writes(
+        self,
+    ):
         helper = str(ROOT / "skills/setup/scripts/setup_state.py")
         with tempfile.TemporaryDirectory() as directory:
             result = subprocess.run(
@@ -122,10 +126,13 @@ class QuestionCatalogue(unittest.TestCase):
                 ],
                 capture_output=True,
                 text=True,
+                check=False,
             )
             self.assertEqual(0, result.returncode, result.stderr)
             written = sorted(
-                str(p.relative_to(directory)) for p in Path(directory).rglob("*") if p.is_file()
+                str(p.relative_to(directory))
+                for p in Path(directory).rglob("*")
+                if p.is_file()
             )
         self.assertEqual([".gitignore", ".plugins/operator.json"], written)
         asked = setup_state.questions("en", TEXTS, CTX.plugin)["language"]["question"]
@@ -138,11 +145,19 @@ class QuestionCatalogue(unittest.TestCase):
     ):
         for language, question, choices in (
             ("en", "Show technical details?", ["Show technical details", "No, thanks"]),
-            ("de", "Technische Details anzeigen?", ["Technische Details anzeigen", "Nein, danke"]),
+            (
+                "de",
+                "Technische Details anzeigen?",
+                ["Technische Details anzeigen", "Nein, danke"],
+            ),
         ):
-            found = setup_state.questions(language, TEXTS, CTX.plugin)["technical_details"]
+            found = setup_state.questions(language, TEXTS, CTX.plugin)[
+                "technical_details"
+            ]
             self.assertEqual((question, choices), (found["question"], found["choices"]))
-        self.assertIn("`technical_details`", read("skills/_shared/references/messages.md"))
+        self.assertIn(
+            "`technical_details`", read("skills/_shared/references/messages.md")
+        )
 
     def test_the_terms_of_the_person_stand_in_the_message_files_of_each_language_and_the_questions_use_no_other_name_for_the_publisher(
         self,
@@ -184,13 +199,16 @@ class QuestionCatalogue(unittest.TestCase):
             },
         }
         for language in ("en", "de"):
-            catalogue = json.loads(read("skills/_shared/messages/plugin/" + language + ".json"))
+            catalogue = json.loads(
+                read("skills/_shared/messages/plugin/" + language + ".json")
+            )
             everything = json.dumps(catalogue, ensure_ascii=False).casefold()
             for term in literal[language]:
                 self.assertIn(term.casefold(), everything, (language, term))
             for key, wording in asked[language].items():
                 self.assertTrue(
-                    catalogue["questions"][key]["question"].startswith(wording), (language, key)
+                    catalogue["questions"][key]["question"].startswith(wording),
+                    (language, key),
                 )
             wordings = " ".join(
                 item["question"] for item in catalogue["questions"].values()

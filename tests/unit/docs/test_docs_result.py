@@ -58,9 +58,7 @@ class DocsResult(unittest.TestCase):
         )
 
     def test_every_warning_is_shown_and_counted(self):
-        placeholder = (
-            ".plugins/plugin-manager/docs/de/skills.md: nicht ersetzte Platzhalter der Vorlage"
-        )
+        placeholder = ".plugins/plugin-manager/docs/de/skills.md: nicht ersetzte Platzhalter der Vorlage"
         text = self.message(
             warnings=["README.md: kaputt", placeholder]
         )  # no open skill page explains it
@@ -77,10 +75,10 @@ class DocsResult(unittest.TestCase):
         self.assertNotIn("Platzhalter", text)
         self.assertIn("1 Warnung", text)
 
-    def test_the_placeholder_of_skills_md_goes_only_with_an_open_description(self):  # R53
-        placeholder = (
-            ".plugins/plugin-manager/docs/de/skills.md: nicht ersetzte Platzhalter der Vorlage"
-        )
+    def test_the_placeholder_of_skills_md_goes_only_with_an_open_description(
+        self,
+    ):  # R53
+        placeholder = ".plugins/plugin-manager/docs/de/skills.md: nicht ersetzte Platzhalter der Vorlage"
         text = self.message(
             warnings=[
                 ".plugins/plugin-manager/docs/de/skills/x.md: „Beschreibung“ ist noch zu schreiben: was x tut",
@@ -108,16 +106,20 @@ class DocsResult(unittest.TestCase):
         ]
         text = self.message(warnings=warnings)
         self.assertIn(
-            '.plugins/plugin-manager/docs/de/skills/x.md: "Beschreibung" (was x tut)', text
+            '.plugins/plugin-manager/docs/de/skills/x.md: "Beschreibung" (was x tut)',
+            text,
         )
         self.assertIn(
-            '.plugins/plugin-manager/docs/de/skills/y.md: "Beschreibung" (was y tut)', text
+            '.plugins/plugin-manager/docs/de/skills/y.md: "Beschreibung" (was y tut)',
+            text,
         )
 
     def test_the_saved_operator_language_is_used(self):
         self.assertEqual("en", documentation.operator_language(self.root))
         (self.root / ".plugins").mkdir()
-        (self.root / ".plugins/operator.json").write_text(json.dumps({"language": "de"}))
+        (self.root / ".plugins/operator.json").write_text(
+            json.dumps({"language": "de"})
+        )
         self.assertEqual("de", documentation.operator_language(self.root))
 
 

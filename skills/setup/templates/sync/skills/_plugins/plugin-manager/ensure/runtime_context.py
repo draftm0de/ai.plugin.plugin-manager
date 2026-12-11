@@ -34,14 +34,18 @@ class Failure(messages.Failure, ValueError):
         super().__init__(code, **{key: str(value) for key, value in facts.items()})
 
     def __str__(self):
-        return self.code + (" [" + self.facts["detail"] + "]" if "detail" in self.facts else "")
+        return self.code + (
+            " [" + self.facts["detail"] + "]" if "detail" in self.facts else ""
+        )
 
 
 def resolve(entry_file, data=None, plugin_root=None, texts=None, plugin=None):
     """The context of one call, from the location of the entry file (its `__file__`). The one place where a location is found.
     The other arguments let a code caller replace a part with its own data; the command line passes none of them."""
     here = Path(entry_file).resolve()
-    skills = next(folder for folder in here.parents if (folder / messages.HOME).is_dir())
+    skills = next(
+        folder for folder in here.parents if (folder / messages.HOME).is_dir()
+    )
     shared = skills / "_shared"  # the plugin's own; it may be missing
     return Context(
         data if data is not None else shared,

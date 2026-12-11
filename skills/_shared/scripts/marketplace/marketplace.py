@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate or validate the committed host catalogs of a marketplace from marketplace.json. Never publishes or installs.
 Usage: python3 -B marketplace/marketplace.py check|sync --source <repository>; in a repository: make sync, make check.
 Managed by the plugin manager: do not edit."""
@@ -34,7 +33,12 @@ def expected(root):
         raise failure("MARKETPLACE_DISPLAY_MISSING", path=file)
     if not isinstance(config.get("plugins"), list):
         raise failure("FILE_FORMAT_UNSUPPORTED", path=file)
-    claude = {"name": name, "owner": owner, "metadata": {"description": display}, "plugins": []}
+    claude = {
+        "name": name,
+        "owner": owner,
+        "metadata": {"description": display},
+        "plugins": [],
+    }
     codex = {"name": name, "interface": {"displayName": display}, "plugins": []}
     seen = set()
     for entry in config["plugins"]:
@@ -72,7 +76,10 @@ def expected(root):
                 "category": "Productivity",
             }
         )
-    return {".claude-plugin/marketplace.json": claude, ".agents/plugins/marketplace.json": codex}
+    return {
+        ".claude-plugin/marketplace.json": claude,
+        ".agents/plugins/marketplace.json": codex,
+    }
 
 
 def catalogs(source, check=False):
@@ -90,18 +97,24 @@ def catalogs(source, check=False):
         for relative in drift:
             path = targets[relative]
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(files[relative], ensure_ascii=False, indent=2) + "\n")
+            path.write_text(
+                json.dumps(files[relative], ensure_ascii=False, indent=2) + "\n"
+            )
     return {"valid": True, "files": list(files), "updated": [] if check else drift}
 
 
 def add_arguments(parser):
     parser.add_argument("command", choices=("check", "sync"))
-    parser.add_argument("--source", type=Path, default=Path.cwd(), help="Marketplace root")
+    parser.add_argument(
+        "--source", type=Path, default=Path.cwd(), help="Marketplace root"
+    )
 
 
 def operate(args, language, out):
     if args.command == "sync":
-        args.changed = None  # it writes, so a failure does not claim that nothing was changed
+        args.changed = (
+            None  # it writes, so a failure does not claim that nothing was changed
+        )
     result = catalogs(args.source, check=args.command == "check")
     out.write(json.dumps(result, indent=2) + "\n")
 

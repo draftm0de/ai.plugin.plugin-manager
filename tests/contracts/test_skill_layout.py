@@ -15,9 +15,10 @@ class SkillLayout(unittest.TestCase):
             body = path.read_text(encoding="utf-8").split("---\n", 2)[2]
             with self.subTest(skill=name):
                 self.assertEqual(
-                    [f"# {name} (`/plugin-manager:{name}`)"], re.findall(r"^# .+$", body, re.M)
+                    [f"# {name} (`/plugin-manager:{name}`)"],
+                    re.findall(r"^# .+$", body, re.MULTILINE),
                 )
-                self.assertEqual(SECTIONS, re.findall(r"^## (.+)$", body, re.M))
+                self.assertEqual(SECTIONS, re.findall(r"^## (.+)$", body, re.MULTILINE))
 
 
 if __name__ == "__main__":

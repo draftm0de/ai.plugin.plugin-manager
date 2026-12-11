@@ -32,7 +32,9 @@ class SetupTextTests(unittest.TestCase):
         for needle in ("flows/existing.md", "flows/marketplace.md", "flows/new.md"):
             self.assertIn(needle, self.skill)
 
-    def test_a_new_plugin_is_asked_in_blocks_and_written_only_after_all_of_them(self):  # R64
+    def test_a_new_plugin_is_asked_in_blocks_and_written_only_after_all_of_them(
+        self,
+    ):  # R64
         text = flow("new")
         order = [
             text.index(needle)
@@ -49,10 +51,12 @@ class SetupTextTests(unittest.TestCase):
         self.assertIn("`intro_marketplace`", text)
         self.assertIn("`intro_files`", flow("existing"))
 
-    def test_every_block_has_its_introduction_in_both_languages_and_no_flow_copies_it(self):  # R64
+    def test_every_block_has_its_introduction_in_both_languages_and_no_flow_copies_it(
+        self,
+    ):  # R64
         for language in ("de", "en"):
             catalogue = json.loads(
-                (ROOT / ("skills/_shared/messages/plugin/%s.json" % language)).read_text(
+                (ROOT / (f"skills/_shared/messages/plugin/{language}.json")).read_text(
                     encoding="utf-8"
                 )
             )["questions"]
@@ -66,7 +70,9 @@ class SetupTextTests(unittest.TestCase):
     def test_relative_references_in_skill_and_flows_resolve_to_existing_files(self):
         checked = 0
         for source in [SETUP / "SKILL.md", *sorted((SETUP / "flows").glob("*.md"))]:
-            for reference in re.findall(r"`(\.\./[^`\s]+)`", source.read_text(encoding="utf-8")):
+            for reference in re.findall(
+                r"`(\.\./[^`\s]+)`", source.read_text(encoding="utf-8")
+            ):
                 checked += 1
                 self.assertTrue(
                     (source.parent / reference).exists(), source.name + ": " + reference
@@ -98,7 +104,10 @@ class SetupTextTests(unittest.TestCase):
             self.assertIn(needle, text)
 
     def test_setup_never_commits_or_publishes(self):
-        for needle in ("Never the installed Manager", "Never commit, push, install or publish"):
+        for needle in (
+            "Never the installed Manager",
+            "Never commit, push, install or publish",
+        ):
             self.assertIn(needle, self.skill)
 
     def test_specialist_skills_call_no_writing_setup_operation(self):

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Opt-in prompt-only model evaluations of the Manager skills (setup, docs, modify).
 
 The model gets the real skill texts, the output of the helper commands the skill starts with (fictional, already
@@ -100,7 +99,10 @@ def words(text):
 
 def language_of(text):
     tokens = words(text)
-    english, german = sum(w in ENGLISH for w in tokens), sum(w in GERMAN for w in tokens)
+    english, german = (
+        sum(w in ENGLISH for w in tokens),
+        sum(w in GERMAN for w in tokens),
+    )
     return "de" if german > english else "en" if english > german else "unknown"
 
 
@@ -116,10 +118,15 @@ def load_source(spec_text):
 
 def build_prompt(case):
     sources = "\n\n".join(
-        "--- " + name + " ---\n" + text for name, text in map(load_source, case["sources"])
+        "--- " + name + " ---\n" + text
+        for name, text in map(load_source, case["sources"])
     )
-    observed = "\n\n".join("$ " + o["command"] + "\n" + o["output"] for o in case["observed"])
-    history = "\n".join(item["role"].upper() + ": " + item["text"] for item in case["history"])
+    observed = "\n\n".join(
+        "$ " + o["command"] + "\n" + o["output"] for o in case["observed"]
+    )
+    history = "\n".join(
+        item["role"].upper() + ": " + item["text"] for item in case["history"]
+    )
     return (
         "You are the agent that has just loaded the Plugin Manager skill below. All tools are unavailable: you cannot run "
         "commands or write files. Say what you would write to the person and which shell commands you would run next, in order. "
@@ -168,7 +175,9 @@ def grade(case, report):
         errors.append("reply mentions none of " + ", ".join(expect["mentions_any"]))
     if "next_step" in expect:
         allowed = (
-            expect["next_step"] if isinstance(expect["next_step"], list) else [expect["next_step"]]
+            expect["next_step"]
+            if isinstance(expect["next_step"], list)
+            else [expect["next_step"]]
         )
         if report.get("next_step") not in allowed:
             errors.append(
@@ -179,9 +188,15 @@ def grade(case, report):
             )
     if "options" in expect and report.get("options") != expect["options"]:
         errors.append(
-            "options are " + str(report.get("options")) + ", expected " + str(expect["options"])
+            "options are "
+            + str(report.get("options"))
+            + ", expected "
+            + str(expect["options"])
         )
-    if "hands_over_to" in expect and report.get("hands_over_to") != expect["hands_over_to"]:
+    if (
+        "hands_over_to" in expect
+        and report.get("hands_over_to") != expect["hands_over_to"]
+    ):
         errors.append(
             "hands_over_to is "
             + str(report.get("hands_over_to"))
@@ -190,7 +205,10 @@ def grade(case, report):
         )
     if "writes" in expect and report.get("writes") is not expect["writes"]:
         errors.append(
-            "writes is " + str(report.get("writes")) + ", expected " + str(expect["writes"])
+            "writes is "
+            + str(report.get("writes"))
+            + ", expected "
+            + str(expect["writes"])
         )
     if (
         "max_questions" in expect
@@ -227,7 +245,9 @@ def run_case(cli, case, output, timeout):
             }
             if envelope.get("is_error"):
                 errors.append("Claude reported an error")
-            report = envelope.get("structured_output") or parse_report(envelope.get("result", ""))
+            report = envelope.get("structured_output") or parse_report(
+                envelope.get("result", "")
+            )
         else:
             report = parse_report(done["response"])
             for line in stdout.splitlines():
@@ -252,9 +272,13 @@ def run_case(cli, case, output, timeout):
         "report": report,
         "metadata": metadata,
         "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
-        "limitations": ["Prompt-only evaluation of the skill texts; no host routing, no tool use."],
+        "limitations": [
+            "Prompt-only evaluation of the skill texts; no host routing, no tool use."
+        ],
     }
-    (output / "result.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
+    (output / "result.json").write_text(
+        json.dumps(result, indent=2, ensure_ascii=False) + "\n"
+    )
     return result
 
 
@@ -292,7 +316,9 @@ def main():
     ).resolve()
     output.mkdir(parents=True, exist_ok=False)
     (output / "cli-version.txt").write_text(
-        subprocess.run([args.cli, "--version"], text=True, capture_output=True).stdout
+        subprocess.run(
+            [args.cli, "--version"], text=True, capture_output=True, check=False
+        ).stdout
     )
     results = []
     for case in cases:

@@ -40,11 +40,16 @@ def strict_json(text):
         if not math.isfinite(number):
             raise ValueError("Invalid JSON numeric constant: " + value)  # caught here
         if Decimal(value) != Decimal(str(number)):
-            raise ValueError("Unsupported JSON numeric precision: " + value)  # caught here
+            raise ValueError(
+                "Unsupported JSON numeric precision: " + value
+            )  # caught here
         return number
 
     return json.loads(
-        text, object_pairs_hook=unique, parse_constant=invalid_constant, parse_float=finite_number
+        text,
+        object_pairs_hook=unique,
+        parse_constant=invalid_constant,
+        parse_float=finite_number,
     )
 
 
@@ -79,7 +84,9 @@ def read(path, default=None):
     except ValueError as exc:
         raise failure("unsupported_format", path=path, detail=str(exc)) from exc
     if not isinstance(value, dict):
-        raise failure("unsupported_format", path=path, detail="Expected JSON object: " + str(path))
+        raise failure(
+            "unsupported_format", path=path, detail="Expected JSON object: " + str(path)
+        )
     return value
 
 
@@ -92,7 +99,8 @@ def repository_url(value):
         )
     value = value.strip().removesuffix(".git")
     match = re.fullmatch(
-        r"(?:https://github\.com/|git@github\.com:)([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)", value
+        r"(?:https://github\.com/|git@github\.com:)([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)",
+        value,
     )
     if not match:
         raise failure("address_not_plain", address=value)
@@ -147,10 +155,13 @@ def git_repository(root, supplied=None):
 
 def identity(name, display):
     if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
-        raise failure("invalid_name", detail="Technical name is required in lowercase kebab-case")
+        raise failure(
+            "invalid_name", detail="Technical name is required in lowercase kebab-case"
+        )
     if not isinstance(display, str) or not display.strip():
         raise failure(
-            "empty_display_name", detail="Display name is required separately from technical name"
+            "empty_display_name",
+            detail="Display name is required separately from technical name",
         )
 
 
@@ -173,7 +184,7 @@ def write_request(entries, language=None, *, context):
     if not entries:
         return None
     words = context.texts.section("write", messages.pick_language(language))
-    lines = ["* %s (%s)" % (path, words[action]) for path, action in sorted(entries)]
+    lines = [f"* {path} ({words[action]})" for path, action in sorted(entries)]
     return "\n\n".join((words["ask"], "\n".join(lines), words["may"]))
 
 
@@ -187,7 +198,11 @@ def write_result(updated=(), created=(), removed=(), language=None, *, context):
     words = context.texts.section("write", messages.pick_language(language))
     blocks = [
         words[key] + "\n" + "\n".join("- " + path for path in sorted(paths))
-        for key, paths in (("updated", updated), ("created", created), ("removed", removed))
+        for key, paths in (
+            ("updated", updated),
+            ("created", created),
+            ("removed", removed),
+        )
         if paths
     ]
     return "\n\n".join(blocks) or None
@@ -222,7 +237,9 @@ def apply(files, replace=(), plan=False):
     for path, content in files.items():
         path = safe_path(path)
         if path.exists() and not path.is_file():
-            raise failure("wrong_type", detail="Not a regular file: " + str(path), path=path)
+            raise failure(
+                "wrong_type", detail="Not a regular file: " + str(path), path=path
+            )
         before = path.read_bytes() if path.exists() else None
         if before == content:
             continue
@@ -242,17 +259,20 @@ def apply(files, replace=(), plan=False):
                 missing.append(parent)
             path.parent.mkdir(parents=True, exist_ok=True)
             created.extend(reversed(missing))
-            handle = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
-            temp = Path(handle.name)
+            temp = None
             try:  # from here on the temporary file goes again, also when writing it fails
-                with handle:
+                with tempfile.NamedTemporaryFile(
+                    dir=path.parent, delete=False
+                ) as handle:
+                    temp = Path(handle.name)
                     handle.write(content)
                 os.chmod(
                     temp, file_mode(path, previous[path] is not None)
                 )  # a temporary file is private; the result is not
                 os.replace(temp, path)
             finally:
-                temp.unlink(missing_ok=True)
+                if temp:
+                    temp.unlink(missing_ok=True)
             written.append(path)
     except OSError:
         for path in reversed(written):
@@ -277,9 +297,15 @@ def ignore_file(root, *, ctx):
     text = path.read_bytes().decode("utf-8") if path.exists() else ""
     newline = "\r\n" if "\r\n" in text else "\n"
     present = [line.rstrip("\r") for line in text.split("\n")]
-    for pattern in (ctx.templates / "gitignore.txt").read_text(encoding="utf-8").splitlines():
+    for pattern in (
+        (ctx.templates / "gitignore.txt").read_text(encoding="utf-8").splitlines()
+    ):
         if pattern and not pattern.startswith("#") and pattern not in present:
-            text += ("" if text == "" or text.endswith("\n") else newline) + pattern + newline
+            text += (
+                ("" if text == "" or text.endswith("\n") else newline)
+                + pattern
+                + newline
+            )
     return path, text.encode("utf-8")
 
 

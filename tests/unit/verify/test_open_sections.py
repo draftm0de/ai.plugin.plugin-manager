@@ -33,14 +33,18 @@ class EmptiedSections(unittest.TestCase):
     def test_text_a_code_block_or_a_sub_section_fills_a_section(self):
         labels = list(docs.SECTION_LABELS["en"])
         page = (
-            "# :count\n\n## %s\n\nCounts.\n\n## %s\n\n```bash\n## a comment\ncount\n```\n\n"
-            "## %s\n\n### A call\n\nCount these.\n\n## %s\n\n[Files](../files.md)\n"
-        ) % tuple(labels)
-        self.assertEqual([], found(".plugins/plugin-manager/docs/en/skills/count.md", page))
+            "# :count\n\n## {}\n\nCounts.\n\n## {}\n\n```bash\n## a comment\ncount\n```\n\n"
+            "## {}\n\n### A call\n\nCount these.\n\n## {}\n\n[Files](../files.md)\n"
+        ).format(*tuple(labels))
+        self.assertEqual(
+            [], found(".plugins/plugin-manager/docs/en/skills/count.md", page)
+        )
 
     def test_the_introduction_and_the_quick_start_of_a_start_page(self):
         page = "# Demo\n\n" + NAVIGATION + "\n\n## ⚡ Quick start\n\n## 🛠 Features\n"
-        self.assertEqual(["introduction", "⚡ Quick start"], headings(found("README.md", page)))
+        self.assertEqual(
+            ["introduction", "⚡ Quick start"], headings(found("README.md", page))
+        )
         filled = page.replace("## ⚡", "Counts fictional things.\n\n## ⚡").replace(
             "## 🛠", "Install it.\n\n## 🛠"
         )

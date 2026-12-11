@@ -12,6 +12,7 @@ same code. Another module may bring a texts folder with failures of its own (Tex
 plugin raises Failure with a code and facts and calls run or render_failure; it never builds the layout itself."""
 
 import argparse
+import contextlib
 import json
 import sys
 from pathlib import Path
@@ -42,9 +43,9 @@ def pick_language(tag):
 def saved_language_in(root):
     """The operator language saved in a project folder, else None. Reads only."""
     try:
-        return json.loads((Path(root) / ".plugins" / "operator.json").read_text(encoding="utf-8"))[
-            "language"
-        ]
+        return json.loads(
+            (Path(root) / ".plugins" / "operator.json").read_text(encoding="utf-8")
+        )["language"]
     except (OSError, ValueError, KeyError, TypeError):
         return None
 
@@ -54,7 +55,11 @@ def plugin_name_from(entry_file):
     A local Codex package holds only .codex-plugin/plugin.json.
     Allowed use of the file location: the name is never a constant."""
     for folder in Path(entry_file).resolve().parents:
-        for relative in ("plugin.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
+        for relative in (
+            "plugin.json",
+            ".claude-plugin/plugin.json",
+            ".codex-plugin/plugin.json",
+        ):
             path = folder / relative
             if path.is_file():
                 try:
@@ -111,7 +116,10 @@ class Texts:
         return self._read(self.shipped / (pick_language(language) + ".json"))
 
     def _modules(self, language):
-        return [self._read(folder / (pick_language(language) + ".json")) for folder in self.modules]
+        return [
+            self._read(folder / (pick_language(language) + ".json"))
+            for folder in self.modules
+        ]
 
     def _own(self, language):
         if self.own is None or not self.own.is_dir():
@@ -132,7 +140,11 @@ class Texts:
     def failures(self, language):
         """{code: entry}; an own entry replaces the shipped entry of the same code as a whole."""
         found = {}
-        for data in (self._shipped(language), *self._modules(language), self._own(language)):
+        for data in (
+            self._shipped(language),
+            *self._modules(language),
+            self._own(language),
+        ):
             entries = data.get("failures", {})
             if not isinstance(entries, dict) or any(
                 not isinstance(entry, dict)
@@ -147,7 +159,9 @@ class Texts:
     def findings(self, language):
         """{code: wording} of the findings of a plugin's checks: the section `findings` of its own texts."""
         found = self._own(language).get("findings")
-        if not isinstance(found, dict) or any(not isinstance(text, str) for text in found.values()):
+        if not isinstance(found, dict) or any(
+            not isinstance(text, str) for text in found.values()
+        ):
             raise TextsError(str(self.own))
         return found
 
@@ -179,7 +193,15 @@ class Texts:
 
 
 def render_failure(
-    texts, code, language, plugin, skill, changed=None, stopped=False, unsure=False, **facts
+    texts,
+    code,
+    language,
+    plugin,
+    skill,
+    changed=None,
+    stopped=False,
+    unsure=False,
+    **facts,
 ):
     """The finished two-paragraph message from `texts`. A code without an entry is reported as not known.
     `changed` is the sentence about what was already changed; without it the message says that nothing was changed, or,
@@ -187,12 +209,20 @@ def render_failure(
     commands stand in one code block and the remaining sentences follow it."""
     try:
         return _build(
-            texts, code, pick_language(language), plugin, skill, changed, stopped, unsure, facts
+            texts,
+            code,
+            pick_language(language),
+            plugin,
+            skill,
+            changed,
+            stopped,
+            unsure,
+            facts,
         )
     except (TextsError, KeyError, IndexError, ValueError, TypeError, AttributeError):
         first = EMERGENCY.format(action=skill or "language")
         again = (
-            " Then call /{0}:{1} (in Codex: ${0}:{1}) again.".format(plugin, skill)
+            f" Then call /{plugin}:{skill} (in Codex: ${plugin}:{skill}) again."
             if plugin and skill
             else ""
         )
@@ -261,7 +291,10 @@ def failure_message(texts, failure, language, plugin, skill, changed=None):
     A cause that is not known says that it is not known whether anything changed unless the call knows better."""
     facts = dict(failure.facts)
     changed = facts.pop("changed", None) or changed
-    stopped, unsure = _flag(facts.pop("stopped", None)), _flag(facts.pop("unsure", None))
+    stopped, unsure = (
+        _flag(facts.pop("stopped", None)),
+        _flag(facts.pop("unsure", None)),
+    )
     sentence = None
     if changed not in (None, "none", "unsure"):
         try:
@@ -277,7 +310,9 @@ def failure_message(texts, failure, language, plugin, skill, changed=None):
         skill,
         changed=sentence,
         stopped=stopped,
-        unsure=unsure or changed == "unsure" or (failure.code == "UNKNOWN" and not known),
+        unsure=unsure
+        or changed == "unsure"
+        or (failure.code == "UNKNOWN" and not known),
         **facts,
     )
 
@@ -290,31 +325,36 @@ def run(skill, argv, plugin, out, err, configure, body, texts, saved_language=No
     the project), else English. A call may name what it already changed with an option `changed` of its own (configure adds it).
     Anything that is not a Failure is reported as not known; no raw error text or traceback reaches the person."""
     language, args = language_in(argv), None
-    try:
-        parser = _Parser(prog=skill, add_help=False)
-        parser.add_argument("--message-language")
-        configure(parser)
-        for action in parser._actions:  # the option stands before or after a subcommand
-            if isinstance(action, argparse._SubParsersAction):
-                for subparser in action.choices.values():
-                    subparser.add_argument("--message-language", default=argparse.SUPPRESS)
-        args = parser.parse_args(argv)
-        if args.message_language:
-            language = pick_language(args.message_language)
-        elif saved_language is not None:
-            try:
-                language = pick_language(saved_language(args))
-            except Exception:
+    raised = Failure("UNKNOWN")  # stays for anything that is not a Failure
+    with contextlib.suppress(Exception):
+        try:
+            parser = _Parser(prog=skill, add_help=False)
+            parser.add_argument("--message-language")
+            configure(parser)
+            for (
+                action
+            ) in parser._actions:  # the option stands before or after a subcommand
+                if isinstance(action, argparse._SubParsersAction):
+                    for subparser in action.choices.values():
+                        subparser.add_argument(
+                            "--message-language", default=argparse.SUPPRESS
+                        )
+            args = parser.parse_args(argv)
+            if args.message_language:
+                language = pick_language(args.message_language)
+            elif saved_language is not None:
                 language = DEFAULT_LANGUAGE
-        return (
-            1 if body(args, language, out) else 0
-        )  # a check with findings answers with its result and returns 1
-    except Failure as failure:
-        raised = failure
-    except Exception:
-        raised = Failure("UNKNOWN")
+                with contextlib.suppress(Exception):
+                    language = pick_language(saved_language(args))
+            return (
+                1 if body(args, language, out) else 0
+            )  # a check with findings answers with its result and returns 1
+        except Failure as failure:
+            raised = failure
     err.write(
-        failure_message(texts, raised, language, plugin, skill, getattr(args, "changed", None))
+        failure_message(
+            texts, raised, language, plugin, skill, getattr(args, "changed", None)
+        )
         + "\n"
     )
     return 1
@@ -333,7 +373,10 @@ def main(argv, out, err, texts, plugin):
         err.write(render_failure(texts, failure.code, language, plugin, None) + "\n")
         return 1
     language = pick_language(args.message_language)
-    out.write(render_failure(texts, "UNKNOWN", language, plugin, args.skill, unsure=True) + "\n")
+    out.write(
+        render_failure(texts, "UNKNOWN", language, plugin, args.skill, unsure=True)
+        + "\n"
+    )
     return 0
 
 

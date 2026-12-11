@@ -18,7 +18,9 @@ from tests.support.delivery import (  # puts the shared scripts on the import pa
 
 def origin(folder, address):
     subprocess.run(["git", "init", "-q", str(folder)], check=True)
-    subprocess.run(["git", "-C", str(folder), "remote", "add", "origin", address], check=True)
+    subprocess.run(
+        ["git", "-C", str(folder), "remote", "add", "origin", address], check=True
+    )
 
 
 class RunningPluginEvidence(unittest.TestCase):
@@ -59,13 +61,16 @@ class RunningPluginEvidence(unittest.TestCase):
             self.repo, ctx=make_context(plugin="zeta-plugin")
         )
         self.assertEqual(
-            ("market-b", "https://github.com/example/market-b"), (other["market"], other["url"])
+            ("market-b", "https://github.com/example/market-b"),
+            (other["market"], other["url"]),
         )
 
     def test_evidence_of_other_plugins_alone_leaves_every_fact_open(self):
         self.evidence("zeta-plugin", "market-b")
         found = documentation.installation_facts(self.repo)
-        self.assertEqual((None, None, None), (found["market"], found["url"], found["id"]))
+        self.assertEqual(
+            (None, None, None), (found["market"], found["url"], found["id"])
+        )
 
 
 class MarketplaceAddressIsRecorded(unittest.TestCase):
@@ -79,7 +84,9 @@ class MarketplaceAddressIsRecorded(unittest.TestCase):
 
     def manifest(self):
         return json.loads(
-            (self.market / ".plugins/plugin-manager/docs/documentation.json").read_text()
+            (
+                self.market / ".plugins/plugin-manager/docs/documentation.json"
+            ).read_text()
         )
 
     def document(self):
@@ -91,18 +98,28 @@ class MarketplaceAddressIsRecorded(unittest.TestCase):
                 display_name="Fictional Market",
                 owner="Fictional Publisher",
             )
-        chosen = (self.market / ".plugins/plugin-manager/docs/documentation.json").exists()
-        documentation.run(self.market, self.market, languages=None if chosen else ["de", "en"])
+        chosen = (
+            self.market / ".plugins/plugin-manager/docs/documentation.json"
+        ).exists()
+        documentation.run(
+            self.market, self.market, languages=None if chosen else ["de", "en"]
+        )
 
     def test_a_new_marketplace_records_its_own_origin(self):
         self.document()
-        self.assertEqual("https://github.com/example/market", self.manifest()["marketplace_url"])
+        self.assertEqual(
+            "https://github.com/example/market", self.manifest()["marketplace_url"]
+        )
         self.assertIn(
             "https://github.com/example/market",
-            (self.market / ".plugins/plugin-manager/docs/en/installation.md").read_text(),
+            (
+                self.market / ".plugins/plugin-manager/docs/en/installation.md"
+            ).read_text(),
         )
 
-    def test_an_existing_settings_file_without_the_address_gets_it_once_and_keeps_the_rest(self):
+    def test_an_existing_settings_file_without_the_address_gets_it_once_and_keeps_the_rest(
+        self,
+    ):
         (self.market / ".plugins/plugin-manager/docs").mkdir(parents=True)
         settings = {
             "schema_version": 1,
@@ -113,15 +130,23 @@ class MarketplaceAddressIsRecorded(unittest.TestCase):
         )
         self.document()
         self.assertEqual(
-            dict(settings, marketplace_url="https://github.com/example/market"), self.manifest()
+            dict(settings, marketplace_url="https://github.com/example/market"),
+            self.manifest(),
         )
-        before = (self.market / ".plugins/plugin-manager/docs/documentation.json").read_bytes()
+        before = (
+            self.market / ".plugins/plugin-manager/docs/documentation.json"
+        ).read_bytes()
         self.document()
         self.assertEqual(
-            before, (self.market / ".plugins/plugin-manager/docs/documentation.json").read_bytes()
+            before,
+            (
+                self.market / ".plugins/plugin-manager/docs/documentation.json"
+            ).read_bytes(),
         )
 
-    def test_the_start_pages_of_a_new_marketplace_follow_existing_monolingual_settings(self):  # R54
+    def test_the_start_pages_of_a_new_marketplace_follow_existing_monolingual_settings(
+        self,
+    ):  # R54
         (self.market / ".plugins/plugin-manager/docs").mkdir(parents=True)
         settings = {
             "schema_version": 1,
@@ -137,7 +162,9 @@ class MarketplaceAddressIsRecorded(unittest.TestCase):
         self.assertNotIn("README.en.md", page)
         self.assertNotIn("Deutsch", page)
         self.assertFalse((self.market / "README.en.md").exists())
-        self.assertTrue((self.market / ".plugins/plugin-manager/docs/en/installation.md").is_file())
+        self.assertTrue(
+            (self.market / ".plugins/plugin-manager/docs/en/installation.md").is_file()
+        )
 
     def test_an_existing_address_is_never_replaced(self):
         (self.market / ".plugins/plugin-manager/docs").mkdir(parents=True)
@@ -150,21 +177,31 @@ class MarketplaceAddressIsRecorded(unittest.TestCase):
             json.dumps(settings)
         )
         self.document()
-        self.assertEqual("https://github.com/other/place", self.manifest()["marketplace_url"])
+        self.assertEqual(
+            "https://github.com/other/place", self.manifest()["marketplace_url"]
+        )
 
-    def test_the_documentation_run_adds_the_address_to_an_existing_manifest_without_it(self):
+    def test_the_documentation_run_adds_the_address_to_an_existing_manifest_without_it(
+        self,
+    ):
         self.document()
         path = self.market / ".plugins/plugin-manager/docs/documentation.json"
         data = self.manifest()
         del data["marketplace_url"]
         path.write_text(json.dumps(data))
         documentation.run(self.market, self.market)
-        self.assertEqual("https://github.com/example/market", self.manifest()["marketplace_url"])
+        self.assertEqual(
+            "https://github.com/example/market", self.manifest()["marketplace_url"]
+        )
 
     def test_the_documentation_answer_speaks_the_language_asked(self):
         self.document()
-        german = documentation.run(self.market, self.market, message_language="de")["next"]
-        english = documentation.run(self.market, self.market, message_language="en")["next"]
+        german = documentation.run(self.market, self.market, message_language="de")[
+            "next"
+        ]
+        english = documentation.run(self.market, self.market, message_language="en")[
+            "next"
+        ]
         self.assertTrue(german.startswith("Die result_message ist die ganze Antwort"))
         self.assertTrue(english.startswith("The result_message is the whole answer"))
         for text in (german, english):  # R53: the answer names no second command

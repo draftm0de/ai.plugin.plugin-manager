@@ -15,8 +15,12 @@ class MessagesTests(unittest.TestCase):
     def setUp(self):
         self.context = rule_context()
 
-    def test_a_known_code_is_worded_and_everything_else_says_that_the_cause_is_not_known(self):
-        known = said(runtime_context.Failure("no_origin", path="/x"), "en", ctx=self.context)
+    def test_a_known_code_is_worded_and_everything_else_says_that_the_cause_is_not_known(
+        self,
+    ):
+        known = said(
+            runtime_context.Failure("no_origin", path="/x"), "en", ctx=self.context
+        )
         self.assertIn("has no GitHub address yet", known)
         for error in (
             RuntimeError("internal failure code 17"),
@@ -30,7 +34,7 @@ class MessagesTests(unittest.TestCase):
 
     def test_the_plugin_name_comes_from_the_context(self):
         text = repo.write_declined("en", context=self.context)
-        self.assertIn("/%s:setup" % PLUGIN, text)
+        self.assertIn(f"/{PLUGIN}:setup", text)
         self.assertNotIn("plugin-manager", text)
 
     def test_the_language_is_the_requested_one_else_the_saved_one_else_english(self):

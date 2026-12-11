@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Structure check: manifests, catalogs, skill entry points and the local development mapping. Read-only.
 Usage: python3 -B verify/structure.py --source <repository>; in a repository: make verify. Managed by the plugin manager: do not edit."""
 
@@ -30,7 +29,10 @@ def plugin(root):
         raise failure("PLUGIN_NAME_INVALID", path=file)
     if "version" in manifest:
         raise failure("PLUGIN_VERSION_PINNED", path=file)
-    if not isinstance(manifest.get("description"), str) or not manifest["description"].strip():
+    if (
+        not isinstance(manifest.get("description"), str)
+        or not manifest["description"].strip()
+    ):
         raise failure("PLUGIN_DESCRIPTION_MISSING", path=file)
     extensions = manifest.get("extensions", {})
     other = sorted(
@@ -62,7 +64,10 @@ def plugin(root):
             not isinstance(destination, str)
             or not destination
             or Path(destination).is_absolute()
-            or any(part in (".", "..") or part.startswith(".") for part in destination.split("/"))
+            or any(
+                part in (".", "..") or part.startswith(".")
+                for part in destination.split("/")
+            )
             or destination == "plugin.json"
         ):
             raise failure("DISTRIBUTION_ENTRY_FORBIDDEN", path=str(destination))
@@ -107,7 +112,7 @@ def plugin(root):
             not text.startswith("---\n")
             or len(front) < 3
             or not all(
-                re.search("^" + field + r":\s*\S", front[1], re.M)
+                re.search("^" + field + r":\s*\S", front[1], re.MULTILINE)
                 for field in ("name", "description")
             )
         ):
@@ -143,11 +148,10 @@ def plugin(root):
     if claude != expected_claude:
         raise failure("METADATA_STALE", files=".claude-plugin/plugin.json")
     codex_path = safe(root, ".codex-plugin/plugin.json")
-    if codex_path.exists():
-        if read(root, ".codex-plugin/plugin.json") != dict(
-            expected, interface=interface, skills="./skills/"
-        ):
-            raise failure("METADATA_STALE", files=".codex-plugin/plugin.json")
+    if codex_path.exists() and read(root, ".codex-plugin/plugin.json") != dict(
+        expected, interface=interface, skills="./skills/"
+    ):
+        raise failure("METADATA_STALE", files=".codex-plugin/plugin.json")
     for relative in (
         "marketplace.json",
         ".claude-plugin/marketplace.json",
@@ -172,7 +176,10 @@ def marketplace(root):
     name = config.get("name")
     if not isinstance(name, str) or not NAME.fullmatch(name):
         raise failure("MARKETPLACE_NAME_INVALID", path=file)
-    for relative in (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json"):
+    for relative in (
+        ".claude-plugin/marketplace.json",
+        ".agents/plugins/marketplace.json",
+    ):
         if not (root / relative).is_file():
             raise failure("CATALOG_STALE", files=MARKETPLACE_FILES)
     claude = read(root, ".claude-plugin/marketplace.json")
@@ -193,7 +200,9 @@ def marketplace(root):
         raise failure("MARKETPLACE_DISPLAY_MISSING", path=file)
     if claude.get("metadata", {}).get("description") != config["displayName"]:
         raise failure("CATALOG_STALE", files=MARKETPLACE_FILES)
-    if not all(isinstance(value.get("plugins"), list) for value in (config, claude, codex)):
+    if not all(
+        isinstance(value.get("plugins"), list) for value in (config, claude, codex)
+    ):
         raise failure("FILE_FORMAT_UNSUPPORTED", path=file)
     plugins = []
     expected_claude = {
@@ -224,7 +233,11 @@ def marketplace(root):
             r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.git", repository
         ):
             raise failure("MARKETPLACE_ENTRY_REPOSITORY", path=file)
-        result = {"name": entry.get("name"), "valid": True, "remote_content_verified": False}
+        result = {
+            "name": entry.get("name"),
+            "valid": True,
+            "remote_content_verified": False,
+        }
         display, description = entry.get("displayName"), entry.get("description")
         sources = ({"source": "url", "url": repository},) * 2
         if (
@@ -242,18 +255,31 @@ def marketplace(root):
         ):
             raise failure("MARKETPLACE_ENTRY_NAME", path=file)
         for host, source in zip((claude, codex), sources):
-            matches = [item for item in host["plugins"] if item.get("name") == plugin_name]
-            if len(matches) != 1 or matches[0].get("source") != source or "version" in matches[0]:
+            matches = [
+                item for item in host["plugins"] if item.get("name") == plugin_name
+            ]
+            if (
+                len(matches) != 1
+                or matches[0].get("source") != source
+                or "version" in matches[0]
+            ):
                 raise failure("CATALOG_STALE", files=MARKETPLACE_FILES)
-        codex_entry = next(item for item in codex["plugins"] if item["name"] == plugin_name)
+        codex_entry = next(
+            item for item in codex["plugins"] if item["name"] == plugin_name
+        )
         if (
             codex_entry.get("policy")
             != {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}
             or codex_entry.get("category") != "Productivity"
         ):
             raise failure("CATALOG_STALE", files=MARKETPLACE_FILES)
-        matching = next(item for item in claude["plugins"] if item["name"] == plugin_name)
-        if matching.get("displayName") != display or matching.get("description") != description:
+        matching = next(
+            item for item in claude["plugins"] if item["name"] == plugin_name
+        )
+        if (
+            matching.get("displayName") != display
+            or matching.get("description") != description
+        ):
             raise failure("CATALOG_STALE", files=MARKETPLACE_FILES)
         expected_claude["plugins"].append(
             {
@@ -293,7 +319,10 @@ def local_configuration(root, kind, texts, language="en"):
             raise failure("LOCAL_CONFIGURATION_MISSING", path=str(local_path))
         local = read(root, local_file)
         if kind == "plugin":
-            if set(local) != {"schema_version", "marketplace_path"} or local["schema_version"] != 1:
+            if (
+                set(local) != {"schema_version", "marketplace_path"}
+                or local["schema_version"] != 1
+            ):
                 raise failure("FILE_FORMAT_UNSUPPORTED", path=str(local_path))
             selected = local["marketplace_path"]
             if not isinstance(selected, str) or not selected:
@@ -334,7 +363,9 @@ def local_configuration(root, kind, texts, language="en"):
             selected_path = sources.get(manifest["name"])
             if not isinstance(selected_path, str) or not selected_path:
                 raise failure(
-                    "LOCAL_CHECKOUT_MISSING", name=str(manifest["name"]), path=str(mapping)
+                    "LOCAL_CHECKOUT_MISSING",
+                    name=str(manifest["name"]),
+                    path=str(mapping),
                 )
             checkout = Path(selected_path).expanduser()
             checkout = checkout if checkout.is_absolute() else market / checkout
@@ -365,7 +396,9 @@ def local_configuration(root, kind, texts, language="en"):
                 if not isinstance(selected, str) or not selected:
                     found += findings(
                         failure(
-                            "LOCAL_CHECKOUT_MISSING", name=str(entry["name"]), path=str(local_path)
+                            "LOCAL_CHECKOUT_MISSING",
+                            name=str(entry["name"]),
+                            path=str(local_path),
                         ),
                         texts,
                         language,
@@ -377,11 +410,13 @@ def local_configuration(root, kind, texts, language="en"):
                 try:
                     result = plugin(checkout)
                     manifest = read(checkout, "plugin.json")
-                    if result["name"] != entry["name"] or manifest["repository"].removesuffix(
-                        ".git"
-                    ) != entry["repository"].removesuffix(".git"):
+                    if result["name"] != entry["name"] or manifest[
+                        "repository"
+                    ].removesuffix(".git") != entry["repository"].removesuffix(".git"):
                         raise failure(
-                            "LOCAL_IDENTITY_MISMATCH", name=str(entry["name"]), path=str(checkout)
+                            "LOCAL_IDENTITY_MISMATCH",
+                            name=str(entry["name"]),
+                            path=str(checkout),
                         )
                 except (messages.Failure, Problems, OSError, UnicodeError) as exc:
                     found += findings(exc, texts, language)
@@ -421,7 +456,9 @@ def verify(source, kind="auto", also=(), *, texts, language="en"):
             structure_valid=True,
             local_development=local_configuration(root, selected, texts, language),
             target_code_executed=False,
-            limitations=[messages.finding_text(texts, "structure_limitation", language)],
+            limitations=[
+                messages.finding_text(texts, "structure_limitation", language)
+            ],
         )
     except (
         messages.Failure,
@@ -440,8 +477,12 @@ def verify(source, kind="auto", also=(), *, texts, language="en"):
 
 
 def add_arguments(parser):
-    parser.add_argument("--source", type=Path, default=Path.cwd(), help="Project repository root")
-    parser.add_argument("--kind", choices=["auto", "plugin", "marketplace"], default="auto")
+    parser.add_argument(
+        "--source", type=Path, default=Path.cwd(), help="Project repository root"
+    )
+    parser.add_argument(
+        "--kind", choices=["auto", "plugin", "marketplace"], default="auto"
+    )
 
 
 def operate(args, language, out):

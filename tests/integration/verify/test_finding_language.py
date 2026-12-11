@@ -36,10 +36,13 @@ class FindingLanguageTests(unittest.TestCase):
             capture_output=True,
             text=True,
             env=ENV,
+            check=False,
         )
         return result.returncode, json.loads(result.stdout)
 
-    def test_the_documentation_check_words_a_missing_page_in_the_language_of_the_call(self):
+    def test_the_documentation_check_words_a_missing_page_in_the_language_of_the_call(
+        self,
+    ):
         (self.root / ".plugins/plugin-manager/docs").mkdir(parents=True)
         (self.root / ".plugins/plugin-manager/docs/documentation.json").write_text(
             json.dumps(

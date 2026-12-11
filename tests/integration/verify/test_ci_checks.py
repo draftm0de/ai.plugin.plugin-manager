@@ -26,7 +26,9 @@ class DocumentationCheck(unittest.TestCase):
 
     def test_without_selected_languages_nothing_is_checked_and_the_result_says_so(self):
         result = docs.check(self.root, texts=TEXTS)
-        self.assertEqual((True, "not_created"), (result["valid"], result["documentation"]))
+        self.assertEqual(
+            (True, "not_created"), (result["valid"], result["documentation"])
+        )
 
     def test_with_selected_languages_missing_pages_are_findings(self):
         (self.root / ".plugins/plugin-manager/docs").mkdir(parents=True)
@@ -41,7 +43,8 @@ class DocumentationCheck(unittest.TestCase):
         result = docs.check(self.root, texts=TEXTS)
         self.assertTrue(result["valid"])  # findings are warnings, never a failure
         self.assertIn(
-            ".plugins/plugin-manager/docs/en/concepts.md: missing page", result["warnings"]
+            ".plugins/plugin-manager/docs/en/concepts.md: missing page",
+            result["warnings"],
         )
         for actions, annotated in (
             ("true", True),
@@ -76,7 +79,9 @@ class DocumentationCheck(unittest.TestCase):
         self,
     ):  # R26, R37
         (self.root / ".plugins/plugin-manager/docs").mkdir(parents=True)
-        (self.root / ".plugins/plugin-manager/docs/documentation.json").write_text("{ not json")
+        (self.root / ".plugins/plugin-manager/docs/documentation.json").write_text(
+            "{ not json"
+        )
         warnings = " ".join(docs.check(self.root, texts=TEXTS)["warnings"])
         self.assertIn("has a content this version does not read", warnings)
         self.assertNotIn("Expecting", warnings)
@@ -86,9 +91,12 @@ class DocumentationCheck(unittest.TestCase):
         (self.root / ".plugins/plugin-manager/docs").mkdir(parents=True)
         (self.root / ".plugins/plugin-manager/docs/documentation.json").write_text("{}")
         for error in (ValueError("fictional"), OSError("fictional")):
-            with self.subTest(error=error), patch.object(docs, "validate", side_effect=error):
-                with self.assertRaises(type(error)):
-                    docs.check(self.root, texts=TEXTS)
+            with (
+                self.subTest(error=error),
+                patch.object(docs, "validate", side_effect=error),
+                self.assertRaises(type(error)),
+            ):
+                docs.check(self.root, texts=TEXTS)
 
     def test_a_failure_of_the_settings_is_worded_in_the_message_language_of_the_call(
         self,
@@ -106,7 +114,8 @@ class DocumentationCheck(unittest.TestCase):
             )
         )
         english, german = (
-            docs.check(self.root, language, texts=TEXTS)["warnings"] for language in ("en", "de")
+            docs.check(self.root, language, texts=TEXTS)["warnings"]
+            for language in ("en", "de")
         )
         self.assertIn(
             "could not be completed, because the documentation languages are not valid",

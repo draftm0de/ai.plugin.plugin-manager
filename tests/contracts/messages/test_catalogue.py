@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[3]
 FORBIDDEN = re.compile(
     r"\b(exit|json|stderr|traceback|schema|evidence|hash|lock|manifest|migration|generator|transaction|checksums?)\b|\bPrüfsumm\w*|"
     r"\b(Öffnen|Führen|Rufen|Prüfen|Starten|Wählen|Verwenden|Geben|Nutzen|Legen|Setzen) Sie\b|\b(Ihr|Ihre|Ihrem|Ihren|Ihrer|Ihnen)\b",
-    re.I,
+    re.IGNORECASE,
 )
 TEXT_FOLDERS = (
     "_plugins/plugin-manager/messages/texts",
@@ -69,7 +69,9 @@ class CatalogueTests(unittest.TestCase):
             self.texts, failure, language, "plugin-manager", "setup", changed
         )
 
-    def test_every_catalogue_entry_has_the_layout_in_both_languages_and_no_technical_words(self):
+    def test_every_catalogue_entry_has_the_layout_in_both_languages_and_no_technical_words(
+        self,
+    ):
         for code in self.texts.failures("en"):
             for lang, headline, please in (
                 ("en", "could not be completed, because", "Please"),
@@ -78,11 +80,17 @@ class CatalogueTests(unittest.TestCase):
                 text = self.render(code, FACTS, lang, "language")
                 parts = text.split("\n\n")
                 commands = self.texts.neutral("commands", {})
-                if commands.get(code):  # request with colon, code block, remaining sentences
+                if commands.get(
+                    code
+                ):  # request with colon, code block, remaining sentences
                     first, request, block, rest = parts[0], parts[1], parts[2], parts[3]
                     self.assertTrue(request.endswith(":"), code)
                     self.assertEqual(
-                        ["```bash", *[c.format(**FACTS) for c in commands[code]], "```"],
+                        [
+                            "```bash",
+                            *[c.format(**FACTS) for c in commands[code]],
+                            "```",
+                        ],
                         block.split("\n"),
                     )
                     second = request + " " + rest
@@ -136,9 +144,13 @@ class CatalogueTests(unittest.TestCase):
         ):
             failures = self.texts.failures(language)
             for code in ("existing_differs",):
-                self.assertTrue(failures[code]["fix"].startswith(move), (language, code))
+                self.assertTrue(
+                    failures[code]["fix"].startswith(move), (language, code)
+                )
                 self.assertNotRegex(
-                    failures[code]["fix"], r"\b(either|entweder|oder|or)\b", (language, code)
+                    failures[code]["fix"],
+                    r"\b(either|entweder|oder|or)\b",
+                    (language, code),
                 )
                 self.assertIn("{path}", failures[code]["cause"] + failures[code]["fix"])
 
@@ -156,7 +168,9 @@ class CatalogueTests(unittest.TestCase):
                     yield from strings(item)
 
         files = sorted(
-            path for folder in TEXT_FOLDERS for path in (ROOT / "skills" / folder).glob("*.json")
+            path
+            for folder in TEXT_FOLDERS
+            for path in (ROOT / "skills" / folder).glob("*.json")
         )
         self.assertTrue(files)
         for path in files:
@@ -164,7 +178,8 @@ class CatalogueTests(unittest.TestCase):
                 continue  # shell commands, no wording
             for text in strings(json.loads(path.read_text(encoding="utf-8"))):
                 self.assertIsNone(
-                    re.search(r"\btransaktion|\btransaction", text, re.I), (str(path), text)
+                    re.search(r"\btransaktion|\btransaction", text, re.IGNORECASE),
+                    (str(path), text),
                 )
 
     def test_every_message_stands_in_one_place_only(self):
@@ -175,17 +190,26 @@ class CatalogueTests(unittest.TestCase):
         ):
             found = [
                 json.loads(path.read_text("utf-8"))
-                for path in (ROOT / "skills" / folder / (name + ".json") for folder in TEXT_FOLDERS)
+                for path in (
+                    ROOT / "skills" / folder / (name + ".json")
+                    for folder in TEXT_FOLDERS
+                )
                 if path.is_file()  # ensure has no neutral texts
             ]
             for section in sections:
                 keys = [key for texts in found for key in texts.get(section, {})]
                 self.assertEqual(sorted(set(keys)), sorted(keys), (name, section))
 
-    def test_the_own_texts_extend_those_of_the_modules_and_a_language_failure_is_a_known_cause(self):
+    def test_the_own_texts_extend_those_of_the_modules_and_a_language_failure_is_a_known_cause(
+        self,
+    ):
         for folder in TEXT_FOLDERS[:2]:
-            shipped = json.loads((ROOT / "skills" / folder / "en.json").read_text("utf-8"))
-            self.assertLessEqual(set(shipped["failures"]), set(self.texts.failures("en")))
+            shipped = json.loads(
+                (ROOT / "skills" / folder / "en.json").read_text("utf-8")
+            )
+            self.assertLessEqual(
+                set(shipped["failures"]), set(self.texts.failures("en"))
+            )
         text = self.render(
             "LANGUAGE_FORMAT_UNSUPPORTED",
             {"path": "/Users/demo/p/.plugins/operator.json"},
@@ -197,7 +221,9 @@ class CatalogueTests(unittest.TestCase):
             text,
         )
 
-    def test_every_code_the_scripts_raise_is_in_the_catalogue_and_the_layout_exists_once(self):
+    def test_every_code_the_scripts_raise_is_in_the_catalogue_and_the_layout_exists_once(
+        self,
+    ):
         codes = set()
         for path in (ROOT / "skills").rglob("*.py"):
             codes |= {
@@ -209,18 +235,26 @@ class CatalogueTests(unittest.TestCase):
         self.assertTrue(codes)
         for language in ("de", "en"):
             self.assertLessEqual(codes, set(self.texts.failures(language)), language)
-        for path in (ROOT / "skills").rglob("*.py"):  # no second place builds the layout
+        for path in (ROOT / "skills").rglob(
+            "*.py"
+        ):  # no second place builds the layout
             if (
                 path.name != "base.py"
             ):  # only the managed module builds the layout, the Manager's catalogue included
-                self.assertNotIn("could not be completed, because", path.read_text(), path)
+                self.assertNotIn(
+                    "could not be completed, because", path.read_text(), path
+                )
                 self.assertNotIn("was stopped, because", path.read_text(), path)
 
-    def test_both_languages_carry_the_same_texts_with_the_same_placeholders(self):  # R30
+    def test_both_languages_carry_the_same_texts_with_the_same_placeholders(
+        self,
+    ):  # R30
         for part in TEXT_FOLDERS:
             german, english = (
                 json.loads(
-                    (ROOT / "skills" / part / (language + ".json")).read_text(encoding="utf-8")
+                    (ROOT / "skills" / part / (language + ".json")).read_text(
+                        encoding="utf-8"
+                    )
                 )
                 for language in ("de", "en")
             )
@@ -235,7 +269,9 @@ class CatalogueTests(unittest.TestCase):
                 for key, text in entry.items():
                     self.assertEqual(
                         sorted(re.findall(r"\{[a-z_]+\}", text)),
-                        sorted(re.findall(r"\{[a-z_]+\}", english["failures"][code][key])),
+                        sorted(
+                            re.findall(r"\{[a-z_]+\}", english["failures"][code][key])
+                        ),
                         (code, key),
                     )
 

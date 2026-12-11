@@ -9,7 +9,14 @@ from pathlib import Path
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 SCRIPT = ROOT / "skills/setup/scripts/create.py"
-MIT = ("--license", "MIT", "--copyright-year", "2031", "--copyright-holder", "Fictional Holder")
+MIT = (
+    "--license",
+    "MIT",
+    "--copyright-year",
+    "2031",
+    "--copyright-holder",
+    "Fictional Holder",
+)
 
 
 class LicenseTests(unittest.TestCase):
@@ -30,10 +37,19 @@ class LicenseTests(unittest.TestCase):
 
     def run_license(self, *arguments):
         return subprocess.run(
-            [sys.executable, "-B", str(SCRIPT), "license", "--root", str(self.plugin), *arguments]
+            [
+                sys.executable,
+                "-B",
+                str(SCRIPT),
+                "license",
+                "--root",
+                str(self.plugin),
+                *arguments,
+            ]
             + ["--message-language", "en"],
             capture_output=True,
             text=True,
+            check=False,
         )
 
     def refused(self, cause, *arguments):
@@ -46,27 +62,43 @@ class LicenseTests(unittest.TestCase):
     def test_mit_writes_the_file_the_identifier_and_the_record(self):
         result = self.run_license(*MIT)
         self.assertEqual((0, ""), (result.returncode, result.stderr))
-        self.assertIn("Copyright (c) 2031 Fictional Holder", (self.plugin / "LICENSE").read_text())
+        self.assertIn(
+            "Copyright (c) 2031 Fictional Holder", (self.plugin / "LICENSE").read_text()
+        )
         for name in ("plugin.json", ".claude-plugin/plugin.json"):
-            self.assertEqual("MIT", json.loads((self.plugin / name).read_text())["license"], name)
-        self.assertIn("MIT", (self.plugin / ".plugins/plugin-manager/docs/license.md").read_text())
+            self.assertEqual(
+                "MIT", json.loads((self.plugin / name).read_text())["license"], name
+            )
+        self.assertIn(
+            "MIT", (self.plugin / ".plugins/plugin-manager/docs/license.md").read_text()
+        )
         message = json.loads(result.stdout)["result_message"]
-        for name in ("LICENSE", "plugin.json", ".plugins/plugin-manager/docs/license.md"):
+        for name in (
+            "LICENSE",
+            "plugin.json",
+            ".plugins/plugin-manager/docs/license.md",
+        ):
             self.assertIn(name, message)
 
     def test_another_license_is_copied_unchanged_from_the_given_file(self):
         self.write("given.txt", "Fictional license terms.\n")
         result = self.run_license(
-            "--license", "Fictional-1.0", "--license-file", str(self.plugin / "given.txt")
+            "--license",
+            "Fictional-1.0",
+            "--license-file",
+            str(self.plugin / "given.txt"),
         )
         self.assertEqual((0, ""), (result.returncode, result.stderr))
-        self.assertEqual("Fictional license terms.\n", (self.plugin / "LICENSE").read_text())
+        self.assertEqual(
+            "Fictional license terms.\n", (self.plugin / "LICENSE").read_text()
+        )
 
     def test_a_record_the_plugin_already_has_stays(self):
         self.write(".plugins/plugin-manager/docs/license.md", "own\n")
         self.assertEqual(0, self.run_license(*MIT).returncode)
         self.assertEqual(
-            "own\n", (self.plugin / ".plugins/plugin-manager/docs/license.md").read_text()
+            "own\n",
+            (self.plugin / ".plugins/plugin-manager/docs/license.md").read_text(),
         )
 
     def test_an_existing_license_is_never_replaced(self):

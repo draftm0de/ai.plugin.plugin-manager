@@ -17,7 +17,9 @@ SKILL = ROOT / "skills/skill/scripts/skill.py"
 def snapshot(root):
     """Every file with its bytes and every folder or link, Git internals apart."""
     return {
-        str(p.relative_to(root)): p.read_bytes() if p.is_file() and not p.is_symlink() else None
+        str(p.relative_to(root)): p.read_bytes()
+        if p.is_file() and not p.is_symlink()
+        else None
         for p in sorted(root.rglob("*"))
         if ".git" not in p.relative_to(root).parts
     }
@@ -25,7 +27,10 @@ def snapshot(root):
 
 def run(*arguments):
     return subprocess.run(
-        [sys.executable, "-B", str(SKILL), *map(str, arguments)], capture_output=True, text=True
+        [sys.executable, "-B", str(SKILL), *map(str, arguments)],
+        capture_output=True,
+        text=True,
+        check=False,
     )
 
 
@@ -42,8 +47,12 @@ class SkillBase(WorkflowFixture, unittest.TestCase):
         self.assertEqual((0, ""), (result.returncode, result.stderr))
         return json.loads(result.stdout)
 
-    def add(self, name="count-words", description="Count the words of a fictional text."):
-        return self.done("add", "--root", self.plugin, "--name", name, "--description", description)
+    def add(
+        self, name="count-words", description="Count the words of a fictional text."
+    ):
+        return self.done(
+            "add", "--root", self.plugin, "--name", name, "--description", description
+        )
 
     def text(self, relative):
         return (self.plugin / relative).read_text(encoding="utf-8")
@@ -78,7 +87,9 @@ class AddTests(SkillBase):
         self.give(".plugins/plugin-manager/rules/general.md")
         self.add()
         entry = self.plugin / "skills/count-words/SKILL.md"
-        referred = [part for part in entry.read_text().split("`") if part.startswith("../")]
+        referred = [
+            part for part in entry.read_text().split("`") if part.startswith("../")
+        ]
         self.assertIn("../_shared/references/operator-language.md", referred)
         for relative in referred:
             self.assertTrue((entry.parent / relative).is_file(), relative)
@@ -91,11 +102,13 @@ class AddTests(SkillBase):
         description = 'Count words: "fictional" ones # only'
         self.add(description=description)
         listed = {
-            s["name"]: s["description"] for s in self.done("list", "--root", self.plugin)["skills"]
+            s["name"]: s["description"]
+            for s in self.done("list", "--root", self.plugin)["skills"]
         }
         self.assertEqual(description, listed["count-words"])
         self.assertIn(
-            "description: " + json.dumps(description), self.text("skills/count-words/SKILL.md")
+            "description: " + json.dumps(description),
+            self.text("skills/count-words/SKILL.md"),
         )
 
     def test_a_description_over_several_lines_becomes_one(self):
@@ -112,6 +125,7 @@ class AddTests(SkillBase):
             [sys.executable, "-B", str(check), "--source", str(self.plugin)],
             capture_output=True,
             text=True,
+            check=False,
         )
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
@@ -122,11 +136,16 @@ class ListTests(SkillBase):
         before = snapshot(self.plugin)
         result = self.done("list", "--root", self.plugin)
         self.assertEqual(["skills"], list(result))
-        self.assertEqual(sorted(["count-words", self.first]), [s["name"] for s in result["skills"]])
+        self.assertEqual(
+            sorted(["count-words", self.first]), [s["name"] for s in result["skills"]]
+        )
         for skill in result["skills"]:
             self.assertEqual(["name", "description"], list(skill))
         self.assertIn(
-            {"name": "count-words", "description": "Count the words of a fictional text."},
+            {
+                "name": "count-words",
+                "description": "Count the words of a fictional text.",
+            },
             result["skills"],
         )
         self.assertEqual(before, snapshot(self.plugin))
@@ -159,7 +178,9 @@ class DescribeTests(SkillBase):
         result = self.describe()
         after = snapshot(self.plugin)
         changed = {name for name in after if after[name] != before.get(name)}
-        self.assertEqual({"skills/count-words/SKILL.md", "commands/count-words.md"}, changed)
+        self.assertEqual(
+            {"skills/count-words/SKILL.md", "commands/count-words.md"}, changed
+        )
         self.assertEqual(set(before), set(after))
         for name in changed:
             self.assertEqual(
@@ -181,23 +202,37 @@ class DescribeTests(SkillBase):
 
     def test_a_skill_without_a_command_file_gets_none(self):
         self.done(
-            "describe", "--root", self.plugin, "--name", self.first, "--description", "Changed."
+            "describe",
+            "--root",
+            self.plugin,
+            "--name",
+            self.first,
+            "--description",
+            "Changed.",
         )
-        self.assertIn("\ndescription: Changed.\n", self.text("skills/%s/SKILL.md" % self.first))
+        self.assertIn(
+            "\ndescription: Changed.\n", self.text(f"skills/{self.first}/SKILL.md")
+        )
         self.assertFalse((self.plugin / "commands").exists())
 
     def test_a_description_over_several_lines_is_replaced_as_a_whole(self):
-        entry = self.plugin / ("skills/%s/SKILL.md" % self.first)
+        entry = self.plugin / (f"skills/{self.first}/SKILL.md")
         entry.write_text(
-            "---\nname: %s\ndescription: >\n  Old first line\n  old second line\n---\n# Body\n"
-            % self.first
+            f"---\nname: {self.first}\ndescription: >\n  Old first line\n  old second line\n---\n# Body\n"
         )
         result = self.done(
-            "describe", "--root", self.plugin, "--name", self.first, "--description", "New."
+            "describe",
+            "--root",
+            self.plugin,
+            "--name",
+            self.first,
+            "--description",
+            "New.",
         )
         self.assertEqual("Old first line old second line", result["from"])
         self.assertEqual(
-            "---\nname: %s\ndescription: New.\n---\n# Body\n" % self.first, entry.read_text()
+            f"---\nname: {self.first}\ndescription: New.\n---\n# Body\n",
+            entry.read_text(),
         )
 
 
@@ -232,13 +267,20 @@ class RefusalTests(SkillBase):
                 self.refused("is a marketplace", *call, root=self.market)
 
     def test_an_invalid_plugin_json(self):
-        for content in ("{broken", "[]", '{"name": "Not Valid", "description": "x"}', "{}"):
+        for content in (
+            "{broken",
+            "[]",
+            '{"name": "Not Valid", "description": "x"}',
+            "{}",
+        ):
             with self.subTest(content=content):
                 (self.plugin / "plugin.json").write_text(content)
                 self.refused("is not a plugin repository", *self.adding())
 
     def test_the_installation_of_the_manager(self):
-        self.refused("installation of the running Plugin Manager", "list", root=ROOT / ".")
+        self.refused(
+            "installation of the running Plugin Manager", "list", root=ROOT / "."
+        )
 
     def test_an_invalid_name(self):
         for name in ("_shared", "Count", "count_words", "../escape", "-x", "a--b", ""):
@@ -266,19 +308,25 @@ class RefusalTests(SkillBase):
     def test_a_link_in_a_target_path(self):
         outside = self.root / "outside"
         outside.mkdir()
-        (self.plugin / "skills/count-words").symlink_to(outside, target_is_directory=True)
+        (self.plugin / "skills/count-words").symlink_to(
+            outside, target_is_directory=True
+        )
         self.refused("is a link or leads through one", *self.adding())
 
     def test_a_linked_command_file_stops_a_change_of_the_description(self):
         (self.plugin / "commands").mkdir()
-        (self.plugin / ("commands/%s.md" % self.first)).symlink_to(self.root / "nowhere.md")
+        (self.plugin / (f"commands/{self.first}.md")).symlink_to(
+            self.root / "nowhere.md"
+        )
         self.refused("is a link or leads through one", *self.describing(self.first))
 
 
 class RollbackTests(SkillBase):
     def setUp(self):
         super().setUp()
-        self.skill = Bound(load(SKILL, "skill_under_test"), bound.runtime_context.resolve(SKILL))
+        self.skill = Bound(
+            load(SKILL, "skill_under_test"), bound.runtime_context.resolve(SKILL)
+        )
 
     def failing_at(self, number):
         """os.replace that fails on its `number`th call, as a full disk would, and works otherwise."""
@@ -301,7 +349,9 @@ class RollbackTests(SkillBase):
     def test_a_failed_write_while_changing_a_description_restores_the_first_file(self):
         self.add()
         (self.plugin / "commands").mkdir()
-        (self.plugin / "commands/count-words.md").write_text("---\ndescription: Old.\n---\n")
+        (self.plugin / "commands/count-words.md").write_text(
+            "---\ndescription: Old.\n---\n"
+        )
         before = snapshot(self.plugin)
         with self.failing_at(2), self.assertRaises(OSError):
             self.skill.describe(self.plugin, "count-words", "Count fictional words.")

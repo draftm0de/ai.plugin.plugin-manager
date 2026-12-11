@@ -12,7 +12,10 @@ ROOT = Path(__file__).resolve().parents[3]
 
 def run(*arguments):
     return subprocess.run(
-        [sys.executable, "-B", *map(str, arguments)], capture_output=True, text=True
+        [sys.executable, "-B", *map(str, arguments)],
+        capture_output=True,
+        text=True,
+        check=False,
     )
 
 
@@ -36,7 +39,13 @@ class ToolFailureTests(unittest.TestCase):
 
     def test_the_test_runner_words_an_invalid_group(self):
         self.assert_message(
-            run(ROOT / "scripts/run_tests.py", "--group", "_x", "--message-language", "en"),
+            run(
+                ROOT / "scripts/run_tests.py",
+                "--group",
+                "_x",
+                "--message-language",
+                "en",
+            ),
             "The test action could not be completed, because the name of the test group is not valid. Nothing was changed.",
         )
 

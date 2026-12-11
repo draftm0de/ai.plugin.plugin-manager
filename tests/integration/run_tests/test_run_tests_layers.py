@@ -9,7 +9,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 RUNNER = ROOT / "scripts/run_tests.py"
-PASSING = "import unittest\nclass Example(unittest.TestCase):\n    def test_ok(self): pass\n"
+PASSING = (
+    "import unittest\nclass Example(unittest.TestCase):\n    def test_ok(self): pass\n"
+)
 
 
 class PluginRunnerLayers(unittest.TestCase):
@@ -39,6 +41,7 @@ class PluginRunnerLayers(unittest.TestCase):
             cwd=self.root,
             capture_output=True,
             text=True,
+            check=False,
         )
 
     def test_each_missing_layer_is_named_while_the_present_layers_run(self):
@@ -52,7 +55,11 @@ class PluginRunnerLayers(unittest.TestCase):
         self.assertIn("Ran 2 tests", result.stderr)
 
     def test_a_suite_without_any_test_names_every_layer_and_fails(self):
-        for arguments in (("--list",), ("--kind", "native"), ("--kind", "native", "--list")):
+        for arguments in (
+            ("--list",),
+            ("--kind", "native"),
+            ("--kind", "native", "--list"),
+        ):
             with self.subTest(arguments=arguments):
                 self.assertEqual(1, self.run_tests(*arguments).returncode)
         result = self.run_tests()
@@ -66,7 +73,9 @@ class PluginRunnerLayers(unittest.TestCase):
         )
         self.assertEqual(1, self.run_tests("--group", "unknown").returncode)
 
-    def test_a_selected_area_runs_only_its_tests_and_a_selection_without_any_test_fails(self):
+    def test_a_selected_area_runs_only_its_tests_and_a_selection_without_any_test_fails(
+        self,
+    ):
         for layer in ("unit", "integration"):
             self.add(layer)
             self.add(layer + "/some_area")
@@ -79,7 +88,9 @@ class PluginRunnerLayers(unittest.TestCase):
             for extra in ((), ("--list",)):
                 with self.subTest(group=group, extra=extra):
                     result = self.run_tests("--group", group, *extra)
-                    self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+                    self.assertEqual(
+                        1, result.returncode, result.stdout + result.stderr
+                    )
                     self.assertNotIn("Ran ", result.stderr)
 
     def test_a_default_run_never_executes_the_native_layer(self):  # R57
@@ -90,7 +101,7 @@ class PluginRunnerLayers(unittest.TestCase):
         marker = self.root / "native-ran.txt"
         (native / "test_marker.py").write_text(
             "from pathlib import Path\nimport unittest\nclass Marker(unittest.TestCase):\n    def test_marker(self):\n"
-            '        Path(%r).write_text("ran")\n' % str(marker)
+            f'        Path({str(marker)!r}).write_text("ran")\n'
         )
         for arguments in ((), ("--kind", "deterministic")):
             with self.subTest(arguments=arguments):

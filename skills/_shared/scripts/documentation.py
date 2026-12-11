@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Inspect skill sources and scaffold/validate evidence-based GitHub documentation.
 
 This helper never generates factual claims or executes the input skill.
@@ -65,14 +64,24 @@ def skills_info(skills):
     result = []
     for skill in skills:
         text = (Path(skill) / "SKILL.md").read_text(encoding="utf-8")
-        front = text.split("---", 2)[1] if text.startswith("---") and text.count("---") >= 2 else ""
+        front = (
+            text.split("---", 2)[1]
+            if text.startswith("---") and text.count("---") >= 2
+            else ""
+        )
         found = {
             key: re.search("^" + key + r":\s*(.+)$", front, re.MULTILINE)
             for key in ("name", "description")
         }
-        name = found["name"].group(1).strip().strip("\"'") if found["name"] else Path(skill).name
+        name = (
+            found["name"].group(1).strip().strip("\"'")
+            if found["name"]
+            else Path(skill).name
+        )
         description = (
-            found["description"].group(1).strip().strip("\"'") if found["description"] else ""
+            found["description"].group(1).strip().strip("\"'")
+            if found["description"]
+            else ""
         )
         result.append((name, description))
     return result
@@ -101,7 +110,10 @@ def skill_page(skill, number, policy, language, base=None, text=None, *, ctx):
     from verify.docs import SECTION_LABELS
 
     page = (
-        (base or ctx.templates / "documentation" / "plugin") / "docs" / language / "skill.md"
+        (base or ctx.templates / "documentation" / "plugin")
+        / "docs"
+        / language
+        / "skill.md"
     ).read_text(encoding="utf-8")
     if len(policy["languages"]) == 1:
         page = "\n".join(
@@ -117,7 +129,10 @@ def skill_page(skill, number, policy, language, base=None, text=None, *, ctx):
         )
     page = page.replace("{{SKILL_NAME}}", skill)
     for part in range(1, len(SECTION_LABELS[language]) + 1):
-        page = page.replace("{{SECTION_%d}}" % part, text or "{{SKILL_%d_%d}}" % (number, part))
+        page = page.replace(
+            "{{SECTION_" + f"{part}" + "}}",
+            text or "{{SKILL_" + f"{number}_{part}" + "}}",
+        )
     return page
 
 
@@ -157,7 +172,9 @@ def named_marketplace(manifest):
     """The marketplace a plugin.json names, as {name, url}; empty when it names none."""
     extensions = manifest.get("extensions")
     entry = extensions.get(MARKETPLACE_KEY) if isinstance(extensions, dict) else None
-    named = isinstance(entry, dict) and isinstance(entry.get("name"), str) and entry["name"]
+    named = (
+        isinstance(entry, dict) and isinstance(entry.get("name"), str) and entry["name"]
+    )
     return entry if named else {}
 
 
@@ -180,7 +197,12 @@ def installation_facts(root, recorded=None, marketplace=None, *, entry=None, ctx
     from verify.docs import kind_of, repository_address
 
     root = Path(root)
-    facts = {"url": repository_address(recorded), "market": None, "id": None, "label": None}
+    facts = {
+        "url": repository_address(recorded),
+        "market": None,
+        "id": None,
+        "label": None,
+    }
     if kind_of(root) == "marketplace":
         facts["market"] = local_json(root / "marketplace.json").get("name")
         facts["url"] = facts["url"] or origin_of(root)
@@ -206,9 +228,9 @@ def installation_facts(root, recorded=None, marketplace=None, *, entry=None, ctx
         checkout = local.get("marketplace_path")
         marketplace = root / checkout if checkout else None
     if marketplace:
-        facts["market"] = facts["market"] or local_json(Path(marketplace) / "marketplace.json").get(
-            "name"
-        )
+        facts["market"] = facts["market"] or local_json(
+            Path(marketplace) / "marketplace.json"
+        ).get("name")
         facts["url"] = facts["url"] or origin_of(marketplace)
     facts["id"] = name + "@" + facts["market"] if name and facts["market"] else None
     return facts
@@ -245,7 +267,7 @@ def description_of(page, language):
     """The text of the section "Description" of a skill page up to the first sub-heading, with links as seen from skills.md."""
     from verify.docs import SECTION_LABELS
 
-    section = re.split(r"(?m)^## %s$" % SECTION_LABELS[language][0], page, maxsplit=1)
+    section = re.split(rf"(?m)^## {SECTION_LABELS[language][0]}$", page, maxsplit=1)
     if len(section) != 2:
         return ""
     text = re.split(r"(?m)^(?:##|###) |^---$|^<hr>$", section[1], maxsplit=1)[0].strip()
@@ -260,16 +282,29 @@ def skill_entries(root, language, plugin, skills, *, ctx):
     more = ctx.texts.section("files", language)["more"]
     for number, name in enumerate(skills, 1):
         page = safe_target(root, f"{DOCS}/{language}/skills/{name}.md")
-        text = description_of(page.read_text(encoding="utf-8"), language) if page.is_file() else ""
+        text = (
+            description_of(page.read_text(encoding="utf-8"), language)
+            if page.is_file()
+            else ""
+        )
         call = f"/{plugin}:{name}"
         entries.append(
-            f"### {name}\n\n`{call}` · Codex: `${plugin}:{name}`\n\n{text or '{{SKILL_%d_1}}' % number}\n\n📖 [{call} – {more}](skills/{name}.md)"
+            f"### {name}\n\n`{call}` · Codex: `${plugin}:{name}`\n\n{text or '{{SKILL_' + str(number) + '_1}}'}\n\n📖 [{call} – {more}](skills/{name}.md)"
         )
     return "\n\n".join(entries)
 
 
 def generated_page(
-    policy, language, kind, name, facts=None, unknown=False, root=None, skills=(), *, ctx
+    policy,
+    language,
+    kind,
+    name,
+    facts=None,
+    unknown=False,
+    root=None,
+    skills=(),
+    *,
+    ctx,
 ):
     """A page docs creates itself: fixed text per kind; the installation page also gets the facts. A missing fact stays
     a placeholder (verify reports it) unless `unknown` states it as open."""
@@ -285,7 +320,9 @@ def generated_page(
         page = fill_installation(page, facts or {}, language, ctx=ctx)
     if unknown and name in ("installation.md", "skills.md"):
         # also the placeholder of a description that no skill page holds yet
-        page = re.sub(r"\{\{[A-Z0-9_]+\}\}", ctx.texts.section("files", language)["not_set"], page)
+        page = re.sub(
+            r"\{\{[A-Z0-9_]+\}\}", ctx.texts.section("files", language)["not_set"], page
+        )
     return page
 
 
@@ -329,7 +366,15 @@ class Journal:
 
 
 def write_generated_pages(
-    output, policy=None, facts=None, unknown=False, skills=None, journal=None, *, replace=False, ctx
+    output,
+    policy=None,
+    facts=None,
+    unknown=False,
+    skills=None,
+    journal=None,
+    *,
+    replace=False,
+    ctx,
 ):
     """Create or refresh the generated pages in every selected language; returns the files written. A failure puts back
     everything written so far (with a journal handed in, the caller does)."""
@@ -354,7 +399,11 @@ def write_generated_pages(
 
 def last_line(data):
     """The last line with text of a page: the footer that says the page is created by the documentation action."""
-    lines = [line.strip() for line in data.decode("utf-8", "replace").splitlines() if line.strip()]
+    lines = [
+        line.strip()
+        for line in data.decode("utf-8", "replace").splitlines()
+        if line.strip()
+    ]
     return lines[-1] if lines else ""
 
 
@@ -371,7 +420,9 @@ def render_generated_pages(root, policy, facts, unknown, skills, *, replace=Fals
             pages[target] = generated_page(
                 policy, language, kind, name, facts, unknown, root, skills, ctx=ctx
             ).encode("utf-8")
-            if target.is_file() and last_line(target.read_bytes()) != last_line(pages[target]):
+            if target.is_file() and last_line(target.read_bytes()) != last_line(
+                pages[target]
+            ):
                 foreign.append(target)
     if foreign and not replace:  # nothing is written by the caller before this check
         error = failure("page_not_generated", path=foreign[0])
@@ -400,7 +451,9 @@ def write_pages(root, policy, facts, unknown, skills, journal, *, replace=False,
             else []
         )
     written = []
-    pages = render_generated_pages(root, policy, facts, unknown, skills, replace=replace, ctx=ctx)
+    pages = render_generated_pages(
+        root, policy, facts, unknown, skills, replace=replace, ctx=ctx
+    )
     for language in policy["languages"]:
         for number, skill in enumerate(
             skills, 1
@@ -408,7 +461,10 @@ def write_pages(root, policy, facts, unknown, skills, journal, *, replace=False,
             target = safe_target(root, f"{DOCS}/{language}/skills/{skill}.md")
             if not target.exists():
                 journal.write(
-                    target, skill_page(skill, number, policy, language, ctx=ctx).encode("utf-8")
+                    target,
+                    skill_page(skill, number, policy, language, ctx=ctx).encode(
+                        "utf-8"
+                    ),
                 )
                 written.append(str(target.relative_to(root)))
         for name in GENERATED_PAGES[kind]:
@@ -427,18 +483,24 @@ def fill_listings(text, language, skills=(), plugins=(), section_text=None, *, c
     text = text.replace(
         "{{SKILL_FEATURES}}",
         "\n\n".join(
-            "### :%s\n\n%s\n\n📖 [:%s – %s](%s/%s/skills/%s.md)"
-            % (name, section_text or "{{FEATURE_%d}}" % number, name, more, DOCS, language, name)
+            "### :{}\n\n{}\n\n📖 [:{} – {}]({}/{}/skills/{}.md)".format(
+                name,
+                section_text or "{{FEATURE_" + str(number) + "}}",
+                name,
+                more,
+                DOCS,
+                language,
+                name,
+            )
             for number, (name, _) in enumerate(skills, 1)
         ),
     )
     return text.replace(
         "{{PLUGIN_FEATURES}}",
         "\n\n".join(
-            "### %s\n\n%s\n\n📖 [%s – %s](%s#readme)"
-            % (
+            "### {}\n\n{}\n\n📖 [{} – {}]({}#readme)".format(
                 name,
-                one_line(description) or "{{PLUGIN_%d}}" % number,
+                one_line(description) or "{{PLUGIN_" + str(number) + "}}",
                 name,
                 more,
                 re.sub(r"\.git$", "", link),
@@ -449,7 +511,9 @@ def fill_listings(text, language, skills=(), plugins=(), section_text=None, *, c
 
 
 def template_text(template, policy, base=None, kind="plugin", *, ctx):
-    text = ((base or ctx.templates / "documentation" / kind) / template).read_text(encoding="utf-8")
+    text = ((base or ctx.templates / "documentation" / kind) / template).read_text(
+        encoding="utf-8"
+    )
     if len(policy["languages"]) == 1:
         text = "\n".join(
             line
@@ -460,11 +524,13 @@ def template_text(template, policy, base=None, kind="plugin", *, ctx):
     if policy["default_language"] == "en":
         # Rewrite only root README links; localized guide filenames remain stable.
         text = (
-            text.replace("(README.en.md)", "(__EN_ROOT__)").replace("(README.md)", "(README.de.md)")
-            if template.startswith("README")
-            else text.replace("(../../../../README.en.md)", "(../../../../__EN_ROOT__)").replace(
-                "(../../../../README.md)", "(../../../../README.de.md)"
+            text.replace("(README.en.md)", "(__EN_ROOT__)").replace(
+                "(README.md)", "(README.de.md)"
             )
+            if template.startswith("README")
+            else text.replace(
+                "(../../../../README.en.md)", "(../../../../__EN_ROOT__)"
+            ).replace("(../../../../README.md)", "(../../../../README.de.md)")
         )
         text = text.replace("__EN_ROOT__", "README.md")
     return text
@@ -478,7 +544,9 @@ def source_skills(source):
     root = Path(source).expanduser().resolve()
     if not root.is_dir():
         raise failure(
-            "folder_missing", detail="Source must be an accessible local directory", path=root
+            "folder_missing",
+            detail="Source must be an accessible local directory",
+            path=root,
         )
     if any(
         (root / old).exists() or (root / old).is_symlink()
@@ -507,7 +575,9 @@ def source_skills(source):
     found = []
     for path in sorted((root / "skills").glob("*/SKILL.md")):
         resolved = path.parent.resolve()
-        if path.parent.is_symlink() or not resolved.is_relative_to((root / "skills").resolve()):
+        if path.parent.is_symlink() or not resolved.is_relative_to(
+            (root / "skills").resolve()
+        ):
             raise failure(
                 "link_in_path",
                 detail="Unsupported source layout: symlink source pointer",
@@ -548,24 +618,36 @@ def inspect(source):
                     path.is_file()
                     and not path.is_symlink()
                     and not any(
-                        part.startswith(".") or part == "__pycache__" for part in relative.parts
+                        part.startswith(".") or part == "__pycache__"
+                        for part in relative.parts
                     )
                     and path.suffix in EVIDENCE_SUFFIXES
                 ):
-                    evidence.append(str(relative) if standalone else str(prefix / relative))
-    if not standalone and (root / "SCOPE.md").is_file() and not (root / "SCOPE.md").is_symlink():
-        evidence.append("SCOPE.md")  # the goal of the plugin is a documentation source too
+                    evidence.append(
+                        str(relative) if standalone else str(prefix / relative)
+                    )
+    if (
+        not standalone
+        and (root / "SCOPE.md").is_file()
+        and not (root / "SCOPE.md").is_symlink()
+    ):
+        evidence.append(
+            "SCOPE.md"
+        )  # the goal of the plugin is a documentation source too
     name = skills[0].name
     if standalone:
         match = re.search(
-            r"^name:\s*(.+)$", (root / "SKILL.md").read_text(encoding="utf-8"), re.MULTILINE
+            r"^name:\s*(.+)$",
+            (root / "SKILL.md").read_text(encoding="utf-8"),
+            re.MULTILINE,
         )
         name = match.group(1).strip("\"'") if match else root.name
     elif (root / "plugin.json").is_file():
         try:
             name = (
                 strict_json(
-                    (root / "plugin.json").read_text(encoding="utf-8"), str(root / "plugin.json")
+                    (root / "plugin.json").read_text(encoding="utf-8"),
+                    str(root / "plugin.json"),
                 ).get("name")
                 or root.name
             )
@@ -622,11 +704,20 @@ def scaffold(
         skills = skills_info(info["skills"])
     if any(root.is_relative_to(Path(skill)) for skill in info["skills"]):
         raise failure(
-            "output_in_source", detail="Write documentation outside the distributable source skill"
+            "output_in_source",
+            detail="Write documentation outside the distributable source skill",
         )
-    for skill in info["skills"]:  # a skill inside the output repository must lie under skills/
-        inside = Path(skill).relative_to(root).parts if Path(skill).is_relative_to(root) else None
-        if inside is not None and (not inside or inside[0] != "skills" or ".." in inside):
+    for skill in info[
+        "skills"
+    ]:  # a skill inside the output repository must lie under skills/
+        inside = (
+            Path(skill).relative_to(root).parts
+            if Path(skill).is_relative_to(root)
+            else None
+        )
+        if inside is not None and (
+            not inside or inside[0] != "skills" or ".." in inside
+        ):
             raise failure(
                 "old_layout",
                 detail="Unsupported source layout: repository skills must be under skills/",
@@ -638,12 +729,16 @@ def scaffold(
     policy = language_policy(root, languages, default_language)
     entry, declared, plugin_file = None, None, None
     if marketplace and kind == "plugin":
-        entry = marketplace_entry((source_root / Path(marketplace).expanduser()).resolve())
+        entry = marketplace_entry(
+            (source_root / Path(marketplace).expanduser()).resolve()
+        )
         plugin_file = safe_target(source_root, "plugin.json")
         data = strict_json(plugin_file.read_text(encoding="utf-8"), str(plugin_file))
         if named_marketplace(data) != entry:
             data.setdefault("extensions", {})[MARKETPLACE_KEY] = entry
-            declared = (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+            declared = (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode(
+                "utf-8"
+            )
     facts = installation_facts(
         source_root, (manifest or {}).get("marketplace_url"), entry=entry, ctx=ctx
     )
@@ -651,34 +746,47 @@ def scaffold(
     in_manifest = kind == "plugin" and bool(
         entry or named_marketplace(local_json(source_root / "plugin.json"))
     )
-    recorded = (
-        None  # the address is recorded once, in a new and in an existing manifest alike (R35)
-    )
+    recorded = None  # the address is recorded once, in a new and in an existing manifest alike (R35)
     if not manifest:
         manifest = {"schema_version": 1, "documentation": policy}
         if facts["url"] and not in_manifest:
             manifest["marketplace_url"] = facts["url"]
         plans.append(
-            (manifest_path, (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode())
+            (
+                manifest_path,
+                (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode(),
+            )
         )
     elif facts["url"] and not in_manifest and "marketplace_url" not in manifest:
         recorded = dict(manifest, marketplace_url=facts["url"])
     for name, (template, _, language) in page_layout(policy, kind).items():
         target = safe_target(root, name)
         if target.exists() and not target.is_file():
-            raise failure("wrong_type", detail=f"Expected a file: {target}", path=target)
+            raise failure(
+                "wrong_type", detail=f"Expected a file: {target}", path=target
+            )
         if name.endswith(tuple("/" + page for page in GENERATED_PAGES[kind])):
             continue  # generated below, also when it already exists
         if not target.exists():
             text = template_text(template, policy, kind=kind, ctx=ctx)
             text = fill_listings(
-                text.replace("{{TITLE}}", title or info["name"]), language, skills, plugins, ctx=ctx
+                text.replace("{{TITLE}}", title or info["name"]),
+                language,
+                skills,
+                plugins,
+                ctx=ctx,
             )
             if name.endswith("/installation.md"):
                 text = fill_installation(text, facts, language, ctx=ctx)
             plans.append((target, text.encode("utf-8")))
     render_generated_pages(
-        root, policy, facts, True, [name for name, _ in skills], replace=replace_foreign, ctx=ctx
+        root,
+        policy,
+        facts,
+        True,
+        [name for name, _ in skills],
+        replace=replace_foreign,
+        ctx=ctx,
     )  # a foreign generated page stops the run before the first write
     journal = Journal()
     try:
@@ -693,7 +801,9 @@ def scaffold(
         if recorded is not None:
             journal.write(
                 manifest_path,
-                (json.dumps(recorded, ensure_ascii=False, indent=2) + "\n").encode("utf-8"),
+                (json.dumps(recorded, ensure_ascii=False, indent=2) + "\n").encode(
+                    "utf-8"
+                ),
             )
         generated = write_generated_pages(
             root,
@@ -712,8 +822,12 @@ def scaffold(
         "created": [str(p.relative_to(root)) for p, _ in plans] + generated,
         "existing_pages_preserved": True,
         "marketplace_recorded": declared is not None,
-        "missing_facts": sorted(key for key in ("url", "market", "id") if not facts.get(key)),
-        "next": ctx.texts.section("docs_notes", operator_language(root, message_language))["next"],
+        "missing_facts": sorted(
+            key for key in ("url", "market", "id") if not facts.get(key)
+        ),
+        "next": ctx.texts.section(
+            "docs_notes", operator_language(root, message_language)
+        )["next"],
     }
 
 
@@ -734,7 +848,9 @@ def open_section_pattern(texts, language):
     template = re.escape(texts.findings(language)["docs_section_open"])
     return re.compile(
         "^"
-        + template.replace(re.escape("{name}"), "(.+?)").replace(re.escape("{heading}"), "(.+?)")
+        + template.replace(re.escape("{name}"), "(.+?)").replace(
+            re.escape("{heading}"), "(.+?)"
+        )
     )
 
 
@@ -764,11 +880,18 @@ def result_message(root, created, updated, warnings, missing_facts, language, *,
         for warning in warnings
         if not any(
             warning
-            == say(ctx.texts, language, "docs_placeholders", name=f"{DOCS}/{code}/skills.md")
+            == say(
+                ctx.texts,
+                language,
+                "docs_placeholders",
+                name=f"{DOCS}/{code}/skills.md",
+            )
             for code in still_open
         )
     ]
-    manifest = local_json(root / ("plugin.json" if kind == "plugin" else "marketplace.json"))
+    manifest = local_json(
+        root / ("plugin.json" if kind == "plugin" else "marketplace.json")
+    )
     sections, notes = {}, []
     for warning in warnings:
         found = opened.match(warning)
@@ -776,14 +899,17 @@ def result_message(root, created, updated, warnings, missing_facts, language, *,
             warning[found.end() :].lstrip(":").strip() if found else ""
         )  # what belongs into the section (R37), as the check words it
         sections.setdefault(found[1], []).append(
-            '"%s"' % found[2] + (" (%s)" % hint if hint else "")
+            f'"{found[2]}"' + (f" ({hint})" if hint else "")
         ) if found else notes.append(warning)
     blocks = [
         words[key] + "\n" + "\n".join("- " + line for line in lines)
         for key, lines in (
             ("updated", sorted(updated)),
             ("created", sorted(created)),
-            ("open", [page + ": " + "; ".join(names) for page, names in sections.items()]),
+            (
+                "open",
+                [page + ": " + "; ".join(names) for page, names in sections.items()],
+            ),
             ("facts", [own["fact_names"].get(fact, fact) for fact in missing_facts]),
             ("notes", notes),
         )
@@ -792,7 +918,9 @@ def result_message(root, created, updated, warnings, missing_facts, language, *,
     count = len(warnings) + len(missing_facts)
     status = words["complete" if not count else "one" if count == 1 else "many"]
     blocks.append(
-        status.format(kind=kind.title(), name=manifest.get("name") or root.name, count=count)
+        status.format(
+            kind=kind.title(), name=manifest.get("name") or root.name, count=count
+        )
     )
     return "\n\n".join(blocks)
 
@@ -806,7 +934,9 @@ def foreign_question(root, pages, language, *, ctx):
     names = [page.relative_to(root).as_posix() for page in pages]
     listed = "\n".join("- " + name for name in names)
     declined = words["declined"].format(files=listed)
-    if (root / DOCS / "documentation.json").is_file():  # only then verify checks the pages
+    if (
+        root / DOCS / "documentation.json"
+    ).is_file():  # only then verify checks the pages
         declined += "\n\n" + words["verify"]
     return {
         "foreign_pages": names,
@@ -883,7 +1013,9 @@ def add_arguments(parser):
     create.add_argument("--languages", nargs="+", choices=("de", "en"))
     create.add_argument("--default-language", choices=("de", "en"))
     create.add_argument(
-        "--marketplace", type=Path, help="Folder of the marketplace; recorded in plugin.json"
+        "--marketplace",
+        type=Path,
+        help="Folder of the marketplace; recorded in plugin.json",
     )
     create.add_argument(
         "--replace-foreign",
@@ -949,8 +1081,12 @@ if __name__ == "__main__":
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     sys.path.insert(0, str(Path(__file__).resolve().parent / "verify"))
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager/ensure"))
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager"))
+    sys.path.insert(
+        0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager/ensure")
+    )
+    sys.path.insert(
+        0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager")
+    )
     from runtime_context import resolve
 
     sys.exit(main(sys.argv[1:], resolve(__file__)))

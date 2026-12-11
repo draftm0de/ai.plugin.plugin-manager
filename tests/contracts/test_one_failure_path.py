@@ -29,7 +29,9 @@ REMOVED = (
 
 def runtime_files():
     return [
-        path for path in SKILLS.rglob("*.py") if "templates" not in path.relative_to(SKILLS).parts
+        path
+        for path in SKILLS.rglob("*.py")
+        if "templates" not in path.relative_to(SKILLS).parts
     ]
 
 
@@ -41,23 +43,31 @@ class OneFailurePathTests(unittest.TestCase):
     def test_every_check_script_and_the_language_helper_start_through_the_frame(self):
         for name in ("structure", "docs", "metadata"):
             text = (SKILLS / "_shared/scripts/verify" / (name + ".py")).read_text()
-            self.assertIn("run_command(__file__, argv, add_arguments, operate", text, name)
+            self.assertIn(
+                "run_command(__file__, argv, add_arguments, operate", text, name
+            )
             self.assertNotIn("argparse", text, name)
         self.assertIn(
-            "messages.run(", (SKILLS / "_shared/scripts/operator_language.py").read_text()
+            "messages.run(",
+            (SKILLS / "_shared/scripts/operator_language.py").read_text(),
         )
-        self.assertNotIn("argparse", (SKILLS / "_shared/scripts/operator_language.py").read_text())
+        self.assertNotIn(
+            "argparse", (SKILLS / "_shared/scripts/operator_language.py").read_text()
+        )
 
     def test_no_second_way_to_report_a_failure_is_left(self):
         for path in runtime_files():
             text = path.read_text()
             for name in REMOVED:
-                self.assertNotIn(name, text, "%s still has %s" % (path.relative_to(ROOT), name))
+                self.assertNotIn(
+                    name, text, f"{path.relative_to(ROOT)} still has {name}"
+                )
 
     def test_the_options_of_the_message_language_have_one_name(self):
         for path in runtime_files():
             self.assertIsNone(
-                re.search(r"add_argument\('--language'[^)]*message", path.read_text()), path
+                re.search(r"add_argument\('--language'[^)]*message", path.read_text()),
+                path,
             )
 
 

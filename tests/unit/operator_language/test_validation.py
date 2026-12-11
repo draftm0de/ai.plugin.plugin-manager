@@ -19,7 +19,16 @@ class ValidationTests(unittest.TestCase):
         (self.root / ".plugins/operator.json").write_text(content, encoding="utf-8")
 
     def test_valid_language_tags(self):
-        for value in ("de", "en", "fr", "pt-BR", "zh-Hant", "haw", "sr-Latn-RS", "es-419"):
+        for value in (
+            "de",
+            "en",
+            "fr",
+            "pt-BR",
+            "zh-Hant",
+            "haw",
+            "sr-Latn-RS",
+            "es-419",
+        ):
             with self.subTest(value=value):
                 self.module.validate_language(value)
 
@@ -68,9 +77,13 @@ class ValidationTests(unittest.TestCase):
                 for call in ((), ("de",)):
                     with self.assertRaises(ValueError):
                         self.module.preference(self.root, *call)
-                self.assertEqual(content, (self.root / ".plugins/operator.json").read_text())
+                self.assertEqual(
+                    content, (self.root / ".plugins/operator.json").read_text()
+                )
 
-    def test_an_unsupported_saved_value_is_an_unsupported_setting_with_its_path(self):  # R30
+    def test_an_unsupported_saved_value_is_an_unsupported_setting_with_its_path(
+        self,
+    ):  # R30
         self.write('{"version": 1, "language": "not valid"}')
         with self.assertRaises(ValueError) as caught:
             self.module.preference(self.root)
@@ -87,14 +100,16 @@ class ValidationTests(unittest.TestCase):
 
     def test_result_structure(self):
         self.assertEqual(
-            {"operator_language": None, "needs_choice": True}, self.module.preference(self.root)
+            {"operator_language": None, "needs_choice": True},
+            self.module.preference(self.root),
         )
         self.assertEqual(
             {"operator_language": "pt-BR", "needs_choice": False},
             self.module.preference(self.root, "pt-BR"),
         )
         self.assertEqual(
-            {"operator_language": "pt-BR", "needs_choice": False}, self.module.preference(self.root)
+            {"operator_language": "pt-BR", "needs_choice": False},
+            self.module.preference(self.root),
         )
         self.assertEqual(
             '{\n  "version": 1,\n  "language": "pt-BR"\n}\n',

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Bring into a repository what a skill needs, from the template folders of the running plugin (R63).
 
     ensure.py --skill <name> --target <repository> [--variant <name>] [--only <path prefix> ...] [--apply]
@@ -23,6 +22,7 @@ Without --apply nothing is written and one line per file says what would happen;
 meant to be copied into other plugins unchanged and needs nothing but the module messages next to it; the templates and
 own texts of a plugin in skills/_shared are optional. See README.md."""
 
+import itertools
 import os
 import re
 import sys
@@ -32,7 +32,9 @@ from pathlib import Path
 KINDS = ("seed", "sync", "section")  # also the order in which they apply
 IGNORED = ("__pycache__", ".DS_Store")
 MAKEFILES = ("Makefile", "makefile", "GNUmakefile")
-ATTACHED = re.compile(r"^([\w.-]+)[ \t]*:[ \t]*\1-[\w.-]+[ \t]*\r?$", re.M)  # check: check-<plugin>
+ATTACHED = re.compile(
+    r"^([\w.-]+)[ \t]*:[ \t]*\1-[\w.-]+[ \t]*\r?$", re.MULTILINE
+)  # check: check-<plugin>
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
@@ -89,7 +91,9 @@ def templates(skill, only, variant=None, *, ctx):
                     raise failure("ENSURE_CONFLICT", path=source)
                 kinds[kind] = source
     for kinds in found.values():
-        if "sync" in kinds and len(kinds) > 1:  # a synced file belongs to its template alone
+        if (
+            "sync" in kinds and len(kinds) > 1
+        ):  # a synced file belongs to its template alone
             raise failure("ENSURE_CONFLICT", path=kinds["sync"])
     return dict(sorted(found.items()))
 
@@ -125,7 +129,11 @@ def find_section(path, data, plugin):
     form = "# %splugin:%s" if is_makefile(path) else "<!-- %splugin:%s -->"
     start, end = ((form % (mark, plugin)).encode() for mark in ("", "/"))
     starts, ends = (
-        list(re.finditer(rb"^" + re.escape(marker) + rb"[ \t]*(\r?\n|\Z)", data, re.M))
+        list(
+            re.finditer(
+                rb"^" + re.escape(marker) + rb"[ \t]*(\r?\n|\Z)", data, re.MULTILINE
+            )
+        )
         for marker in (start, end)
     )
     if not starts and not ends:
@@ -145,7 +153,11 @@ def with_section(path, data, body, plugin):
     if first is None:
         if not data:
             return section + newline
-        gap = b"" if data.endswith(newline * 2) else newline * (1 if data.endswith(newline) else 2)
+        gap = (
+            b""
+            if data.endswith(newline * 2)
+            else newline * (1 if data.endswith(newline) else 2)
+        )
         return data + gap + section + newline
     return data[: first.start()] + section + last.group(1) + data[last.end() :]
 
@@ -164,7 +176,9 @@ def shared_targets(root, skill, variant=None, *, ctx):
         for source in sources
         if source.is_file() and not source.is_symlink()
         for name in ATTACHED.findall(
-            source.read_text(encoding="utf-8", errors="replace").replace("{plugin}", ctx.plugin)
+            source.read_text(encoding="utf-8", errors="replace").replace(
+                "{plugin}", ctx.plugin
+            )
         )
     }
 
@@ -184,7 +198,9 @@ def own_recipes(text, targets):
             not lines[after].strip() or lines[after].startswith("#")
         ):  # neither ends a rule
             after += 1
-        if ";" in rest.split("#")[0] or (after < len(lines) and lines[after].startswith("\t")):
+        if ";" in rest.split("#")[0] or (
+            after < len(lines) and lines[after].startswith("\t")
+        ):
             found |= named
     return found
 
@@ -237,14 +253,18 @@ def plan(skill, target, only, variant=None, *, ctx):
         if content == before and not mode_differs:
             continue
         if before is not None and "section" in kinds and path.name in MAKEFILES:
-            action, targets = makefile_section(root, skill, path, before, content, variant, ctx=ctx)
+            action, targets = makefile_section(
+                root, skill, path, before, content, variant, ctx=ctx
+            )
             if action == "keep":
                 continue
             if action == "conflict":
-                named = "%s %s" % (relative, ", ".join(targets))
+                named = "{} {}".format(relative, ", ".join(targets))
                 changes.append(("conflict", named, path, None, None))
                 continue
-        verb = "create" if before is None else "update" if "sync" in kinds else "section"
+        verb = (
+            "create" if before is None else "update" if "sync" in kinds else "section"
+        )
         changes.append((verb, relative, path, content, executable))
     return root, changes
 
@@ -263,15 +283,16 @@ def new_mode(path, executable):
 
 
 def replace_file(path, content, mode):
-    handle = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
-    temp = Path(handle.name)
+    temp = None
     try:
-        with handle:
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+            temp = Path(handle.name)
             handle.write(content)
         os.chmod(temp, mode)
         os.replace(temp, path)
     finally:
-        temp.unlink(missing_ok=True)
+        if temp:
+            temp.unlink(missing_ok=True)
 
 
 def apply(changes):
@@ -288,7 +309,11 @@ def apply(changes):
                 missing.append(parent)
             path.parent.mkdir(parents=True, exist_ok=True)
             created.extend(reversed(missing))
-            previous = (path.read_bytes(), path.stat().st_mode & 0o777) if path.exists() else None
+            previous = (
+                (path.read_bytes(), path.stat().st_mode & 0o777)
+                if path.exists()
+                else None
+            )
             replace_file(path, content, new_mode(path, executable))
             done.append((path, previous))
     except OSError as exc:
@@ -308,25 +333,38 @@ def apply(changes):
 def add_arguments(parser):
     parser.add_argument("--skill", required=True, help="The skill that needs the files")
     parser.add_argument("--target", type=Path, required=True, help="The repository")
-    parser.add_argument("--variant", help="Only the templates of this folder of the skill")
-    parser.add_argument("--only", action="append", default=[], help="Only paths below this one")
-    parser.add_argument("--apply", action="store_true", help="Write; without it nothing is written")
+    parser.add_argument(
+        "--variant", help="Only the templates of this folder of the skill"
+    )
+    parser.add_argument(
+        "--only", action="append", default=[], help="Only paths below this one"
+    )
+    parser.add_argument(
+        "--apply", action="store_true", help="Write; without it nothing is written"
+    )
 
 
 def operate(args, out, *, ctx):
-    args.changed = "none"  # a refusal comes before the first write, a failed write is rolled back
+    args.changed = (
+        "none"  # a refusal comes before the first write, a failed write is rolled back
+    )
     _, changes = plan(args.skill, args.target, args.only, args.variant, ctx=ctx)
     if args.apply:
         apply(changes)
     for verb, relative, *_ in changes:
-        out.write("%s %s\n" % (verb, relative))
+        out.write(f"{verb} {relative}\n")
 
 
 def called_skill(argv, *, ctx):
     """The skill the arguments name, when the plugin has it; else None."""
-    values = [value for option, value in zip(argv, argv[1:]) if option == "--skill"]
+    values = [
+        value for option, value in itertools.pairwise(argv) if option == "--skill"
+    ]
     name = values[-1] if values else ""
-    if NAME.fullmatch(name) and (ctx.plugin_root / "skills" / name / "SKILL.md").is_file():
+    if (
+        NAME.fullmatch(name)
+        and (ctx.plugin_root / "skills" / name / "SKILL.md").is_file()
+    ):
         return name
     return None
 

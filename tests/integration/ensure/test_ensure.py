@@ -80,11 +80,22 @@ class EnsureBase(unittest.TestCase):
     def run_script(self, *extra, skill="work", target=None):
         script = self.plugin / ENSURE / "ensure.py"
         return subprocess.run(
-            [sys.executable, "-B", str(script), "--skill", skill, "--target",
-             str(target or self.repo), "--message-language", "en", *extra],
+            [
+                sys.executable,
+                "-B",
+                str(script),
+                "--skill",
+                skill,
+                "--target",
+                str(target or self.repo),
+                "--message-language",
+                "en",
+                *extra,
+            ],
             capture_output=True,
             text=True,
-        )  # fmt: skip
+            check=False,
+        )
 
     def lines(self, *extra):
         result = self.run_script(*extra)
@@ -141,14 +152,19 @@ class SectionTests(EnsureBase):
     def setUp(self):
         super().setUp()
         self.shared("section/AGENTS.md", "Call /{plugin}:work.\n")
-        self.section = "%s\nCall /demo-plugin:work.\n%s\n" % (START, END)
+        self.section = f"{START}\nCall /demo-plugin:work.\n{END}\n"
 
     def test_a_missing_file_holds_only_the_section(self):
         self.applied("create AGENTS.md")
         self.assertEqual(self.section, self.text("AGENTS.md"))
 
     def test_the_section_is_added_at_the_end_and_the_rest_stays(self):
-        for before, gap in (("# Own", "\n\n"), ("# Own\n", "\n"), ("# Own\n\n", ""), ("", "")):
+        for before, gap in (
+            ("# Own", "\n\n"),
+            ("# Own\n", "\n"),
+            ("# Own\n\n", ""),
+            ("", ""),
+        ):
             with self.subTest(before=before):
                 self.write(self.repo, "AGENTS.md", before)
                 self.applied("section AGENTS.md")
@@ -157,7 +173,7 @@ class SectionTests(EnsureBase):
     def test_only_the_own_section_is_updated(self):
         head = "# Own\n<!-- plugin:other -->\nold\n<!-- /plugin:other -->\n"
         tail = "\nAfter, without a newline"
-        self.write(self.repo, "AGENTS.md", "%s%s\nold\n%s\n%s" % (head, START, END, tail))
+        self.write(self.repo, "AGENTS.md", f"{head}{START}\nold\n{END}\n{tail}")
         self.applied("section AGENTS.md")
         self.assertEqual(head + self.section + tail, self.text("AGENTS.md"))
 
@@ -194,7 +210,9 @@ class SelectionTests(EnsureBase):
             self.own("seed/" + name, "x\n")
         self.applied("create docs/de/a.md", extra=("--only", "docs/de/"))
         self.applied(
-            "create docs/en/a.md", "create top.md", extra=("--only", "docs/en", "--only", "top.md")
+            "create docs/en/a.md",
+            "create top.md",
+            extra=("--only", "docs/en", "--only", "top.md"),
         )
         self.assertFalse((self.repo / "docs/dex.md").exists())
 
@@ -259,8 +277,8 @@ class RefusalTests(EnsureBase):
         for content in (
             START + "\n",
             END + "\n",
-            "%s\n%s\n" % (END, START),
-            "%s\n%s\n%s\n%s\n" % (START, END, START, END),
+            f"{END}\n{START}\n",
+            f"{START}\n{END}\n{START}\n{END}\n",
         ):
             with self.subTest(content=content):
                 self.write(self.repo, "z.md", content)
@@ -274,7 +292,10 @@ class RefusalTests(EnsureBase):
             ("sync", "section"),
         ):
             with self.subTest(first=first, second=second):
-                templates = [self.shared(first + "/a.md", "1\n"), self.own(second + "/a.md", "2\n")]
+                templates = [
+                    self.shared(first + "/a.md", "1\n"),
+                    self.own(second + "/a.md", "2\n"),
+                ]
                 self.refused("two templates")
                 for path in templates:
                     path.unlink()
@@ -303,7 +324,10 @@ class RollbackTests(EnsureBase):
                     return real(source, target)
 
                 _, changes = ensure.plan("work", self.repo, [], ctx=ctx)
-                with patch.object(os, "replace", replace), self.assertRaises(ValueError) as caught:
+                with (
+                    patch.object(os, "replace", replace),
+                    self.assertRaises(ValueError) as caught,
+                ):
                     ensure.apply(changes)
                 self.assertEqual("ENSURE_WRITE_FAILED", caught.exception.code)
                 self.assertEqual(before, snapshot(self.repo))
@@ -319,15 +343,26 @@ class ShippedTemplatesTests(unittest.TestCase):
 
     def ensure(self, *extra):
         result = subprocess.run(
-            [sys.executable, "-B", str(ROOT / ENSURE / "ensure.py"), "--skill", "setup",
-             "--target", str(self.repo), *extra],
+            [
+                sys.executable,
+                "-B",
+                str(ROOT / ENSURE / "ensure.py"),
+                "--skill",
+                "setup",
+                "--target",
+                str(self.repo),
+                *extra,
+            ],
             capture_output=True,
             text=True,
-        )  # fmt: skip
+            check=False,
+        )
         self.assertEqual((0, ""), (result.returncode, result.stderr))
         return result.stdout.splitlines()
 
-    def test_an_empty_repository_gets_the_instruction_files_an_icon_and_the_runtime(self):
+    def test_an_empty_repository_gets_the_instruction_files_an_icon_and_the_runtime(
+        self,
+    ):
         self.assertEqual(
             [
                 *HOME,
@@ -339,11 +374,15 @@ class ShippedTemplatesTests(unittest.TestCase):
             ],
             self.ensure("--apply"),
         )
-        self.assertTrue((self.repo / "assets/icon.png").read_bytes().startswith(b"\x89PNG\r\n"))
+        self.assertTrue(
+            (self.repo / "assets/icon.png").read_bytes().startswith(b"\x89PNG\r\n")
+        )
         agents = (self.repo / "AGENTS.md").read_text()
         self.assertTrue(agents.startswith("# Working rules\n"))
         self.assertIn("<!-- plugin:plugin-manager -->", agents)
-        self.assertIn("`/plugin-manager:skill` (Codex: `$plugin-manager:skill`)", agents)
+        self.assertIn(
+            "`/plugin-manager:skill` (Codex: `$plugin-manager:skill`)", agents
+        )
         self.assertIn("`" + RULES[0] + "`", agents)  # an agent finds the rules
         self.assertTrue((self.repo / RULES[0]).is_file())
         self.assertIn("\n@AGENTS.md\n", (self.repo / "CLAUDE.md").read_text())
@@ -362,27 +401,37 @@ class ShippedTemplatesTests(unittest.TestCase):
         (self.repo / "assets").mkdir()
         (self.repo / "assets/icon.png").write_bytes(b"own icon")
         self.assertEqual(
-            [*HOME, "section AGENTS.md", "create Makefile", *DELIVERED], self.ensure("--apply")
+            [*HOME, "section AGENTS.md", "create Makefile", *DELIVERED],
+            self.ensure("--apply"),
         )
         self.assertEqual(b"own icon", (self.repo / "assets/icon.png").read_bytes())
-        self.assertTrue((self.repo / "AGENTS.md").read_text().startswith("# Own rules\n\n<!--"))
+        self.assertTrue(
+            (self.repo / "AGENTS.md").read_text().startswith("# Own rules\n\n<!--")
+        )
         self.assertEqual("own\n", (self.repo / "CLAUDE.md").read_text())
 
     def test_the_rules_can_be_created_on_their_own(self):
         """The one step setup takes without asking, when only the rules are missing."""
         self.assertEqual(RULED, self.ensure("--only", RULES_FOLDER, "--apply"))
-        self.assertEqual([RULES_FOLDER], sorted(
-            p.relative_to(self.repo).as_posix() for p in self.repo.glob(".plugins/*/*")
-        ))  # fmt: skip
+        self.assertEqual(
+            [RULES_FOLDER],
+            sorted(
+                p.relative_to(self.repo).as_posix()
+                for p in self.repo.glob(".plugins/*/*")
+            ),
+        )
         self.assertEqual([".plugins"], [p.name for p in self.repo.iterdir()])
 
     def test_the_make_targets_can_be_created_on_their_own(self):
         """The one step setup takes without asking, when only they are missing."""
         only = ("--only", MAKE_FILE, "--only", TOOLS_FOLDER, "--only", "Makefile")
         self.assertEqual(
-            ["create " + MAKE_FILE, *MADE, "create Makefile"], self.ensure(*only, "--apply")
+            ["create " + MAKE_FILE, *MADE, "create Makefile"],
+            self.ensure(*only, "--apply"),
         )
-        self.assertEqual([".plugins", "Makefile"], sorted(p.name for p in self.repo.iterdir()))
+        self.assertEqual(
+            [".plugins", "Makefile"], sorted(p.name for p in self.repo.iterdir())
+        )
 
     def test_a_changed_rule_is_only_replaced_by_apply_and_an_own_rule_stays(self):
         self.ensure("--apply")

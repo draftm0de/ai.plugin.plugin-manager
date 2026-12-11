@@ -25,14 +25,25 @@ def template_files():
 class PackageTests(unittest.TestCase):
     def test_a_built_package_contains_every_template_file_of_the_source(self):
         sources = [name for name in template_files() if name not in UNUSED]
-        for variant in ("templates/sync/.plugins/", "templates/marketplace/sync/.plugins/"):
+        for variant in (
+            "templates/sync/.plugins/",
+            "templates/marketplace/sync/.plugins/",
+        ):
             self.assertTrue(any(variant in name for name in sources), variant)
         _, portable, claude = plugin_payload.payload(ROOT)
-        for host, files in (("claude", claude), ("codex", plugin_payload.codex_payload(portable))):
+        for host, files in (
+            ("claude", claude),
+            ("codex", plugin_payload.codex_payload(portable)),
+        ):
             with self.subTest(host=host):
                 self.assertEqual([], [name for name in sources if name not in files])
                 self.assertEqual(
-                    [], [name for name in sources if files[name] != (ROOT / name).read_bytes()]
+                    [],
+                    [
+                        name
+                        for name in sources
+                        if files[name] != (ROOT / name).read_bytes()
+                    ],
                 )
 
 

@@ -37,7 +37,9 @@ class WorkflowFixture:
         path.mkdir()
         subprocess.run(["git", "init", "-q", str(path)], check=True)
         address = "https://github.com/example/" + name + ".git"
-        subprocess.run(["git", "-C", str(path), "remote", "add", "origin", address], check=True)
+        subprocess.run(
+            ["git", "-C", str(path), "remote", "add", "origin", address], check=True
+        )
         return path
 
     def create(self, root=None):

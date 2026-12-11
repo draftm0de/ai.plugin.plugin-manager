@@ -30,22 +30,31 @@ class CommandLineTests(unittest.TestCase):
                 ignore=shutil.ignore_patterns("__pycache__"),
             )
             result = subprocess.run(
-                [sys.executable, "-B", str(copy), "--list"], capture_output=True, text=True
+                [sys.executable, "-B", str(copy), "--list"],
+                capture_output=True,
+                text=True,
+                check=False,
             )
             self.assertEqual((0, True), (result.returncode, "NOT RUN" in result.stdout))
             (plugin / "tests/fixtures/skills").mkdir(parents=True)
             (plugin / "tests/fixtures/skills/cases.json").write_text(json.dumps([CASE]))
             result = subprocess.run(
-                [sys.executable, "-B", str(copy), "--list"], capture_output=True, text=True
+                [sys.executable, "-B", str(copy), "--list"],
+                capture_output=True,
+                text=True,
+                check=False,
             )
             self.assertEqual(("x", 0), (result.stdout.strip(), result.returncode))
             result = subprocess.run(
                 [sys.executable, "-B", str(copy), "--message-language", "en"],
                 capture_output=True,
                 text=True,
+                check=False,
             )
             self.assertEqual(
-                (1, True), (result.returncode, "no host was named" in result.stderr), result.stderr
+                (1, True),
+                (result.returncode, "no host was named" in result.stderr),
+                result.stderr,
             )
 
 

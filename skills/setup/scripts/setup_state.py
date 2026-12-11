@@ -24,7 +24,10 @@ def questions(language, texts, plugin):
     }
     # asked before any language is known, therefore in both
     found["language"] = texts.neutral("language_question")
-    found["write"] = {"question": "{write_request}", "choices": texts.section("yes_no", picked)}
+    found["write"] = {
+        "question": "{write_request}",
+        "choices": texts.section("yes_no", picked),
+    }
     return found
 
 
@@ -45,8 +48,8 @@ def project(target, *, ctx):
 
 def saved(root):
     """The saved operator language or None; an unusable preference file is a coded failure."""
-    from messages import base as messages
     import operator_language
+    from messages import base as messages
 
     try:
         return operator_language.preference(root)["operator_language"]
@@ -55,8 +58,8 @@ def saved(root):
 
 
 def save(root, language):
-    from messages import base as messages
     import operator_language
+    from messages import base as messages
 
     try:
         operator_language.preference(root, language)
@@ -65,8 +68,8 @@ def save(root, language):
 
 
 def checked_tag(language):
-    from messages import base as messages
     import operator_language
+    from messages import base as messages
 
     try:
         operator_language.validate_language(language)
@@ -86,11 +89,15 @@ def ignore_rule(root):
         text = path.read_bytes().decode("utf-8") if path.exists() else ""
     except UnicodeDecodeError:
         raise repo.failure("unsupported_format", path=path) from None
-    if operator_language.IGNORE_RULE in [line.rstrip("\r") for line in text.split("\n")]:
+    if operator_language.IGNORE_RULE in [
+        line.rstrip("\r") for line in text.split("\n")
+    ]:
         return None
     newline = "\r\n" if "\r\n" in text else "\n"
     separator = "" if text == "" or text.endswith("\n") else newline
-    return path, (text + separator + operator_language.IGNORE_RULE + newline).encode("utf-8")
+    return path, (text + separator + operator_language.IGNORE_RULE + newline).encode(
+        "utf-8"
+    )
 
 
 def set_language(target, language, *, ctx):
@@ -123,9 +130,9 @@ def set_language(target, language, *, ctx):
 
 def change_language(target, language, *, ctx):
     """The explicit change of a saved language; an identical one writes nothing."""
-    from messages import base as messages
     import operator_language
     import repo
+    from messages import base as messages
 
     root = project(target, ctx=ctx)
     checked_tag(language)
@@ -140,9 +147,9 @@ def change_language(target, language, *, ctx):
         "ok": True,
         "operator_language": language,
         "changed": previous != language,
-        "result_message": words["changed" if previous != language else "unchanged"].format(
-            language=language, previous=previous
-        ),
+        "result_message": words[
+            "changed" if previous != language else "unchanged"
+        ].format(language=language, previous=previous),
     }
 
 
@@ -154,9 +161,13 @@ def add_arguments(parser):
         ("change-language", "Change the saved operator language on request"),
     ):
         command = commands.add_parser(name, help=text)
-        command.add_argument("--target", required=True, help="Explicitly selected folder")
+        command.add_argument(
+            "--target", required=True, help="Explicitly selected folder"
+        )
         if name != "questions":
-            command.add_argument("--language", required=True, help="Language tag (de, en, pt-BR)")
+            command.add_argument(
+                "--language", required=True, help="Language tag (de, en, pt-BR)"
+            )
 
 
 def operate(args, language, out, *, ctx):
@@ -179,8 +190,8 @@ def operate(args, language, out, *, ctx):
 
 
 def main(argv, ctx):
-    from messages import base as messages
     import repo
+    from messages import base as messages
 
     return messages.run(
         "setup",
@@ -199,8 +210,12 @@ if __name__ == "__main__":
     sys.dont_write_bytecode = True
     # isolated mode (-I) does not put the scripts folders on the import path
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_shared/scripts"))
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager/ensure"))
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager"))
+    sys.path.insert(
+        0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager/ensure")
+    )
+    sys.path.insert(
+        0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager")
+    )
     from runtime_context import resolve
 
     sys.exit(main(sys.argv[1:], resolve(__file__)))

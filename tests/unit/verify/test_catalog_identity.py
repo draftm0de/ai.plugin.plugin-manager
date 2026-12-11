@@ -26,7 +26,10 @@ class CatalogIdentityTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         base = Path(temp.name)
-        self.plugin, self.market = (base / "plugin").resolve(), (base / "market").resolve()
+        self.plugin, self.market = (
+            (base / "plugin").resolve(),
+            (base / "market").resolve(),
+        )
         for folder in (self.plugin / ".plugins/plugin-manager", self.market / ".local"):
             folder.mkdir(parents=True)
         self.write(
@@ -41,10 +44,15 @@ class CatalogIdentityTests(unittest.TestCase):
             marketplace_path=str(self.market),
         )
         self.write(
-            self.market / ".local/marketplace.json", sources={"demo-manager": str(self.plugin)}
+            self.market / ".local/marketplace.json",
+            sources={"demo-manager": str(self.plugin)},
         )
-        self.addCleanup(setattr, verify.structure, "marketplace", verify.structure.marketplace)
-        verify.structure.marketplace = lambda root: {}  # catalog structure is not under test here
+        self.addCleanup(
+            setattr, verify.structure, "marketplace", verify.structure.marketplace
+        )
+        verify.structure.marketplace = (
+            lambda root: {}
+        )  # catalog structure is not under test here
 
     @staticmethod
     def write(path, **data):
@@ -53,23 +61,35 @@ class CatalogIdentityTests(unittest.TestCase):
     def catalog(self, name, display):
         self.write(
             self.market / "marketplace.json",
-            plugins=[{"name": name, "displayName": display, "repository": REPO + ".git"}],
+            plugins=[
+                {"name": name, "displayName": display, "repository": REPO + ".git"}
+            ],
         )
 
     def test_matching_entry_is_complete(self):
         self.catalog("demo-manager", "Demo Manager")
-        self.assertTrue(verify.local_configuration(self.plugin, "plugin", TEXTS)["complete"])
+        self.assertTrue(
+            verify.local_configuration(self.plugin, "plugin", TEXTS)["complete"]
+        )
 
-    def test_renamed_plugin_with_stale_catalog_name_names_the_catalog_as_the_place_to_fix(self):
+    def test_renamed_plugin_with_stale_catalog_name_names_the_catalog_as_the_place_to_fix(
+        self,
+    ):
         self.catalog("demo", "Demo Manager")
         result = verify.local_configuration(self.plugin, "plugin", TEXTS)
         self.assertFalse(result["complete"])
-        self.assertIn("the entry demo (Demo Manager) in the marketplace", result["findings"][0])
-        self.assertIn("a plugin repository never owns the catalog", result["findings"][0])
+        self.assertIn(
+            "the entry demo (Demo Manager) in the marketplace", result["findings"][0]
+        )
+        self.assertIn(
+            "a plugin repository never owns the catalog", result["findings"][0]
+        )
 
     def test_stale_display_name_is_reported(self):
         self.catalog("demo-manager", "Demo")
-        self.assertFalse(verify.local_configuration(self.plugin, "plugin", TEXTS)["complete"])
+        self.assertFalse(
+            verify.local_configuration(self.plugin, "plugin", TEXTS)["complete"]
+        )
 
     def test_an_unexpected_error_of_the_mapping_check_is_no_finding(self):
         self.catalog("demo-manager", "Demo Manager")
@@ -77,13 +97,18 @@ class CatalogIdentityTests(unittest.TestCase):
         def unforeseen(root):
             raise KeyError("fictional")
 
-        verify.structure.marketplace = unforeseen  # the plugin branch reads the marketplace first
+        verify.structure.marketplace = (
+            unforeseen  # the plugin branch reads the marketplace first
+        )
         with self.assertRaises(KeyError):
             verify.local_configuration(self.plugin, "plugin", TEXTS)
         self.addCleanup(setattr, verify.structure, "plugin", verify.structure.plugin)
-        verify.structure.plugin = unforeseen  # the marketplace branch reads every checkout
+        verify.structure.plugin = (
+            unforeseen  # the marketplace branch reads every checkout
+        )
         self.write(
-            self.market / ".local/marketplace.json", sources={"demo-manager": str(self.plugin)}
+            self.market / ".local/marketplace.json",
+            sources={"demo-manager": str(self.plugin)},
         )
         with self.assertRaises(KeyError):
             verify.local_configuration(self.market, "marketplace", TEXTS)
@@ -93,7 +118,10 @@ class CatalogIdentityTests(unittest.TestCase):
         self.write(self.market / ".local/marketplace.json", sources=["fictional"])
         result = verify.local_configuration(self.plugin, "plugin", TEXTS)
         self.assertEqual((False, 1), (result["complete"], len(result["findings"])))
-        self.assertIn("are not given as a list of plugin names with folders", result["findings"][0])
+        self.assertIn(
+            "are not given as a list of plugin names with folders",
+            result["findings"][0],
+        )
 
 
 if __name__ == "__main__":

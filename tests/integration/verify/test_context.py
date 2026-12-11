@@ -58,7 +58,10 @@ class VerifyContextTests(WorkflowFixture, unittest.TestCase):
         self.assertTrue(self.verify(self.catalog, "marketplace")["valid"])
 
     def test_verification_is_read_only_and_never_executes_target_code(self):
-        for path in (self.catalog / "scripts/marketplace.py", self.plugin / "scripts/plugin.py"):
+        for path in (
+            self.catalog / "scripts/marketplace.py",
+            self.plugin / "scripts/plugin.py",
+        ):
             path.parent.mkdir(exist_ok=True)
             path.write_text("raise RuntimeError('target code must never run')\n")
         before = self.files()
@@ -75,12 +78,15 @@ class VerifyContextTests(WorkflowFixture, unittest.TestCase):
             cwd=empty,
             capture_output=True,
             text=True,
+            check=False,
         )
         self.assertEqual(1, result.returncode)
         self.assertEqual(str(empty), json.loads(result.stdout)["source"])
 
     def test_remote_content_is_reported_as_not_verified(self):
-        self.assertFalse(self.verify(self.catalog)["plugins"][0]["remote_content_verified"])
+        self.assertFalse(
+            self.verify(self.catalog)["plugins"][0]["remote_content_verified"]
+        )
 
     def test_a_missing_or_broken_local_mapping_does_not_invalidate_the_structure(self):
         local = self.catalog / ".local/marketplace.json"
@@ -92,7 +98,9 @@ class VerifyContextTests(WorkflowFixture, unittest.TestCase):
                 self.assertEqual("unavailable", report["local_development"]["status"])
 
     def test_catalog_and_host_manifest_drift_are_errors_and_nothing_is_rewritten(self):
-        self.assert_rejected(self.catalog, self.catalog / CODEX, lambda data: data["plugins"].pop())
+        self.assert_rejected(
+            self.catalog, self.catalog / CODEX, lambda data: data["plugins"].pop()
+        )
         self.assert_rejected(
             self.catalog,
             self.catalog / CODEX,
@@ -106,13 +114,19 @@ class VerifyContextTests(WorkflowFixture, unittest.TestCase):
             )
         manifest = self.plugin / ".claude-plugin/plugin.json"
         for update in ({"name": "wrong"}, {"unexpected": "preserve"}):
-            self.assert_rejected(self.plugin, manifest, lambda data: data.update(update))
+            self.assert_rejected(
+                self.plugin, manifest, lambda data, update=update: data.update(update)
+            )
 
     def test_a_quoted_skeleton_marker_is_no_implementation_status(self):
         entry = next(self.plugin.glob("skills/*/SKILL.md"))
         marker = "<!-- plugin-skeleton: unimplemented -->"
         original = entry.read_text().replace(marker, "")
-        for quote in ("    " + marker, "`" + marker + "`", "```md\n" + marker + "\n```"):
+        for quote in (
+            "    " + marker,
+            "`" + marker + "`",
+            "```md\n" + marker + "\n```",
+        ):
             entry.write_text(original + "\n" + quote + "\n")
             self.assertEqual(
                 "not_assessed", self.verify(self.plugin)["implementation_status"], quote

@@ -19,7 +19,8 @@ class SkillSetTests(unittest.TestCase):
         self.assertEqual(SKILLS, {p.parent.name for p in entries})
         for path in entries:
             self.assertEqual(
-                path.parent.name, re.search(r"^name: (.+)$", path.read_text(), re.M)[1]
+                path.parent.name,
+                re.search(r"^name: (.+)$", path.read_text(), re.MULTILINE)[1],
             )
         self.assertFalse((ROOT / "skills/_shared/SKILL.md").exists())
 
@@ -32,26 +33,36 @@ class SkillSetTests(unittest.TestCase):
 
     def test_the_kind_is_never_a_call_argument(self):
         for name in ("setup", "docs", "modify", "skill"):
-            head = text("skills/%s/SKILL.md" % name).split("---")[1]
+            head = text(f"skills/{name}/SKILL.md").split("---")[1]
             self.assertNotIn("kind", head.lower(), name)
         verify = text("skills/verify/SKILL.md")
         self.assertIn("--kind auto", verify)
-        self.assertIn("--kind", verify.replace("--kind auto", ""))  # explicit --kind stays possible
+        self.assertIn(
+            "--kind", verify.replace("--kind auto", "")
+        )  # explicit --kind stays possible
 
-    def test_only_the_structure_check_accepts_kind_and_verify_passes_none_of_its_own(self):  # R23
+    def test_only_the_structure_check_accepts_kind_and_verify_passes_none_of_its_own(
+        self,
+    ):  # R23
         accepting = {
             p.name
             for p in (ROOT / "skills/_shared/scripts/verify").glob("*.py")
-            if re.search(r"add_argument\(\s*['\"]--kind['\"]", p.read_text(encoding="utf-8"))
+            if re.search(
+                r"add_argument\(\s*['\"]--kind['\"]", p.read_text(encoding="utf-8")
+            )
         }
         self.assertEqual({"structure.py"}, accepting)
         for call in re.findall(r"`(python3 -B [^`]*)`", text("skills/verify/SKILL.md")):
             if "--kind" in call:
                 self.assertIn("--kind auto", call)
 
-    def test_modify_names_the_checks_after_a_rename_as_hints_and_runs_none_of_them(self):  # R24
+    def test_modify_names_the_checks_after_a_rename_as_hints_and_runs_none_of_them(
+        self,
+    ):  # R24
         after = (
-            text("skills/modify/SKILL.md").split("### After a rename", 1)[1].split("\n## ", 1)[0]
+            text("skills/modify/SKILL.md")
+            .split("### After a rename", 1)[1]
+            .split("\n## ", 1)[0]
         )
         self.assertIn("so modify never runs it", after)
         self.assertIn("the rename is reported as made, not as checked", after)
@@ -61,12 +72,13 @@ class SkillSetTests(unittest.TestCase):
         for path in (ROOT / "skills").glob("*/SKILL.md"):
             for relative in re.findall(r"`(\.\./_shared/[^`\s]+)", path.read_text()):
                 self.assertTrue(
-                    (path.parent / relative).exists(), "%s: %s" % (path.parent.name, relative)
+                    (path.parent / relative).exists(),
+                    f"{path.parent.name}: {relative}",
                 )
 
     def test_docs_and_modify_have_no_gate_and_run_on_any_repository(self):  # R23
         for name in ("docs", "modify"):
-            skill = text("skills/%s/SKILL.md" % name)
+            skill = text(f"skills/{name}/SKILL.md")
             with self.subTest(skill=name):
                 self.assertIn("No gate", skill)
                 self.assertNotIn("gate.md", skill)
@@ -79,7 +91,11 @@ class SkillSetTests(unittest.TestCase):
 
     def test_verify_stays_read_only_and_needs_no_setup(self):  # R23
         verify = text("skills/verify/SKILL.md")
-        for needle in ("read-only", "No repairs, code execution or tests during verify", "No gate"):
+        for needle in (
+            "read-only",
+            "No repairs, code execution or tests during verify",
+            "No gate",
+        ):
             self.assertIn(needle, verify)
         self.assertNotIn('setup_state.py" status', verify)
         for writer in ("workflows.py", 'setup_state.py" setup', " record ", " sync --"):
@@ -87,7 +103,7 @@ class SkillSetTests(unittest.TestCase):
 
     def test_only_setup_writes_configuration_skeleton_and_sync(self):
         for name in ("docs", "modify", "skill", "verify"):
-            skill = text("skills/%s/SKILL.md" % name)
+            skill = text(f"skills/{name}/SKILL.md")
             for writer in (
                 'setup_state.py" setup',
                 'setup_state.py" record',
@@ -109,7 +125,9 @@ class SkillSetTests(unittest.TestCase):
             "unchanged",
         ):
             self.assertIn(needle, rules)
-        self.assertTrue((ROOT / "skills/_shared/references/message-standard.md").is_file())
+        self.assertTrue(
+            (ROOT / "skills/_shared/references/message-standard.md").is_file()
+        )
         # the layout stays in the standard: neither the reference, a skill, a flow nor WORKFLOWS.md repeats it (skills.md)
         repeated = (
             "Mandatory structure",
@@ -128,19 +146,23 @@ class SkillSetTests(unittest.TestCase):
                 "skills/_shared/references/messages.md",
                 "skills/_shared/WORKFLOWS.md",
             ]
-            + ["skills/%s/SKILL.md" % n for n in SKILLS]
-            + ["skills/setup/flows/%s.md" % f for f in ("language", "existing", "new")]
+            + [f"skills/{n}/SKILL.md" for n in SKILLS]
+            + [f"skills/setup/flows/{f}.md" for f in ("language", "existing", "new")]
         ):
             body = text(path)
             for phrase in repeated:
                 self.assertNotIn(phrase, body, (path, phrase))
         for name in SKILLS:
             self.assertIn(
-                "../_shared/references/messages.md", text("skills/%s/SKILL.md" % name), name
+                "../_shared/references/messages.md",
+                text(f"skills/{name}/SKILL.md"),
+                name,
             )
         for flow in ("language", "existing", "new", "change-language"):
             self.assertIn(
-                "_shared/references/messages.md", text("skills/setup/flows/%s.md" % flow), flow
+                "_shared/references/messages.md",
+                text(f"skills/setup/flows/{flow}.md"),
+                flow,
             )
 
     def test_setup_description_says_it_may_be_called_repeatedly(self):

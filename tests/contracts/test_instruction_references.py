@@ -13,7 +13,11 @@ def instruction_files():
     # templates show examples for a new repository
     return sorted(
         [
-            *(path for path in (ROOT / "skills").rglob("*.md") if "templates" not in path.parts),
+            *(
+                path
+                for path in (ROOT / "skills").rglob("*.md")
+                if "templates" not in path.parts
+            ),
             ROOT / "AGENTS.md",
         ]
     )

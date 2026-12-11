@@ -9,7 +9,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.support.operator_language_fixture import GENERATOR, HELPER, Sandbox, run, tree
+from tests.support.operator_language_fixture import (
+    GENERATOR,
+    HELPER,
+    Sandbox,
+    run,
+    tree,
+)
 
 
 def run_without_root(helper, *args, cwd=None):
@@ -19,6 +25,7 @@ def run_without_root(helper, *args, cwd=None):
         text=True,
         cwd=cwd,
         env={"PATH": ""},
+        check=False,
     )
 
 
@@ -52,7 +59,9 @@ class CliTests(unittest.TestCase):
             (0, {"operator_language": "de", "needs_choice": False}),
             (result.returncode, json.loads(result.stdout)),
         )
-        self.assertEqual({"version": 1, "language": "de"}, json.loads(self.stored().read_text()))
+        self.assertEqual(
+            {"version": 1, "language": "de"}, json.loads(self.stored().read_text())
+        )
         self.assertEqual("de", json.loads(self.call().stdout)["operator_language"])
         inode, content = self.stored().stat().st_ino, self.stored().read_bytes()
         self.assertEqual(0, self.call("--set", "de").returncode)
@@ -69,7 +78,11 @@ class CliTests(unittest.TestCase):
         self.assertEqual(1, self.call("--set", "Deutsch!").returncode)
         self.assertEqual({}, tree(self.project))
         self.stored().parent.mkdir()
-        for content in ("{", '{"version": 2, "language": "de"}', '{"version": 1, "language": ""}'):
+        for content in (
+            "{",
+            '{"version": 2, "language": "de"}',
+            '{"version": 1, "language": ""}',
+        ):
             self.stored().write_text(content)
             before = tree(self.project)
             for args in ((), ("--set", "en"), ("--set", "!")):
@@ -87,7 +100,9 @@ class CliTests(unittest.TestCase):
         self.assertEqual(MISSING, json.loads(self.call(root=other).stdout))
         self.assertEqual(0, self.call("--set", "en", root=other).returncode)
         self.assertEqual("de", json.loads(self.call().stdout)["operator_language"])
-        self.assertEqual("en", json.loads(self.call(root=other).stdout)["operator_language"])
+        self.assertEqual(
+            "en", json.loads(self.call(root=other).stdout)["operator_language"]
+        )
 
     def test_symlinks_and_conflicts_are_rejected_without_writes(self):
         target = self.box.base / "foreign"
@@ -102,15 +117,24 @@ class CliTests(unittest.TestCase):
         self.stored().symlink_to(target / "file.json")
         for args in ((), ("--set", "de")):
             self.assertEqual(1, self.call(*args).returncode)
-        self.assertEqual('{"version": 1, "language": "fr"}', (target / "file.json").read_text())
+        self.assertEqual(
+            '{"version": 1, "language": "fr"}', (target / "file.json").read_text()
+        )
         link = self.box.base / "linked project"
         link.symlink_to(self.project, target_is_directory=True)
         self.assertEqual(1, self.call("--set", "de", root=link).returncode)
 
-    def test_invalid_cli_arguments_end_as_the_finished_message_and_leave_project_unchanged(self):
+    def test_invalid_cli_arguments_end_as_the_finished_message_and_leave_project_unchanged(
+        self,
+    ):
         self.assertEqual(0, self.call("--set", "de").returncode)
         before = tree(self.project)
-        invalid = (("--unknown",), ("--set",), ("--set", "en", "extra"), ("--set", "en", "--bogus"))
+        invalid = (
+            ("--unknown",),
+            ("--set",),
+            ("--set", "en", "extra"),
+            ("--set", "en", "--bogus"),
+        )
         for args in invalid:
             result = self.call(*args)
             self.assertEqual(1, result.returncode, args)
@@ -124,7 +148,9 @@ class CliTests(unittest.TestCase):
         for args in ((), ("--set", "en")):  # --root missing
             result = run_without_root(self.helper, *args, cwd=self.box.base)
             self.assertEqual((1, ""), (result.returncode, result.stdout))
-            self.assertIn("the call is incomplete or contains an unknown option", result.stderr)
+            self.assertIn(
+                "the call is incomplete or contains an unknown option", result.stderr
+            )
             self.assertNotIn("usage:", result.stderr)
             self.assertEqual(before, tree(self.project))
         fresh = self.box.base / "untouched"
@@ -209,25 +235,35 @@ class CliTests(unittest.TestCase):
                 (root / ".gitignore").write_text(existing)
             for args in ((), ("--set", "de"), ("--set", "de"), ("--set", "en")):
                 self.assertEqual(0, self.call(*args, root=root).returncode)
-            self.assertEqual(existing, (root / ".gitignore").read_text() if existing else None)
+            self.assertEqual(
+                existing, (root / ".gitignore").read_text() if existing else None
+            )
             self.assertEqual(existing is not None, (root / ".gitignore").exists())
 
     def test_works_without_git_with_spaces_and_without_pythonpath(self):
         self.assertFalse(
-            any((p / ".git").exists() for p in (self.project, *self.project.parents)[:3])
+            any(
+                (p / ".git").exists() for p in (self.project, *self.project.parents)[:3]
+            )
         )
         self.assertIn(" ", str(self.project))
         self.assertIn(" ", str(self.helper))
-        result = self.call("--set", "de")  # PATH is empty and PYTHONPATH absent in run()
+        result = self.call(
+            "--set", "de"
+        )  # PATH is empty and PYTHONPATH absent in run()
         self.assertEqual(0, result.returncode, result.stderr)
 
 
 class HelperMessageTests(unittest.TestCase):
     """The helper of this checkout words its failures through the module messages."""
 
-    def test_the_helper_prints_a_finished_message_in_the_requested_language_and_no_raw_text(self):
+    def test_the_helper_prints_a_finished_message_in_the_requested_language_and_no_raw_text(
+        self,
+    ):
         with tempfile.TemporaryDirectory() as raw:
-            directory = str(Path(raw).resolve())  # the helper refuses a path that contains a link
+            directory = str(
+                Path(raw).resolve()
+            )  # the helper refuses a path that contains a link
             result = subprocess.run(
                 [
                     sys.executable,
@@ -245,6 +281,7 @@ class HelperMessageTests(unittest.TestCase):
                 ],
                 capture_output=True,
                 text=True,
+                check=False,
             )
             self.assertEqual((1, ""), (result.returncode, result.stdout))
             self.assertIn(
