@@ -7,14 +7,16 @@ DEFAULT_LANGUAGE ?=
 TITLE ?=
 
 .PHONY: test-native test-behavior-skills scaffold sync-templates
-# setup rolls out a copy of skills/_plugins/plugin-manager/ensure. Edit the original, then run this; a test fails when the copy differs.
-ENSURE := skills/_plugins/plugin-manager/ensure
-ENSURE_COPY := skills/setup/templates/sync/$(ENSURE)
+# setup rolls out a copy of the modules in skills/_plugins/plugin-manager. Edit the original, then run this; a test fails when the copy differs.
+MODULES := skills/_plugins/plugin-manager
+MODULES_COPY := skills/setup/templates/sync/$(MODULES)
 sync-templates:
-	rm -rf $(ENSURE_COPY)
-	mkdir -p $(ENSURE_COPY)/texts
-	cp $(ENSURE)/*.py $(ENSURE_COPY)/
-	cp $(ENSURE)/texts/*.json $(ENSURE_COPY)/texts/
+	rm -rf $(MODULES_COPY)
+	set -e; for module in messages ensure; do \
+		mkdir -p $(MODULES_COPY)/$$module/texts; \
+		cp $(MODULES)/$$module/*.py $(MODULES)/$$module/README.md $(MODULES_COPY)/$$module/; \
+		cp $(MODULES)/$$module/texts/*.json $(MODULES_COPY)/$$module/texts/; \
+	done
 test-native:
 	$(PYTHON) -B scripts/run_tests.py --kind native $(if $(TEST_GROUP),--group "$(TEST_GROUP)",)
 test-behavior-skills:

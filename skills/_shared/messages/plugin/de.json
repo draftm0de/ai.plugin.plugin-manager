@@ -508,7 +508,7 @@
       "choices": []
     },
     "intro_files": {
-      "question": "**Begleitdateien.** Zum Schluss die Dateien, die beim Weiterarbeiten helfen: AGENTS.md mit Arbeitsregeln für den Agenten, CLAUDE.md, die darauf verweist, ein Platzhalter-Icon und der Ordner skills/_plugins/plugin-manager/ensure, mit dem dein Plugin selbst anlegt, was seine Skills brauchen. Diesen Ordner pflegt der Plugin Manager und ersetzt abweichende Fassungen; deine übrigen Dateien werden nicht ersetzt.",
+      "question": "**Begleitdateien.** Zum Schluss die Dateien, die beim Weiterarbeiten helfen: AGENTS.md mit Arbeitsregeln für den Agenten, CLAUDE.md, die darauf verweist, ein Platzhalter-Icon, in skills/_plugins/plugin-manager die Module, mit denen dein Plugin selbst anlegt, was seine Skills brauchen, und seine Meldungen ausgibt, und in .plugins/plugin-manager/rules die Regeln dazu. Diese beiden Ordner pflegt der Plugin Manager und ersetzt abweichende Fassungen; deine übrigen Dateien werden nicht ersetzt.",
       "choices": []
     },
     "intro_marketplace": {

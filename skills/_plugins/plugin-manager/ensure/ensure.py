@@ -12,8 +12,8 @@ path below it is the path in the repository:
 
 Without --apply nothing is written and one line per file says what would happen; no line means nothing is to do. With
 --apply the whole change is written or none of it. The folder of this script, skills/_plugins/plugin-manager/ensure, is
-meant to be copied into other plugins unchanged and needs nothing outside itself; the templates and own texts of a plugin
-in skills/_shared are optional. Where a plugin puts its own texts says messages_base.py."""
+meant to be copied into other plugins unchanged and needs nothing but the module messages next to it; the templates and
+own texts of a plugin in skills/_shared are optional. See README.md."""
 
 import os
 import re
@@ -235,12 +235,12 @@ def called_skill(argv, *, ctx):
 
 
 def main(argv, ctx):
-    import messages_base
+    from messages import base as messages
 
     # A failure names the call the person made, which is the skill, not this script. Without a skill of the plugin there
     # is no call to name: the plugin is left out, and with it the request to call again.
     skill = called_skill(argv, ctx=ctx)
-    return messages_base.run(
+    return messages.run(
         skill or "ensure",
         argv,
         ctx.plugin if skill else None,
@@ -249,13 +249,14 @@ def main(argv, ctx):
         add_arguments,
         lambda args, language, out: operate(args, out, ctx=ctx),
         ctx.texts,
-        saved_language=lambda args: messages_base.saved_language_in(args.target),
+        saved_language=lambda args: messages.saved_language_in(args.target),
     )
 
 
 if __name__ == "__main__":
     sys.dont_write_bytecode = True
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    here = Path(__file__).resolve().parent
+    sys.path[:0] = [str(here), str(here.parent)]  # runtime_context; the module messages
     from runtime_context import resolve
 
     sys.exit(main(sys.argv[1:], resolve(__file__)))

@@ -36,7 +36,7 @@ def runtime_files():
 class OneFailurePathTests(unittest.TestCase):
     def test_every_entry_file_starts_through_the_frame(self):
         for relative in ENTRY_FILES:
-            self.assertIn("messages_base.run(", (SKILLS / relative).read_text(), relative)
+            self.assertIn("messages.run(", (SKILLS / relative).read_text(), relative)
 
     def test_every_check_script_and_the_language_helper_start_through_the_frame(self):
         for name in ("structure", "docs"):
@@ -44,7 +44,7 @@ class OneFailurePathTests(unittest.TestCase):
             self.assertIn("run_command(__file__, argv, add_arguments, operate)", text, name)
             self.assertNotIn("argparse", text, name)
         self.assertIn(
-            "messages_base.run(", (SKILLS / "_shared/scripts/operator_language.py").read_text()
+            "messages.run(", (SKILLS / "_shared/scripts/operator_language.py").read_text()
         )
         self.assertNotIn("argparse", (SKILLS / "_shared/scripts/operator_language.py").read_text())
 

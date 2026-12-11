@@ -16,8 +16,8 @@ class HelperSourceTests(unittest.TestCase):
             n.module.split(".")[0] for n in ast.walk(tree_) if isinstance(n, ast.ImportFrom)
         }
         self.assertEqual(
-            {"json", "os", "pathlib", "re", "sys", "tempfile", "messages_base"}, imported
-        )  # the managed sibling only for failure messages
+            {"json", "os", "pathlib", "re", "sys", "tempfile", "messages"}, imported
+        )  # the delivered module only for failure messages
         source = (GENERATOR / HELPER).read_text()
         for forbidden in (
             "subprocess",

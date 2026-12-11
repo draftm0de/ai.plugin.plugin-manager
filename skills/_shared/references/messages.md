@@ -8,8 +8,8 @@ Write every message as your reply to the person, in full, never only in a status
 
 ## The wording is not yours
 
-The wording of every known cause, in both languages, is data in `../messages/` and `../../_plugins/plugin-manager/ensure/texts/`; the layout comes
-from `../../_plugins/plugin-manager/ensure/messages_base.py`. Scripts raise a failure with a code; the command prints the finished message. You write
+The wording of every known cause, in both languages, is data in `../messages/`, `../../_plugins/plugin-manager/messages/texts/` and
+`../../_plugins/plugin-manager/ensure/texts/`; the layout comes from `../../_plugins/plugin-manager/messages/base.py`. Scripts raise a failure with a code; the command prints the finished message. You write
 that message unchanged, you never compose, translate, shorten or extend it.
 
 - Every command of the Manager prints a failure as the finished message on stderr and ends with exit 1; stdout stays
@@ -25,7 +25,7 @@ that message unchanged, you never compose, translate, shorten or extend it.
 A failure without a message code gets the "cause not known" message from the same module; do not guess:
 
 - When a command ends without a finished message (an error of the host: a command is missing or cannot start), run
-  `python3 -B "../../_plugins/plugin-manager/ensure/messages_base.py" --skill <skill> --message-language <language>`
+  `python3 -B "../../_plugins/plugin-manager/messages/base.py" --skill <skill> --message-language <language>`
   and write the text it prints unchanged. It says the cause is not known and offers `verify` and a repeat.
 - Only for such a failure of the host, when the host offers a structured question tool, ask the question
   `technical_details` with the wording of

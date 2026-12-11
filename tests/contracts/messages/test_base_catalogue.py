@@ -1,14 +1,14 @@
-"""R30: the texts that come with ensure, and the wording of the commands of a fix."""
+"""R30: the texts that come with the modules, and the wording of the commands of a fix."""
 
 import importlib.util
 import re
-import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 SHARED = ROOT / "skills/_shared"
-ENSURE = ROOT / "skills/_plugins/plugin-manager/ensure"
+MESSAGES = ROOT / "skills/_plugins/plugin-manager/messages"
+ENSURE_TEXTS = ROOT / "skills/_plugins/plugin-manager/ensure/texts"
 FORBIDDEN = re.compile(
     r"\b(exit|json|stderr|traceback|schema|evidence|hash|lock|manifest|migration|generator)\b|\b(Ihr|Ihre|Ihren|Ihrer|Ihnen)\b",
     re.I,
@@ -16,24 +16,20 @@ FORBIDDEN = re.compile(
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location("base_" + name, ENSURE / (name + ".py"))
+    spec = importlib.util.spec_from_file_location("catalogue_" + name, MESSAGES / (name + ".py"))
     module = importlib.util.module_from_spec(spec)
-    sys.path.insert(0, str(ENSURE))
-    try:
-        spec.loader.exec_module(module)
-    finally:
-        sys.path.remove(str(ENSURE))
+    spec.loader.exec_module(module)
     return module
 
 
 class BaseCatalogueTests(unittest.TestCase):
     def setUp(self):
-        self.base = load("messages_base")
+        self.base = load("base")
 
-    def test_every_entry_that_comes_with_ensure_has_the_layout_in_both_languages_without_technical_words(
+    def test_every_entry_that_comes_with_a_module_has_the_layout_in_both_languages_without_technical_words(
         self,
     ):
-        texts = self.base.Texts(ENSURE / "texts", None)  # without this plugin's own wording
+        texts = self.base.Texts(MESSAGES / "texts", None, (ENSURE_TEXTS,))  # without this plugin's own wording
         for code in texts.failures("en"):
             for language, headline, please, again in (
                 (

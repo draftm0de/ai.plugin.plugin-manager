@@ -19,11 +19,11 @@ def add_arguments(parser):
 
 
 def operate(args, language, out):
-    import messages_base
+    from messages import base as messages
 
     group = args.group.replace("-", "_") if args.group else None
     if group and (not group.isidentifier() or group.startswith("_")):
-        raise messages_base.Failure("TEST_GROUP_INVALID", changed="none")
+        raise messages.Failure("TEST_GROUP_INVALID", changed="none")
     os.environ["AI_PLUGIN_TEST_NATIVE"] = "1" if args.kind == "native" else "0"
     layers = ("unit", "integration", "contracts") if args.kind == "deterministic" else (args.kind,)
     suite = unittest.TestSuite()
@@ -65,9 +65,9 @@ def operate(args, language, out):
 
 
 def main(argv=None):
-    import messages_base
+    from messages import base as messages
 
-    return messages_base.run(
+    return messages.run(
         "test",
         sys.argv[1:] if argv is None else argv,
         None,
@@ -75,14 +75,14 @@ def main(argv=None):
         sys.stderr,
         add_arguments,
         operate,
-        messages_base.Texts.of(ROOT / "skills"),
-        saved_language=lambda args: messages_base.saved_language_in(ROOT),
+        messages.Texts.of(ROOT / "skills"),
+        saved_language=lambda args: messages.saved_language_in(ROOT),
     )
 
 
 if __name__ == "__main__":
     sys.dont_write_bytecode = True
     sys.path.insert(
-        0, str(Path(__file__).resolve().parents[1] / "skills/_plugins/plugin-manager/ensure")
+        0, str(Path(__file__).resolve().parents[1] / "skills/_plugins/plugin-manager")
     )
     sys.exit(main())

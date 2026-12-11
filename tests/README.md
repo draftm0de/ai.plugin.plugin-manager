@@ -33,7 +33,7 @@ Jeder Ordner mit Tests hat eine `__init__.py`; sonst überspringt unittest ihn s
 | `skill` | Skill skill: Skill hinzufügen oder seine Beschreibung ändern |
 | `verify` | Skill verify und seine Prüfskripte unter `skills/_shared/scripts/verify/` |
 | `ensure` | `ensure.py`: Vorlagen in ein Repository bringen, auch aus einem fremden Plugin heraus |
-| `messages` | Meldungen: Aufbau, Wortlaut, Sprache und Befehlsrahmen (`messages_base.py`) |
+| `messages` | Meldungen: Aufbau, Wortlaut, Sprache und Befehlsrahmen (Modul `messages`, `base.py`) |
 | `operator_language` | `operator_language.py`: Bediensprache lesen und speichern |
 | `runtime_context` | `runtime_context.py`: Kontext aus dem Ort der Einstiegsdatei auflösen |
 | `plugin` | `scripts/plugin.py`: Host-Metadaten dieses Repositorys erzeugen |

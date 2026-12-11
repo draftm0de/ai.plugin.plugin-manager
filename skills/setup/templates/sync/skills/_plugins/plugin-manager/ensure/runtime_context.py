@@ -8,7 +8,9 @@ are code, never part of the context: the entry file makes its scripts folders im
 
 from pathlib import Path
 
-import messages_base
+from messages import base as messages
+
+TEXTS = Path("_plugins/plugin-manager/ensure/texts")  # what ensure says, below skills/
 
 
 class Context:
@@ -24,7 +26,7 @@ class Context:
         self.plugin = plugin
 
 
-class Failure(messages_base.Failure, ValueError):
+class Failure(messages.Failure, ValueError):
     """A failure with a message code and the facts the wording needs. Still a ValueError for existing handlers; its own text
     is technical (code and detail), the wording a person reads is built from the context's texts."""
 
@@ -39,11 +41,11 @@ def resolve(entry_file, data=None, plugin_root=None, texts=None, plugin=None):
     """The context of one call, from the location of the entry file (its `__file__`). The one place where a location is found.
     The other arguments let a code caller replace a part with its own data; the command line passes none of them."""
     here = Path(entry_file).resolve()
-    skills = next(folder for folder in here.parents if (folder / messages_base.HOME).is_dir())
+    skills = next(folder for folder in here.parents if (folder / messages.HOME).is_dir())
     shared = skills / "_shared"  # the plugin's own; it may be missing
     return Context(
         data if data is not None else shared,
         plugin_root if plugin_root is not None else skills.parent,
-        texts if texts is not None else messages_base.Texts.of(skills),
-        plugin if plugin is not None else messages_base.plugin_name_from(here),
+        texts if texts is not None else messages.Texts.of(skills, skills / TEXTS),
+        plugin if plugin is not None else messages.plugin_name_from(here),
     )

@@ -721,7 +721,7 @@ def scaffold(
 def operator_language(root, requested=None):
     """The requested language, else the one saved in the repository, else English; never guessed. The primary language of a
     tag counts (de-AT is German)."""
-    from messages_base import pick_language
+    from messages.base import pick_language
 
     return pick_language(
         requested or local_json(Path(root) / ".plugins/operator.json").get("language")
@@ -930,9 +930,9 @@ def operate(args, language, out, *, ctx):
 
 
 def main(argv, ctx):
-    import messages_base
+    from messages import base as messages
 
-    return messages_base.run(
+    return messages.run(
         "docs",
         argv,
         ctx.plugin,
@@ -950,6 +950,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     sys.path.insert(0, str(Path(__file__).resolve().parent / "verify"))
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager/ensure"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager"))
     from runtime_context import resolve
 
     sys.exit(main(sys.argv[1:], resolve(__file__)))

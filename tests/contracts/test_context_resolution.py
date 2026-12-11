@@ -17,7 +17,7 @@ ENTRY_FILES = {
     "skills/skill/scripts/skill.py",
     "skills/_shared/scripts/documentation.py",
     "skills/_shared/scripts/operator_language.py",
-    "skills/_plugins/plugin-manager/ensure/messages_base.py",
+    "skills/_plugins/plugin-manager/messages/base.py",
     "skills/_plugins/plugin-manager/ensure/ensure.py",
     "skills/_shared/scripts/verify/structure.py",
     "skills/_shared/scripts/verify/docs.py",

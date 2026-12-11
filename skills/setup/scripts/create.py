@@ -223,10 +223,10 @@ def operate(args, language, out, *, ctx):
 
 
 def main(argv, ctx):
-    import messages_base
+    from messages import base as messages
     import repo
 
-    return messages_base.run(
+    return messages.run(
         "setup",
         argv,
         ctx.plugin,
@@ -244,6 +244,7 @@ if __name__ == "__main__":
     skills_folder = Path(__file__).resolve().parents[2]
     sys.path.insert(0, str(skills_folder / "_shared/scripts"))
     sys.path.insert(0, str(skills_folder / "_plugins/plugin-manager/ensure"))
+    sys.path.insert(0, str(skills_folder / "_plugins/plugin-manager"))
     sys.path.insert(0, str(skills_folder / "_shared/scripts/verify"))  # the checks as a package
     sys.path.insert(1, str(skills_folder / "skill/scripts"))  # renders the first skill
     from runtime_context import resolve

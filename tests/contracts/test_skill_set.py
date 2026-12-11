@@ -104,7 +104,7 @@ class SkillSetTests(unittest.TestCase):
             "Unknown causes",
             "Never invent a cause",
             "`technical_details`",
-            "messages_base.py",
+            "messages/base.py",
             "--message-language",
             "unchanged",
         ):

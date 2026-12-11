@@ -16,9 +16,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(
-    0, str(Path(__file__).resolve().parents[2] / "skills/_plugins/plugin-manager/ensure")
+    0, str(Path(__file__).resolve().parents[2] / "skills/_plugins/plugin-manager")
 )
-import messages_base
+from messages import base as messages
 import model_call  # the one place that starts a model
 
 sys.dont_write_bytecode = True
@@ -249,14 +249,14 @@ def operate(args, language, out):
     if args.case:
         cases = [c for c in cases if c["id"] == args.case]
     if not cases:
-        raise messages_base.Failure("TEST_CASE_UNKNOWN", changed="none")
+        raise messages.Failure("TEST_CASE_UNKNOWN", changed="none")
     if args.list:
         print("\n".join(case["id"] for case in cases))
         return 0
     if not args.cli:
-        raise messages_base.Failure("TEST_CLI_REQUIRED", changed="none")
+        raise messages.Failure("TEST_CLI_REQUIRED", changed="none")
     if not shutil.which(args.cli):
-        raise messages_base.Failure("TEST_CLI_MISSING", changed="none", cli=args.cli)
+        raise messages.Failure("TEST_CLI_MISSING", changed="none", cli=args.cli)
     output = (
         ROOT
         / ".tmp/tests/behavior"
@@ -290,7 +290,7 @@ def operate(args, language, out):
 
 
 def main(argv=None):
-    return messages_base.run(
+    return messages.run(
         "test-behavior",
         sys.argv[1:] if argv is None else argv,
         None,
@@ -298,8 +298,8 @@ def main(argv=None):
         sys.stderr,
         add_arguments,
         operate,
-        messages_base.Texts.of(model_call.SHARED.parent),
-        saved_language=lambda args: messages_base.saved_language_in(ROOT),
+        messages.Texts.of(model_call.SHARED.parent),
+        saved_language=lambda args: messages.saved_language_in(ROOT),
     )
 
 

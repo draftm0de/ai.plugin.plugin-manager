@@ -12,23 +12,15 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tests.support import bound
+from tests.support.ensure_fixture import MODULES, RULES, RULES_FOLDER, RUNTIME
 from tests.support.workflow_fixture import load
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 SHARED = "skills/_shared"
 ENSURE = "skills/_plugins/plugin-manager/ensure"
 START, END = "<!-- plugin:demo-plugin -->", "<!-- /plugin:demo-plugin -->"
-RUNTIME = [
-    "create skills/_plugins/plugin-manager/ensure/" + name
-    for name in (
-        "ensure.py",
-        "messages_base.py",
-        "runtime_context.py",
-        "texts/de.json",
-        "texts/en.json",
-        "texts/neutral.json",
-    )
-]
+DELIVERED = ["create " + relative for relative in RUNTIME]
+RULED = ["create " + relative for relative in RULES]
 
 
 def snapshot(root):
@@ -49,8 +41,8 @@ class EnsureBase(unittest.TestCase):
         self.plugin, self.repo = base / "plugin", base / "repo"
         self.repo.mkdir()
         shutil.copytree(
-            ROOT / ENSURE,
-            self.plugin / ENSURE,
+            ROOT / MODULES,
+            self.plugin / MODULES,
             ignore=shutil.ignore_patterns("__pycache__"),
         )
         (self.plugin / "plugin.json").write_text(json.dumps({"name": "demo-plugin"}))
@@ -323,7 +315,7 @@ class ShippedTemplatesTests(unittest.TestCase):
 
     def test_an_empty_repository_gets_the_instruction_files_an_icon_and_the_runtime(self):
         self.assertEqual(
-            ["create AGENTS.md", "create CLAUDE.md", "create assets/icon.png", *RUNTIME],
+            [*RULED, "create AGENTS.md", "create CLAUDE.md", "create assets/icon.png", *DELIVERED],
             self.ensure("--apply"),
         )
         self.assertTrue((self.repo / "assets/icon.png").read_bytes().startswith(b"\x89PNG\r\n"))
@@ -331,6 +323,8 @@ class ShippedTemplatesTests(unittest.TestCase):
         self.assertTrue(agents.startswith("# Working rules\n"))
         self.assertIn("<!-- plugin:plugin-manager -->", agents)
         self.assertIn("`/plugin-manager:skill` (Codex: `$plugin-manager:skill`)", agents)
+        self.assertIn("`" + RULES[0] + "`", agents)  # an agent finds the rules
+        self.assertTrue((self.repo / RULES[0]).is_file())
         self.assertIn("\n@AGENTS.md\n", (self.repo / "CLAUDE.md").read_text())
         self.assertEqual([], self.ensure())
 
@@ -339,10 +333,29 @@ class ShippedTemplatesTests(unittest.TestCase):
         (self.repo / "CLAUDE.md").write_text("own\n")
         (self.repo / "assets").mkdir()
         (self.repo / "assets/icon.png").write_bytes(b"own icon")
-        self.assertEqual(["section AGENTS.md", *RUNTIME], self.ensure("--apply"))
+        self.assertEqual([*RULED, "section AGENTS.md", *DELIVERED], self.ensure("--apply"))
         self.assertEqual(b"own icon", (self.repo / "assets/icon.png").read_bytes())
         self.assertTrue((self.repo / "AGENTS.md").read_text().startswith("# Own rules\n\n<!--"))
         self.assertEqual("own\n", (self.repo / "CLAUDE.md").read_text())
+
+    def test_the_rules_can_be_created_on_their_own(self):
+        """The one step setup takes without asking, when only the rules are missing."""
+        self.assertEqual(RULED, self.ensure("--only", RULES_FOLDER, "--apply"))
+        self.assertEqual([RULES_FOLDER], sorted(
+            p.relative_to(self.repo).as_posix() for p in self.repo.glob(".plugins/*/*")
+        ))  # fmt: skip
+        self.assertEqual([".plugins"], [p.name for p in self.repo.iterdir()])
+
+    def test_a_changed_rule_is_only_replaced_by_apply_and_an_own_rule_stays(self):
+        self.ensure("--apply")
+        changed = self.repo / RULES[0]
+        changed.write_text("own wording\n")
+        own = self.repo / RULES_FOLDER / "own.md"
+        own.write_text("own rule\n")
+        self.assertEqual(["update " + RULES[0]], self.ensure())
+        self.assertEqual("own wording\n", changed.read_text())  # asked again next time
+        self.assertEqual(["update " + RULES[0]], self.ensure("--apply"))
+        self.assertEqual("own rule\n", own.read_text())
 
 
 if __name__ == "__main__":

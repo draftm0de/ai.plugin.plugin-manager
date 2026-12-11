@@ -1,40 +1,35 @@
-"""R30: the managed messages_base.py builds the layout once."""
+"""R30: the module messages builds the layout once."""
 
 import importlib.util
 import io
 import json
 import shutil
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 SHARED = ROOT / "skills/_shared"
-ENSURE = ROOT / "skills/_plugins/plugin-manager/ensure"
+MESSAGES = ROOT / "skills/_plugins/plugin-manager/messages"
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location("managed_" + name, ENSURE / (name + ".py"))
+    spec = importlib.util.spec_from_file_location("managed_" + name, MESSAGES / (name + ".py"))
     module = importlib.util.module_from_spec(spec)
-    sys.path.insert(0, str(ENSURE))
-    try:
-        spec.loader.exec_module(module)
-    finally:
-        sys.path.remove(str(ENSURE))
+    spec.loader.exec_module(module)
     return module
 
 
 class MessagesBaseTests(unittest.TestCase):
     def setUp(self):
-        self.base = load("messages_base")
+        self.base = load("base")
 
     def own(self, entry, commands=None):
-        """A folder skills with the texts of ensure plus one fictional own failure OWN."""
+        """A folder skills with the texts of the module plus one fictional own failure OWN."""
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         skills = Path(directory.name)
-        shutil.copytree(ENSURE / "texts", skills / "_plugins/plugin-manager/ensure/texts")
+        shutil.copytree(MESSAGES / "texts", skills / "_plugins/plugin-manager/messages/texts")
         folder = skills / "_shared/messages/plugin"
         folder.mkdir(parents=True)
         for language in ("de", "en"):
@@ -87,8 +82,8 @@ class MessagesBaseTests(unittest.TestCase):
         )
 
     def shipped_commands(self, shared):
-        """Gives two codes of ensure fictional commands."""
-        (shared / "_plugins/plugin-manager/ensure/texts/neutral.json").write_text(
+        """Gives two shipped codes fictional commands."""
+        (shared / "_plugins/plugin-manager/messages/texts/neutral.json").write_text(
             json.dumps({"commands": {"UNKNOWN": ["make check"], "ARGS_INVALID": ["make help"]}})
         )
 
@@ -132,10 +127,26 @@ class MessagesBaseTests(unittest.TestCase):
             self.base.render_failure(texts, "UNKNOWN", "en", "demo", "count"),
         )
 
+    def test_the_texts_of_another_module_add_failures_and_missing_ones_are_damaged(self):
+        skills = self.own({"cause": {"en": "x", "de": "y"}, "fix": {"en": "a", "de": "b"}})
+        module = skills / "module"
+        module.mkdir()
+        (module / "en.json").write_text(
+            json.dumps({"failures": {"OF_MODULE": {"cause": "m", "fix": "Please n"}}})
+        )
+        texts = self.base.Texts.of(skills, module)
+        self.assertIn(
+            "because m.", self.base.render_failure(texts, "OF_MODULE", "en", "demo", "count")
+        )
+        self.assertIn("OWN", texts.failures("en"))
+        self.assertIn(
+            "cannot be read", self.base.render_failure(texts, "OF_MODULE", "de", "demo", "count")
+        )
+
     def test_missing_or_damaged_texts_give_the_emergency_message_never_an_error(self):
         entry = {"cause": {"en": "x", "de": "y"}, "fix": {"en": "Please z", "de": "Bitte w"}}
         damaged = [self.own(entry) for _ in range(4)]
-        (damaged[0] / "_plugins/plugin-manager/ensure/texts/de.json").unlink()
+        (damaged[0] / "_plugins/plugin-manager/messages/texts/de.json").unlink()
         (damaged[1] / "_shared/messages/plugin/de.json").write_text("not json")
         (damaged[2] / "_shared/messages/plugin/de.json").write_text(
             json.dumps({"layout": {}})

@@ -1,16 +1,15 @@
-"""Layout of failure messages and access to the message texts. Part of
-skills/_plugins/plugin-manager/ensure, which comes from the plugin manager and is identical in every plugin: change nothing
-here, the next setup replaces it.
+"""Layout of failure messages and access to the message texts: the module messages. It comes from the plugin manager and
+is identical in every plugin: change nothing here, the next setup replaces it. It needs no other module.
 
-This module is the only place that builds the layout of a failure message. The wording is data:
+This file is the only place that builds the layout of a failure message. The wording is data:
 
-    skills/_plugins/plugin-manager/ensure/texts/    the layout and what ensure itself says; comes with this folder
-    skills/_shared/messages/plugin/                 the plugin's own texts; optional, never touched by the plugin manager
+    skills/_plugins/plugin-manager/messages/texts/   the layout and what the command frame says; comes with this module
+    skills/_shared/messages/plugin/                  the plugin's own texts; optional, never touched by the plugin manager
 
 Both hold de.json, en.json and neutral.json. An own file may add `failures` (code: cause, fix and optionally after) and
 further sections, and neutral.json may add `commands` (code: shell lines); an own entry replaces the shipped one of the
-same code. The layout is never replaced. A plugin raises Failure with a code and facts and calls render_failure; it never
-builds the layout itself."""
+same code. Another module may bring a texts folder with failures of its own (Texts.of). The layout is never replaced. A
+plugin raises Failure with a code and facts and calls run or render_failure; it never builds the layout itself."""
 
 import argparse
 import json
@@ -19,7 +18,7 @@ from pathlib import Path
 
 LANGUAGES = ("en", "de")
 DEFAULT_LANGUAGE = "en"
-HOME = Path("_plugins/plugin-manager/ensure")  # where this folder lies below skills/
+HOME = Path("_plugins/plugin-manager/messages")  # where this module lies below skills/
 
 
 class Failure(Exception):
@@ -82,17 +81,20 @@ class TextsError(ValueError):
 
 class Texts:
     """The message texts of one plugin: the context every message is built from. `shipped` is the folder of the texts that
-    come with ensure, `own` that of the plugin's own texts, which may be missing or None. Both are always given: the entry
-    file of a command line locates them, code callers, tests included, pass their own. Reads only."""
+    come with this module, `own` that of the plugin's own texts, which may be missing or None. Both are always given: the
+    entry file of a command line locates them, code callers, tests included, pass their own. `modules` are the texts
+    folders of other modules that have failures of their own. Reads only."""
 
-    def __init__(self, shipped, own):
+    def __init__(self, shipped, own, modules=()):
         self.shipped = Path(shipped)
         self.own = None if own is None else Path(own)
+        self.modules = tuple(Path(folder) for folder in modules)
 
     @classmethod
-    def of(cls, skills):
+    def of(cls, skills, *modules):
         """The texts of the plugin whose folder skills is `skills`."""
-        return cls(Path(skills) / HOME / "texts", Path(skills) / "_shared" / "messages" / "plugin")
+        own = Path(skills) / "_shared" / "messages" / "plugin"
+        return cls(Path(skills) / HOME / "texts", own, modules)
 
     def _read(self, path, required=True):
         if not required and not path.exists():
@@ -107,6 +109,9 @@ class Texts:
 
     def _shipped(self, language):
         return self._read(self.shipped / (pick_language(language) + ".json"))
+
+    def _modules(self, language):
+        return [self._read(folder / (pick_language(language) + ".json")) for folder in self.modules]
 
     def _own(self, language):
         if self.own is None or not self.own.is_dir():
@@ -127,7 +132,7 @@ class Texts:
     def failures(self, language):
         """{code: entry}; an own entry replaces the shipped entry of the same code as a whole."""
         found = {}
-        for data in (self._shipped(language), self._own(language)):
+        for data in (self._shipped(language), *self._modules(language), self._own(language)):
             entries = data.get("failures", {})
             if not isinstance(entries, dict) or any(
                 not isinstance(entry, dict)
@@ -155,8 +160,8 @@ class Texts:
 
     def neutral(self, name, default=None):
         """A part of the neutral texts, what is the same in every language, such as shell commands: neutral.json of the
-        shipped and of the own texts. Mappings are merged by key and an own entry replaces the shipped entry."""
-        files = [self.shipped / "neutral.json"]
+        shipped, the modules' and the own texts. Mappings are merged by key and an own entry replaces the shipped entry."""
+        files = [folder / "neutral.json" for folder in (self.shipped, *self.modules)]
         if self.own is not None:
             files.append(self.own / "neutral.json")
         found = [
@@ -317,10 +322,10 @@ def run(skill, argv, plugin, out, err, configure, body, texts, saved_language=No
 
 def main(argv, out, err, texts, plugin):
     """The finished "cause not known" message for a failure no script reported (a command of the host failed):
-    python3 -B messages_base.py --skill <skill> [--message-language <tag>]. The model writes it unchanged."""
+    python3 -B base.py --skill <skill> [--message-language <tag>]. The model writes it unchanged."""
     language = language_in(argv)
     try:
-        parser = _Parser(prog="messages_base", add_help=False)
+        parser = _Parser(prog="messages", add_help=False)
         parser.add_argument("--skill", required=True)
         parser.add_argument("--message-language")
         args = parser.parse_args(argv)

@@ -1,7 +1,7 @@
 # Operator language: technical reference of the helper
 
 The helper needs Python 3.10+ and
-the standard library only (plus `../../_plugins/plugin-manager/ensure/messages_base.py` and the message texts, used only to print a failure message); it runs from any copy without a Manager checkout, Git
+the standard library only (plus `../../_plugins/plugin-manager/messages/base.py` and the message texts, used only to print a failure message); it runs from any copy without a Manager checkout, Git
 repository or `PYTHONPATH`, and starts no external program or network access.
 
 CLI: `operator_language.py --root <project> [--set <language-tag>] [--skill <skill>] [--message-language <de|en>]`. `--skill` and `--message-language` only shape a failure message.
@@ -19,7 +19,7 @@ CLI: `operator_language.py --root <project> [--set <language-tag>] [--skill <ski
 - Every operation error with exit 1 (invalid call, invalid tag, corrupt JSON, unsupported `version`, wrong types,
   extra keys, symlink in the managed path, file/directory conflict (including a regular
   file named `.plugins`, also when reading), missing project,
-  read or write failure) writes the finished failure message (layout and wording of `messages_base.py`; a failure without a code is reported as not known) to stderr and nothing to stdout. Write it to the person unchanged. Such states
+  read or write failure) writes the finished failure message (layout and wording of `../../_plugins/plugin-manager/messages/base.py`; a failure without a code is reported as not known) to stderr and nothing to stdout. Write it to the person unchanged. Such states
   are never reported as missing and existing data is never overwritten.
 
 The caller is responsible for the explicit user choice and the dialogue; the helper

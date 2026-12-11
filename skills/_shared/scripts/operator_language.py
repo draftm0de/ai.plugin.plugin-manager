@@ -90,8 +90,8 @@ def main(argv=None):
     here = Path(
         __file__
     ).resolve()  # the entry file locates its own texts and the plugin it belongs to
-    sys.path.insert(0, str(here.parents[2] / "_plugins/plugin-manager/ensure"))
-    import messages_base
+    sys.path.insert(0, str(here.parents[2] / "_plugins/plugin-manager"))
+    from messages import base as messages
 
     argv = sys.argv[1:] if argv is None else argv
 
@@ -108,22 +108,22 @@ def main(argv=None):
         try:
             out.write(json.dumps(preference(args.root, args.language)) + "\n")
         except OperatorLanguageError as exc:
-            raise messages_base.Failure(exc.code, **exc.facts) from None
+            raise messages.Failure(exc.code, **exc.facts) from None
 
     def saved(
         args,
     ):  # the language saved in the project, for a message when the call names none (R26)
         return preference(args.root)["operator_language"]
 
-    return messages_base.run(
+    return messages.run(
         skill_in(argv),
         argv,
-        messages_base.plugin_name_from(here),
+        messages.plugin_name_from(here),
         sys.stdout,
         sys.stderr,
         configure,
         operate,
-        messages_base.Texts.of(here.parents[2]),
+        messages.Texts.of(here.parents[2]),
         saved_language=saved,
     )
 

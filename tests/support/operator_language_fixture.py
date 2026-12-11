@@ -36,13 +36,13 @@ def tree(path):
 
 
 def isolated_helper(directory):
-    """Copy only the helper, ensure and the own texts into a plugin-like tree that has no Manager checkout."""
+    """Copy only the helper, the module messages and the own texts into a plugin-like tree that has no Manager checkout."""
     shared = Path(directory) / "installed plugin copy/skills/_shared"
     (shared / "scripts").mkdir(parents=True)
     shutil.copy2(GENERATOR / HELPER, shared / "scripts/operator_language.py")
     for folder in (
         "_shared/messages",
-        "_plugins/plugin-manager/ensure",
+        "_plugins/plugin-manager/messages",
     ):  # what a message is built from
         shutil.copytree(GENERATOR.parent / folder, shared.parent / folder)
     return shared / "scripts/operator_language.py"

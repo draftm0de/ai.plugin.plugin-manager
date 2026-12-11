@@ -15,9 +15,9 @@ from pathlib import Path
 def questions(language, texts, plugin):
     """Every question in one language: {id: {question, choices}}, plus the two fixed choices of a write question. The name of
     the running plugin replaces {plugin}; it comes from the context, never from the wording."""
-    import messages_base
+    from messages import base as messages
 
-    picked = messages_base.pick_language(language)
+    picked = messages.pick_language(language)
     found = {
         key: dict(entry, question=entry["question"].replace("{plugin}", plugin))
         for key, entry in texts.section("questions", picked).items()
@@ -45,33 +45,33 @@ def project(target, *, ctx):
 
 def saved(root):
     """The saved operator language or None; an unusable preference file is a coded failure."""
-    import messages_base
+    from messages import base as messages
     import operator_language
 
     try:
         return operator_language.preference(root)["operator_language"]
     except operator_language.OperatorLanguageError as exc:
-        raise messages_base.Failure(exc.code, **exc.facts) from None
+        raise messages.Failure(exc.code, **exc.facts) from None
 
 
 def save(root, language):
-    import messages_base
+    from messages import base as messages
     import operator_language
 
     try:
         operator_language.preference(root, language)
     except operator_language.OperatorLanguageError as exc:
-        raise messages_base.Failure(exc.code, **exc.facts) from None
+        raise messages.Failure(exc.code, **exc.facts) from None
 
 
 def checked_tag(language):
-    import messages_base
+    from messages import base as messages
     import operator_language
 
     try:
         operator_language.validate_language(language)
     except operator_language.OperatorLanguageError as exc:
-        raise messages_base.Failure(exc.code, **exc.facts) from None
+        raise messages.Failure(exc.code, **exc.facts) from None
 
 
 def ignore_rule(root):
@@ -123,7 +123,7 @@ def set_language(target, language, *, ctx):
 
 def change_language(target, language, *, ctx):
     """The explicit change of a saved language; an identical one writes nothing."""
-    import messages_base
+    from messages import base as messages
     import operator_language
     import repo
 
@@ -134,7 +134,7 @@ def change_language(target, language, *, ctx):
         raise repo.failure("language_not_saved", path=root / operator_language.PATH)
     if previous != language:
         save(root, language)
-    words = ctx.texts.section("language_change", messages_base.pick_language(language))
+    words = ctx.texts.section("language_change", messages.pick_language(language))
     return {
         "operation": "change-language",
         "ok": True,
@@ -179,10 +179,10 @@ def operate(args, language, out, *, ctx):
 
 
 def main(argv, ctx):
-    import messages_base
+    from messages import base as messages
     import repo
 
-    return messages_base.run(
+    return messages.run(
         "setup",
         argv,
         ctx.plugin,
@@ -200,6 +200,7 @@ if __name__ == "__main__":
     # isolated mode (-I) does not put the scripts folders on the import path
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_shared/scripts"))
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager/ensure"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager"))
     from runtime_context import resolve
 
     sys.exit(main(sys.argv[1:], resolve(__file__)))

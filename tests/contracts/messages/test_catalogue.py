@@ -11,7 +11,11 @@ FORBIDDEN = re.compile(
     r"\b(Öffnen|Führen|Rufen|Prüfen|Starten|Wählen|Verwenden|Geben|Nutzen|Legen|Setzen) Sie\b|\b(Ihr|Ihre|Ihrem|Ihren|Ihrer|Ihnen)\b",
     re.I,
 )
-TEXT_FOLDERS = ("_plugins/plugin-manager/ensure/texts", "_shared/messages/plugin")
+TEXT_FOLDERS = (
+    "_plugins/plugin-manager/messages/texts",
+    "_plugins/plugin-manager/ensure/texts",
+    "_shared/messages/plugin",
+)
 FACTS = {
     "path": "/Users/demo/plugin.a",
     "root": "/Users/demo",
@@ -52,10 +56,12 @@ FACTS = {
 
 class CatalogueTests(unittest.TestCase):
     def setUp(self):
-        import messages_base
+        from messages import base as messages
 
-        self.base = messages_base
-        self.texts = messages_base.Texts.of(ROOT / "skills")
+        self.base = messages
+        self.texts = messages.Texts.of(
+            ROOT / "skills", ROOT / "skills/_plugins/plugin-manager/ensure/texts"
+        )
 
     def render(self, code, facts, language, changed):
         failure = self.base.Failure(code, **facts)
@@ -167,21 +173,19 @@ class CatalogueTests(unittest.TestCase):
             ("en", ("failures", "findings", "layout")),
             ("neutral", ("commands",)),
         ):
-            shipped, own = (
-                json.loads((ROOT / "skills" / folder / (name + ".json")).read_text("utf-8"))
-                for folder in TEXT_FOLDERS
-            )
+            found = [
+                json.loads(path.read_text("utf-8"))
+                for path in (ROOT / "skills" / folder / (name + ".json") for folder in TEXT_FOLDERS)
+                if path.is_file()  # ensure has no neutral texts
+            ]
             for section in sections:
-                both = set(shipped.get(section, {})) & set(own.get(section, {}))
-                self.assertEqual(set(), both, (name, section))
+                keys = [key for texts in found for key in texts.get(section, {})]
+                self.assertEqual(sorted(set(keys)), sorted(keys), (name, section))
 
-    def test_the_own_texts_extend_those_of_ensure_and_a_language_failure_is_a_known_cause(self):
-        shipped = json.loads(
-            (ROOT / "skills/_plugins/plugin-manager/ensure/texts/en.json").read_text(
-                encoding="utf-8"
-            )
-        )["failures"]
-        self.assertLessEqual(set(shipped), set(self.texts.failures("en")))
+    def test_the_own_texts_extend_those_of_the_modules_and_a_language_failure_is_a_known_cause(self):
+        for folder in TEXT_FOLDERS[:2]:
+            shipped = json.loads((ROOT / "skills" / folder / "en.json").read_text("utf-8"))
+            self.assertLessEqual(set(shipped["failures"]), set(self.texts.failures("en")))
         text = self.render(
             "LANGUAGE_FORMAT_UNSUPPORTED",
             {"path": "/Users/demo/p/.plugins/operator.json"},
@@ -207,7 +211,7 @@ class CatalogueTests(unittest.TestCase):
             self.assertLessEqual(codes, set(self.texts.failures(language)), language)
         for path in (ROOT / "skills").rglob("*.py"):  # no second place builds the layout
             if (
-                path.name != "messages_base.py"
+                path.name != "base.py"
             ):  # only the managed module builds the layout, the Manager's catalogue included
                 self.assertNotIn("could not be completed, because", path.read_text(), path)
                 self.assertNotIn("was stopped, because", path.read_text(), path)

@@ -7,14 +7,14 @@ import sys
 from pathlib import Path
 
 sys.path.insert(
-    0, str(Path(__file__).resolve().parents[1] / "skills/_plugins/plugin-manager/ensure")
+    0, str(Path(__file__).resolve().parents[1] / "skills/_plugins/plugin-manager")
 )
-import messages_base
+from messages import base as messages
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class Failure(messages_base.Failure, ValueError):
+class Failure(messages.Failure, ValueError):
     """A failure with a message code; still a ValueError for callers that catch one."""
 
 
@@ -227,7 +227,7 @@ def main(argv, out, err):
         out.write(json.dumps(repository_metadata(check=args.command == "check"), indent=2) + "\n")
 
     skill = next((word for word in argv if word in ("check", "sync")), "sync")
-    return messages_base.run(
+    return messages.run(
         skill,
         argv,
         None,
@@ -235,7 +235,7 @@ def main(argv, out, err):
         err,
         configure,
         body,
-        messages_base.Texts.of(ROOT / "skills"),
+        messages.Texts.of(ROOT / "skills"),
     )
 
 

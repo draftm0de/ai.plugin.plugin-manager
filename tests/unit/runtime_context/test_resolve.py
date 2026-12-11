@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import messages_base
+from messages import base as messages
 import runtime_context
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -16,7 +16,7 @@ class Resolve(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.plugin = Path(temporary.name).resolve()
-        (self.plugin / "skills/_plugins/plugin-manager/ensure").mkdir(
+        (self.plugin / "skills/_plugins/plugin-manager/messages").mkdir(
             parents=True
         )  # no folder _shared
         (self.plugin / "skills/demo/scripts").mkdir(parents=True)
@@ -28,9 +28,9 @@ class Resolve(unittest.TestCase):
         self.assertEqual(self.plugin / "skills/_shared", found.data)
         self.assertEqual(self.plugin / "skills/_shared/templates", found.templates)
         self.assertEqual(self.plugin, found.plugin_root)
-        self.assertEqual(
-            self.plugin / "skills/_plugins/plugin-manager/ensure/texts", found.texts.shipped
-        )
+        modules = self.plugin / "skills/_plugins/plugin-manager"
+        self.assertEqual(modules / "messages/texts", found.texts.shipped)
+        self.assertEqual((modules / "ensure/texts",), found.texts.modules)
         self.assertEqual(self.plugin / "skills/_shared/messages/plugin", found.texts.own)
         self.assertEqual("fictional-plugin", found.plugin)
 
@@ -40,7 +40,7 @@ class Resolve(unittest.TestCase):
             self.entry,
             data=other,
             plugin_root=other / "m",
-            texts=messages_base.Texts(other / "t", None),
+            texts=messages.Texts(other / "t", None),
             plugin="given",
         )
         self.assertEqual(
@@ -56,7 +56,7 @@ class Resolve(unittest.TestCase):
         with self.assertRaises(TypeError):
             runtime_context.Context(self.plugin, self.plugin, None)
         with self.assertRaises(TypeError):
-            messages_base.Texts()
+            messages.Texts()
 
     def test_a_failure_text_is_its_code_and_detail_only(self):
         self.assertEqual("no_origin [x]", str(runtime_context.Failure("no_origin", detail="x")))

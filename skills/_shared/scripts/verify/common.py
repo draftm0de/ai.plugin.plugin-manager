@@ -105,11 +105,11 @@ def skeleton_marker(text, python=False):
 
 
 def failure(code, **facts):
-    """A failure with a message code (messages.md); still a ValueError for callers that catch one. messages_base is on sys.path
+    """A failure with a message code (messages.md); still a ValueError for callers that catch one. messages is on sys.path
     when this runs: the importing script or run_command put it there."""
-    import messages_base
+    from messages import base as messages
 
-    return type("Failure", (messages_base.Failure, ValueError), {})(code, **facts)
+    return type("Failure", (messages.Failure, ValueError), {})(code, **facts)
 
 
 class Problems(ValueError):
@@ -145,11 +145,11 @@ def finding(error, texts, language="en"):
     else verify."""
     if texts is None:
         return str(error)
-    import messages_base
+    from messages import base as messages
 
     if not hasattr(error, "code"):
-        error = messages_base.Failure("UNKNOWN")
-    return messages_base.failure_message(
+        error = messages.Failure("UNKNOWN")
+    return messages.failure_message(
         texts, error, language, None, getattr(texts, "action", "verify"), changed="none"
     )
 
@@ -162,14 +162,14 @@ def findings(error, texts, language="en"):
 def outcome(check, source, run, texts, language="en"):
     """One check as a result: what `run(root)` returns, or its findings (coded failures and files that cannot be read). Any
     other error was not foreseen: it is no finding and reaches the command frame."""
-    import messages_base
+    from messages import base as messages
 
     root = Path(source).expanduser().resolve()
     try:
         return dict(
             run(root) or {}, valid=True, check=check, source=str(root), target_code_executed=False
         )
-    except (messages_base.Failure, Problems, OSError, UnicodeError) as exc:
+    except (messages.Failure, Problems, OSError, UnicodeError) as exc:
         return {
             "valid": False,
             "check": check,
@@ -181,23 +181,24 @@ def outcome(check, source, run, texts, language="en"):
 
 def run_command(entry_file, argv, configure, operate):
     """The command frame of a check script: a bad call or an unforeseen failure ends as the finished message of the standard
-    (messages_base.run, exit 1); a check that finds problems stays a result with exit 1. `entry_file` is the `__file__` of the
-    entry script, which is the only place that reads it. The folder ensure lies below skills/_plugins in the Manager's own
+    (messages.run, exit 1); a check that finds problems stays a result with exit 1. `entry_file` is the `__file__` of the
+    entry script, which is the only place that reads it. The modules lie below skills/_plugins in the Manager's own
     runtime (then the plugin of the skill is named in the message) and below the repository root in a repository's copy
     (scripts/verify, no skill to call). `operate(args, language, out)` returns true when the check found problems; its
     `language` is that of the call, else English, as in CI. A failure speaks the language of the call, else the one saved in
     the checked repository, else English (`args.failure_language`). `--skill` names the action of the caller, else verify.
     A failure of a check says that nothing was changed unless the script sets `args.changed`."""
     folder = Path(entry_file).resolve().parent
-    own = (folder.parents[2] / "_plugins/plugin-manager/ensure/messages_base.py").is_file()
+    own = (folder.parents[2] / "_plugins/plugin-manager/messages/base.py").is_file()
     skills = folder.parents[2] if own else folder.parents[1] / "skills"
-    ensure = skills / "_plugins/plugin-manager/ensure"
-    if str(ensure) not in sys.path:
-        sys.path.insert(0, str(ensure))
-    import messages_base
+    modules = skills / "_plugins/plugin-manager"
+    for path in (modules, modules / "ensure"):  # messages; runtime_context
+        if str(path) not in sys.path:
+            sys.path.insert(0, str(path))
+    from messages import base as messages
 
-    plugin = messages_base.plugin_name_from(entry_file) if own else None
-    texts = messages_base.Texts.of(skills)
+    plugin = messages.plugin_name_from(entry_file) if own else None
+    texts = messages.Texts.of(skills)
 
     argv = sys.argv[1:] if argv is None else argv
     skill = next(
@@ -218,9 +219,9 @@ def run_command(entry_file, argv, configure, operate):
         if skill:
             texts.action = skill
         args.failure_language, args.changed = language, "none"
-        return operate(args, messages_base.pick_language(args.message_language), out)
+        return operate(args, messages.pick_language(args.message_language), out)
 
-    return messages_base.run(
+    return messages.run(
         skill or "verify",
         argv,
         plugin,
@@ -229,5 +230,5 @@ def run_command(entry_file, argv, configure, operate):
         options,
         body,
         texts,
-        saved_language=lambda args: messages_base.saved_language_in(args.source),
+        saved_language=lambda args: messages.saved_language_in(args.source),
     )

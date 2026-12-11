@@ -75,7 +75,7 @@ class AddTests(SkillBase):
 
     def test_the_new_skill_refers_only_to_files_the_repository_has(self):
         self.give("skills/_shared/references/operator-language.md")
-        self.give("docs/standards/messages.md")
+        self.give(".plugins/plugin-manager/rules/general.md")
         self.add()
         entry = self.plugin / "skills/count-words/SKILL.md"
         referred = [part for part in entry.read_text().split("`") if part.startswith("../")]
@@ -85,7 +85,7 @@ class AddTests(SkillBase):
 
     def test_a_missing_file_is_not_referred_to(self):
         self.add()
-        self.assertNotIn("messages.md", self.text("skills/count-words/SKILL.md"))
+        self.assertNotIn("general.md", self.text("skills/count-words/SKILL.md"))
 
     def test_a_description_that_needs_quotes_is_read_back_unchanged(self):
         description = 'Count words: "fictional" ones # only'

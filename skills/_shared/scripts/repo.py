@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-import messages_base
+from messages import base as messages
 
 
 def failure(code, **facts):
@@ -172,19 +172,19 @@ def write_request(entries, language=None, *, context):
     """The question naming every file that is about to be written; `entries` are (path, create|change|delete)."""
     if not entries:
         return None
-    words = context.texts.section("write", messages_base.pick_language(language))
+    words = context.texts.section("write", messages.pick_language(language))
     lines = ["* %s (%s)" % (path, words[action]) for path, action in sorted(entries)]
     return "\n\n".join((words["ask"], "\n".join(lines), words["may"]))
 
 
 def write_declined(language=None, *, context, skill="setup"):
-    words = context.texts.section("write", messages_base.pick_language(language))
+    words = context.texts.section("write", messages.pick_language(language))
     return words["declined"].format(plugin=context.plugin, skill=skill)
 
 
 def write_result(updated=(), created=(), removed=(), language=None, *, context):
     """The files that were written, one list per kind of change; None when nothing was written."""
-    words = context.texts.section("write", messages_base.pick_language(language))
+    words = context.texts.section("write", messages.pick_language(language))
     blocks = [
         words[key] + "\n" + "\n".join("- " + path for path in sorted(paths))
         for key, paths in (("updated", updated), ("created", created), ("removed", removed))
@@ -195,13 +195,13 @@ def write_result(updated=(), created=(), removed=(), language=None, *, context):
 
 def saved_language(root):
     """The catalogue language of the operator language saved in the folder, else None."""
-    saved = messages_base.saved_language_in(root)
-    return messages_base.pick_language(saved) if saved else None
+    saved = messages.saved_language_in(root)
+    return messages.pick_language(saved) if saved else None
 
 
 def language_for(root, requested=None):
     """The requested language, else the operator language saved in the folder, else English (never guessed)."""
-    return messages_base.pick_language(requested or saved_language(root))
+    return messages.pick_language(requested or saved_language(root))
 
 
 def written(root, changed, previous, message_language, *, ctx):

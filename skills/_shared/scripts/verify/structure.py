@@ -281,7 +281,7 @@ def marketplace(root):
 
 def local_configuration(root, kind, texts, language="en"):
     """Optional checkout availability is independent of published structure validity; its findings are finished messages."""
-    import messages_base
+    from messages import base as messages
 
     found = []
     try:
@@ -383,7 +383,7 @@ def local_configuration(root, kind, texts, language="en"):
                         raise failure(
                             "LOCAL_IDENTITY_MISMATCH", name=str(entry["name"]), path=str(checkout)
                         )
-                except (messages_base.Failure, Problems, OSError, UnicodeError) as exc:
+                except (messages.Failure, Problems, OSError, UnicodeError) as exc:
                     found += findings(exc, texts, language)
         return {
             "status": "unavailable" if found else "complete",
@@ -391,7 +391,7 @@ def local_configuration(root, kind, texts, language="en"):
             "findings": found,
         }
     except (
-        messages_base.Failure,
+        messages.Failure,
         Problems,
         OSError,
         UnicodeError,
@@ -405,7 +405,7 @@ def local_configuration(root, kind, texts, language="en"):
 
 def verify(source, kind="auto", also=(), *, texts, language="en"):
     """The structure of the repository; `also` are further checks `(root, kind)` whose findings fail the same result."""
-    import messages_base
+    from messages import base as messages
 
     root = Path(source).expanduser().resolve()
     selected = kind
@@ -421,10 +421,10 @@ def verify(source, kind="auto", also=(), *, texts, language="en"):
             structure_valid=True,
             local_development=local_configuration(root, selected, texts, language),
             target_code_executed=False,
-            limitations=[messages_base.finding_text(texts, "structure_limitation", language)],
+            limitations=[messages.finding_text(texts, "structure_limitation", language)],
         )
     except (
-        messages_base.Failure,
+        messages.Failure,
         Problems,
         OSError,
         UnicodeError,

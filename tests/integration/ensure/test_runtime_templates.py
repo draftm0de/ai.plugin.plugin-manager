@@ -1,4 +1,4 @@
-"""setup rolls out the folder skills/_plugins/plugin-manager/ensure. A plugin that holds nothing but it,
+"""setup rolls out the modules in skills/_plugins/plugin-manager. A plugin that holds nothing but them,
 a plugin.json and a skill with templates runs ensure without the Plugin Manager."""
 
 import json
@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.support.ensure_fixture import FOLDER, RUNTIME
+from tests.support.ensure_fixture import FOLDER, MODULES, RUNTIME
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 ENSURE = FOLDER + "/ensure.py"
@@ -42,7 +42,7 @@ class ForeignPluginTests(unittest.TestCase):
         write(self.plugin, "skills/work/SKILL.md", "# work\n")
         self.run_ensure(
             ROOT / ENSURE, "--skill", "setup", "--target", str(self.plugin),
-            "--only", FOLDER, "--apply",
+            "--only", MODULES, "--apply",
         )  # fmt: skip
         write(self.plugin, "skills/work/templates/seed/docs/start.md", "Made by {plugin}.\n")
 
@@ -87,7 +87,7 @@ class ForeignPluginTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertEqual(1, json.loads(result.stdout)["skills"])
 
-    def test_the_plugin_holds_only_ensure_its_manifest_and_its_skill(self):
+    def test_the_plugin_holds_only_the_modules_its_manifest_and_its_skill(self):
         found = sorted(
             p.relative_to(self.plugin).as_posix() for p in self.plugin.rglob("*") if p.is_file()
         )
@@ -120,7 +120,25 @@ class ForeignPluginTests(unittest.TestCase):
             result = self.foreign(target=self.base / "absent", language=language)
             self.assertIn(wording + ".", result.stderr)
         self.assertEqual([], self.run_ensure(ROOT / ENSURE, "--skill", "setup", "--target",
-                                             str(self.plugin), "--only", FOLDER))  # fmt: skip
+                                             str(self.plugin), "--only", MODULES))  # fmt: skip
+
+    def test_the_example_of_the_messages_readme_runs_in_the_plugin(self):
+        readme = (self.plugin / MODULES / "messages/README.md").read_text(encoding="utf-8")
+        entry = re.search(r"```json\n(.*?)```", readme, re.S).group(1)
+        code = re.search(r"```python\n(.*?)```", readme, re.S).group(1)
+        for language in ("de", "en"):
+            write(self.plugin, "skills/_shared/messages/plugin/%s.json" % language, entry)
+        script = write(self.plugin, "skills/work/scripts/size.py", code.replace("<skill>", "work"))
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", str(script), "--file", str(self.base / "absent")],
+            capture_output=True,
+            encoding="utf-8",
+            cwd=self.base,
+        )
+        self.assertEqual((1, ""), (result.returncode, result.stdout), result.stderr)
+        self.assertIn("because there is no file at ", result.stderr)
+        self.assertIn("Nothing was changed.", result.stderr)
+        self.assertIn("/foreign-plugin:work", result.stderr)
 
     def test_without_a_skill_of_the_plugin_no_call_is_named(self):
         target = ["--target", str(self.repo)]

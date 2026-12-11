@@ -223,7 +223,7 @@ class CliTests(unittest.TestCase):
 
 
 class HelperMessageTests(unittest.TestCase):
-    """The helper of this checkout words its failures through messages_base."""
+    """The helper of this checkout words its failures through the module messages."""
 
     def test_the_helper_prints_a_finished_message_in_the_requested_language_and_no_raw_text(self):
         with tempfile.TemporaryDirectory() as raw:

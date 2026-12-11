@@ -22,9 +22,9 @@ import uuid
 from pathlib import Path
 
 sys.path.insert(
-    0, str(Path(__file__).resolve().parents[2] / "skills/_plugins/plugin-manager/ensure")
+    0, str(Path(__file__).resolve().parents[2] / "skills/_plugins/plugin-manager")
 )
-import messages_base
+from messages import base as messages
 
 SHARED = Path(__file__).resolve().parents[2] / "skills/_shared"
 
@@ -66,7 +66,7 @@ NOT_COPIED = (
 
 def failure(kind, code, **facts):
     """A failure with a message code that callers can still catch as `kind`. Nothing of the person was changed."""
-    return type("Failure", (messages_base.Failure, kind), {})(code, changed="none", **facts)
+    return type("Failure", (messages.Failure, kind), {})(code, changed="none", **facts)
 
 
 def _check(cli):

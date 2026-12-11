@@ -12,7 +12,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-import messages_base
+from messages import base as messages
 import runtime_context
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
@@ -36,7 +36,7 @@ def rule_context(**parts):
         "data": base / "data",
         "plugin_root": base / "manager",
         "plugin": PLUGIN,
-        "texts": messages_base.Texts.of(ROOT / "skills"),
+        "texts": messages.Texts.of(ROOT / "skills", ROOT / "skills" / runtime_context.TEXTS),
     }
     return runtime_context.resolve(ENTRY, **{**given, **parts})
 
@@ -73,6 +73,6 @@ def bind(name, ctx):
 def said(error, language="en", *, ctx):
     """The finished message a person would read for a failure (what the tests of wording compare)."""
     failure = (
-        error if isinstance(error, messages_base.Failure) else messages_base.Failure("UNKNOWN")
+        error if isinstance(error, messages.Failure) else messages.Failure("UNKNOWN")
     )
-    return messages_base.failure_message(ctx.texts, failure, language, ctx.plugin, "setup")
+    return messages.failure_message(ctx.texts, failure, language, ctx.plugin, "setup")

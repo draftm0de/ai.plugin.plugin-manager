@@ -10,12 +10,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import messages_base
+from messages import base as messages
 from verify import docs
 
 R = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 
-TEXTS = messages_base.Texts.of(R / "skills")
+TEXTS = messages.Texts.of(R / "skills")
 
 
 class DocumentationCheck(unittest.TestCase):

@@ -15,30 +15,30 @@ _CODED = []
 
 
 def failure(code, **facts):
-    """A failure with a message code (messages.md); still a ValueError for the callers that catch one. messages_base is on sys.path
+    """A failure with a message code (messages.md); still a ValueError for the callers that catch one. messages is on sys.path
     when this runs: the importing script or run_command put it there."""
-    import messages_base
+    from messages import base as messages
 
     if not _CODED:
-        _CODED.append(type("Failure", (messages_base.Failure, ValueError), {}))
+        _CODED.append(type("Failure", (messages.Failure, ValueError), {}))
     return _CODED[0](code, **facts)
 
 
 def finding_of(texts, error, language="en"):
     """A finding of the check for a coded failure: its finished message in the message language (English unless the call names
     another). The check only reads. `texts.action` is the action of the caller (--skill, or set by the calling code), else verify."""
-    import messages_base
+    from messages import base as messages
 
-    return messages_base.render_failure(
+    return messages.render_failure(
         texts, error.code, language, None, getattr(texts, "action", "verify"), **error.facts
     )
 
 
 def say(texts, language, code, /, **facts):
     """The wording of a finding of this check (section `findings` of the message texts) in the language of the call."""
-    import messages_base
+    from messages import base as messages
 
-    return messages_base.finding_text(texts, code, language, **facts)
+    return messages.finding_text(texts, code, language, **facts)
 
 
 def strict_json(text, path):
@@ -530,14 +530,14 @@ def plugin_entry_errors(name, prose, plugins, root, texts, language):
         r"^### (.+)$", re.split(r"^## ", section[1], flags=re.MULTILINE)[0], flags=re.MULTILINE
     )
     entries = dict(zip((title.strip() for title in parts[1::2]), parts[2::2]))
-    import messages_base
+    from messages import base as messages
 
     titles, errors = {}, []
     for plugin in plugins:
         title = plugin.get("displayName") or plugin.get("name")
         try:
             titles[title] = readme_link(plugin, Path(root) / "marketplace.json")
-        except messages_base.Failure as exc:  # the entry has no repository
+        except messages.Failure as exc:  # the entry has no repository
             titles[title] = None
             errors.append(finding_of(texts, exc, language))
     errors += [
@@ -559,13 +559,13 @@ def plugin_entry_errors(name, prose, plugins, root, texts, language):
 
 
 def validate(output, language="en", *, texts):
-    import messages_base
+    from messages import base as messages
 
     root = Path(output).expanduser().resolve()
     errors = []
     try:
         policy = language_policy(root)
-    except messages_base.Failure as exc:  # anything else was not foreseen and is no warning
+    except messages.Failure as exc:  # anything else was not foreseen and is no warning
         return [finding_of(texts, exc, language)]
     kind = kind_of(root)
     pages = page_layout(policy, kind)
@@ -607,7 +607,7 @@ def validate(output, language="en", *, texts):
             continue
         try:
             text = file_text(path)
-        except messages_base.Failure as exc:  # this page is reported, the others are still checked
+        except messages.Failure as exc:  # this page is reported, the others are still checked
             errors.append(finding_of(texts, exc, language))
             continue
         by_hand = name.startswith("README") or "/skills/" in name
@@ -690,7 +690,7 @@ def validate(output, language="en", *, texts):
                         errors.append(
                             say(texts, language, "docs_anchor_missing", name=name, link=link)
                         )
-                except messages_base.Failure as exc:
+                except messages.Failure as exc:
                     errors.append(finding_of(texts, exc, language))
             if ".tmp" in destination.relative_to(root).parts:
                 errors.append(say(texts, language, "docs_ignored_artifacts", name=name))
@@ -715,11 +715,11 @@ def check(source, language="en", *, texts):
     manifest = root / DOCS / "documentation.json"
     if not manifest.exists() and not manifest.is_symlink():
         return {"valid": True, "check": "docs", "documentation": "not_created", "warnings": []}
-    import messages_base
+    from messages import base as messages
 
     try:
         warnings = validate(root, language, texts=texts)
-    except messages_base.Failure as exc:
+    except messages.Failure as exc:
         warnings = [finding_of(texts, exc, language)]
     result = {"valid": True, "check": "docs", "documentation": "checked", "warnings": warnings}
     if warnings:
