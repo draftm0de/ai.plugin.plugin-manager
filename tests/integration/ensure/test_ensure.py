@@ -374,15 +374,11 @@ class ShippedTemplatesTests(unittest.TestCase):
             ],
             self.ensure("--apply"),
         )
-        self.assertTrue(
-            (self.repo / "assets/icon.png").read_bytes().startswith(b"\x89PNG\r\n")
-        )
+        self.assertTrue((self.repo / "assets/icon.png").read_bytes().startswith(b"\x89PNG\r\n"))
         agents = (self.repo / "AGENTS.md").read_text()
         self.assertTrue(agents.startswith("# Working rules\n"))
         self.assertIn("<!-- plugin:plugin-manager -->", agents)
-        self.assertIn(
-            "`/plugin-manager:skill` (Codex: `$plugin-manager:skill`)", agents
-        )
+        self.assertIn("`/plugin-manager:skill` (Codex: `$plugin-manager:skill`)", agents)
         self.assertIn("`" + RULES[0] + "`", agents)  # an agent finds the rules
         self.assertTrue((self.repo / RULES[0]).is_file())
         self.assertIn("\n@AGENTS.md\n", (self.repo / "CLAUDE.md").read_text())
@@ -405,9 +401,7 @@ class ShippedTemplatesTests(unittest.TestCase):
             self.ensure("--apply"),
         )
         self.assertEqual(b"own icon", (self.repo / "assets/icon.png").read_bytes())
-        self.assertTrue(
-            (self.repo / "AGENTS.md").read_text().startswith("# Own rules\n\n<!--")
-        )
+        self.assertTrue((self.repo / "AGENTS.md").read_text().startswith("# Own rules\n\n<!--"))
         self.assertEqual("own\n", (self.repo / "CLAUDE.md").read_text())
 
     def test_the_rules_can_be_created_on_their_own(self):
@@ -415,10 +409,7 @@ class ShippedTemplatesTests(unittest.TestCase):
         self.assertEqual(RULED, self.ensure("--only", RULES_FOLDER, "--apply"))
         self.assertEqual(
             [RULES_FOLDER],
-            sorted(
-                p.relative_to(self.repo).as_posix()
-                for p in self.repo.glob(".plugins/*/*")
-            ),
+            sorted(p.relative_to(self.repo).as_posix() for p in self.repo.glob(".plugins/*/*")),
         )
         self.assertEqual([".plugins"], [p.name for p in self.repo.iterdir()])
 
@@ -429,9 +420,7 @@ class ShippedTemplatesTests(unittest.TestCase):
             ["create " + MAKE_FILE, *MADE, "create Makefile"],
             self.ensure(*only, "--apply"),
         )
-        self.assertEqual(
-            [".plugins", "Makefile"], sorted(p.name for p in self.repo.iterdir())
-        )
+        self.assertEqual([".plugins", "Makefile"], sorted(p.name for p in self.repo.iterdir()))
 
     def test_a_changed_rule_is_only_replaced_by_apply_and_an_own_rule_stays(self):
         self.ensure("--apply")

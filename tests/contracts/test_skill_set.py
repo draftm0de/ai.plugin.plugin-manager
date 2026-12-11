@@ -37,9 +37,7 @@ class SkillSetTests(unittest.TestCase):
             self.assertNotIn("kind", head.lower(), name)
         verify = text("skills/verify/SKILL.md")
         self.assertIn("--kind auto", verify)
-        self.assertIn(
-            "--kind", verify.replace("--kind auto", "")
-        )  # explicit --kind stays possible
+        self.assertIn("--kind", verify.replace("--kind auto", ""))  # explicit --kind stays possible
 
     def test_only_the_structure_check_accepts_kind_and_verify_passes_none_of_its_own(
         self,
@@ -47,9 +45,7 @@ class SkillSetTests(unittest.TestCase):
         accepting = {
             p.name
             for p in (ROOT / "skills/_shared/scripts/verify").glob("*.py")
-            if re.search(
-                r"add_argument\(\s*['\"]--kind['\"]", p.read_text(encoding="utf-8")
-            )
+            if re.search(r"add_argument\(\s*['\"]--kind['\"]", p.read_text(encoding="utf-8"))
         }
         self.assertEqual({"structure.py"}, accepting)
         for call in re.findall(r"`(python3 -B [^`]*)`", text("skills/verify/SKILL.md")):
@@ -60,9 +56,7 @@ class SkillSetTests(unittest.TestCase):
         self,
     ):  # R24
         after = (
-            text("skills/modify/SKILL.md")
-            .split("### After a rename", 1)[1]
-            .split("\n## ", 1)[0]
+            text("skills/modify/SKILL.md").split("### After a rename", 1)[1].split("\n## ", 1)[0]
         )
         self.assertIn("so modify never runs it", after)
         self.assertIn("the rename is reported as made, not as checked", after)
@@ -125,9 +119,7 @@ class SkillSetTests(unittest.TestCase):
             "unchanged",
         ):
             self.assertIn(needle, rules)
-        self.assertTrue(
-            (ROOT / "skills/_shared/references/message-standard.md").is_file()
-        )
+        self.assertTrue((ROOT / "skills/_shared/references/message-standard.md").is_file())
         # the layout stays in the standard: neither the reference, a skill, a flow nor WORKFLOWS.md repeats it (skills.md)
         repeated = (
             "Mandatory structure",

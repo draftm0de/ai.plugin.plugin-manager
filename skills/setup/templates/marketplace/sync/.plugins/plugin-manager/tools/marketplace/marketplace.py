@@ -97,24 +97,18 @@ def catalogs(source, check=False):
         for relative in drift:
             path = targets[relative]
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(
-                json.dumps(files[relative], ensure_ascii=False, indent=2) + "\n"
-            )
+            path.write_text(json.dumps(files[relative], ensure_ascii=False, indent=2) + "\n")
     return {"valid": True, "files": list(files), "updated": [] if check else drift}
 
 
 def add_arguments(parser):
     parser.add_argument("command", choices=("check", "sync"))
-    parser.add_argument(
-        "--source", type=Path, default=Path.cwd(), help="Marketplace root"
-    )
+    parser.add_argument("--source", type=Path, default=Path.cwd(), help="Marketplace root")
 
 
 def operate(args, language, out):
     if args.command == "sync":
-        args.changed = (
-            None  # it writes, so a failure does not claim that nothing was changed
-        )
+        args.changed = None  # it writes, so a failure does not claim that nothing was changed
     result = catalogs(args.source, check=args.command == "check")
     out.write(json.dumps(result, indent=2) + "\n")
 

@@ -84,9 +84,7 @@ class VerifyContextTests(WorkflowFixture, unittest.TestCase):
         self.assertEqual(str(empty), json.loads(result.stdout)["source"])
 
     def test_remote_content_is_reported_as_not_verified(self):
-        self.assertFalse(
-            self.verify(self.catalog)["plugins"][0]["remote_content_verified"]
-        )
+        self.assertFalse(self.verify(self.catalog)["plugins"][0]["remote_content_verified"])
 
     def test_a_missing_or_broken_local_mapping_does_not_invalidate_the_structure(self):
         local = self.catalog / ".local/marketplace.json"
@@ -98,9 +96,7 @@ class VerifyContextTests(WorkflowFixture, unittest.TestCase):
                 self.assertEqual("unavailable", report["local_development"]["status"])
 
     def test_catalog_and_host_manifest_drift_are_errors_and_nothing_is_rewritten(self):
-        self.assert_rejected(
-            self.catalog, self.catalog / CODEX, lambda data: data["plugins"].pop()
-        )
+        self.assert_rejected(self.catalog, self.catalog / CODEX, lambda data: data["plugins"].pop())
         self.assert_rejected(
             self.catalog,
             self.catalog / CODEX,

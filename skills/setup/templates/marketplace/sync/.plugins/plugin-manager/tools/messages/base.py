@@ -43,9 +43,9 @@ def pick_language(tag):
 def saved_language_in(root):
     """The operator language saved in a project folder, else None. Reads only."""
     try:
-        return json.loads(
-            (Path(root) / ".plugins" / "operator.json").read_text(encoding="utf-8")
-        )["language"]
+        return json.loads((Path(root) / ".plugins" / "operator.json").read_text(encoding="utf-8"))[
+            "language"
+        ]
     except (OSError, ValueError, KeyError, TypeError):
         return None
 
@@ -116,10 +116,7 @@ class Texts:
         return self._read(self.shipped / (pick_language(language) + ".json"))
 
     def _modules(self, language):
-        return [
-            self._read(folder / (pick_language(language) + ".json"))
-            for folder in self.modules
-        ]
+        return [self._read(folder / (pick_language(language) + ".json")) for folder in self.modules]
 
     def _own(self, language):
         if self.own is None or not self.own.is_dir():
@@ -159,9 +156,7 @@ class Texts:
     def findings(self, language):
         """{code: wording} of the findings of a plugin's checks: the section `findings` of its own texts."""
         found = self._own(language).get("findings")
-        if not isinstance(found, dict) or any(
-            not isinstance(text, str) for text in found.values()
-        ):
+        if not isinstance(found, dict) or any(not isinstance(text, str) for text in found.values()):
             raise TextsError(str(self.own))
         return found
 
@@ -310,9 +305,7 @@ def failure_message(texts, failure, language, plugin, skill, changed=None):
         skill,
         changed=sentence,
         stopped=stopped,
-        unsure=unsure
-        or changed == "unsure"
-        or (failure.code == "UNKNOWN" and not known),
+        unsure=unsure or changed == "unsure" or (failure.code == "UNKNOWN" and not known),
         **facts,
     )
 
@@ -331,14 +324,10 @@ def run(skill, argv, plugin, out, err, configure, body, texts, saved_language=No
             parser = _Parser(prog=skill, add_help=False)
             parser.add_argument("--message-language")
             configure(parser)
-            for (
-                action
-            ) in parser._actions:  # the option stands before or after a subcommand
+            for action in parser._actions:  # the option stands before or after a subcommand
                 if isinstance(action, argparse._SubParsersAction):
                     for subparser in action.choices.values():
-                        subparser.add_argument(
-                            "--message-language", default=argparse.SUPPRESS
-                        )
+                        subparser.add_argument("--message-language", default=argparse.SUPPRESS)
             args = parser.parse_args(argv)
             if args.message_language:
                 language = pick_language(args.message_language)
@@ -352,9 +341,7 @@ def run(skill, argv, plugin, out, err, configure, body, texts, saved_language=No
         except Failure as failure:
             raised = failure
     err.write(
-        failure_message(
-            texts, raised, language, plugin, skill, getattr(args, "changed", None)
-        )
+        failure_message(texts, raised, language, plugin, skill, getattr(args, "changed", None))
         + "\n"
     )
     return 1
@@ -373,10 +360,7 @@ def main(argv, out, err, texts, plugin):
         err.write(render_failure(texts, failure.code, language, plugin, None) + "\n")
         return 1
     language = pick_language(args.message_language)
-    out.write(
-        render_failure(texts, "UNKNOWN", language, plugin, args.skill, unsure=True)
-        + "\n"
-    )
+    out.write(render_failure(texts, "UNKNOWN", language, plugin, args.skill, unsure=True) + "\n")
     return 0
 
 

@@ -32,9 +32,7 @@ class PayloadTests(unittest.TestCase):
     def assert_packaged(self, expected, blocked):
         for files in self.packages():
             for relative, text in expected.items():
-                self.assertEqual(
-                    files.get("skills/" + relative), text.encode(), relative
-                )
+                self.assertEqual(files.get("skills/" + relative), text.encode(), relative)
             for relative in blocked:
                 self.assertNotIn("skills/" + relative, files)
 

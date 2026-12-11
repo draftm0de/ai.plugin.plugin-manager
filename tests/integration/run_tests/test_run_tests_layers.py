@@ -9,9 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 RUNNER = ROOT / "scripts/run_tests.py"
-PASSING = (
-    "import unittest\nclass Example(unittest.TestCase):\n    def test_ok(self): pass\n"
-)
+PASSING = "import unittest\nclass Example(unittest.TestCase):\n    def test_ok(self): pass\n"
 
 
 class PluginRunnerLayers(unittest.TestCase):
@@ -88,9 +86,7 @@ class PluginRunnerLayers(unittest.TestCase):
             for extra in ((), ("--list",)):
                 with self.subTest(group=group, extra=extra):
                     result = self.run_tests("--group", group, *extra)
-                    self.assertEqual(
-                        1, result.returncode, result.stdout + result.stderr
-                    )
+                    self.assertEqual(1, result.returncode, result.stdout + result.stderr)
                     self.assertNotIn("Ran ", result.stderr)
 
     def test_a_default_run_never_executes_the_native_layer(self):  # R57

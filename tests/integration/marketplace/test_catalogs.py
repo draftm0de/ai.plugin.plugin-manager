@@ -55,9 +55,7 @@ class CatalogTests(unittest.TestCase):
                     item["source"],
                 )
                 self.assertNotIn("version", item)
-        self.assertEqual(
-            "Fictional Plugin", catalogs[CATALOGS[0]]["plugins"][0]["displayName"]
-        )
+        self.assertEqual("Fictional Plugin", catalogs[CATALOGS[0]]["plugins"][0]["displayName"])
 
     def test_sync_writes_the_catalogs_and_check_reports_drift(self):
         self.write(configuration(entry()))
@@ -77,9 +75,7 @@ class CatalogTests(unittest.TestCase):
         for pinned in ("marketplace", "plugin"):
             with self.subTest(pinned=pinned):
                 config = configuration(entry())
-                (config if pinned == "marketplace" else config["plugins"][0])[
-                    "version"
-                ] = "1.0.0"
+                (config if pinned == "marketplace" else config["plugins"][0])["version"] = "1.0.0"
                 self.write(config)
                 before = self.files()
                 with self.assertRaisesRegex(ValueError, "MARKETPLACE_VERSION_PINNED"):

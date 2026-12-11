@@ -13,9 +13,11 @@ path below it is the path in the repository:
 With --variant only skills/<skill>/templates/<variant> counts, with the same three folders below it: for a skill that
 sets up another kind of repository, which gets nothing of what the other templates bring.
 
-A section is not written into a Makefile that has a recipe of its own for a shared target, which is one a make.mk
-attaches to (`check: check-<plugin>`): the line `conflict <file> <targets>` says so. A Makefile that holds the lines of
-the section already, outside any markers, stays as it is.
+A make.mk attaches a target of its plugin to a shared one without a recipe (`check: check-<plugin>`), so a Makefile
+may have a recipe of its own for `check`: make runs both. A section is not written only where make would drop a recipe
+or stop: the Makefile has a recipe for a target of a plugin (`check-<plugin>`), or a `::` rule for one of these or a
+shared target. The line `conflict <file> <targets>` says so. A Makefile that holds the lines of the section already,
+outside any markers, stays as it is.
 
 Without --apply nothing is written and one line per file says what would happen; no line means nothing is to do. With
 --apply the whole change is written or none of it, apart from the conflicts. The folder of this script, skills/_plugins/plugin-manager/ensure, is
@@ -33,7 +35,7 @@ KINDS = ("seed", "sync", "section")  # also the order in which they apply
 IGNORED = ("__pycache__", ".DS_Store")
 MAKEFILES = ("Makefile", "makefile", "GNUmakefile")
 ATTACHED = re.compile(
-    r"^([\w.-]+)[ \t]*:[ \t]*\1-[\w.-]+[ \t]*\r?$", re.MULTILINE
+    r"^([\w.-]+)[ \t]*:[ \t]*(\1-[\w.-]+)[ \t]*\r?$", re.MULTILINE
 )  # check: check-<plugin>
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
@@ -91,9 +93,7 @@ def templates(skill, only, variant=None, *, ctx):
                     raise failure("ENSURE_CONFLICT", path=source)
                 kinds[kind] = source
     for kinds in found.values():
-        if (
-            "sync" in kinds and len(kinds) > 1
-        ):  # a synced file belongs to its template alone
+        if "sync" in kinds and len(kinds) > 1:  # a synced file belongs to its template alone
             raise failure("ENSURE_CONFLICT", path=kinds["sync"])
     return dict(sorted(found.items()))
 
@@ -129,11 +129,7 @@ def find_section(path, data, plugin):
     form = "# %splugin:%s" if is_makefile(path) else "<!-- %splugin:%s -->"
     start, end = ((form % (mark, plugin)).encode() for mark in ("", "/"))
     starts, ends = (
-        list(
-            re.finditer(
-                rb"^" + re.escape(marker) + rb"[ \t]*(\r?\n|\Z)", data, re.MULTILINE
-            )
-        )
+        list(re.finditer(rb"^" + re.escape(marker) + rb"[ \t]*(\r?\n|\Z)", data, re.MULTILINE))
         for marker in (start, end)
     )
     if not starts and not ends:
@@ -153,17 +149,14 @@ def with_section(path, data, body, plugin):
     if first is None:
         if not data:
             return section + newline
-        gap = (
-            b""
-            if data.endswith(newline * 2)
-            else newline * (1 if data.endswith(newline) else 2)
-        )
+        gap = b"" if data.endswith(newline * 2) else newline * (1 if data.endswith(newline) else 2)
         return data + gap + section + newline
     return data[: first.start()] + section + last.group(1) + data[last.end() :]
 
 
-def shared_targets(root, skill, variant=None, *, ctx):
-    """The targets a make.mk attaches to, in the repository or among all templates of the skill."""
+def attached_targets(root, skill, variant=None, *, ctx):
+    """{(shared target, target of a plugin)} as every make.mk attaches them, in the repository or among all templates of
+    the skill."""
     sources = [*root.glob(".plugins/*/make.mk")]
     sources += [
         source
@@ -172,42 +165,44 @@ def shared_targets(root, skill, variant=None, *, ctx):
         for source in kinds.values()
     ]
     return {
-        name
+        pair
         for source in sources
         if source.is_file() and not source.is_symlink()
-        for name in ATTACHED.findall(
-            source.read_text(encoding="utf-8", errors="replace").replace(
-                "{plugin}", ctx.plugin
-            )
+        for pair in ATTACHED.findall(
+            source.read_text(encoding="utf-8", errors="replace").replace("{plugin}", ctx.plugin)
         )
     }
 
 
-def own_recipes(text, targets):
-    """Those of `targets` for which the Makefile `text` has a recipe."""
+def clashing_targets(text, attached):
+    """The targets that make could not combine with the `attached` ones: a target of a plugin for which the Makefile
+    `text` has a recipe, and any of both kinds that it names in a `::` rule."""
+    shared = {name for name, _ in attached}
+    plugins = {name for _, name in attached}
     lines, found = text.splitlines(), set()
     for index, line in enumerate(lines):
-        rule = re.match(r"([^\t#:=][^#:=]*)::?(?!=)(.*)", line)
+        rule = re.match(r"([^\t#:=][^#:=]*)(::?)(?![:=])(.*)", line)
         if not rule:
             continue
-        named = targets.intersection(rule.group(1).split())
-        rest, after = rule.group(2), index + 1
+        targets = set(rule.group(1).split())
+        if rule.group(2) == "::":
+            found |= targets & (shared | plugins)
+        named = targets & plugins
+        rest, after = rule.group(3), index + 1
         while rest.endswith("\\") and after < len(lines):  # the prerequisites go on
             rest, after = rest[:-1] + lines[after], after + 1
         while after < len(lines) and (
             not lines[after].strip() or lines[after].startswith("#")
         ):  # neither ends a rule
             after += 1
-        if ";" in rest.split("#")[0] or (
-            after < len(lines) and lines[after].startswith("\t")
-        ):
+        if ";" in rest.split("#")[0] or (after < len(lines) and lines[after].startswith("\t")):
             found |= named
     return found
 
 
 def makefile_section(root, skill, path, before, content, variant=None, *, ctx):
     """What to do with a changed section of an existing Makefile: ("write", None), ("keep", None) when its lines are
-    there already, or ("conflict", targets) when the Makefile has an own recipe for a shared target."""
+    there already, or ("conflict", targets) when make could not combine its rules for them with the shared ones."""
     _, _, first, last = find_section(path, before, ctx.plugin)
     if first is not None:
         return "write", None
@@ -218,7 +213,7 @@ def makefile_section(root, skill, path, before, content, variant=None, *, ctx):
     wanted = [line.strip() for line in body.splitlines() if line.strip()]
     if all(line in present for line in wanted):
         return "keep", None
-    clashing = own_recipes(text, shared_targets(root, skill, variant, ctx=ctx))
+    clashing = clashing_targets(text, attached_targets(root, skill, variant, ctx=ctx))
     return ("conflict", sorted(clashing)) if clashing else ("write", None)
 
 
@@ -253,18 +248,14 @@ def plan(skill, target, only, variant=None, *, ctx):
         if content == before and not mode_differs:
             continue
         if before is not None and "section" in kinds and path.name in MAKEFILES:
-            action, targets = makefile_section(
-                root, skill, path, before, content, variant, ctx=ctx
-            )
+            action, targets = makefile_section(root, skill, path, before, content, variant, ctx=ctx)
             if action == "keep":
                 continue
             if action == "conflict":
                 named = "{} {}".format(relative, ", ".join(targets))
                 changes.append(("conflict", named, path, None, None))
                 continue
-        verb = (
-            "create" if before is None else "update" if "sync" in kinds else "section"
-        )
+        verb = "create" if before is None else "update" if "sync" in kinds else "section"
         changes.append((verb, relative, path, content, executable))
     return root, changes
 
@@ -309,11 +300,7 @@ def apply(changes):
                 missing.append(parent)
             path.parent.mkdir(parents=True, exist_ok=True)
             created.extend(reversed(missing))
-            previous = (
-                (path.read_bytes(), path.stat().st_mode & 0o777)
-                if path.exists()
-                else None
-            )
+            previous = (path.read_bytes(), path.stat().st_mode & 0o777) if path.exists() else None
             replace_file(path, content, new_mode(path, executable))
             done.append((path, previous))
     except OSError as exc:
@@ -333,21 +320,13 @@ def apply(changes):
 def add_arguments(parser):
     parser.add_argument("--skill", required=True, help="The skill that needs the files")
     parser.add_argument("--target", type=Path, required=True, help="The repository")
-    parser.add_argument(
-        "--variant", help="Only the templates of this folder of the skill"
-    )
-    parser.add_argument(
-        "--only", action="append", default=[], help="Only paths below this one"
-    )
-    parser.add_argument(
-        "--apply", action="store_true", help="Write; without it nothing is written"
-    )
+    parser.add_argument("--variant", help="Only the templates of this folder of the skill")
+    parser.add_argument("--only", action="append", default=[], help="Only paths below this one")
+    parser.add_argument("--apply", action="store_true", help="Write; without it nothing is written")
 
 
 def operate(args, out, *, ctx):
-    args.changed = (
-        "none"  # a refusal comes before the first write, a failed write is rolled back
-    )
+    args.changed = "none"  # a refusal comes before the first write, a failed write is rolled back
     _, changes = plan(args.skill, args.target, args.only, args.variant, ctx=ctx)
     if args.apply:
         apply(changes)
@@ -357,14 +336,9 @@ def operate(args, out, *, ctx):
 
 def called_skill(argv, *, ctx):
     """The skill the arguments name, when the plugin has it; else None."""
-    values = [
-        value for option, value in itertools.pairwise(argv) if option == "--skill"
-    ]
+    values = [value for option, value in itertools.pairwise(argv) if option == "--skill"]
     name = values[-1] if values else ""
-    if (
-        NAME.fullmatch(name)
-        and (ctx.plugin_root / "skills" / name / "SKILL.md").is_file()
-    ):
+    if NAME.fullmatch(name) and (ctx.plugin_root / "skills" / name / "SKILL.md").is_file():
         return name
     return None
 

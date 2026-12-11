@@ -34,13 +34,9 @@ def preference(root, language=None):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except ValueError:
-            raise OperatorLanguageError(
-                "LANGUAGE_FORMAT_UNSUPPORTED", path=str(path)
-            ) from None
+            raise OperatorLanguageError("LANGUAGE_FORMAT_UNSUPPORTED", path=str(path)) from None
         except OSError:
-            raise OperatorLanguageError(
-                "LANGUAGE_FILE_UNUSABLE", path=str(path)
-            ) from None
+            raise OperatorLanguageError("LANGUAGE_FILE_UNUSABLE", path=str(path)) from None
         if (
             not isinstance(data, dict)
             or set(data) != {"version", "language"}
@@ -51,12 +47,8 @@ def preference(root, language=None):
         current = data["language"]
         try:
             validate_language(current)
-        except (
-            OperatorLanguageError
-        ):  # the saved value is an unsupported setting, not a wrong call
-            raise OperatorLanguageError(
-                "LANGUAGE_FORMAT_UNSUPPORTED", path=str(path)
-            ) from None
+        except OperatorLanguageError:  # the saved value is an unsupported setting, not a wrong call
+            raise OperatorLanguageError("LANGUAGE_FORMAT_UNSUPPORTED", path=str(path)) from None
     if language is None:
         return {"operator_language": current, "needs_choice": current is None}
     validate_language(language)
@@ -64,9 +56,7 @@ def preference(root, language=None):
         try:
             write(path, language)
         except OSError:
-            raise OperatorLanguageError(
-                "LANGUAGE_FILE_UNUSABLE", path=str(path)
-            ) from None
+            raise OperatorLanguageError("LANGUAGE_FILE_UNUSABLE", path=str(path)) from None
     return {"operator_language": language, "needs_choice": False}
 
 
@@ -84,9 +74,7 @@ def write(path, language):
 
 
 def validate_language(value):
-    if not isinstance(value, str) or not re.fullmatch(
-        r"[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", value
-    ):
+    if not isinstance(value, str) or not re.fullmatch(r"[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", value):
         raise OperatorLanguageError("LANGUAGE_TAG_INVALID")
 
 

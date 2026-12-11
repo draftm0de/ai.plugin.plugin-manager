@@ -20,6 +20,8 @@ After the person agreed, the same call with `--apply`. `--only <path prefix>` re
 
 A plugin can deliver targets for its repositories as `sync/.plugins/<plugin>/make.mk`. Name them `<method>-<plugin>` and attach each to the shared target without a recipe, such as `check: check-<plugin>`. The Plugin Manager's `setup` adds `-include .plugins/*/make.mk` to the Makefile, so a plugin ships no Makefile section of its own.
 
+The repository may have a recipe of its own for a shared target such as `check`; make runs it and yours. `setup` reports a `conflict` and leaves the Makefile as it is only when the repository has a recipe for `<method>-<plugin>`, which make would drop, or a `::` rule such as `check::`, which stops make.
+
 An included file must never decide what `make` without a target does, so wrap the rules of your `make.mk` like this, with the name of your plugin in the variable:
 
 ```make

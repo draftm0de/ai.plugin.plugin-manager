@@ -76,8 +76,7 @@ class ContextResolution(unittest.TestCase):
         for path in RUNTIME:
             for node in tree(path).body:
                 if isinstance(node, ast.If) or not any(
-                    isinstance(n, ast.Name) and n.id == "__file__"
-                    for n in ast.walk(node)
+                    isinstance(n, ast.Name) and n.id == "__file__" for n in ast.walk(node)
                 ):
                     continue  # the `if __name__ == '__main__'` block of an entry file runs only when it is the entry
                 found += [
@@ -110,9 +109,7 @@ class ContextResolution(unittest.TestCase):
                     )
                     pairs += [
                         (arg, default)
-                        for arg, default in zip(
-                            node.args.kwonlyargs, node.args.kw_defaults
-                        )
+                        for arg, default in zip(node.args.kwonlyargs, node.args.kw_defaults)
                         if default is not None
                     ]
                     found += [
@@ -126,10 +123,7 @@ class ContextResolution(unittest.TestCase):
         found = []
         for path in RUNTIME:
             for node in ast.walk(tree(path)):
-                if (
-                    isinstance(node, ast.Call)
-                    and getattr(node.func, "attr", "") == "add_argument"
-                ):
+                if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "add_argument":
                     found += [
                         (path.name, arg.value)
                         for arg in node.args

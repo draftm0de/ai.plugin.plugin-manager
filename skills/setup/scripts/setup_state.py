@@ -89,15 +89,11 @@ def ignore_rule(root):
         text = path.read_bytes().decode("utf-8") if path.exists() else ""
     except UnicodeDecodeError:
         raise repo.failure("unsupported_format", path=path) from None
-    if operator_language.IGNORE_RULE in [
-        line.rstrip("\r") for line in text.split("\n")
-    ]:
+    if operator_language.IGNORE_RULE in [line.rstrip("\r") for line in text.split("\n")]:
         return None
     newline = "\r\n" if "\r\n" in text else "\n"
     separator = "" if text == "" or text.endswith("\n") else newline
-    return path, (text + separator + operator_language.IGNORE_RULE + newline).encode(
-        "utf-8"
-    )
+    return path, (text + separator + operator_language.IGNORE_RULE + newline).encode("utf-8")
 
 
 def set_language(target, language, *, ctx):
@@ -147,9 +143,9 @@ def change_language(target, language, *, ctx):
         "ok": True,
         "operator_language": language,
         "changed": previous != language,
-        "result_message": words[
-            "changed" if previous != language else "unchanged"
-        ].format(language=language, previous=previous),
+        "result_message": words["changed" if previous != language else "unchanged"].format(
+            language=language, previous=previous
+        ),
     }
 
 
@@ -161,13 +157,9 @@ def add_arguments(parser):
         ("change-language", "Change the saved operator language on request"),
     ):
         command = commands.add_parser(name, help=text)
-        command.add_argument(
-            "--target", required=True, help="Explicitly selected folder"
-        )
+        command.add_argument("--target", required=True, help="Explicitly selected folder")
         if name != "questions":
-            command.add_argument(
-                "--language", required=True, help="Language tag (de, en, pt-BR)"
-            )
+            command.add_argument("--language", required=True, help="Language tag (de, en, pt-BR)")
 
 
 def operate(args, language, out, *, ctx):
@@ -210,12 +202,8 @@ if __name__ == "__main__":
     sys.dont_write_bytecode = True
     # isolated mode (-I) does not put the scripts folders on the import path
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_shared/scripts"))
-    sys.path.insert(
-        0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager/ensure")
-    )
-    sys.path.insert(
-        0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager")
-    )
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager/ensure"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager"))
     from runtime_context import resolve
 
     sys.exit(main(sys.argv[1:], resolve(__file__)))

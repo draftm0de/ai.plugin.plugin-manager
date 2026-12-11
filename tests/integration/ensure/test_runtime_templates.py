@@ -118,9 +118,7 @@ class ForeignPluginTests(unittest.TestCase):
 
     def test_the_plugin_holds_only_the_modules_its_manifest_and_its_skill(self):
         found = sorted(
-            p.relative_to(self.plugin).as_posix()
-            for p in self.plugin.rglob("*")
-            if p.is_file()
+            p.relative_to(self.plugin).as_posix() for p in self.plugin.rglob("*") if p.is_file()
         )
         own = [
             "plugin.json",
@@ -141,9 +139,7 @@ class ForeignPluginTests(unittest.TestCase):
             (0, "create docs/start.md\n", ""),
             (applied.returncode, applied.stdout, applied.stderr),
         )
-        self.assertEqual(
-            "Made by foreign-plugin.\n", (self.repo / "docs/start.md").read_text()
-        )
+        self.assertEqual("Made by foreign-plugin.\n", (self.repo / "docs/start.md").read_text())
         self.assertEqual("", self.foreign().stdout)
 
     def test_an_own_text_is_added_without_touching_ensure(self):
@@ -170,16 +166,12 @@ class ForeignPluginTests(unittest.TestCase):
         )
 
     def test_the_example_of_the_messages_readme_runs_in_the_plugin(self):
-        readme = (self.plugin / MODULES / "messages/README.md").read_text(
-            encoding="utf-8"
-        )
+        readme = (self.plugin / MODULES / "messages/README.md").read_text(encoding="utf-8")
         entry = re.search(r"```json\n(.*?)```", readme, re.DOTALL).group(1)
         code = re.search(r"```python\n(.*?)```", readme, re.DOTALL).group(1)
         for language in ("de", "en"):
             write(self.plugin, f"skills/_shared/messages/plugin/{language}.json", entry)
-        script = write(
-            self.plugin, "skills/work/scripts/size.py", code.replace("<skill>", "work")
-        )
+        script = write(self.plugin, "skills/work/scripts/size.py", code.replace("<skill>", "work"))
         result = subprocess.run(
             [
                 sys.executable,
@@ -210,9 +202,7 @@ class ForeignPluginTests(unittest.TestCase):
             ["create docs/start.md", "create shared.md"],
             sorted(self.foreign().stdout.splitlines()),
         )
-        self.assertEqual(
-            "create other.md\n", self.foreign("--apply", variant="other").stdout
-        )
+        self.assertEqual("create other.md\n", self.foreign("--apply", variant="other").stdout)
         self.assertEqual(["other.md"], [path.name for path in self.repo.iterdir()])
 
     def test_without_a_skill_of_the_plugin_no_call_is_named(self):
@@ -240,13 +230,9 @@ class ForeignPluginTests(unittest.TestCase):
                         cwd=self.base,
                         check=False,
                     )
-                    self.assertEqual(
-                        (1, ""), (result.returncode, result.stdout), result.stderr
-                    )
+                    self.assertEqual((1, ""), (result.returncode, result.stdout), result.stderr)
                     self.assertIn(headline, result.stderr)
-                    self.assertNotIn(
-                        "foreign-plugin:", result.stderr
-                    )  # neither / nor $
+                    self.assertNotIn("foreign-plugin:", result.stderr)  # neither / nor $
                     self.assertNotIn("{", result.stderr)
 
     def assert_message(self, code, **call):
@@ -259,16 +245,12 @@ class ForeignPluginTests(unittest.TestCase):
                     continue  # without --apply nothing is written, so no write can fail
                 with self.subTest(code=code, language=language, apply=bool(extra)):
                     result = self.foreign(*extra, language=language, **call)
-                    self.assertEqual(
-                        (1, ""), (result.returncode, result.stdout), result.stderr
-                    )
+                    self.assertEqual((1, ""), (result.returncode, result.stdout), result.stderr)
                     self.assertIn(headline, result.stderr)
                     self.assertIn(unchanged, result.stderr)
                     for part in (*entry["cause"].split("{path}"), entry["fix"]):
                         self.assertIn(part, result.stderr)
-                    if (
-                        "skill" in call
-                    ):  # there is no such skill, so there is no call to name
+                    if "skill" in call:  # there is no such skill, so there is no call to name
                         self.assertNotIn("foreign-plugin:", result.stderr)
                     else:
                         self.assertIn("/foreign-plugin:work", result.stderr)
@@ -318,9 +300,7 @@ class ForeignPluginTests(unittest.TestCase):
         self.assertTrue(codes)
         for code in codes:
             self.setUp()  # a fresh plugin and repository for every case
-            self.assert_message(
-                code, **getattr(self, "case_" + code[len("ENSURE_") :].lower())()
-            )
+            self.assert_message(code, **getattr(self, "case_" + code[len("ENSURE_") :].lower())())
 
 
 if __name__ == "__main__":

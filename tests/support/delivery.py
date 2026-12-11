@@ -12,9 +12,7 @@ from pathlib import Path
 from tests.support import bound
 from tests.support.bound import ROOT
 
-COPY = tempfile.TemporaryDirectory(
-    prefix="delivered parent "
-)  # removed when the test process ends
+COPY = tempfile.TemporaryDirectory(prefix="delivered parent ")  # removed when the test process ends
 DATA = Path(COPY.name).resolve()
 shutil.copytree(
     ROOT / "skills/_shared/templates",

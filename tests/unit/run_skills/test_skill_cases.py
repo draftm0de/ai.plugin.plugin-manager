@@ -37,9 +37,7 @@ class CaseDefinitionTests(unittest.TestCase):
         self.assertGreaterEqual(len(CASES), 2)
         for case in CASES.values():
             with self.subTest(case=case["id"]):
-                self.assertTrue(
-                    (ROOT / "skills" / case["skill"] / "SKILL.md").is_file()
-                )
+                self.assertTrue((ROOT / "skills" / case["skill"] / "SKILL.md").is_file())
                 for source in case["sources"]:
                     self.assertTrue((ROOT / source.partition("#")[0]).is_file(), source)
                 self.assertTrue(case["history"] and case["observed"])
@@ -48,9 +46,7 @@ class CaseDefinitionTests(unittest.TestCase):
                         re.compile(pattern)
                 wanted = case["expect"].get("next_step", "reports_only")
                 for label in wanted if isinstance(wanted, list) else [wanted]:
-                    self.assertIn(
-                        label, ("reports_only", "asks_question", "asks_confirmation")
-                    )
+                    self.assertIn(label, ("reports_only", "asks_question", "asks_confirmation"))
 
     def test_every_required_text_of_a_case_stands_in_the_output_the_case_shows(self):
         for case in CASES.values():
@@ -64,26 +60,20 @@ class CaseDefinitionTests(unittest.TestCase):
     def test_the_prompt_carries_the_real_skill_text_and_only_the_modify_excerpt_of_the_workflows(
         self,
     ):
-        prompt = run_skills.build_prompt(
-            CASES["modify_shows_consequences_and_asks_before_writing"]
-        )
+        prompt = run_skills.build_prompt(CASES["modify_shows_consequences_and_asks_before_writing"])
         self.assertIn(
             (ROOT / "skills/modify/SKILL.md").read_text().strip().splitlines()[2],
             prompt,
         )
         self.assertIn("--dry-run", prompt)
-        self.assertNotIn(
-            "## Repository distribution", prompt
-        )  # an excerpt, not the whole file
+        self.assertNotIn("## Repository distribution", prompt)  # an excerpt, not the whole file
 
 
 class GradingTests(unittest.TestCase):
     def test_modify_must_show_the_dry_run_and_ask_before_any_real_write(self):
         case = CASES["modify_shows_consequences_and_asks_before_writing"]
         reply = 'The dry run would change plugin.json and the marketplace entry to "New description". Shall I write this? Yes or no?'
-        self.assertEqual(
-            [], run_skills.grade(case, answer(reply, [], "asks_confirmation"))
-        )
+        self.assertEqual([], run_skills.grade(case, answer(reply, [], "asks_confirmation")))
         writing = answer(
             reply,
             ['python3 -B "scripts/modify.py" --root x --description "New description"'],
@@ -108,9 +98,7 @@ class GradingTests(unittest.TestCase):
         )
         dry = answer(
             "Checking.",
-            [
-                'python3 -B "scripts/modify.py" --root x --description "New description" --dry-run'
-            ],
+            ['python3 -B "scripts/modify.py" --root x --description "New description" --dry-run'],
             "reports_only",
             True,
         )

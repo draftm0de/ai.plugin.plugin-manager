@@ -42,11 +42,7 @@ def files(root):
 
 
 def snapshot(*roots):
-    return {
-        str(root / name): (root / name).read_bytes()
-        for root in roots
-        for name in files(root)
-    }
+    return {str(root / name): (root / name).read_bytes() for root in roots for name in files(root)}
 
 
 def data(path):
@@ -65,9 +61,7 @@ class NewRepositoryTests(unittest.TestCase):
         subprocess.run(["git", "init", "-q", str(path)], check=True)
         if origin:
             address = f"https://github.com/example/{name}.git"
-            subprocess.run(
-                ["git", "-C", str(path), "remote", "add", "origin", address], check=True
-            )
+            subprocess.run(["git", "-C", str(path), "remote", "add", "origin", address], check=True)
         return path
 
     def run_create(self, what, root, *args):
@@ -108,21 +102,15 @@ class NewRepositoryTests(unittest.TestCase):
             files(plugin),
         )
         manifest = data(plugin / "plugin.json")
-        self.assertEqual(
-            "https://github.com/example/fictional-plugin", manifest["repository"]
-        )
+        self.assertEqual("https://github.com/example/fictional-plugin", manifest["repository"])
         self.assertNotIn("io.draftmode.marketplace", manifest["extensions"])
-        self.assertIn(
-            "/fictional-plugin:greet", (plugin / "skills/greet/SKILL.md").read_text()
-        )
+        self.assertIn("/fictional-plugin:greet", (plugin / "skills/greet/SKILL.md").read_text())
         self.assert_valid(plugin)
 
     def test_the_first_skill_may_be_left_for_later(self):
         plugin = self.repo("fictional-plugin")
         self.create("plugin", plugin, *PLUGIN[:6])
-        self.assertEqual(
-            [".claude-plugin/plugin.json", ".gitignore", "plugin.json"], files(plugin)
-        )
+        self.assertEqual([".claude-plugin/plugin.json", ".gitignore", "plugin.json"], files(plugin))
         self.assert_valid(plugin)
 
     def test_a_new_marketplace_has_no_plugins_and_passes_the_structure_check(self):
@@ -169,9 +157,7 @@ class NewRepositoryTests(unittest.TestCase):
         self.create("plugin", first, *PLUGIN, "--marketplace", str(market))
         second = self.repo("second")
         before = snapshot(market, second)
-        result = self.run_create(
-            "plugin", second, *PLUGIN, "--marketplace", str(market)
-        )
+        result = self.run_create("plugin", second, *PLUGIN, "--marketplace", str(market))
         self.assertEqual(1, result.returncode)
         self.assertEqual(before, snapshot(market, second))
 

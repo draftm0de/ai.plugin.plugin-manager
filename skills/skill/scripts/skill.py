@@ -159,9 +159,7 @@ def skill_file(root, plugin, name, description, *, ctx):
     parts = json.loads(template("references.json", ctx=ctx))
     values = {"NAME": name, "PLUGIN": plugin, "DESCRIPTION": scalar(description)}
     for section, part in parts.items():
-        found = [
-            line for path, line in part["files"].items() if (root / path).is_file()
-        ]
+        found = [line for path, line in part["files"].items() if (root / path).is_file()]
         values[section] = "\n".join(found) or part["none"]
     return filled(template("skill.md", ctx=ctx), values).encode("utf-8")
 
@@ -208,8 +206,7 @@ def describe(root, name, description, *, dry_run=False, message_language=None, c
     result = {"action": "describe", "skill": name, "from": current, "to": description}
     if dry_run:
         entries = [
-            (os.path.relpath(path, root), "change")
-            for path in repo.apply(files, files, plan=True)
+            (os.path.relpath(path, root), "change") for path in repo.apply(files, files, plan=True)
         ]
         return dict(
             result,
@@ -238,9 +235,7 @@ def add_arguments(parser):
         )
         if command == "list":
             continue
-        part.add_argument(
-            "--name", required=True, help="Name of the skill (lowercase kebab-case)"
-        )
+        part.add_argument("--name", required=True, help="Name of the skill (lowercase kebab-case)")
         part.add_argument("--description", required=True, help="One sentence")
         if command == "describe":
             part.add_argument(
@@ -256,9 +251,7 @@ def operate(args, language, out, *, ctx):
     if args.command == "list":
         result = list_skills(args.root, ctx=ctx)
     elif args.command == "add":
-        result = add(
-            args.root, args.name, args.description, message_language=language, ctx=ctx
-        )
+        result = add(args.root, args.name, args.description, message_language=language, ctx=ctx)
     else:
         result = describe(
             args.root,
@@ -291,12 +284,8 @@ def main(argv, ctx):
 if __name__ == "__main__":
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_shared/scripts"))
-    sys.path.insert(
-        0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager/ensure")
-    )
-    sys.path.insert(
-        0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager")
-    )
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager/ensure"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager"))
     sys.path.insert(
         0, str(Path(__file__).resolve().parents[2] / "_shared/scripts/verify")
     )  # the checks, imported as a package

@@ -105,9 +105,7 @@ def change(
             marketplace=marketplace,
             ctx=ctx,
         )
-    return modify_marketplace(
-        root, name, display_name, description, language, dry_run, ctx=ctx
-    )
+    return modify_marketplace(root, name, display_name, description, language, dry_run, ctx=ctx)
 
 
 def kind_from_files(root):
@@ -193,9 +191,9 @@ def modify_plugin(
     if name is not None:
         new["name"] = name
     if display_name is not None:
-        new.setdefault("extensions", {}).setdefault("com.openai", {}).setdefault(
-            "interface", {}
-        )["displayName"] = display_name
+        new.setdefault("extensions", {}).setdefault("com.openai", {}).setdefault("interface", {})[
+            "displayName"
+        ] = display_name
     if description is not None:
         new["description"] = description
     values_changed = new != manifest
@@ -210,11 +208,7 @@ def modify_plugin(
         files.update(catalog_update(root, market, manifest, new, ctx=ctx))
     changed, pending = write(files, dry_run)
     words = ctx.texts.section("modify", language)
-    notes = (
-        [words["docs_note"].format(plugin=ctx.plugin), words["publish_note"]]
-        if pending
-        else []
-    )
+    notes = [words["docs_note"].format(plugin=ctx.plugin), words["publish_note"]] if pending else []
     remains = market is None and values_changed
     if remains:
         notes.insert(0, words["catalog_remains"])
@@ -303,9 +297,7 @@ def catalog_update(root, market, old, new, *, ctx):
     return files
 
 
-def modify_marketplace(
-    root, name, display_name, description, language, dry_run=False, *, ctx
-):
+def modify_marketplace(root, name, display_name, description, language, dry_run=False, *, ctx):
     import repo
 
     if description is not None:
@@ -422,12 +414,8 @@ def main(argv, ctx):
 if __name__ == "__main__":
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_shared/scripts"))
-    sys.path.insert(
-        0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager/ensure")
-    )
-    sys.path.insert(
-        0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager")
-    )
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager/ensure"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_plugins/plugin-manager"))
     sys.path.insert(
         0, str(Path(__file__).resolve().parents[2] / "_shared/scripts/verify")
     )  # the checks, imported as a package

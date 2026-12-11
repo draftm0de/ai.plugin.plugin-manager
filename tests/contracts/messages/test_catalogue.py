@@ -80,9 +80,7 @@ class CatalogueTests(unittest.TestCase):
                 text = self.render(code, FACTS, lang, "language")
                 parts = text.split("\n\n")
                 commands = self.texts.neutral("commands", {})
-                if commands.get(
-                    code
-                ):  # request with colon, code block, remaining sentences
+                if commands.get(code):  # request with colon, code block, remaining sentences
                     first, request, block, rest = parts[0], parts[1], parts[2], parts[3]
                     self.assertTrue(request.endswith(":"), code)
                     self.assertEqual(
@@ -144,9 +142,7 @@ class CatalogueTests(unittest.TestCase):
         ):
             failures = self.texts.failures(language)
             for code in ("existing_differs",):
-                self.assertTrue(
-                    failures[code]["fix"].startswith(move), (language, code)
-                )
+                self.assertTrue(failures[code]["fix"].startswith(move), (language, code))
                 self.assertNotRegex(
                     failures[code]["fix"],
                     r"\b(either|entweder|oder|or)\b",
@@ -168,9 +164,7 @@ class CatalogueTests(unittest.TestCase):
                     yield from strings(item)
 
         files = sorted(
-            path
-            for folder in TEXT_FOLDERS
-            for path in (ROOT / "skills" / folder).glob("*.json")
+            path for folder in TEXT_FOLDERS for path in (ROOT / "skills" / folder).glob("*.json")
         )
         self.assertTrue(files)
         for path in files:
@@ -190,10 +184,7 @@ class CatalogueTests(unittest.TestCase):
         ):
             found = [
                 json.loads(path.read_text("utf-8"))
-                for path in (
-                    ROOT / "skills" / folder / (name + ".json")
-                    for folder in TEXT_FOLDERS
-                )
+                for path in (ROOT / "skills" / folder / (name + ".json") for folder in TEXT_FOLDERS)
                 if path.is_file()  # ensure has no neutral texts
             ]
             for section in sections:
@@ -204,12 +195,8 @@ class CatalogueTests(unittest.TestCase):
         self,
     ):
         for folder in TEXT_FOLDERS[:2]:
-            shipped = json.loads(
-                (ROOT / "skills" / folder / "en.json").read_text("utf-8")
-            )
-            self.assertLessEqual(
-                set(shipped["failures"]), set(self.texts.failures("en"))
-            )
+            shipped = json.loads((ROOT / "skills" / folder / "en.json").read_text("utf-8"))
+            self.assertLessEqual(set(shipped["failures"]), set(self.texts.failures("en")))
         text = self.render(
             "LANGUAGE_FORMAT_UNSUPPORTED",
             {"path": "/Users/demo/p/.plugins/operator.json"},
@@ -235,15 +222,11 @@ class CatalogueTests(unittest.TestCase):
         self.assertTrue(codes)
         for language in ("de", "en"):
             self.assertLessEqual(codes, set(self.texts.failures(language)), language)
-        for path in (ROOT / "skills").rglob(
-            "*.py"
-        ):  # no second place builds the layout
+        for path in (ROOT / "skills").rglob("*.py"):  # no second place builds the layout
             if (
                 path.name != "base.py"
             ):  # only the managed module builds the layout, the Manager's catalogue included
-                self.assertNotIn(
-                    "could not be completed, because", path.read_text(), path
-                )
+                self.assertNotIn("could not be completed, because", path.read_text(), path)
                 self.assertNotIn("was stopped, because", path.read_text(), path)
 
     def test_both_languages_carry_the_same_texts_with_the_same_placeholders(
@@ -252,9 +235,7 @@ class CatalogueTests(unittest.TestCase):
         for part in TEXT_FOLDERS:
             german, english = (
                 json.loads(
-                    (ROOT / "skills" / part / (language + ".json")).read_text(
-                        encoding="utf-8"
-                    )
+                    (ROOT / "skills" / part / (language + ".json")).read_text(encoding="utf-8")
                 )
                 for language in ("de", "en")
             )
@@ -269,9 +250,7 @@ class CatalogueTests(unittest.TestCase):
                 for key, text in entry.items():
                     self.assertEqual(
                         sorted(re.findall(r"\{[a-z_]+\}", text)),
-                        sorted(
-                            re.findall(r"\{[a-z_]+\}", english["failures"][code][key])
-                        ),
+                        sorted(re.findall(r"\{[a-z_]+\}", english["failures"][code][key])),
                         (code, key),
                     )
 

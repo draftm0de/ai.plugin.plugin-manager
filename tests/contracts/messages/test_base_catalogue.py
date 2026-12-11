@@ -16,9 +16,7 @@ FORBIDDEN = re.compile(
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location(
-        "catalogue_" + name, MESSAGES / (name + ".py")
-    )
+    spec = importlib.util.spec_from_file_location("catalogue_" + name, MESSAGES / (name + ".py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -133,9 +131,7 @@ class BaseCatalogueTests(unittest.TestCase):
             with self.subTest(code=code, language=language):
                 self.assertEqual(
                     "\n\n".join(parts),
-                    self.base.render_failure(
-                        texts, code, language, "demo", "count", files="a, b"
-                    ),
+                    self.base.render_failure(texts, code, language, "demo", "count", files="a, b"),
                 )
 
     def test_every_failure_code_of_the_language_helper_is_worded_in_the_texts(self):
@@ -147,9 +143,7 @@ class BaseCatalogueTests(unittest.TestCase):
         )
         self.assertTrue(codes)
         for language in ("de", "en"):
-            self.assertLessEqual(
-                codes, set(self.base.Texts.of(SHARED.parent).failures(language))
-            )
+            self.assertLessEqual(codes, set(self.base.Texts.of(SHARED.parent).failures(language)))
 
 
 if __name__ == "__main__":

@@ -15,17 +15,13 @@ class SkillEntrypointTests(unittest.TestCase):
         self.assertEqual(NAMES, {p.parent.name for p in entries})
         for path in entries:
             text = path.read_text()
-            self.assertEqual(
-                path.parent.name, re.search(r"^name: (.+)$", text, re.MULTILINE)[1]
-            )
+            self.assertEqual(path.parent.name, re.search(r"^name: (.+)$", text, re.MULTILINE)[1])
             self.assertIn("../_shared/WORKFLOWS.md", text)
             self.assertIn(
                 "../_shared/references/operator-language.md", text, path
             )  # every public skill loads the language rules (R9)
             for relative in re.findall(r"`(\.\./_shared/[^`]+)`", text):
-                self.assertTrue(
-                    (path.parent / relative.split(" ", 1)[0]).is_file(), relative
-                )
+                self.assertTrue((path.parent / relative.split(" ", 1)[0]).is_file(), relative)
         self.assertFalse((root / "skills/_shared/SKILL.md").exists())
         for relative in (
             "WORKFLOWS.md",
@@ -42,12 +38,8 @@ class SkillEntrypointTests(unittest.TestCase):
             "./skills/verify/SKILL.md",
             manifest["extensions"]["com.openai"]["onboardingSkill"],
         )
-        config = json.loads(
-            (ROOT / ".plugins/plugin-manager/docs/documentation.json").read_text()
-        )
-        self.assertNotIn(
-            "source_skill", config
-        )  # the documentation reads every skill (R29)
+        config = json.loads((ROOT / ".plugins/plugin-manager/docs/documentation.json").read_text())
+        self.assertNotIn("source_skill", config)  # the documentation reads every skill (R29)
         self.assertEqual(
             set(), set(config) - {"schema_version", "documentation", "marketplace_url"}
         )

@@ -26,9 +26,7 @@ class MakeTargetTests(unittest.TestCase):
         self.repo = Path(temp.name).resolve() / "repo"
         self.repo.mkdir()
         self.write("plugin.json", json.dumps(MANIFEST))
-        self.write(
-            "skills/work/SKILL.md", "---\nname: work\ndescription: Works.\n---\n"
-        )
+        self.write("skills/work/SKILL.md", "---\nname: work\ndescription: Works.\n---\n")
 
     def write(self, relative, text):
         path = self.repo / relative
@@ -137,26 +135,56 @@ class MakeTargetTests(unittest.TestCase):
         self.assertIn("No targets", self.make().stderr)
         self.assertEqual(before, self.files())
 
-    def test_an_own_recipe_of_a_shared_target_is_named_and_the_makefile_stays(self):
+    def test_an_own_recipe_of_a_shared_target_runs_along_with_that_of_the_plugin(self):
         for own in (
-            "check:\n\t@echo mine\n",
-            "check: ; @echo mine\n",
-            "lint check: \\\n  prepare\n# why\n\n\t@echo mine\n",
+            "check:\n\t@echo own check\n",
+            "check: ; @echo own check\n",
+            "lint check: \\\n  prepare\n# why\n\n\t@echo own check\nprepare:\n",
         ):
             with self.subTest(makefile=own):
                 self.write("Makefile", own)
-                self.assertIn("conflict Makefile check", self.setup_rollout())
-                self.assertEqual(own, (self.repo / "Makefile").read_text())
+                self.assertIn("section Makefile", self.setup_rollout())
+                self.passes("sync")
+                result = self.passes("check")
+                self.assertIn("own check", result.stdout)
+                self.assertIn('"valid": true', result.stdout)
+                self.assertEqual("", result.stderr)  # make overrides no recipe
+
+    def conflicts(self, own, targets):
+        self.write("Makefile", own)
+        self.assertIn("conflict Makefile " + targets, self.setup_rollout())
+        self.assertEqual(own, (self.repo / "Makefile").read_text())
+
+    def test_an_own_recipe_of_a_target_of_a_plugin_is_a_conflict(self):
+        for own in (
+            "check-plugin-manager:\n\t@echo mine\n",
+            "check-plugin-manager: ; @echo mine\n",
+            "lint check-plugin-manager: \\\n  prepare\n# why\n\n\t@echo mine\n",
+        ):
+            with self.subTest(makefile=own):
+                self.conflicts(own, "check-plugin-manager")
+
+    def test_a_double_colon_rule_is_a_conflict(self):
+        for own, target in (
+            ("check::\n\t@echo mine\n", "check"),
+            ("check:: prepare\nprepare:\n", "check"),
+            ("check-plugin-manager::\n\t@echo mine\n", "check-plugin-manager"),
+        ):
+            with self.subTest(makefile=own):
+                self.conflicts(own, target)
 
     def test_every_conflicting_target_is_named_also_one_of_another_plugin(self):
         self.write(".plugins/other/make.mk", "local-setup: local-setup-other\n")
-        self.write("Makefile", "verify:\n\ttrue\nsync:\n\ttrue\nlocal-setup:\n\ttrue\n")
-        self.assertIn(
-            "conflict Makefile local-setup, sync, verify", self.setup_rollout()
+        self.conflicts(
+            "verify::\n\ttrue\nsync-plugin-manager:\n\ttrue\nlocal-setup-other:\n\ttrue\n",
+            "local-setup-other, sync-plugin-manager, verify",
         )
 
     def test_what_is_no_own_recipe_is_no_conflict(self):
-        own = ".PHONY: check\ncheck: check-demo\nverify := yes\ncheckout:\n\ttrue\n"
+        own = (
+            ".PHONY: check\ncheck: check-demo\ncheck-plugin-manager: prepare\n"
+            "verify ::= yes\ncheckout::\n\ttrue\n"
+        )
         self.write("Makefile", own)
         self.assertIn("section Makefile", self.setup_rollout())
         self.assertEqual(
@@ -168,9 +196,7 @@ class MakeTargetTests(unittest.TestCase):
     def test_a_makefile_that_has_the_include_already_stays(self):
         own = "-include .plugins/*/make.mk\n"
         self.write("Makefile", own)
-        self.assertEqual(
-            [], [line for line in self.setup_rollout() if "Makefile" in line]
-        )
+        self.assertEqual([], [line for line in self.setup_rollout() if "Makefile" in line])
         self.assertEqual(own, (self.repo / "Makefile").read_text())
 
 

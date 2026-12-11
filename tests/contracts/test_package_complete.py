@@ -39,11 +39,7 @@ class PackageTests(unittest.TestCase):
                 self.assertEqual([], [name for name in sources if name not in files])
                 self.assertEqual(
                     [],
-                    [
-                        name
-                        for name in sources
-                        if files[name] != (ROOT / name).read_bytes()
-                    ],
+                    [name for name in sources if files[name] != (ROOT / name).read_bytes()],
                 )
 
 

@@ -34,9 +34,7 @@ def files_below(folder):
 
 class CopiesTests(unittest.TestCase):
     def test_the_original_and_what_setup_rolls_out_hold_exactly_the_same_files(self):
-        self.assertEqual(
-            sorted([*RULES, *RUNTIME, MAKE_FILE, *TOOLS]), files_below(TEMPLATES)
-        )
+        self.assertEqual(sorted([*RULES, *RUNTIME, MAKE_FILE, *TOOLS]), files_below(TEMPLATES))
         self.assertEqual(
             sorted(RUNTIME),
             [MODULES + "/" + name for name in files_below(ROOT / MODULES)],
@@ -48,9 +46,7 @@ class CopiesTests(unittest.TestCase):
                 original, copy = ROOT / relative, TEMPLATES / relative
                 hint = relative + " differs from its original: run make sync-templates"
                 self.assertTrue(original.read_bytes() == copy.read_bytes(), hint)
-                self.assertEqual(
-                    os.access(original, os.X_OK), os.access(copy, os.X_OK), relative
-                )
+                self.assertEqual(os.access(original, os.X_OK), os.access(copy, os.X_OK), relative)
 
     def test_every_copy_is_what_sync_templates_writes(self):
         expected = runpy.run_path(str(ROOT / "scripts/sync_templates.py"))["expected"]()
@@ -88,18 +84,14 @@ class MakeFileTests(unittest.TestCase):
     ):
         text = (TEMPLATES / MAKE_FILE).read_text(encoding="utf-8")
         shared = {"sync", "check", "verify"}
-        rules = re.findall(
-            r"^([a-z][\w-]*):(?![=])(.*)\n((?:\t.*\n)*)", text, re.MULTILINE
-        )
+        rules = re.findall(r"^([a-z][\w-]*):(?![=])(.*)\n((?:\t.*\n)*)", text, re.MULTILINE)
         self.assertEqual(
             shared | {name + "-plugin-manager" for name in shared},
             {name for name, *_ in rules},
         )
         for name, prerequisites, recipe in rules:
             if name in shared:
-                self.assertEqual(
-                    (name + "-plugin-manager", ""), (prerequisites.strip(), recipe)
-                )
+                self.assertEqual((name + "-plugin-manager", ""), (prerequisites.strip(), recipe))
             else:
                 self.assertTrue(recipe, name)
 

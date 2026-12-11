@@ -62,16 +62,10 @@ class LicenseTests(unittest.TestCase):
     def test_mit_writes_the_file_the_identifier_and_the_record(self):
         result = self.run_license(*MIT)
         self.assertEqual((0, ""), (result.returncode, result.stderr))
-        self.assertIn(
-            "Copyright (c) 2031 Fictional Holder", (self.plugin / "LICENSE").read_text()
-        )
+        self.assertIn("Copyright (c) 2031 Fictional Holder", (self.plugin / "LICENSE").read_text())
         for name in ("plugin.json", ".claude-plugin/plugin.json"):
-            self.assertEqual(
-                "MIT", json.loads((self.plugin / name).read_text())["license"], name
-            )
-        self.assertIn(
-            "MIT", (self.plugin / ".plugins/plugin-manager/docs/license.md").read_text()
-        )
+            self.assertEqual("MIT", json.loads((self.plugin / name).read_text())["license"], name)
+        self.assertIn("MIT", (self.plugin / ".plugins/plugin-manager/docs/license.md").read_text())
         message = json.loads(result.stdout)["result_message"]
         for name in (
             "LICENSE",
@@ -89,9 +83,7 @@ class LicenseTests(unittest.TestCase):
             str(self.plugin / "given.txt"),
         )
         self.assertEqual((0, ""), (result.returncode, result.stderr))
-        self.assertEqual(
-            "Fictional license terms.\n", (self.plugin / "LICENSE").read_text()
-        )
+        self.assertEqual("Fictional license terms.\n", (self.plugin / "LICENSE").read_text())
 
     def test_a_record_the_plugin_already_has_stays(self):
         self.write(".plugins/plugin-manager/docs/license.md", "own\n")

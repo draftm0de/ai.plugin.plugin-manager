@@ -28,9 +28,7 @@ class LocalPluginTests(unittest.TestCase):
                 "---\nname: example\ndescription: Fictional.\n---\n# Example\n"
             )
             (path / "plugin.json").write_text(
-                json.dumps(
-                    {"name": name, "description": "Fictional", "repository": repository}
-                )
+                json.dumps({"name": name, "description": "Fictional", "repository": repository})
             )
             entries.append(
                 {
@@ -52,9 +50,7 @@ class LocalPluginTests(unittest.TestCase):
             )
         )
         (self.root / ".local/marketplace.json").write_text(
-            json.dumps(
-                {"sources": {name: str(path) for name, path in self.checkouts.items()}}
-            )
+            json.dumps({"sources": {name: str(path) for name, path in self.checkouts.items()}})
         )
         self.skill = self.checkouts[NAMES[1]] / "skills/example/SKILL.md"
 
@@ -78,9 +74,7 @@ class LocalPluginTests(unittest.TestCase):
                     else ".agents/plugins/marketplace.json"
                 )
                 for item in json.loads(catalog.read_text())["plugins"]:
-                    source = (
-                        item["source"] if host == "claude" else item["source"]["path"]
-                    )
+                    source = item["source"] if host == "claude" else item["source"]["path"]
                     self.assertEqual("./plugins/" + item["name"], source)
             run.assert_not_called()
 
@@ -89,8 +83,7 @@ class LocalPluginTests(unittest.TestCase):
         self.skill.write_text("Changed fictional skill")
         second = self.install()
         versions = [
-            [result["plugins"][name]["version"] for result in (first, second)]
-            for name in NAMES
+            [result["plugins"][name]["version"] for result in (first, second)] for name in NAMES
         ]
         self.assertEqual(versions[0][0], versions[0][1])
         self.assertNotEqual(versions[1][0], versions[1][1])
@@ -109,9 +102,7 @@ class LocalPluginTests(unittest.TestCase):
 
     def test_a_checkout_of_another_plugin_is_refused(self):
         (self.root / ".local/marketplace.json").write_text(
-            json.dumps(
-                {"sources": {name: str(self.checkouts[NAMES[0]]) for name in NAMES}}
-            )
+            json.dumps({"sources": {name: str(self.checkouts[NAMES[0]]) for name in NAMES}})
         )
         with self.assertRaisesRegex(ValueError, "LOCAL_IDENTITY_MISMATCH"):
             self.install()
@@ -143,9 +134,7 @@ class LocalPluginTests(unittest.TestCase):
             engine.install_local(self.root, "claude")
 
     def test_the_example_file_is_never_runtime_configuration(self):
-        (self.root / "local-marketplace.example.json").write_text(
-            "{broken optional example"
-        )
+        (self.root / "local-marketplace.example.json").write_text("{broken optional example")
         self.assertEqual("fictional-market-dev", self.install()["marketplace"])
 
     @unittest.skipUnless(shutil.which("git"), "needs git")
@@ -181,9 +170,7 @@ class LocalPluginTests(unittest.TestCase):
         self.skill.write_text(self.skill.read_text() + "Not committed.\n")
         changed = self.install()
         self.assertEqual(first["path"], changed["path"])
-        copied = (
-            Path(changed["path"]) / "plugins" / NAMES[1] / "skills/example/SKILL.md"
-        )
+        copied = Path(changed["path"]) / "plugins" / NAMES[1] / "skills/example/SKILL.md"
         self.assertEqual(self.skill.read_bytes(), copied.read_bytes())
         git("checkout", "-q", "--", "skills")
         git("switch", "-q", "main")

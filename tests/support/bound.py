@@ -36,9 +36,7 @@ def rule_context(**parts):
         "data": base / "data",
         "plugin_root": base / "manager",
         "plugin": PLUGIN,
-        "texts": messages.Texts.of(
-            ROOT / "skills", ROOT / "skills" / runtime_context.TEXTS
-        ),
+        "texts": messages.Texts.of(ROOT / "skills", ROOT / "skills" / runtime_context.TEXTS),
     }
     return runtime_context.resolve(ENTRY, **{**given, **parts})
 
@@ -74,7 +72,5 @@ def bind(name, ctx):
 
 def said(error, language="en", *, ctx):
     """The finished message a person would read for a failure (what the tests of wording compare)."""
-    failure = (
-        error if isinstance(error, messages.Failure) else messages.Failure("UNKNOWN")
-    )
+    failure = error if isinstance(error, messages.Failure) else messages.Failure("UNKNOWN")
     return messages.failure_message(ctx.texts, failure, language, ctx.plugin, "setup")

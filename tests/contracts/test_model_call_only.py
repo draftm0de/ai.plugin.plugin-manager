@@ -16,11 +16,7 @@ def runners():
 
 def starts_without_version(text):
     """Lines that start claude or codex directly, except a '--version' call."""
-    return [
-        line
-        for line in text.splitlines()
-        if START.search(line) and "--version" not in line
-    ]
+    return [line for line in text.splitlines() if START.search(line) and "--version" not in line]
 
 
 class ModelCallOnlyContracts(unittest.TestCase):
@@ -31,9 +27,7 @@ class ModelCallOnlyContracts(unittest.TestCase):
     def test_no_runner_starts_a_model_itself(self):
         for path in runners():
             with self.subTest(path=path.name):
-                self.assertEqual(
-                    [], starts_without_version(path.read_text(encoding="utf-8"))
-                )
+                self.assertEqual([], starts_without_version(path.read_text(encoding="utf-8")))
 
     def test_every_runner_asks_through_model_call(self):
         for path in runners():
@@ -49,9 +43,7 @@ class ModelCallOnlyContracts(unittest.TestCase):
         self.assertTrue(starts_without_version("subprocess.run(['codex', 'exec'])"))
         self.assertEqual(
             [],
-            starts_without_version(
-                "subprocess.run(['claude', '--version'], text=True)"
-            ),
+            starts_without_version("subprocess.run(['claude', '--version'], text=True)"),
         )
 
 

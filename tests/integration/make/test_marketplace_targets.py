@@ -103,11 +103,7 @@ class MarketplaceTargetTests(unittest.TestCase):
         self.assertIn("Makefile", added)
         self.assertEqual(
             [],
-            [
-                n
-                for n in added - {"Makefile"}
-                if n != HOME + "make.mk" and "/tools/" not in n
-            ],
+            [n for n in added - {"Makefile"} if n != HOME + "make.mk" and "/tools/" not in n],
         )
         self.assertEqual([], self.setup_rollout())
 
@@ -122,18 +118,14 @@ class MarketplaceTargetTests(unittest.TestCase):
         for host in ("claude", "codex"):
             self.passes("install-local", "DRY_RUN=1", "TARGET=" + host)
             package = self.repo / "dist/local-development" / (host + "-marketplace")
-            self.assertTrue(
-                (package / "plugins/demo-plugin/skills/work/SKILL.md").is_file()
-            )
+            self.assertTrue((package / "plugins/demo-plugin/skills/work/SKILL.md").is_file())
 
     def test_a_failure_of_install_local_is_a_finished_message(self):
         self.setup_rollout("--apply")
         (self.repo / ".local/marketplace.json").unlink()
         result = self.make("install-local", "DRY_RUN=1")
         self.assertNotEqual(0, result.returncode)
-        self.assertIn(
-            "no local folder is recorded for the plugin demo-plugin", result.stderr
-        )
+        self.assertIn("no local folder is recorded for the plugin demo-plugin", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
     def test_make_without_a_target_only_names_the_targets(self):
@@ -152,11 +144,22 @@ class MarketplaceTargetTests(unittest.TestCase):
             output.splitlines(),
         )
 
-    def test_own_recipes_are_named_and_the_makefile_stays(self):
-        own = "sync:\n\ttrue\ncheck:\n\ttrue\nverify:\n\ttrue\ninstall-local:\n\ttrue\n"
+    def test_own_recipes_of_shared_targets_run_along_with_those_of_the_plugin(self):
+        targets = ("sync", "check", "verify", "install-local")
+        own = "".join(f"{name}:\n\t@echo own {name}\n" for name in targets)
+        self.write(self.repo / "Makefile", own)
+        self.assertIn("section Makefile", self.setup_rollout("--apply"))
+        for name in targets:
+            with self.subTest(target=name):
+                result = self.passes(name, "DRY_RUN=1")
+                self.assertIn("own " + name, result.stdout)
+                self.assertIn(".plugins/plugin-manager/tools/", result.stdout)
+
+    def test_what_make_cannot_combine_is_named_and_the_makefile_stays(self):
+        own = "check::\n\ttrue\ninstall-local-plugin-manager:\n\ttrue\n"
         self.write(self.repo / "Makefile", own)
         self.assertIn(
-            "conflict Makefile check, install-local, sync, verify",
+            "conflict Makefile check, install-local-plugin-manager",
             self.setup_rollout("--apply"),
         )
         self.assertEqual(own, (self.repo / "Makefile").read_text())

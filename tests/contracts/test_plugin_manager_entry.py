@@ -70,9 +70,7 @@ class SetupTextTests(unittest.TestCase):
     def test_relative_references_in_skill_and_flows_resolve_to_existing_files(self):
         checked = 0
         for source in [SETUP / "SKILL.md", *sorted((SETUP / "flows").glob("*.md"))]:
-            for reference in re.findall(
-                r"`(\.\./[^`\s]+)`", source.read_text(encoding="utf-8")
-            ):
+            for reference in re.findall(r"`(\.\./[^`\s]+)`", source.read_text(encoding="utf-8")):
                 checked += 1
                 self.assertTrue(
                     (source.parent / reference).exists(), source.name + ": " + reference

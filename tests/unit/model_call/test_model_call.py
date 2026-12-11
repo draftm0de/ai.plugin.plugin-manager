@@ -86,9 +86,7 @@ class WithoutTools(unittest.TestCase):
                 self.assertNotEqual(call["cwd"], schema_path.parent)
                 self.assertNotIn(call["cwd"], schema_path.parents)
             else:
-                self.assertEqual(
-                    schema, json.loads(option(call["args"], "--json-schema"))
-                )
+                self.assertEqual(schema, json.loads(option(call["args"], "--json-schema")))
 
     def test_an_unknown_cli_is_rejected(self):
         with self.assertRaises(ValueError):
@@ -116,9 +114,7 @@ class WithTools(unittest.TestCase):
                 "root": run.root,
                 "copied": (run.plugin / "skills/a/SKILL.md").is_file(),
                 "env_file": (run.plugin / ".env").exists(),
-                "skills_in_project": (
-                    run.project / ".agents/skills/a/SKILL.md"
-                ).is_file(),
+                "skills_in_project": (run.project / ".agents/skills/a/SKILL.md").is_file(),
             }
         self.assertFalse(seen["root"].exists())
         return results, seen, errors.getvalue()
@@ -137,10 +133,7 @@ class WithTools(unittest.TestCase):
         self.assertIn("--strict-mcp-config", first)
         self.assertEqual(
             ["WebFetch", "WebSearch"],
-            first[
-                first.index("--disallowedTools") + 1 : first.index("--disallowedTools")
-                + 3
-            ],
+            first[first.index("--disallowedTools") + 1 : first.index("--disallowedTools") + 3],
         )
         settings = json.loads(option(first, "--settings"))
         self.assertEqual(
@@ -172,20 +165,14 @@ class WithTools(unittest.TestCase):
         self.assertEqual(str(seen["root"] / "data"), env["XDG_CONFIG_HOME"])
         self.assertNotIn("INVENTED_TOKEN", env)
         self.assertNotIn("TMPPREFIX", env)
-        self.assertEqual(
-            ["The host keeps the session history of this run."], results[0]["notices"]
-        )
+        self.assertEqual(["The host keeps the session history of this run."], results[0]["notices"])
         self.assertIn("NOTICE: The host keeps", errors)
 
     def test_codex_says_that_reading_is_not_restricted_and_resumes_the_thread(self):
-        host = FakeHost(
-            json.dumps({"type": "thread.started", "thread_id": "invented-thread"})
-        )
+        host = FakeHost(json.dumps({"type": "thread.started", "thread_id": "invented-thread"}))
         results, seen, errors = self.run_turns("codex", host, ("first", "second"))
         self.assertTrue(seen["skills_in_project"])
-        self.assertIn(
-            "Reading is not restricted in a Codex run.", results[0]["notices"]
-        )
+        self.assertIn("Reading is not restricted in a Codex run.", results[0]["notices"])
         self.assertIn("Reading is not restricted", errors)
         first, second = (call["args"] for call in host.calls)
         for args in (first, second):
@@ -208,9 +195,7 @@ class WithTools(unittest.TestCase):
     def test_a_plugin_with_hooks_is_named(self):
         (self.plugin / "hooks").mkdir()
         results, _, _ = self.run_turns("claude", FakeHost())
-        self.assertIn(
-            "Hooks of the tested plugin run outside the sandbox.", results[0]["notices"]
-        )
+        self.assertIn("Hooks of the tested plugin run outside the sandbox.", results[0]["notices"])
 
     def test_a_link_in_the_plugin_folder_is_refused_before_a_host_starts(self):
         (self.plugin / "skills/link").symlink_to(self.plugin / "skills/a")

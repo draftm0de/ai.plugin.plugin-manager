@@ -21,9 +21,7 @@ import tempfile
 import uuid
 from pathlib import Path
 
-sys.path.insert(
-    0, str(Path(__file__).resolve().parents[2] / "skills/_plugins/plugin-manager")
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skills/_plugins/plugin-manager"))
 from messages import base as messages
 
 SHARED = Path(__file__).resolve().parents[2] / "skills/_shared"
@@ -138,18 +136,14 @@ def ask(cli, prompt, schema=None, timeout=240):
         tempfile.TemporaryDirectory(prefix="fictional-model-") as directory,
         tempfile.TemporaryDirectory(prefix="fictional-schema-") as aside,
     ):
-        work = Path(
-            directory
-        ).resolve()  # stays empty: the working folder of a call without tools
+        work = Path(directory).resolve()  # stays empty: the working folder of a call without tools
         schema_file, response = (
             Path(aside).resolve() / "schema.json",
             Path(aside).resolve() / "response.json",
         )
         if schema:
             schema_file.write_text(json.dumps(schema))
-        result = _run(
-            answer_command(cli, schema, schema_file, response), prompt, work, timeout
-        )
+        result = _run(answer_command(cli, schema, schema_file, response), prompt, work, timeout)
         result["response"] = response.read_text() if response.is_file() else ""
         return result
 
@@ -308,9 +302,7 @@ class HostRun:
         if (
             self.cli == "codex"
         ):  # the sandbox closes /tmp; Claude Code brings its own temporary folder
-            env.update(
-                TMPDIR=str(self.root / "tmp"), TMPPREFIX=str(self.root / "tmp/zsh")
-            )
+            env.update(TMPDIR=str(self.root / "tmp"), TMPPREFIX=str(self.root / "tmp/zsh"))
         result = _run(
             host_command(self.cli, self.root, self.session, self.started),
             text,

@@ -55,9 +55,9 @@ def new_plugin(
         skills.check_name(skill)
         skill_description = skills.checked_description(skill_description)
     language = repo.language_for(root, message_language)
-    description = (description or "").strip() or ctx.texts.section(
-        "generator", language
-    )["skeleton_description"]
+    description = (description or "").strip() or ctx.texts.section("generator", language)[
+        "skeleton_description"
+    ]
     extensions = {"com.openai": {"interface": {"displayName": display_name}}}
     market = None
     if marketplace is not None:
@@ -75,9 +75,7 @@ def new_plugin(
         "extensions": extensions,
     }
     files = {root / "plugin.json": repo.encode(manifest)}
-    files[root / ".claude-plugin/plugin.json"] = repo.encode(
-        repo.claude_manifest(manifest)
-    )
+    files[root / ".claude-plugin/plugin.json"] = repo.encode(repo.claude_manifest(manifest))
     if skill is not None:
         files[root / "skills" / skill / "SKILL.md"] = skills.skill_file(
             root, name, skill, skill_description, ctx=ctx
@@ -111,9 +109,7 @@ def listing(root, market, manifest, address, *, ctx):
     if repo.git_tracked(market, ".local"):
         raise repo.failure("private_file_tracked", path=market / ".local")
     local, sources = repo.marketplace_local(market)
-    local["sources"] = dict(
-        sources, **{manifest["name"]: os.path.relpath(root, market)}
-    )
+    local["sources"] = dict(sources, **{manifest["name"]: os.path.relpath(root, market)})
     files[market / ".local/marketplace.json"] = repo.encode(local)
     ignore, content = repo.ignore_file(market, ctx=ctx)
     files[ignore] = content
@@ -157,21 +153,13 @@ def written(action, root, files, replace, language, *, ctx):
 
 def add_arguments(parser):
     parser.add_argument("what", choices=("check", "plugin", "marketplace", "license"))
-    parser.add_argument(
-        "--root", type=Path, default=Path.cwd(), help="The new repository"
-    )
+    parser.add_argument("--root", type=Path, default=Path.cwd(), help="The new repository")
     parser.add_argument("--name", help="Technical name (lowercase kebab-case)")
     parser.add_argument("--display-name", help="Display name")
     parser.add_argument("--publisher", help="Publisher of the plugin or marketplace")
-    parser.add_argument(
-        "--description", help="Description of the plugin; may stay open"
-    )
-    parser.add_argument(
-        "--skill", help="Technical name of a first skill; may be left for later"
-    )
-    parser.add_argument(
-        "--skill-description", help="What the first skill does, in one sentence"
-    )
+    parser.add_argument("--description", help="Description of the plugin; may stay open")
+    parser.add_argument("--skill", help="Technical name of a first skill; may be left for later")
+    parser.add_argument("--skill-description", help="What the first skill does, in one sentence")
     parser.add_argument(
         "--marketplace",
         type=Path,
@@ -183,9 +171,7 @@ def add_arguments(parser):
         type=Path,
         help="Confirmed complete license text; copied unchanged",
     )
-    parser.add_argument(
-        "--copyright-year", help="Confirmed MIT copyright year or range"
-    )
+    parser.add_argument("--copyright-year", help="Confirmed MIT copyright year or range")
     parser.add_argument("--copyright-holder", help="Confirmed MIT rights holder")
 
 
@@ -262,9 +248,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(skills_folder / "_shared/scripts"))
     sys.path.insert(0, str(skills_folder / "_plugins/plugin-manager/ensure"))
     sys.path.insert(0, str(skills_folder / "_plugins/plugin-manager"))
-    sys.path.insert(
-        0, str(skills_folder / "_shared/scripts/verify")
-    )  # the checks as a package
+    sys.path.insert(0, str(skills_folder / "_shared/scripts/verify"))  # the checks as a package
     sys.path.insert(1, str(skills_folder / "skill/scripts"))  # renders the first skill
     from runtime_context import resolve
 

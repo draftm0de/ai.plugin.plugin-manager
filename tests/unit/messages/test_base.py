@@ -14,9 +14,7 @@ MESSAGES = ROOT / "skills/_plugins/plugin-manager/messages"
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location(
-        "managed_" + name, MESSAGES / (name + ".py")
-    )
+    spec = importlib.util.spec_from_file_location("managed_" + name, MESSAGES / (name + ".py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -31,24 +29,14 @@ class MessagesBaseTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         skills = Path(directory.name)
-        shutil.copytree(
-            MESSAGES / "texts", skills / "_plugins/plugin-manager/messages/texts"
-        )
+        shutil.copytree(MESSAGES / "texts", skills / "_plugins/plugin-manager/messages/texts")
         folder = skills / "_shared/messages/plugin"
         folder.mkdir(parents=True)
         for language in ("de", "en"):
-            data = {
-                "failures": {
-                    "OWN": {key: value[language] for key, value in entry.items()}
-                }
-            }
-            (folder / (language + ".json")).write_text(
-                json.dumps(data), encoding="utf-8"
-            )
+            data = {"failures": {"OWN": {key: value[language] for key, value in entry.items()}}}
+            (folder / (language + ".json")).write_text(json.dumps(data), encoding="utf-8")
         if commands:
-            (folder / "neutral.json").write_text(
-                json.dumps({"commands": {"OWN": commands}})
-            )
+            (folder / "neutral.json").write_text(json.dumps({"commands": {"OWN": commands}}))
         return skills
 
     def test_a_code_without_a_wording_is_reported_as_not_known_and_own_texts_use_the_same_layout(
@@ -86,9 +74,7 @@ class MessagesBaseTests(unittest.TestCase):
                 ["git init", "cd {path}"],
             )
         )
-        parts = self.base.render_failure(
-            own, "OWN", "en", "demo", "count", path="/a"
-        ).split("\n\n")
+        parts = self.base.render_failure(own, "OWN", "en", "demo", "count", path="/a").split("\n\n")
         self.assertEqual(
             [
                 "Please run:",
@@ -101,9 +87,7 @@ class MessagesBaseTests(unittest.TestCase):
     def shipped_commands(self, shared):
         """Gives two shipped codes fictional commands."""
         (shared / "_plugins/plugin-manager/messages/texts/neutral.json").write_text(
-            json.dumps(
-                {"commands": {"UNKNOWN": ["make check"], "ARGS_INVALID": ["make help"]}}
-            )
+            json.dumps({"commands": {"UNKNOWN": ["make check"], "ARGS_INVALID": ["make help"]}})
         )
 
     def test_an_own_neutral_entry_of_the_same_code_replaces_the_shipped_commands_and_others_stay(
@@ -117,9 +101,7 @@ class MessagesBaseTests(unittest.TestCase):
         )
         self.shipped_commands(shared)
         (shared / "_shared/messages/plugin/neutral.json").write_text(
-            json.dumps(
-                {"commands": {"OWN": ["git init"], "ARGS_INVALID": ["make usage"]}}
-            )
+            json.dumps({"commands": {"OWN": ["git init"], "ARGS_INVALID": ["make usage"]}})
         )
         texts = self.base.Texts.of(shared)
         self.assertEqual(
@@ -140,9 +122,7 @@ class MessagesBaseTests(unittest.TestCase):
         )
 
     def test_the_shipped_neutral_commands_work_without_own_texts(self):  # R30
-        shared = self.own(
-            {"cause": {"en": "x", "de": "y"}, "fix": {"en": "a", "de": "b"}}
-        )
+        shared = self.own({"cause": {"en": "x", "de": "y"}, "fix": {"en": "a", "de": "b"}})
         self.shipped_commands(shared)
         shutil.rmtree(shared / "_shared")
         texts = self.base.Texts.of(shared)
@@ -158,9 +138,7 @@ class MessagesBaseTests(unittest.TestCase):
     def test_the_texts_of_another_module_add_failures_and_missing_ones_are_damaged(
         self,
     ):
-        skills = self.own(
-            {"cause": {"en": "x", "de": "y"}, "fix": {"en": "a", "de": "b"}}
-        )
+        skills = self.own({"cause": {"en": "x", "de": "y"}, "fix": {"en": "a", "de": "b"}})
         module = skills / "module"
         module.mkdir()
         (module / "en.json").write_text(
@@ -196,9 +174,7 @@ class MessagesBaseTests(unittest.TestCase):
                 self.base.Texts.of(folder), "OWN", "de", "demo", "count"
             )
             first, second = text.split("\n\n")
-            self.assertIn(
-                "because the message texts of the plugin cannot be read", first
-            )
+            self.assertIn("because the message texts of the plugin cannot be read", first)
             self.assertTrue(
                 second.endswith("Then call /demo:count (in Codex: $demo:count) again."),
                 text,
@@ -256,34 +232,26 @@ class MessagesBaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "skills/x/scripts").mkdir(parents=True)
-            self.assertIsNone(
-                self.base.plugin_name_from(root / "skills/x/scripts/a.py")
-            )
+            self.assertIsNone(self.base.plugin_name_from(root / "skills/x/scripts/a.py"))
             (root / "plugin.json").write_text(json.dumps({"name": "word-counter"}))
             self.assertEqual(
                 "word-counter",
                 self.base.plugin_name_from(root / "skills/x/scripts/a.py"),
             )
             (root / "plugin.json").write_text(json.dumps({"name": "renamed"}))
-            self.assertEqual(
-                "renamed", self.base.plugin_name_from(root / "skills/x/scripts/a.py")
-            )
+            self.assertEqual("renamed", self.base.plugin_name_from(root / "skills/x/scripts/a.py"))
 
     def test_the_plugin_name_is_found_in_a_package_with_only_the_codex_manifest(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "skills/x/scripts").mkdir(parents=True)
             (root / ".codex-plugin").mkdir()
-            (root / ".codex-plugin/plugin.json").write_text(
-                json.dumps({"name": "paper-boat"})
-            )
+            (root / ".codex-plugin/plugin.json").write_text(json.dumps({"name": "paper-boat"}))
             self.assertEqual(
                 "paper-boat", self.base.plugin_name_from(root / "skills/x/scripts/a.py")
             )
             (root / ".claude-plugin").mkdir()
-            (root / ".claude-plugin/plugin.json").write_text(
-                json.dumps({"name": "claude-first"})
-            )
+            (root / ".claude-plugin/plugin.json").write_text(json.dumps({"name": "claude-first"}))
             self.assertEqual(
                 "claude-first",
                 self.base.plugin_name_from(root / "skills/x/scripts/a.py"),
@@ -309,9 +277,7 @@ class MessagesBaseTests(unittest.TestCase):
         ):
             data = json.loads((texts.own / (language + ".json")).read_text())
             data["changed"] = {"language": sentence}
-            (texts.own / (language + ".json")).write_text(
-                json.dumps(data), encoding="utf-8"
-            )
+            (texts.own / (language + ".json")).write_text(json.dumps(data), encoding="utf-8")
 
         def configure(parser):
             parser.add_argument("--changed")
@@ -351,20 +317,16 @@ class MessagesBaseTests(unittest.TestCase):
             call(["--changed", "language"], raising("OWN"), None),
         )
         self.assertIn(
-            "because x. Die Sprache wurde gespeichert.".replace(
-                "because x", "weil y"
-            ).replace(" Die", " Die"),
-            call(
-                ["--message-language", "de"], raising("OWN", changed="language"), None
+            "because x. Die Sprache wurde gespeichert.".replace("because x", "weil y").replace(
+                " Die", " Die"
             ),
+            call(["--message-language", "de"], raising("OWN", changed="language"), None),
         )
         self.assertIn(
             "Whether anything was changed is not known.",
             call([], raising("UNKNOWN"), None),
         )
-        self.assertIn(
-            "Nothing was changed.", call([], raising("UNKNOWN", changed="none"), None)
-        )
+        self.assertIn("Nothing was changed.", call([], raising("UNKNOWN", changed="none"), None))
         self.assertIn("was stopped", call([], raising("OWN", stopped=True), None))
 
     def test_the_command_frame_prints_finished_messages_and_never_raw_errors(self):

@@ -201,7 +201,9 @@ EXACT_HEADINGS = {
 }
 # where a repository keeps its documentation; the page ids and template folders below stay relative to "docs/"
 DOCS = ".plugins/plugin-manager/docs"
-FEATURE_LIMIT = 200  # characters of the short explanation of one skill in the start page of a plugin
+FEATURE_LIMIT = (
+    200  # characters of the short explanation of one skill in the start page of a plugin
+)
 FORMER_PAGES = (
     "README.md",
     "usage.md",
@@ -220,8 +222,7 @@ def kind_of(root):
     root = Path(root)
     return (
         "marketplace"
-        if (root / "marketplace.json").is_file()
-        and not (root / "plugin.json").is_file()
+        if (root / "marketplace.json").is_file() and not (root / "plugin.json").is_file()
         else "plugin"
     )
 
@@ -258,9 +259,7 @@ def repository_address(url):
         r"(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?",
         str(url or "").strip(),
     )
-    return (
-        "https://github.com/" + match.group(1) + "/" + match.group(2) if match else None
-    )
+    return "https://github.com/" + match.group(1) + "/" + match.group(2) if match else None
 
 
 def readme_link(entry, path):
@@ -314,20 +313,15 @@ def language_policy(root, languages=None, default_language=None):
             raise failure("DOCS_POLICY_INVALID")
         if saved:
             return check_policy(saved)
-        raise failure(
-            "DOCS_LANGUAGES_UNSET", path=str(root / DOCS / "documentation.json")
-        )
+        raise failure("DOCS_LANGUAGES_UNSET", path=str(root / DOCS / "documentation.json"))
     requested = check_policy(
         {
             "languages": list(languages),
-            "default_language": default_language
-            or (languages[0] if languages else None),
+            "default_language": default_language or (languages[0] if languages else None),
         }
     )
     if saved and saved != requested:
-        raise failure(
-            "DOCS_LANGUAGES_CONFLICT", path=str(root / DOCS / "documentation.json")
-        )
+        raise failure("DOCS_LANGUAGES_CONFLICT", path=str(root / DOCS / "documentation.json"))
     return requested
 
 
@@ -335,11 +329,7 @@ def page_layout(policy, kind="plugin"):
     pages = {}
     default = policy["default_language"]
     for template, headings in outline(kind).items():
-        language = (
-            "en"
-            if template == "README.en.md" or template.startswith("docs/en/")
-            else "de"
-        )
+        language = "en" if template == "README.en.md" or template.startswith("docs/en/") else "de"
         if language not in policy["languages"]:
             continue
         name = (
@@ -375,11 +365,7 @@ def anchors(path):
 def skill_name(path):
     """The name of a skill from its frontmatter, else its folder."""
     text = file_text(path)
-    front = (
-        text.split("---", 2)[1]
-        if text.startswith("---") and text.count("---") >= 2
-        else ""
-    )
+    front = text.split("---", 2)[1] if text.startswith("---") and text.count("---") >= 2 else ""
     found = re.search(r"^name:\s*(.+)$", front, re.MULTILINE)
     return found.group(1).strip().strip("\"'") if found else path.parent.name
 
@@ -485,13 +471,10 @@ def open_sections(name, prose, language, kind, texts, message_language):
     """The sections of a hand-written page that still hold a placeholder or that were emptied, each with what belongs there."""
     result = []
     # a line of a code block that starts with # is no heading
-    prose = re.sub(
-        r"(?ms)^```.*?^```", lambda block: re.sub(r"(?m)^#", " #", block[0]), prose
-    )
+    prose = re.sub(r"(?ms)^```.*?^```", lambda block: re.sub(r"(?m)^#", " #", block[0]), prose)
     parts = re.split(r"(?m)^(##+ .+)$", prose)
     levels = [0] + [
-        len(parts[index]) - len(parts[index].lstrip("#"))
-        for index in range(1, len(parts), 2)
+        len(parts[index]) - len(parts[index].lstrip("#")) for index in range(1, len(parts), 2)
     ]
     for index in range(0, len(parts), 2):
         heading = parts[index - 1].lstrip("# ").strip() if index else ""
@@ -553,9 +536,7 @@ def open_sections(name, prose, language, kind, texts, message_language):
                 hint=say(texts, message_language, hint, limit=FEATURE_LIMIT),
             )
             if hint
-            else say(
-                texts, message_language, "docs_section_open", name=name, heading=shown
-            )
+            else say(texts, message_language, "docs_section_open", name=name, heading=shown)
         )
     return result
 
@@ -622,9 +603,7 @@ def validate(output, language="en", *, texts):
         if kind == "plugin"
         else []
     )
-    for doc_language in (
-        policy["languages"] if kind == "plugin" else ()
-    ):  # one subpage per skill
+    for doc_language in policy["languages"] if kind == "plugin" else ():  # one subpage per skill
         for skill in skills:
             pages[f"{DOCS}/{doc_language}/skills/{skill}.md"] = (
                 None,
@@ -645,9 +624,7 @@ def validate(output, language="en", *, texts):
         skills
     )  # documentation written outside the repository has no skills/ to compare with
     for doc_language in policy["languages"]:
-        for former in FORMER_PAGES + (
-            ("files.md", "skills.md") if kind == "marketplace" else ()
-        ):
+        for former in FORMER_PAGES + (("files.md", "skills.md") if kind == "marketplace" else ()):
             if (root / DOCS / doc_language / former).is_file():
                 errors.append(
                     say(
@@ -665,9 +642,7 @@ def validate(output, language="en", *, texts):
             continue
         try:
             text = file_text(path)
-        except (
-            messages.Failure
-        ) as exc:  # this page is reported, the others are still checked
+        except messages.Failure as exc:  # this page is reported, the others are still checked
             errors.append(finding_of(texts, exc, language))
             continue
         by_hand = name.startswith("README") or "/skills/" in name
@@ -686,28 +661,17 @@ def validate(output, language="en", *, texts):
             errors.append(say(texts, language, "docs_fence_unclosed", name=name))
         prose = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
         headings = re.findall(r"^## (.+)$", prose, re.MULTILINE)
-        if name.startswith(
-            "README"
-        ):  # the start page may carry an icon before a heading
+        if name.startswith("README"):  # the start page may carry an icon before a heading
             headings = [re.sub(r"^[^\w]+", "", heading) for heading in headings]
         if template in EXACT_HEADINGS[kind]:
-            if (
-                re.findall(r"^#{1,3} .+$", prose, re.MULTILINE)
-                != EXACT_HEADINGS[kind][template]
-            ):
-                errors.append(
-                    say(texts, language, "docs_headings_generated", name=name)
-                )
+            if re.findall(r"^#{1,3} .+$", prose, re.MULTILINE) != EXACT_HEADINGS[kind][template]:
+                errors.append(say(texts, language, "docs_headings_generated", name=name))
         elif (
             name.endswith("/skills.md") and listed
         ):  # generated: title, section and one entry per skill, one to one
-            expected = ["# 🛠 Skills", "## 📖 Skills"] + [
-                "### " + skill for skill in skills
-            ]
+            expected = ["# 🛠 Skills", "## 📖 Skills"] + ["### " + skill for skill in skills]
             if re.findall(r"^#{1,3} .+$", prose, re.MULTILINE) != expected:
-                errors.append(
-                    say(texts, language, "docs_headings_generated", name=name)
-                )
+                errors.append(say(texts, language, "docs_headings_generated", name=name))
             for skill in skills:
                 if f"](skills/{skill}.md)" not in prose:
                     errors.append(
@@ -722,9 +686,7 @@ def validate(output, language="en", *, texts):
         elif headings != required:
             errors.append(say(texts, language, "docs_headings_outline", name=name))
         if name.startswith("README") and kind == "plugin" and listed:
-            errors += feature_errors(
-                name, prose, skills, page_language, texts, language
-            )
+            errors += feature_errors(name, prose, skills, page_language, texts, language)
         if name.startswith("README") and kind == "marketplace":
             errors += plugin_entry_errors(
                 name,
@@ -744,37 +706,25 @@ def validate(output, language="en", *, texts):
             other = "en" if page_language == "de" else "de"
             if name.startswith("README"):
                 counterpart = (
-                    "README.md"
-                    if other == policy["default_language"]
-                    else f"README.{other}.md"
+                    "README.md" if other == policy["default_language"] else f"README.{other}.md"
                 )
             else:
-                tail = name.removeprefix(DOCS + "/").split("/", 1)[
-                    1
-                ]  # below <language>/
+                tail = name.removeprefix(DOCS + "/").split("/", 1)[1]  # below <language>/
                 counterpart = "../" * (tail.count("/") + 1) + other + "/" + tail
             if f"]({counterpart})" not in prose:
-                errors.append(
-                    say(texts, language, "docs_counterpart_missing", name=name)
-                )
+                errors.append(say(texts, language, "docs_counterpart_missing", name=name))
         links = re.findall(r'\]\(([^\s)]+)(?:\s+"[^"]*")?\)', prose)
         links += re.findall(r'<img\b[^>]*\bsrc="([^"]+)"', prose)
         for link in links:
             parsed = urlsplit(link)
             if parsed.scheme or parsed.netloc:
                 continue
-            destination = (
-                (path.parent / unquote(parsed.path)).resolve() if parsed.path else path
-            )
+            destination = (path.parent / unquote(parsed.path)).resolve() if parsed.path else path
             if not destination.is_relative_to(root):
-                errors.append(
-                    say(texts, language, "docs_link_escapes", name=name, link=link)
-                )
+                errors.append(say(texts, language, "docs_link_escapes", name=name, link=link))
                 continue
             if not destination.exists():
-                errors.append(
-                    say(texts, language, "docs_link_missing", name=name, link=link)
-                )
+                errors.append(say(texts, language, "docs_link_missing", name=name, link=link))
             elif parsed.fragment and destination.suffix == ".md":
                 try:
                     if unquote(parsed.fragment) not in anchors(destination):
@@ -835,21 +785,15 @@ def check(source, language="en", *, texts):
 
 
 def add_arguments(parser):
-    parser.add_argument(
-        "--source", type=Path, default=Path.cwd(), help="Project repository root"
-    )
+    parser.add_argument("--source", type=Path, default=Path.cwd(), help="Project repository root")
 
 
 def operate(args, language, out):
     result = check(args.source, language, texts=args.texts)
     out.write(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
-    if (
-        os.environ.get("GITHUB_ACTIONS") == "true"
-    ):  # shown on the run in GitHub without failing it
+    if os.environ.get("GITHUB_ACTIONS") == "true":  # shown on the run in GitHub without failing it
         for warning in result["warnings"]:
-            out.write(
-                "::warning::" + warning.replace("%", "%25").replace("\n", " ") + "\n"
-            )
+            out.write("::warning::" + warning.replace("%", "%25").replace("\n", " ") + "\n")
     return False  # findings are warnings, never a failure
 
 

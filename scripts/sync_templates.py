@@ -9,9 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = "skills/setup/templates/sync"
-MARKETPLACE = (
-    "skills/setup/templates/marketplace"  # what setup rolls out into a marketplace
-)
+MARKETPLACE = "skills/setup/templates/marketplace"  # what setup rolls out into a marketplace
 MODULES = "skills/_plugins/plugin-manager"
 HOME = ".plugins/plugin-manager"
 TOOLS = HOME + "/tools"
@@ -77,16 +75,12 @@ def constants(paths):
 def needed(name, texts, used):
     """The part of the plugin's own texts that the tools use."""
     if name == "neutral.json":
-        commands = {
-            code: lines for code, lines in texts["commands"].items() if code in used
-        }
+        commands = {code: lines for code, lines in texts["commands"].items() if code in used}
         return {
             "commands": commands,
             "local_configuration": texts["local_configuration"],
         }
-    failures = {
-        code: entry for code, entry in texts["failures"].items() if code in used
-    }
+    failures = {code: entry for code, entry in texts["failures"].items() if code in used}
     return {"failures": failures, "findings": texts["findings"]}
 
 

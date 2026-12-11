@@ -18,9 +18,7 @@ def load(path):
     previous = sys.dont_write_bytecode
     sys.dont_write_bytecode = True
     try:
-        spec = importlib.util.spec_from_file_location(
-            "operator_language_under_test", path
-        )
+        spec = importlib.util.spec_from_file_location("operator_language_under_test", path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         return module

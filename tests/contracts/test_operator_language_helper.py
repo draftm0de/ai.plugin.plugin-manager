@@ -10,14 +10,10 @@ class HelperSourceTests(unittest.TestCase):
     def test_helper_uses_only_standard_library_without_processes_or_network(self):
         tree_ = ast.parse((GENERATOR / HELPER).read_text())
         imported = {
-            n.names[0].name.split(".")[0]
-            for n in ast.walk(tree_)
-            if isinstance(n, ast.Import)
+            n.names[0].name.split(".")[0] for n in ast.walk(tree_) if isinstance(n, ast.Import)
         }
         imported |= {
-            n.module.split(".")[0]
-            for n in ast.walk(tree_)
-            if isinstance(n, ast.ImportFrom)
+            n.module.split(".")[0] for n in ast.walk(tree_) if isinstance(n, ast.ImportFrom)
         }
         self.assertEqual(
             {"json", "os", "pathlib", "re", "sys", "tempfile", "messages"}, imported

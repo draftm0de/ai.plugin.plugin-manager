@@ -18,9 +18,7 @@ class MessagesTests(unittest.TestCase):
     def test_a_known_code_is_worded_and_everything_else_says_that_the_cause_is_not_known(
         self,
     ):
-        known = said(
-            runtime_context.Failure("no_origin", path="/x"), "en", ctx=self.context
-        )
+        known = said(runtime_context.Failure("no_origin", path="/x"), "en", ctx=self.context)
         self.assertIn("has no GitHub address yet", known)
         for error in (
             RuntimeError("internal failure code 17"),

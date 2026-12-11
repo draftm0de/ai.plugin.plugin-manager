@@ -21,9 +21,7 @@ def page(
 
 class Features(unittest.TestCase):
     def errors(self, text, skills=("count",)):
-        return " ".join(
-            docs.feature_errors("README.md", text, list(skills), "en", TEXTS, "en")
-        )
+        return " ".join(docs.feature_errors("README.md", text, list(skills), "en", TEXTS, "en"))
 
     def test_a_short_linked_entry_per_skill_passes(self):
         self.assertEqual("", self.errors(page()))
@@ -32,20 +30,12 @@ class Features(unittest.TestCase):
         )  # the link line does not count
 
     def test_findings(self):
-        self.assertIn(
-            "lacks the entry ### :other", self.errors(page(), ("count", "other"))
-        )
+        self.assertIn("lacks the entry ### :other", self.errors(page(), ("count", "other")))
         self.assertIn(
             "no skill of the plugin",
-            self.errors(
-                page(
-                    title=":gone", link=".plugins/plugin-manager/docs/en/skills/gone.md"
-                )
-            ),
+            self.errors(page(title=":gone", link=".plugins/plugin-manager/docs/en/skills/gone.md")),
         )
-        self.assertIn(
-            "201 characters", self.errors(page("x" * (docs.FEATURE_LIMIT + 1)))
-        )
+        self.assertIn("201 characters", self.errors(page("x" * (docs.FEATURE_LIMIT + 1))))
         self.assertIn(
             "needs a link",
             self.errors(page(link=".plugins/plugin-manager/docs/en/installation.md")),

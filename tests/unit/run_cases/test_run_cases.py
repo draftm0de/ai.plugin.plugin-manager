@@ -20,9 +20,7 @@ spec.loader.exec_module(runner)
 
 class GradingTests(unittest.TestCase):
     def test_a_good_answer_passes_and_every_rule_is_found_when_broken(self):
-        self.assertEqual(
-            [], runner.grade(CASE, answer("This is the message text, not changed."))
-        )
+        self.assertEqual([], runner.grade(CASE, answer("This is the message text, not changed.")))
         errors = " | ".join(
             runner.grade(
                 CASE,
@@ -54,9 +52,7 @@ class GradingTests(unittest.TestCase):
                 "required_commands": [r"^run "],
             }
         }
-        self.assertEqual(
-            [], runner.grade(case, answer("beta", ["run it"], options=["Yes", "No"]))
-        )
+        self.assertEqual([], runner.grade(case, answer("beta", ["run it"], options=["Yes", "No"])))
         errors = " | ".join(runner.grade(case, answer("gamma")))
         for expected in ("mentions none of", "options are", "missing command"):
             self.assertIn(expected, errors)
@@ -100,9 +96,7 @@ class GradingTests(unittest.TestCase):
         self.assertEqual(set(runner.EXPECTATION_KEYS), set(case["expect"]))
         self.assertEqual(
             [],
-            runner.grade(
-                case, answer("This is the message text, not changed.", ["run a"])
-            ),
+            runner.grade(case, answer("This is the message text, not changed.", ["run a"])),
         )
 
     def test_the_prompt_holds_the_real_skill_text_the_observed_output_and_the_conversation(
@@ -175,9 +169,7 @@ class RunCaseTests(unittest.TestCase):
             with self.subTest(cli=cli):
                 result = self.run_case(cli, done)
                 self.assertFalse(result["passed"])
-                self.assertIn(
-                    "Invalid or missing model answer", " ".join(result["errors"])
-                )
+                self.assertIn("Invalid or missing model answer", " ".join(result["errors"]))
 
     def test_a_nonzero_exit_fails_even_with_a_good_answer(self):
         for cli, done in (

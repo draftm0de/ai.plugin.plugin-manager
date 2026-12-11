@@ -58,9 +58,7 @@ class QuestionCatalogue(unittest.TestCase):
         self.assertEqual(set(german), set(english))
         for key in german:
             if key not in ("language", "write"):
-                self.assertEqual(
-                    len(german[key]["choices"]), len(english[key]["choices"]), key
-                )
+                self.assertEqual(len(german[key]["choices"]), len(english[key]["choices"]), key)
                 self.assertEqual(
                     re.findall(r"\{[a-z_]+\}", german[key]["question"]),
                     re.findall(r"\{[a-z_]+\}", english[key]["question"]),
@@ -130,9 +128,7 @@ class QuestionCatalogue(unittest.TestCase):
             )
             self.assertEqual(0, result.returncode, result.stderr)
             written = sorted(
-                str(p.relative_to(directory))
-                for p in Path(directory).rglob("*")
-                if p.is_file()
+                str(p.relative_to(directory)) for p in Path(directory).rglob("*") if p.is_file()
             )
         self.assertEqual([".gitignore", ".plugins/operator.json"], written)
         asked = setup_state.questions("en", TEXTS, CTX.plugin)["language"]["question"]
@@ -151,13 +147,9 @@ class QuestionCatalogue(unittest.TestCase):
                 ["Technische Details anzeigen", "Nein, danke"],
             ),
         ):
-            found = setup_state.questions(language, TEXTS, CTX.plugin)[
-                "technical_details"
-            ]
+            found = setup_state.questions(language, TEXTS, CTX.plugin)["technical_details"]
             self.assertEqual((question, choices), (found["question"], found["choices"]))
-        self.assertIn(
-            "`technical_details`", read("skills/_shared/references/messages.md")
-        )
+        self.assertIn("`technical_details`", read("skills/_shared/references/messages.md"))
 
     def test_the_terms_of_the_person_stand_in_the_message_files_of_each_language_and_the_questions_use_no_other_name_for_the_publisher(
         self,
@@ -199,9 +191,7 @@ class QuestionCatalogue(unittest.TestCase):
             },
         }
         for language in ("en", "de"):
-            catalogue = json.loads(
-                read("skills/_shared/messages/plugin/" + language + ".json")
-            )
+            catalogue = json.loads(read("skills/_shared/messages/plugin/" + language + ".json"))
             everything = json.dumps(catalogue, ensure_ascii=False).casefold()
             for term in literal[language]:
                 self.assertIn(term.casefold(), everything, (language, term))

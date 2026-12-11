@@ -40,9 +40,7 @@ def strict_json(text):
         if not math.isfinite(number):
             raise ValueError("Invalid JSON numeric constant: " + value)  # caught here
         if Decimal(value) != Decimal(str(number)):
-            raise ValueError(
-                "Unsupported JSON numeric precision: " + value
-            )  # caught here
+            raise ValueError("Unsupported JSON numeric precision: " + value)  # caught here
         return number
 
     return json.loads(
@@ -84,9 +82,7 @@ def read(path, default=None):
     except ValueError as exc:
         raise failure("unsupported_format", path=path, detail=str(exc)) from exc
     if not isinstance(value, dict):
-        raise failure(
-            "unsupported_format", path=path, detail="Expected JSON object: " + str(path)
-        )
+        raise failure("unsupported_format", path=path, detail="Expected JSON object: " + str(path))
     return value
 
 
@@ -155,9 +151,7 @@ def git_repository(root, supplied=None):
 
 def identity(name, display):
     if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
-        raise failure(
-            "invalid_name", detail="Technical name is required in lowercase kebab-case"
-        )
+        raise failure("invalid_name", detail="Technical name is required in lowercase kebab-case")
     if not isinstance(display, str) or not display.strip():
         raise failure(
             "empty_display_name",
@@ -237,9 +231,7 @@ def apply(files, replace=(), plan=False):
     for path, content in files.items():
         path = safe_path(path)
         if path.exists() and not path.is_file():
-            raise failure(
-                "wrong_type", detail="Not a regular file: " + str(path), path=path
-            )
+            raise failure("wrong_type", detail="Not a regular file: " + str(path), path=path)
         before = path.read_bytes() if path.exists() else None
         if before == content:
             continue
@@ -261,9 +253,7 @@ def apply(files, replace=(), plan=False):
             created.extend(reversed(missing))
             temp = None
             try:  # from here on the temporary file goes again, also when writing it fails
-                with tempfile.NamedTemporaryFile(
-                    dir=path.parent, delete=False
-                ) as handle:
+                with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
                     temp = Path(handle.name)
                     handle.write(content)
                 os.chmod(
@@ -297,15 +287,9 @@ def ignore_file(root, *, ctx):
     text = path.read_bytes().decode("utf-8") if path.exists() else ""
     newline = "\r\n" if "\r\n" in text else "\n"
     present = [line.rstrip("\r") for line in text.split("\n")]
-    for pattern in (
-        (ctx.templates / "gitignore.txt").read_text(encoding="utf-8").splitlines()
-    ):
+    for pattern in (ctx.templates / "gitignore.txt").read_text(encoding="utf-8").splitlines():
         if pattern and not pattern.startswith("#") and pattern not in present:
-            text += (
-                ("" if text == "" or text.endswith("\n") else newline)
-                + pattern
-                + newline
-            )
+            text += ("" if text == "" or text.endswith("\n") else newline) + pattern + newline
     return path, text.encode("utf-8")
 
 

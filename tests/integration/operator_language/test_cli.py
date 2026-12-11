@@ -59,9 +59,7 @@ class CliTests(unittest.TestCase):
             (0, {"operator_language": "de", "needs_choice": False}),
             (result.returncode, json.loads(result.stdout)),
         )
-        self.assertEqual(
-            {"version": 1, "language": "de"}, json.loads(self.stored().read_text())
-        )
+        self.assertEqual({"version": 1, "language": "de"}, json.loads(self.stored().read_text()))
         self.assertEqual("de", json.loads(self.call().stdout)["operator_language"])
         inode, content = self.stored().stat().st_ino, self.stored().read_bytes()
         self.assertEqual(0, self.call("--set", "de").returncode)
@@ -100,9 +98,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(MISSING, json.loads(self.call(root=other).stdout))
         self.assertEqual(0, self.call("--set", "en", root=other).returncode)
         self.assertEqual("de", json.loads(self.call().stdout)["operator_language"])
-        self.assertEqual(
-            "en", json.loads(self.call(root=other).stdout)["operator_language"]
-        )
+        self.assertEqual("en", json.loads(self.call(root=other).stdout)["operator_language"])
 
     def test_symlinks_and_conflicts_are_rejected_without_writes(self):
         target = self.box.base / "foreign"
@@ -117,9 +113,7 @@ class CliTests(unittest.TestCase):
         self.stored().symlink_to(target / "file.json")
         for args in ((), ("--set", "de")):
             self.assertEqual(1, self.call(*args).returncode)
-        self.assertEqual(
-            '{"version": 1, "language": "fr"}', (target / "file.json").read_text()
-        )
+        self.assertEqual('{"version": 1, "language": "fr"}', (target / "file.json").read_text())
         link = self.box.base / "linked project"
         link.symlink_to(self.project, target_is_directory=True)
         self.assertEqual(1, self.call("--set", "de", root=link).returncode)
@@ -148,9 +142,7 @@ class CliTests(unittest.TestCase):
         for args in ((), ("--set", "en")):  # --root missing
             result = run_without_root(self.helper, *args, cwd=self.box.base)
             self.assertEqual((1, ""), (result.returncode, result.stdout))
-            self.assertIn(
-                "the call is incomplete or contains an unknown option", result.stderr
-            )
+            self.assertIn("the call is incomplete or contains an unknown option", result.stderr)
             self.assertNotIn("usage:", result.stderr)
             self.assertEqual(before, tree(self.project))
         fresh = self.box.base / "untouched"
@@ -235,22 +227,16 @@ class CliTests(unittest.TestCase):
                 (root / ".gitignore").write_text(existing)
             for args in ((), ("--set", "de"), ("--set", "de"), ("--set", "en")):
                 self.assertEqual(0, self.call(*args, root=root).returncode)
-            self.assertEqual(
-                existing, (root / ".gitignore").read_text() if existing else None
-            )
+            self.assertEqual(existing, (root / ".gitignore").read_text() if existing else None)
             self.assertEqual(existing is not None, (root / ".gitignore").exists())
 
     def test_works_without_git_with_spaces_and_without_pythonpath(self):
         self.assertFalse(
-            any(
-                (p / ".git").exists() for p in (self.project, *self.project.parents)[:3]
-            )
+            any((p / ".git").exists() for p in (self.project, *self.project.parents)[:3])
         )
         self.assertIn(" ", str(self.project))
         self.assertIn(" ", str(self.helper))
-        result = self.call(
-            "--set", "de"
-        )  # PATH is empty and PYTHONPATH absent in run()
+        result = self.call("--set", "de")  # PATH is empty and PYTHONPATH absent in run()
         self.assertEqual(0, result.returncode, result.stderr)
 
 
@@ -261,9 +247,7 @@ class HelperMessageTests(unittest.TestCase):
         self,
     ):
         with tempfile.TemporaryDirectory() as raw:
-            directory = str(
-                Path(raw).resolve()
-            )  # the helper refuses a path that contains a link
+            directory = str(Path(raw).resolve())  # the helper refuses a path that contains a link
             result = subprocess.run(
                 [
                     sys.executable,

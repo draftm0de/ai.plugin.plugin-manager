@@ -77,9 +77,7 @@ class ValidationTests(unittest.TestCase):
                 for call in ((), ("de",)):
                     with self.assertRaises(ValueError):
                         self.module.preference(self.root, *call)
-                self.assertEqual(
-                    content, (self.root / ".plugins/operator.json").read_text()
-                )
+                self.assertEqual(content, (self.root / ".plugins/operator.json").read_text())
 
     def test_an_unsupported_saved_value_is_an_unsupported_setting_with_its_path(
         self,

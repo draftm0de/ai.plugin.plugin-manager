@@ -73,9 +73,7 @@ def write_snapshot(destination, marketplace, key, listing, snapshots):
     """Replace the development marketplace as a whole; only one this tool wrote is ever replaced."""
     marker = destination / MARKER
     if destination.exists() and (
-        not marker.is_file()
-        or marker.is_symlink()
-        or marker.read_text().strip() != marketplace
+        not marker.is_file() or marker.is_symlink() or marker.read_text().strip() != marketplace
     ):
         raise failure("LOCAL_OUTPUT_FOREIGN", path=str(destination))
     output = destination.parent
@@ -148,19 +146,13 @@ def install_local(source, target="claude", dry_run=False):
 
 def add_arguments(parser):
     parser.add_argument("command", choices=("install-local",))
-    parser.add_argument(
-        "--source", type=Path, default=Path.cwd(), help="Marketplace root"
-    )
+    parser.add_argument("--source", type=Path, default=Path.cwd(), help="Marketplace root")
     parser.add_argument("--target", choices=TARGETS, default="claude")
-    parser.add_argument(
-        "--dry-run", action="store_true", help="Build the snapshots, install none"
-    )
+    parser.add_argument("--dry-run", action="store_true", help="Build the snapshots, install none")
 
 
 def operate(args, language, out):
-    args.changed = (
-        None  # it writes, so a failure does not claim that nothing was changed
-    )
+    args.changed = None  # it writes, so a failure does not claim that nothing was changed
     result = install_local(args.source, args.target, args.dry_run)
     out.write(json.dumps(result, indent=2) + "\n")
 

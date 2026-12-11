@@ -50,9 +50,7 @@ class MarketplaceDocs(unittest.TestCase):
         self.result = documentation.run(self.root, self.root)
 
     def pages(self):
-        return sorted(
-            p.relative_to(self.root).as_posix() for p in self.root.rglob("*.md")
-        )
+        return sorted(p.relative_to(self.root).as_posix() for p in self.root.rglob("*.md"))
 
     def test_the_pages_of_a_marketplace_and_nothing_per_plugin(self):
         expected = ["README.en.md", "README.md"] + [
@@ -66,9 +64,7 @@ class MarketplaceDocs(unittest.TestCase):
             "## 📦 Plugins\n\n### Demo Plugin\n\nDoes fictional things.\n\n📖 [Demo Plugin – Mehr dazu](https://github.com/example/demo#readme)",
             readme,
         )
-        install = (
-            self.root / ".plugins/plugin-manager/docs/de/installation.md"
-        ).read_text()
+        install = (self.root / ".plugins/plugin-manager/docs/de/installation.md").read_text()
         self.assertIn("Das installiert noch kein Plugin", install)
         self.assertNotIn("plugin install", install)
         english = (
@@ -81,19 +77,10 @@ class MarketplaceDocs(unittest.TestCase):
     def test_every_generated_page_ends_with_the_footer_that_names_docs_in_both_call_forms(
         self,
     ):  # R34, R54
-        for name in (
-            n for n in self.pages() if n.startswith(".plugins/plugin-manager/docs/")
-        ):
+        for name in (n for n in self.pages() if n.startswith(".plugins/plugin-manager/docs/")):
             with self.subTest(page=name):
-                last = (
-                    (self.root / name)
-                    .read_text(encoding="utf-8")
-                    .rstrip()
-                    .split("\n")[-1]
-                )
-                self.assertIn(
-                    "`/plugin-manager:docs` (in Codex: `$plugin-manager:docs`)", last
-                )
+                last = (self.root / name).read_text(encoding="utf-8").rstrip().split("\n")[-1]
+                self.assertIn("`/plugin-manager:docs` (in Codex: `$plugin-manager:docs`)", last)
 
     def test_every_page_has_a_navigation_line_with_exactly_start_installation_and_concepts(
         self,
@@ -108,10 +95,7 @@ class MarketplaceDocs(unittest.TestCase):
         ):
             line = " · ".join(
                 [start]
-                + [
-                    "[{}]({}.md)".format(*pair)
-                    for pair in zip(names, ("installation", "concepts"))
-                ]
+                + ["[{}]({}.md)".format(*pair) for pair in zip(names, ("installation", "concepts"))]
             )
             for page in ("installation", "concepts"):
                 expected[f".plugins/plugin-manager/docs/{language}/{page}.md"] = line
@@ -156,9 +140,7 @@ class MarketplaceDocs(unittest.TestCase):
                 "files.md",
                 "skills.md",
             ):
-                (
-                    self.root / ".plugins/plugin-manager/docs" / language / former
-                ).write_text("# old")
+                (self.root / ".plugins/plugin-manager/docs" / language / former).write_text("# old")
         found = documentation.validate(self.root, "en")
         for language in ("de", "en"):
             for former in (
@@ -171,9 +153,7 @@ class MarketplaceDocs(unittest.TestCase):
                 "files.md",
                 "skills.md",
             ):
-                with self.subTest(
-                    page=f".plugins/plugin-manager/docs/{language}/{former}"
-                ):
+                with self.subTest(page=f".plugins/plugin-manager/docs/{language}/{former}"):
                     self.assertIn(
                         f".plugins/plugin-manager/docs/{language}/{former}: page of the former structure; remove it (nothing is converted)",
                         found,
@@ -181,10 +161,7 @@ class MarketplaceDocs(unittest.TestCase):
                     self.assertEqual(
                         "# old",
                         (
-                            self.root
-                            / ".plugins/plugin-manager/docs"
-                            / language
-                            / former
+                            self.root / ".plugins/plugin-manager/docs" / language / former
                         ).read_text(),
                     )
 
