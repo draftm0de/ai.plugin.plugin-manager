@@ -6,7 +6,7 @@
 
 ## Beschreibung
 
-Hier beginnst du. In einem leeren, geklonten Repository legt `setup` ein neues Plugin oder einen neuen Marketplace mit wenigen Dateien an. In einem bestehenden Plugin ergänzt es nur, was fehlt. Eigene Dateien ersetzt es nicht; nur die Ordner `skills/_plugins/plugin-manager/` und `.plugins/plugin-manager/rules/`, die der Plugin Manager pflegt, bringt es auf seinen Stand. Du kannst es jederzeit erneut aufrufen.
+Hier beginnst du. In einem leeren, geklonten Repository legt `setup` ein neues Plugin oder einen neuen Marketplace mit wenigen Dateien an. In einem bestehenden Plugin ergänzt es nur, was fehlt. Eigene Dateien ersetzt es nicht; nur die Ordner `skills/_plugins/plugin-manager/`, `.plugins/plugin-manager/rules/` und `.plugins/plugin-manager/tools/` sowie die Datei `.plugins/plugin-manager/make.mk`, die der Plugin Manager pflegt, bringt es auf seinen Stand. Du kannst es jederzeit erneut aufrufen.
 
 ## Ablauf
 
@@ -25,7 +25,7 @@ Bei einem **Plugin** folgen vier Blöcke, jeder mit einer kurzen Einleitung:
 1. **Dein Plugin:** Name, Anzeigename, Herausgeber, Beschreibung und, wenn du einen hast, der Marketplace.
 2. **Lizenz:** was andere mit deinem Plugin dürfen.
 3. **Erster Skill:** wenn du gleich einen willst, sein Name und ein Satz, was er tut. Sonst legst du ihn später mit `skill` an. Geschrieben werden danach `plugin.json`, `.claude-plugin/plugin.json`, der Skill, `.gitignore`, die Lizenz und der Eintrag im Marketplace.
-4. **Begleitdateien:** `AGENTS.md`, `CLAUDE.md`, ein Icon, die Module in `skills/_plugins/plugin-manager/` und die Regeln in `.plugins/plugin-manager/rules/`, nach deinem Ja.
+4. **Begleitdateien:** `AGENTS.md`, `CLAUDE.md`, ein Icon, die Module in `skills/_plugins/plugin-manager/`, die Regeln in `.plugins/plugin-manager/rules/` und die Make-Targets mit dem `Makefile`, nach deinem Ja.
 
 Bei einem **Marketplace** fragt es nach Name, Anzeigename und Herausgeber und schreibt `marketplace.json`, die Kataloge für Claude und Codex und `.gitignore`.
 
@@ -43,6 +43,8 @@ Der Ordner hat eine `plugin.json`.
    - Ein Abschnitt des Plugin Managers in `AGENTS.md`, zwischen `<!-- plugin:plugin-manager -->` und `<!-- /plugin:plugin-manager -->`. Er verweist unter anderem auf die Regeln. Von `AGENTS.md` hält `setup` nur diesen Abschnitt aktuell.
    - `skills/_plugins/plugin-manager/`: zwei Module, die auch ohne installierten Plugin Manager arbeiten. `ensure/` legt an, was die Skills deines Plugins brauchen. `messages/` gibt deine Meldungen in einem einheitlichen Aufbau aus; `ensure` benutzt es selbst. Wie man sie verwendet, steht in der `README.md` jedes Moduls. Die Module werden im Plugin Manager gepflegt: Weicht eine Datei ab, ersetzt `setup` sie nach deinem Ja, und eigene Änderungen darin gehen verloren. Eigene Texte legst du in `skills/_shared/messages/plugin/` ab (`de.json`, `en.json`, bei Bedarf `neutral.json`); `skills/_shared/` gehört dir, dort schreibt der Plugin Manager nichts. Eigene Vorlagen liegen in `skills/_shared/templates/`.
    - `.plugins/plugin-manager/rules/`: Regeln für den Code deines Plugins, `general.md` gilt immer, `python.md` für Python. Fehlt der Ordner und sind die Module schon aktuell, legt `setup` ihn ohne Rückfrage an; fehlt auch an den Modulen etwas oder weicht es ab, fragt es einmal für beides. Weichen vorhandene Regeln ab, fragt es, bevor es sie ersetzt. Bei Nein bleibt alles, wie es ist, und der nächste Aufruf fragt wieder.
+   - `.plugins/plugin-manager/make.mk` und `.plugins/plugin-manager/tools/`: Make-Targets, die auch ohne installierten Plugin Manager laufen, zum Beispiel in der CI (Python 3.10 oder neuer). `make sync` erzeugt die Metadaten aus `plugin.json`, `make check` prüft sie, `make verify` prüft Aufbau und Dokumentation. Für sie gilt bei Rückfragen dasselbe wie für die Regeln.
+   - Im `Makefile` ein Abschnitt zwischen `# plugin:plugin-manager` und `# /plugin:plugin-manager` mit der Zeile `-include .plugins/*/make.mk`. Fehlt das `Makefile`, wird es angelegt; `make` ohne Target nennt dort nur die Targets und schreibt nichts. In einem vorhandenen `Makefile` bleibt alles außerhalb des Abschnitts unverändert, auch was `make` ohne Target ausführt. Hat dein `Makefile` schon ein eigenes Rezept für `sync`, `check` oder `verify`, ändert `setup` es nicht und nennt dir den Konflikt. Benenne dein Rezept dann um, zum Beispiel in `check-mein-plugin`, hänge es mit `check: check-mein-plugin` an und rufe `setup` erneut auf.
 3. Hat dein Plugin noch keine Lizenz, danach fragen, bei MIT auch nach Jahr und Rechteinhaber. Geschrieben werden `LICENSE`, der Eintrag in `plugin.json` und `.plugins/plugin-manager/docs/license.md`. Mit „Später entscheiden“ wird nichts geschrieben.
 4. Kurz melden, was geschrieben wurde oder dass nichts gefehlt hat.
 

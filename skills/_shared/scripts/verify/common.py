@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What the checks in scripts/verify/ share: reading repository files without following symlinks or running code. Managed by the plugin manager: do not edit."""
+"""What the checks in this folder share: reading repository files without following symlinks or running code. Managed by the plugin manager: do not edit."""
 
 import json
 import re
@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-ACTIONS = ("verify",)  # the actions that run the checks
+ACTIONS = ("verify",)  # the actions of a skill that run the checks
 
 
 def strict_json(text, path):
@@ -179,26 +179,28 @@ def outcome(check, source, run, texts, language="en"):
         }
 
 
-def run_command(entry_file, argv, configure, operate):
+def run_command(entry_file, argv, configure, operate, action="verify"):
     """The command frame of a check script: a bad call or an unforeseen failure ends as the finished message of the standard
     (messages.run, exit 1); a check that finds problems stays a result with exit 1. `entry_file` is the `__file__` of the
-    entry script, which is the only place that reads it. The modules lie below skills/_plugins in the Manager's own
-    runtime (then the plugin of the skill is named in the message) and below the repository root in a repository's copy
-    (scripts/verify, no skill to call). `operate(args, language, out)` returns true when the check found problems; its
+    entry script, which is the only place that reads it. In the Manager's own runtime the messages module lies below
+    skills/_plugins (then the plugin of the skill is named in the message); in the copy a repository runs from its tools
+    folder, module and texts lie next to the folder of the checks (no skill to call). `operate(args, language, out)` returns true when the check found problems; its
     `language` is that of the call, else English, as in CI. A failure speaks the language of the call, else the one saved in
-    the checked repository, else English (`args.failure_language`). `--skill` names the action of the caller, else verify.
+    the checked repository, else English (`args.failure_language`). `--skill` names the action of the caller, else `action`.
     A failure of a check says that nothing was changed unless the script sets `args.changed`."""
     folder = Path(entry_file).resolve().parent
     own = (folder.parents[2] / "_plugins/plugin-manager/messages/base.py").is_file()
-    skills = folder.parents[2] if own else folder.parents[1] / "skills"
-    modules = skills / "_plugins/plugin-manager"
-    for path in (modules, modules / "ensure"):  # messages; runtime_context
-        if str(path) not in sys.path:
-            sys.path.insert(0, str(path))
+    modules = folder.parents[2] / "_plugins/plugin-manager" if own else folder.parent
+    if str(modules) not in sys.path:
+        sys.path.insert(0, str(modules))
     from messages import base as messages
 
     plugin = messages.plugin_name_from(entry_file) if own else None
-    texts = messages.Texts.of(skills)
+    texts = (
+        messages.Texts.of(folder.parents[2])
+        if own
+        else messages.Texts(folder.parent / "messages/texts", folder.parent / "texts")
+    )
 
     argv = sys.argv[1:] if argv is None else argv
     skill = next(
@@ -222,7 +224,7 @@ def run_command(entry_file, argv, configure, operate):
         return operate(args, messages.pick_language(args.message_language), out)
 
     return messages.run(
-        skill or "verify",
+        skill or action,
         argv,
         plugin,
         sys.stdout,

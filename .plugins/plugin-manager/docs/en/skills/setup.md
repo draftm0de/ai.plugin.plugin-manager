@@ -6,7 +6,7 @@
 
 ## Description
 
-You start here. In an empty, cloned repository `setup` creates a new plugin or marketplace with few files. In an existing plugin it only adds what is missing. It does not replace your files; only the folders `skills/_plugins/plugin-manager/` and `.plugins/plugin-manager/rules/`, which the Plugin Manager maintains, are brought to its version. You can call it again at any time.
+You start here. In an empty, cloned repository `setup` creates a new plugin or marketplace with few files. In an existing plugin it only adds what is missing. It does not replace your files; only the folders `skills/_plugins/plugin-manager/`, `.plugins/plugin-manager/rules/` and `.plugins/plugin-manager/tools/` and the file `.plugins/plugin-manager/make.mk`, which the Plugin Manager maintains, are brought to its version. You can call it again at any time.
 
 ## Workflow
 
@@ -25,7 +25,7 @@ For a **plugin** four blocks follow, each with a short introduction:
 1. **Your plugin:** name, display name, publisher, description and, if you have one, the marketplace.
 2. **License:** what others may do with your plugin.
 3. **First skill:** if you want one now, its name and one sentence on what it does. Otherwise add it later with `skill`. Then `plugin.json`, `.claude-plugin/plugin.json`, the skill, `.gitignore`, the license and the marketplace entry are written.
-4. **Companion files:** `AGENTS.md`, `CLAUDE.md`, an icon, the modules in `skills/_plugins/plugin-manager/` and the rules in `.plugins/plugin-manager/rules/`, after your yes.
+4. **Companion files:** `AGENTS.md`, `CLAUDE.md`, an icon, the modules in `skills/_plugins/plugin-manager/`, the rules in `.plugins/plugin-manager/rules/` and the make targets with the `Makefile`, after your yes.
 
 For a **marketplace** it asks for name, display name and publisher and writes `marketplace.json`, the catalogs for Claude and Codex and `.gitignore`.
 
@@ -43,6 +43,8 @@ The folder has a `plugin.json`.
    - A section of the Plugin Manager in `AGENTS.md`, between `<!-- plugin:plugin-manager -->` and `<!-- /plugin:plugin-manager -->`. Among other things it points to the rules. Of `AGENTS.md`, `setup` keeps only this section current.
    - `skills/_plugins/plugin-manager/`: two modules that work even without the Plugin Manager installed. `ensure/` creates what the skills of your plugin need. `messages/` prints your messages in one layout; `ensure` uses it itself. The `README.md` of each module says how to use it. The modules are maintained in the Plugin Manager: if a file differs, `setup` replaces it after your yes, and your own changes in it are lost. Put your own texts into `skills/_shared/messages/plugin/` (`de.json`, `en.json`, `neutral.json` if needed); `skills/_shared/` is yours, the Plugin Manager writes nothing there. Your own templates lie in `skills/_shared/templates/`.
    - `.plugins/plugin-manager/rules/`: rules for the code of your plugin, `general.md` applies always, `python.md` to Python. If the folder is missing and the modules are already current, `setup` creates it without asking; if something of the modules is missing or differs too, it asks once for both. If existing rules differ, it asks before replacing them. With no, everything stays as it is and the next call asks again.
+   - `.plugins/plugin-manager/make.mk` and `.plugins/plugin-manager/tools/`: make targets that also run without the Plugin Manager installed, for example in CI (Python 3.10 or newer). `make sync` generates the metadata from `plugin.json`, `make check` checks it, `make verify` checks structure and documentation. Asking about them works as for the rules.
+   - In the `Makefile` a section between `# plugin:plugin-manager` and `# /plugin:plugin-manager` with the line `-include .plugins/*/make.mk`. If there is no `Makefile`, it is created; there `make` without a target only names the targets and writes nothing. In an existing `Makefile` everything outside the section stays unchanged, including what `make` without a target runs. If your `Makefile` already has its own recipe for `sync`, `check` or `verify`, `setup` does not change it and names the conflict. Then rename your recipe, for example to `check-my-plugin`, attach it with `check: check-my-plugin` and call `setup` again.
 3. If your plugin has no license yet, ask for it, for MIT also for year and rights holder. It writes `LICENSE`, the entry in `plugin.json` and `.plugins/plugin-manager/docs/license.md`. With "Decide later" nothing is written.
 4. Say briefly what was written, or that nothing was missing.
 

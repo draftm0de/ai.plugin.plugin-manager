@@ -1,12 +1,23 @@
-"""What setup rolls out: the modules equal their originals, their texts hold only what they use, and the rules."""
+"""What setup rolls out: modules, make.mk and tools equal their originals, their texts hold only what they use, and the
+rules."""
 
 import json
 import os
 import re
+import runpy
 import unittest
 from pathlib import Path
 
-from tests.support.ensure_fixture import FOLDER, MESSAGES, MODULES, RULES, RUNTIME
+from tests.support.ensure_fixture import (
+    FOLDER,
+    MAKE_FILE,
+    MESSAGES,
+    MODULES,
+    RULES,
+    RUNTIME,
+    TOOLS,
+    TOOLS_FOLDER,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES = ROOT / "skills/setup/templates/sync"
@@ -23,7 +34,7 @@ def files_below(folder):
 
 class CopiesTests(unittest.TestCase):
     def test_the_original_and_what_setup_rolls_out_hold_exactly_the_same_files(self):
-        self.assertEqual(sorted([*RULES, *RUNTIME]), files_below(TEMPLATES))
+        self.assertEqual(sorted([*RULES, *RUNTIME, MAKE_FILE, *TOOLS]), files_below(TEMPLATES))
         self.assertEqual(
             sorted(RUNTIME), [MODULES + "/" + name for name in files_below(ROOT / MODULES)]
         )
@@ -35,6 +46,36 @@ class CopiesTests(unittest.TestCase):
                 hint = relative + " differs from its original: run make sync-templates"
                 self.assertTrue(original.read_bytes() == copy.read_bytes(), hint)
                 self.assertEqual(os.access(original, os.X_OK), os.access(copy, os.X_OK), relative)
+
+    def test_every_copy_is_what_sync_templates_writes(self):
+        expected = runpy.run_path(str(ROOT / "scripts/sync_templates.py"))["expected"]()
+        for relative, content in expected.items():
+            with self.subTest(file=relative):
+                hint = relative + " is outdated: run make sync-templates"
+                self.assertTrue((ROOT / relative).read_bytes() == content, hint)
+        self.assertEqual(
+            list(TOOLS), [TOOLS_FOLDER + "/" + name for name in files_below(ROOT / TOOLS_FOLDER)]
+        )
+
+
+class MakeFileTests(unittest.TestCase):
+    def test_every_target_is_named_after_the_plugin_and_shared_targets_have_no_recipe(self):
+        text = (TEMPLATES / MAKE_FILE).read_text(encoding="utf-8")
+        shared = {"sync", "check", "verify"}
+        rules = re.findall(r"^([a-z][\w-]*):(?![=])(.*)\n((?:\t.*\n)*)", text, re.M)
+        self.assertEqual(
+            shared | {name + "-plugin-manager" for name in shared}, {name for name, *_ in rules}
+        )
+        for name, prerequisites, recipe in rules:
+            if name in shared:
+                self.assertEqual((name + "-plugin-manager", ""), (prerequisites.strip(), recipe))
+            else:
+                self.assertTrue(recipe, name)
+
+    def test_every_tool_the_targets_run_is_rolled_out(self):
+        text = (TEMPLATES / MAKE_FILE).read_text(encoding="utf-8")
+        for named in re.findall(r"\$\(PLUGIN_MANAGER_TOOLS\)/(\S+)", text):
+            self.assertIn(TOOLS_FOLDER + "/" + named, TOOLS)
 
 
 class TextsTests(unittest.TestCase):

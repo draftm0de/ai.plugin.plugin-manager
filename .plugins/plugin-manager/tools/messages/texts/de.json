@@ -1,0 +1,19 @@
+{
+  "layout": {
+    "failed": "Die Aktion {action} konnte nicht abgeschlossen werden, weil {cause}. {changed}",
+    "stopped": "Die Aktion {action} wurde abgebrochen, weil {cause}. {changed}",
+    "then": "Rufe danach /{plugin}:{skill} (in Codex: ${plugin}:{skill}) erneut auf.",
+    "nothing": "Es wurde nichts geändert.",
+    "unsure": "Ob etwas geändert wurde, ist nicht bekannt."
+  },
+  "failures": {
+    "ARGS_INVALID": {
+      "cause": "der Aufruf unvollständig ist oder eine unbekannte Option enthält",
+      "fix": "Bitte wiederhole den Aufruf, wie es im Skill beschrieben ist"
+    },
+    "UNKNOWN": {
+      "cause": "die Ursache nicht bekannt ist (ein unerwarteter Fehler)",
+      "fix": "Bitte öffne eine neue Sitzung; bleibt der Fehler, melde ihn beim Anbieter des Plugins"
+    }
+  }
+}

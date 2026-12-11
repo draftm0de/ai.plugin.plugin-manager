@@ -54,4 +54,4 @@ Fix nothing by hand and offer no text. When the person asks for texts afterwards
 | `skills.md` | generated | none |
 | `skills/<skill>.md` | by hand | none |
 
-A marketplace has no page per plugin. The headings each page needs are in `scripts/verify/docs.py` (`OUTLINE`, `EXACT_HEADINGS`). Pages of the former structure are reported; nothing is converted or deleted.
+A marketplace has no page per plugin. The headings each page needs are in `../../_shared/scripts/verify/docs.py` (`OUTLINE`, `EXACT_HEADINGS`). Pages of the former structure are reported; nothing is converted or deleted.

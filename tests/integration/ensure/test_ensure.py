@@ -12,7 +12,15 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tests.support import bound
-from tests.support.ensure_fixture import MODULES, RULES, RULES_FOLDER, RUNTIME
+from tests.support.ensure_fixture import (
+    MAKE_FILE,
+    MODULES,
+    RULES,
+    RULES_FOLDER,
+    RUNTIME,
+    TOOLS,
+    TOOLS_FOLDER,
+)
 from tests.support.workflow_fixture import load
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
@@ -21,6 +29,12 @@ ENSURE = "skills/_plugins/plugin-manager/ensure"
 START, END = "<!-- plugin:demo-plugin -->", "<!-- /plugin:demo-plugin -->"
 DELIVERED = ["create " + relative for relative in RUNTIME]
 RULED = ["create " + relative for relative in RULES]
+MADE = ["create " + relative for relative in TOOLS]
+HOME = [
+    "create " + MAKE_FILE,
+    *RULED,
+    *MADE,
+]  # everything below .plugins/, in the order of the list
 
 
 def snapshot(root):
@@ -315,7 +329,14 @@ class ShippedTemplatesTests(unittest.TestCase):
 
     def test_an_empty_repository_gets_the_instruction_files_an_icon_and_the_runtime(self):
         self.assertEqual(
-            [*RULED, "create AGENTS.md", "create CLAUDE.md", "create assets/icon.png", *DELIVERED],
+            [
+                *HOME,
+                "create AGENTS.md",
+                "create CLAUDE.md",
+                "create Makefile",
+                "create assets/icon.png",
+                *DELIVERED,
+            ],
             self.ensure("--apply"),
         )
         self.assertTrue((self.repo / "assets/icon.png").read_bytes().startswith(b"\x89PNG\r\n"))
@@ -326,6 +347,13 @@ class ShippedTemplatesTests(unittest.TestCase):
         self.assertIn("`" + RULES[0] + "`", agents)  # an agent finds the rules
         self.assertTrue((self.repo / RULES[0]).is_file())
         self.assertIn("\n@AGENTS.md\n", (self.repo / "CLAUDE.md").read_text())
+        makefile = (self.repo / "Makefile").read_text()
+        self.assertIn(".DEFAULT_GOAL := help\n", makefile)
+        self.assertTrue(
+            makefile.endswith(
+                "\n\n# plugin:plugin-manager\n-include .plugins/*/make.mk\n# /plugin:plugin-manager\n"
+            )
+        )
         self.assertEqual([], self.ensure())
 
     def test_own_instruction_files_get_only_the_section(self):
@@ -333,7 +361,9 @@ class ShippedTemplatesTests(unittest.TestCase):
         (self.repo / "CLAUDE.md").write_text("own\n")
         (self.repo / "assets").mkdir()
         (self.repo / "assets/icon.png").write_bytes(b"own icon")
-        self.assertEqual([*RULED, "section AGENTS.md", *DELIVERED], self.ensure("--apply"))
+        self.assertEqual(
+            [*HOME, "section AGENTS.md", "create Makefile", *DELIVERED], self.ensure("--apply")
+        )
         self.assertEqual(b"own icon", (self.repo / "assets/icon.png").read_bytes())
         self.assertTrue((self.repo / "AGENTS.md").read_text().startswith("# Own rules\n\n<!--"))
         self.assertEqual("own\n", (self.repo / "CLAUDE.md").read_text())
@@ -345,6 +375,14 @@ class ShippedTemplatesTests(unittest.TestCase):
             p.relative_to(self.repo).as_posix() for p in self.repo.glob(".plugins/*/*")
         ))  # fmt: skip
         self.assertEqual([".plugins"], [p.name for p in self.repo.iterdir()])
+
+    def test_the_make_targets_can_be_created_on_their_own(self):
+        """The one step setup takes without asking, when only they are missing."""
+        only = ("--only", MAKE_FILE, "--only", TOOLS_FOLDER, "--only", "Makefile")
+        self.assertEqual(
+            ["create " + MAKE_FILE, *MADE, "create Makefile"], self.ensure(*only, "--apply")
+        )
+        self.assertEqual([".plugins", "Makefile"], sorted(p.name for p in self.repo.iterdir()))
 
     def test_a_changed_rule_is_only_replaced_by_apply_and_an_own_rule_stays(self):
         self.ensure("--apply")

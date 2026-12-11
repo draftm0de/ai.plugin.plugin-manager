@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Structure check: manifests, catalogs, skill entry points and the local development mapping. Read-only.
-Usage: python3 -B scripts/verify/structure.py --source <repository>. Managed by the plugin manager: do not edit."""
+Usage: python3 -B verify/structure.py --source <repository>; in a repository: make verify. Managed by the plugin manager: do not edit."""
 
 import json
 import re

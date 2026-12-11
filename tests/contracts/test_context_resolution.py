@@ -21,6 +21,7 @@ ENTRY_FILES = {
     "skills/_plugins/plugin-manager/ensure/ensure.py",
     "skills/_shared/scripts/verify/structure.py",
     "skills/_shared/scripts/verify/docs.py",
+    "skills/_shared/scripts/verify/metadata.py",
 }
 CONTEXT_NAMES = {
     "ctx",

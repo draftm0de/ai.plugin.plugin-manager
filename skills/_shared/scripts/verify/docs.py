@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Documentation check (R34, R37): pages, headings and local links; findings are warnings. Read-only.
-Usage: python3 -B scripts/verify/docs.py --source <repository>. Managed by the plugin manager: do not edit."""
+Usage: python3 -B verify/docs.py --source <repository>; in a repository: make verify. Managed by the plugin manager: do not edit."""
 
 import json
 import os

@@ -1,4 +1,5 @@
-"""The files that setup rolls out into another plugin: the modules, and the rules into its repository."""
+"""The files that setup rolls out into another plugin: the modules, and into its repository the rules, make.mk with its
+tools and the section of the Makefile."""
 
 MODULES = "skills/_plugins/plugin-manager"
 FOLDER = MODULES + "/ensure"
@@ -20,3 +21,21 @@ RUNTIME = tuple(
 )
 RULES_FOLDER = ".plugins/plugin-manager/rules"
 RULES = (RULES_FOLDER + "/general.md", RULES_FOLDER + "/python.md")
+MAKE_FILE = ".plugins/plugin-manager/make.mk"
+TOOLS_FOLDER = ".plugins/plugin-manager/tools"
+TOOLS = tuple(
+    TOOLS_FOLDER + "/" + name
+    for name in (
+        "messages/base.py",
+        "messages/texts/de.json",
+        "messages/texts/en.json",
+        "messages/texts/neutral.json",
+        "texts/de.json",
+        "texts/en.json",
+        "texts/neutral.json",
+        "verify/common.py",
+        "verify/docs.py",
+        "verify/metadata.py",
+        "verify/structure.py",
+    )
+)

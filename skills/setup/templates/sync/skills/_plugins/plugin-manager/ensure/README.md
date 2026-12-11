@@ -6,13 +6,29 @@ Brings into a repository the files a skill needs, from the template folders of i
 
 ## Usage
 
-Templates lie in `skills/<skill>/templates/` and `skills/_shared/templates/` (every skill). Below them `seed/` is created when missing, `sync/` is also overwritten when it differs, and `section/` updates only the section of this plugin in a file. The path below these folders is the path in the repository.
+Templates lie in `skills/<skill>/templates/` and `skills/_shared/templates/` (every skill). Below them `seed/` is created when missing, `sync/` is also overwritten when it differs, and `section/` updates only the section of this plugin in a file, between `<!-- plugin:<name> -->` markers, in a `Makefile` or `*.mk` file between `# plugin:<name>` markers. The path below these folders is the path in the repository.
 
-Preview, which writes nothing and lists `create`, `update` or `section` per file:
+Preview, which writes nothing and lists `create`, `update`, `section` or `conflict` per file:
 
 `python3 -B skills/_plugins/plugin-manager/ensure/ensure.py --skill <skill> --target "<repository>" --message-language <tag>`
 
 After the person agreed, the same call with `--apply`. `--only <path prefix>` restricts the call to files below that path.
+
+### Make targets
+
+A plugin can deliver targets for its repositories as `sync/.plugins/<plugin>/make.mk`. Name them `<method>-<plugin>` and attach each to the shared target without a recipe, such as `check: check-<plugin>`. The Plugin Manager's `setup` adds `-include .plugins/*/make.mk` to the Makefile, so a plugin ships no Makefile section of its own.
+
+An included file must never decide what `make` without a target does, so wrap the rules of your `make.mk` like this, with the name of your plugin in the variable:
+
+```make
+MY_PLUGIN_DEFAULT_GOAL := $(.DEFAULT_GOAL)
+
+check: check-my-plugin
+check-my-plugin:
+	@echo "what your plugin checks"
+
+.DEFAULT_GOAL := $(MY_PLUGIN_DEFAULT_GOAL)
+```
 
 ## Limits
 

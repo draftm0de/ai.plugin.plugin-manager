@@ -8,10 +8,15 @@ path below it is the path in the repository:
 
     seed/     created when missing, never overwritten
     sync/     created when missing, overwritten when content or executable bit differ
-    section/  only the section of this plugin, between its markers, is added or updated; {plugin} stands for its name
+    section/  only the section of this plugin, between its markers, is added or updated; {plugin} stands for its name.
+              The markers are HTML comments, in a Makefile or *.mk file `#` comments.
+
+A section is not written into a Makefile that has a recipe of its own for a shared target, which is one a make.mk
+attaches to (`check: check-<plugin>`): the line `conflict <file> <targets>` says so. A Makefile that holds the lines of
+the section already, outside any markers, stays as it is.
 
 Without --apply nothing is written and one line per file says what would happen; no line means nothing is to do. With
---apply the whole change is written or none of it. The folder of this script, skills/_plugins/plugin-manager/ensure, is
+--apply the whole change is written or none of it, apart from the conflicts. The folder of this script, skills/_plugins/plugin-manager/ensure, is
 meant to be copied into other plugins unchanged and needs nothing but the module messages next to it; the templates and
 own texts of a plugin in skills/_shared are optional. See README.md."""
 
@@ -23,6 +28,8 @@ from pathlib import Path
 
 KINDS = ("seed", "sync", "section")  # also the order in which they apply
 IGNORED = ("__pycache__", ".DS_Store")
+MAKEFILES = ("Makefile", "makefile", "GNUmakefile")
+ATTACHED = re.compile(r"^([\w.-]+)[ \t]*:[ \t]*\1-[\w.-]+[ \t]*\r?$", re.M)  # check: check-<plugin>
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
@@ -100,30 +107,100 @@ def current(root, relative):
     return path, path.read_bytes() if path.exists() else None
 
 
-def with_section(path, data, body, plugin):
-    """`data` with the section of the plugin added at its end or replaced; every other byte stays."""
-    start, end = (("<!-- %splugin:%s -->" % (mark, plugin)).encode() for mark in ("", "/"))
-    data = data or b""
+def is_makefile(path):
+    return path.name in MAKEFILES or path.suffix == ".mk"
+
+
+def find_section(path, data, plugin):
+    """(start marker, end marker, match of the start, match of the end); the matches are None without a section."""
+    form = "# %splugin:%s" if is_makefile(path) else "<!-- %splugin:%s -->"
+    start, end = ((form % (mark, plugin)).encode() for mark in ("", "/"))
     starts, ends = (
         list(re.finditer(rb"^" + re.escape(marker) + rb"[ \t]*(\r?\n|\Z)", data, re.M))
         for marker in (start, end)
     )
+    if not starts and not ends:
+        return start, end, None, None
+    if len(starts) != 1 or len(ends) != 1 or starts[0].start() > ends[0].start():
+        raise failure("ENSURE_MARKERS", path=path)
+    return start, end, starts[0], ends[0]
+
+
+def with_section(path, data, body, plugin):
+    """`data` with the section of the plugin added at its end or replaced; every other byte stays."""
+    data = data or b""
+    start, end, first, last = find_section(path, data, plugin)
     newline = b"\r\n" if b"\r\n" in data else b"\n"
     lines = body.replace(b"\r\n", b"\n").rstrip(b"\n").split(b"\n")
     section = newline.join([start, *lines, end])
-    if not starts and not ends:
+    if first is None:
         if not data:
             return section + newline
         gap = b"" if data.endswith(newline * 2) else newline * (1 if data.endswith(newline) else 2)
         return data + gap + section + newline
-    if len(starts) != 1 or len(ends) != 1 or starts[0].start() > ends[0].start():
-        raise failure("ENSURE_MARKERS", path=path)
-    return data[: starts[0].start()] + section + ends[0].group(1) + data[ends[0].end() :]
+    return data[: first.start()] + section + last.group(1) + data[last.end() :]
+
+
+def shared_targets(root, skill, *, ctx):
+    """The targets a make.mk attaches to, in the repository or among all templates of the skill."""
+    sources = [*root.glob(".plugins/*/make.mk")]
+    sources += [
+        source
+        for relative, kinds in templates(skill, (), ctx=ctx).items()
+        if relative.endswith("/make.mk")
+        for source in kinds.values()
+    ]
+    return {
+        name
+        for source in sources
+        if source.is_file() and not source.is_symlink()
+        for name in ATTACHED.findall(
+            source.read_text(encoding="utf-8", errors="replace").replace("{plugin}", ctx.plugin)
+        )
+    }
+
+
+def own_recipes(text, targets):
+    """Those of `targets` for which the Makefile `text` has a recipe."""
+    lines, found = text.splitlines(), set()
+    for index, line in enumerate(lines):
+        rule = re.match(r"([^\t#:=][^#:=]*)::?(?!=)(.*)", line)
+        if not rule:
+            continue
+        named = targets.intersection(rule.group(1).split())
+        rest, after = rule.group(2), index + 1
+        while rest.endswith("\\") and after < len(lines):  # the prerequisites go on
+            rest, after = rest[:-1] + lines[after], after + 1
+        while after < len(lines) and (
+            not lines[after].strip() or lines[after].startswith("#")
+        ):  # neither ends a rule
+            after += 1
+        if ";" in rest.split("#")[0] or (after < len(lines) and lines[after].startswith("\t")):
+            found |= named
+    return found
+
+
+def makefile_section(root, skill, path, before, content, *, ctx):
+    """What to do with a changed section of an existing Makefile: ("write", None), ("keep", None) when its lines are
+    there already, or ("conflict", targets) when the Makefile has an own recipe for a shared target."""
+    _, _, first, last = find_section(path, before, ctx.plugin)
+    if first is not None:
+        return "write", None
+    _, _, first, last = find_section(path, content, ctx.plugin)
+    body = content[first.end() : last.start()].decode("utf-8", errors="replace")
+    text = before.decode("utf-8", errors="replace")
+    present = {line.strip() for line in text.splitlines()}
+    wanted = [line.strip() for line in body.splitlines() if line.strip()]
+    if all(line in present for line in wanted):
+        return "keep", None
+    clashing = own_recipes(text, shared_targets(root, skill, ctx=ctx))
+    return ("conflict", sorted(clashing)) if clashing else ("write", None)
 
 
 def plan(skill, target, only, *, ctx):
-    """(root, changes): every file that would be written, as (verb, relative, path, content, executable). Writes
-    nothing; everything that can be refused is refused here."""
+    """(root, changes): every file that would be written, as (verb, relative, path, content, executable). A conflict is
+    listed as ("conflict", "<file> <targets>", path, None, None) and is not written. Writes nothing; everything that can
+    be refused is refused here."""
     found = templates(skill, only, ctx=ctx)
     root = target_root(target, ctx=ctx)
     changes = []
@@ -150,6 +227,14 @@ def plan(skill, target, only, *, ctx):
         )
         if content == before and not mode_differs:
             continue
+        if before is not None and "section" in kinds and path.name in MAKEFILES:
+            action, targets = makefile_section(root, skill, path, before, content, ctx=ctx)
+            if action == "keep":
+                continue
+            if action == "conflict":
+                named = "%s %s" % (relative, ", ".join(targets))
+                changes.append(("conflict", named, path, None, None))
+                continue
         verb = "create" if before is None else "update" if "sync" in kinds else "section"
         changes.append((verb, relative, path, content, executable))
     return root, changes
@@ -184,7 +269,9 @@ def apply(changes):
     """Write every change or none: on a failed write the files and folders are as before."""
     done, created = [], []
     try:
-        for _, _, path, content, executable in changes:
+        for verb, _, path, content, executable in changes:
+            if verb == "conflict":
+                continue
             missing = []
             for parent in path.parents:
                 if parent.exists():

@@ -34,7 +34,7 @@ Mit `modify` änderst du, was dein Repository über sich sagt: den technischen N
 
 `/plugin-manager:setup` · Codex: `$plugin-manager:setup`
 
-Hier beginnst du. In einem leeren, geklonten Repository legt `setup` ein neues Plugin oder einen neuen Marketplace mit wenigen Dateien an. In einem bestehenden Plugin ergänzt es nur, was fehlt. Eigene Dateien ersetzt es nicht; nur die Ordner `skills/_plugins/plugin-manager/` und `.plugins/plugin-manager/rules/`, die der Plugin Manager pflegt, bringt es auf seinen Stand. Du kannst es jederzeit erneut aufrufen.
+Hier beginnst du. In einem leeren, geklonten Repository legt `setup` ein neues Plugin oder einen neuen Marketplace mit wenigen Dateien an. In einem bestehenden Plugin ergänzt es nur, was fehlt. Eigene Dateien ersetzt es nicht; nur die Ordner `skills/_plugins/plugin-manager/`, `.plugins/plugin-manager/rules/` und `.plugins/plugin-manager/tools/` sowie die Datei `.plugins/plugin-manager/make.mk`, die der Plugin Manager pflegt, bringt es auf seinen Stand. Du kannst es jederzeit erneut aufrufen.
 
 📖 [/plugin-manager:setup – Mehr dazu](skills/setup.md)
 

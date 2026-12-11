@@ -36,7 +36,8 @@ Jeder Ordner mit Tests hat eine `__init__.py`; sonst überspringt unittest ihn s
 | `messages` | Meldungen: Aufbau, Wortlaut, Sprache und Befehlsrahmen (Modul `messages`, `base.py`) |
 | `operator_language` | `operator_language.py`: Bediensprache lesen und speichern |
 | `runtime_context` | `runtime_context.py`: Kontext aus dem Ort der Einstiegsdatei auflösen |
-| `plugin` | `scripts/plugin.py`: Host-Metadaten dieses Repositorys erzeugen |
+| `plugin` | `verify/metadata.py`: Host-Metadaten eines Plugin-Repositorys erzeugen |
+| `make` | `make.mk` und seine Tools in einem Plugin-Repository, ohne Plugin Manager |
 | `run_tests` | `scripts/run_tests.py`: Auswahl und Ausführung der Testschichten |
 | `model_call` | `tests/behavior/model_call.py`: die eine Stelle, die ein Modell startet (hier ohne Modell geprüft) |
 | `run_cases` | `tests/behavior/run_cases.py`: Modellfälle bewerten und auflisten (ohne Modell) |

@@ -39,9 +39,9 @@ class OneFailurePathTests(unittest.TestCase):
             self.assertIn("messages.run(", (SKILLS / relative).read_text(), relative)
 
     def test_every_check_script_and_the_language_helper_start_through_the_frame(self):
-        for name in ("structure", "docs"):
+        for name in ("structure", "docs", "metadata"):
             text = (SKILLS / "_shared/scripts/verify" / (name + ".py")).read_text()
-            self.assertIn("run_command(__file__, argv, add_arguments, operate)", text, name)
+            self.assertIn("run_command(__file__, argv, add_arguments, operate", text, name)
             self.assertNotIn("argparse", text, name)
         self.assertIn(
             "messages.run(", (SKILLS / "_shared/scripts/operator_language.py").read_text()
