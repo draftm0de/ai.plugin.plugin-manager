@@ -2,7 +2,7 @@
   "version": 2,
   "skeleton": "ready",
   "knowledge": {
-    "status": "partial",
+    "status": "complete",
     "results": [
       {
         "path": "scope.md",
@@ -28,8 +28,21 @@
     "tasks": []
   },
   "standards": {
-    "status": "pending",
-    "results": [],
+    "status": "complete",
+    "results": [
+      {
+        "path": "scope.md",
+        "revision": "9af46e61f8d72f3ee818b11df5835f099cc204ab7c1f6ff76818cfa4d0999226"
+      },
+      {
+        "path": "scopes/shared-modules.md",
+        "revision": "121b27d1017f0866a362d4909fd334aa437dda65c226ad58c30307431073d318"
+      },
+      {
+        "path": "scopes/delivery.md",
+        "revision": "6e651e54670bd9101c135461543915e667a86609a93273fae68721d4499cb9a0"
+      }
+    ],
     "tasks": []
   }
 }
