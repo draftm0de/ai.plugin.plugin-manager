@@ -18,11 +18,11 @@
       },
       {
         "path": "scopes/delivery.md",
-        "revision": "d1ac79d8a3252a72801fafb9df785b933d962b8c5561d2cd252e215df40a75da"
+        "revision": "938bea996d74e7784409b5b4e759d42257bcb614504d931a15a008ff7ac70ce7"
       },
       {
         "path": "scopes/tests.md",
-        "revision": "19f28b43b375b4733785c9335b91b56c178dd6b7402c294b4256963ecb49505a"
+        "revision": "336523c9427c29b9bcae627f787c6eb1325c3cdc6e88107ddda6854b0ea6fd50"
       }
     ],
     "tasks": []
@@ -40,7 +40,7 @@
       },
       {
         "path": "scopes/delivery.md",
-        "revision": "d1ac79d8a3252a72801fafb9df785b933d962b8c5561d2cd252e215df40a75da"
+        "revision": "938bea996d74e7784409b5b4e759d42257bcb614504d931a15a008ff7ac70ce7"
       }
     ],
     "tasks": []

@@ -1,4 +1,4 @@
-# engine-pin: version=2 hash=8e24c5f20d617437b187a1e9cb9e5a9ba6bdabcca58126f82f6555fc516ec852
+# engine-pin: version=2 hash=3354c615e834db3d57b29bf14ce77a8d469c8d63aade34e5f5f38e0530db6aaf
 # Interface of coding-agent to the central engine; every target only calls Python.
 # The engine lies where .plugins/coding-agent/local.json says; coding-agent setup writes it.
 # case=<id>, jobs=<n> and progress=<0|1> are passed on as given and validated by the engine.

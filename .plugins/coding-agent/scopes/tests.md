@@ -27,9 +27,9 @@ make test never runs the external or model layers; make test case=<id> runs one 
 
 - status: approved
 - realised: yes
-- evidence: tests/support/ensure_copy.py; tests/support/make_binary.py; tests/support/manifest_scope.py; make check on 2026-12-17 passed
+- evidence: tests/support/ensure_copy.py; tests/support/make_binary.py; tests/support/manifest_scope.py
 
-The engine allows writing only below .runs/ and sets TMPDIR there. Tests that call the module ensure on a target in their temporary folder run a copy of skills/ from that folder (ensure_copy), so the plugin root ensure sees is not an ancestor of the target; no shipped module holds a path rule for this. Tests that assert an empty stderr of make use a real make binary (make_binary) instead of the xcrun shim of /usr/bin/make, which writes a cache outside the sandbox; where no candidate exists the first make of the path is used. One assertion of unit/messages/test_base hides manifests above its temporary folder (manifest_scope). No assertion was weakened or skipped.
+make check on 2026-12-17 passed. The engine allows writing only below .runs/ and sets TMPDIR there. Tests that call the module ensure on a target in their temporary folder run a copy of skills/ from that folder (ensure_copy), so the plugin root ensure sees is not an ancestor of the target; no shipped module holds a path rule for this. Tests that assert an empty stderr of make use a real make binary (make_binary) instead of the xcrun shim of /usr/bin/make, which writes a cache outside the sandbox; where no candidate exists the first make of the path is used. One assertion of unit/messages/test_base hides manifests above its temporary folder (manifest_scope). No assertion was weakened or skipped.
 
 <a id="limits"></a>
 ## Limits

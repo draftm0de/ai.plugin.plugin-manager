@@ -18,18 +18,18 @@ The Makefile defines quality-fix, sync-templates, install-hooks and help, and in
 
 - status: approved
 - realised: yes
-- evidence: Makefile; git grep over the working tree for run_tests, TEST_GROUP, test-native and dm-verify finds no reference
+- evidence: Makefile
 
-scripts/run_tests.py, tests/integration/run_tests/, the message code TEST_GROUP_INVALID and the CI workflow .github/workflows/dm-verify.yml do not exist. The Makefile has no test, test-native, lint, ruff or quality target and no TEST_GROUP.
+A git grep over the working tree for run_tests, TEST_GROUP, test-native and dm-verify finds no reference. scripts/run_tests.py, tests/integration/run_tests/, the message code TEST_GROUP_INVALID and the CI workflow .github/workflows/dm-verify.yml do not exist. The Makefile has no test, test-native, lint, ruff or quality target and no TEST_GROUP.
 
 <a id="check-runs-through-engine"></a>
 ## make check and make test run through the engine of Coding Agent
 
 - status: approved
 - realised: yes
-- evidence: .plugins/coding-agent/make.mk; engine run of make check on 2026-12-17 (Ruff lint, Ruff format, 55 test case files, 1018 tests, 0 failures); make verify exit 0
+- evidence: .plugins/coding-agent/make.mk
 
-make check runs Ruff lint, Ruff format and the unit, integration and contracts tests; make test runs the tests; make test case=<id> runs one case. make -n test resolves to the engine target test-coding-agent. quality-fix remains for local fixes.
+An engine run of make check on 2026-12-17 passed (Ruff lint, Ruff format, 55 test case files, 1018 tests, 0 failures) and make verify exited 0. make check runs Ruff lint, Ruff format and the unit, integration and contracts tests; make test runs the tests; make test case=<id> runs one case. make -n test resolves to the engine target test-coding-agent. quality-fix remains for local fixes.
 
 <a id="docs-and-knowledge-current"></a>
 ## Documentation names the engine call
