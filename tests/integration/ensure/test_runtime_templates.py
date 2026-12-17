@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.support import ensure_copy
 from tests.support.ensure_fixture import FOLDER, MODULES, RUNTIME
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
@@ -40,8 +41,9 @@ class ForeignPluginTests(unittest.TestCase):
         self.repo.mkdir()
         write(self.plugin, "plugin.json", json.dumps({"name": "foreign-plugin"}))
         write(self.plugin, "skills/work/SKILL.md", "# work\n")
+        self.setup_script = ensure_copy.install(self)
         self.run_ensure(
-            ROOT / ENSURE,
+            self.setup_script,
             "--skill",
             "setup",
             "--target",
@@ -159,7 +161,7 @@ class ForeignPluginTests(unittest.TestCase):
         self.assertEqual(
             [],
             self.run_ensure(
-                ROOT / ENSURE,
+                self.setup_script,
                 "--skill",
                 "setup",
                 "--target",

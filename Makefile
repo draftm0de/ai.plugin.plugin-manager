@@ -2,37 +2,23 @@
 export PYTHONDONTWRITEBYTECODE := 1
 PYTHON ?= python3
 SOURCE ?= .
-TEST_GROUP ?=
 RUFF ?= ruff
-CASE ?=
 OUTPUT ?=
 LANGUAGES ?=
 DEFAULT_LANGUAGE ?=
 TITLE ?=
 .SUFFIXES:
 .DEFAULT_GOAL := help
-.PHONY: help test test-native lint ruff quality quality-fix install-hooks scaffold sync-templates
+.PHONY: help quality-fix install-hooks scaffold sync-templates
 
 help:
 	@echo 'sync / check          Generate / validate the committed host metadata'
 	@echo 'verify                Read-only structure checks'
-	@echo 'test                  Deterministic tests; TEST_GROUP=<name> selects a component'
-	@echo 'lint                  Ruff rules (ruff check); RUFF=<command> selects the tool'
-	@echo 'ruff                  Ruff formatting check (ruff format --check)'
-	@echo 'quality               lint and ruff'
+	@echo 'test                  Tests (target test-coding-agent of the coding-agent engine)'
 	@echo 'quality-fix           Apply ruff check --fix and ruff format'
 	@echo 'sync-templates        Update the copies that setup rolls out, and those under .plugins/'
 	@echo 'install-hooks         Activate the pre-commit checks for this clone'
 	@echo 'Local installation: run make install-local in the marketplace of this plugin.'
-test:
-	$(PYTHON) -B scripts/run_tests.py --kind deterministic $(if $(TEST_GROUP),--group "$(TEST_GROUP)",)
-test-native:
-	$(PYTHON) -B scripts/run_tests.py --kind native $(if $(TEST_GROUP),--group "$(TEST_GROUP)",)
-lint:
-	$(RUFF) check .
-ruff:
-	$(RUFF) format --check .
-quality: lint ruff
 quality-fix:
 	$(RUFF) check --fix .
 	$(RUFF) format .

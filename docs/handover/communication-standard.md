@@ -49,7 +49,7 @@
 Structure of the evidence and the commands that produce it:
 
 - `make sync-templates` writes the derived copies.
-- `make test`, `make verify`, `make check` and `make quality` are the local deterministic checks.
+- `make test`, `make verify`, `make check` are the local deterministic checks.
 - The AC11 comparison of the existing catalogue entries (`skills/_shared/messages/plugin/{de,en}.json`, `skills/_plugins/plugin-manager/ensure/texts/{de,en}.json`) with the frozen snapshot is the contract test `tests/contracts/test_catalogue_snapshot.py`. Its differences are printed with `python3 -B -m tests.contracts.test_catalogue_snapshot`. Allowed: the change of `questions.intro_files.question` in both plugin catalogues, no change in the texts of `ensure`, and entries that were only added. The test and the snapshot were temporary: after the acceptance they were removed (`tests/fixtures/catalogue_snapshot/` and `tests/contracts/test_catalogue_snapshot.py`), after their result had been recorded below.
 
 Results of the final local run (2026-12-17, working tree, nothing committed; run by the lead after the last change):

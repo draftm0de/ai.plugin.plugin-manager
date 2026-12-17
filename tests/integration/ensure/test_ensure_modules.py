@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.support import ensure_copy
 from tests.support.ensure_fixture import (
     ENSURE_FILES,
     FOLDER,
@@ -20,7 +21,6 @@ from tests.support.ensure_fixture import (
 )
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
-SCRIPT = ROOT / FOLDER / "ensure.py"
 TEMPLATES = ROOT / "skills/setup/templates/sync"
 MODULES_ONLY = (
     "--only",
@@ -40,13 +40,14 @@ class ModuleTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.repo = Path(temp.name).resolve()
+        self.script = ensure_copy.install(self)
 
     def run_ensure(self, *extra):
         return subprocess.run(
             [
                 sys.executable,
                 "-B",
-                str(SCRIPT),
+                str(self.script),
                 "--skill",
                 "setup",
                 "--target",

@@ -7,12 +7,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.support import ensure_copy
 from tests.support.standard import refers_to_standard
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 CREATE = ROOT / "skills/setup/scripts/create.py"
 STRUCTURE = ROOT / "skills/_shared/scripts/verify/structure.py"
-ENSURE = ROOT / "skills/_plugins/plugin-manager/ensure/ensure.py"
 
 PLUGIN = (
     "--name",
@@ -149,7 +149,7 @@ class NewRepositoryTests(unittest.TestCase):
             [
                 sys.executable,
                 "-B",
-                str(ENSURE),
+                str(ensure_copy.install(self)),
                 "--skill",
                 "setup",
                 "--target",

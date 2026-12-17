@@ -61,7 +61,7 @@
         ".plugins/coding-agent/scopes/delivery.md"
       ],
       "scope": "scopes/delivery.md",
-      "scope_rev": "2cdb44727970afcc",
+      "scope_rev": "78186a65191f7fa5",
       "drafts": "drafts/delivery"
     },
     {
@@ -74,11 +74,10 @@
       ],
       "files": [
         "tests/README.md",
-        "scripts/run_tests.py",
         ".plugins/coding-agent/scopes/tests.md"
       ],
       "scope": "scopes/tests.md",
-      "scope_rev": "b9afbefd788e9b92"
+      "scope_rev": "bd8c3990f4d05b42"
     }
   ]
 }

@@ -7,7 +7,7 @@ tests/
   unit/<bereich>/         eine abgegrenzte Funktion oder Regel, nicht Benötigtes ist ersetzt
   integration/<bereich>/  mehrere Teile über echte Schnittstellen (Dateien, Git, Skriptaufruf), ohne Modell
   contracts/              prüft die ausgelieferten Dateien selbst (Manifeste, Meldungstexte, Skilltexte)
-  native/                 ein echtes externes Werkzeug; nur bei Bedarf anlegen
+  external/               ein echtes externes Werkzeug; nur bei Bedarf anlegen
   fixtures/               keine Tests, nur erfundene Testdaten
   support/                keine Tests, nur gemeinsame Helfer
 ```
@@ -35,7 +35,6 @@ Jeder Ordner mit Tests hat eine `__init__.py`; sonst überspringt unittest ihn s
 | `plugin` | `verify/metadata.py`: Host-Metadaten eines Plugin-Repositorys erzeugen |
 | `make` | `make.mk` und seine Tools in einem Plugin- oder Marketplace-Repository, ohne Plugin Manager |
 | `marketplace` | Werkzeuge eines Marketplace unter `skills/_shared/scripts/marketplace/`: Kataloge, Pakete, lokale Installation |
-| `run_tests` | `scripts/run_tests.py`: Auswahl und Ausführung der Testschichten |
 
 Regeln:
 
@@ -49,7 +48,7 @@ Regeln:
 
 Die erste passende Regel gilt:
 
-1. Der Test braucht ein echtes externes Werkzeug: `native/`.
+1. Der Test braucht ein echtes externes Werkzeug: `external/`.
 2. Prüfgegenstand sind die ausgelieferten Dateien selbst: `contracts/`.
 3. Verhalten einer abgegrenzten Funktion oder Regel: `unit/<bereich>/`.
 4. Zusammenspiel über echte Schnittstellen: `integration/<bereich>/`.
@@ -60,21 +59,15 @@ Anforderung für das ganze Repository gilt.
 
 ## Ausführen
 
-`make test` führt `unit`, `integration` und `contracts` aus, nie `native`. Eine einzelne leere
+`make test` führt `unit`, `integration` und `contracts` aus, nie `external` und nie `model`. Eine einzelne leere
 Schicht wird als `NOT RUN` gemeldet; findet ein Aufruf gar keinen Test, endet er mit Fehler.
 
 ```bash
 make test
 ```
 
-Ein Bereich allein:
+Ein einzelner Fall:
 
 ```bash
-make test TEST_GROUP=docs
-```
-
-Die gefundenen Tests auflisten, ohne sie auszuführen:
-
-```bash
-python3 -B scripts/run_tests.py --list
+make test case=<id>
 ```

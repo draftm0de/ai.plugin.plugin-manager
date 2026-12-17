@@ -11,7 +11,8 @@ import unittest
 from pathlib import Path
 
 from tests.integration.ensure.test_ensure import EnsureBase, snapshot
-from tests.support.ensure_fixture import FOLDER, STANDARD
+from tests.support import ensure_copy
+from tests.support.ensure_fixture import STANDARD
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 DOC = "doc/standard.md"
@@ -226,6 +227,7 @@ class StandardTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.repo = Path(temp.name).resolve()
+        self.script = ensure_copy.install(self)
         self.delivered = (ROOT / STANDARD).read_text(encoding="utf-8")
         self.number = int(
             re.search(r"^standard-version: (\d+)$", self.delivered, re.MULTILINE).group(1)
@@ -236,7 +238,7 @@ class StandardTests(unittest.TestCase):
             [
                 sys.executable,
                 "-B",
-                str(ROOT / FOLDER / "ensure.py"),
+                str(self.script),
                 "--skill",
                 "setup",
                 "--target",

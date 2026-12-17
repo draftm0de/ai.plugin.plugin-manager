@@ -51,10 +51,6 @@
       "cause": "die Spracheinstellung {path} nicht gelesen oder geschrieben werden kann",
       "fix": "Bitte stelle sicher, dass {path} eine lesbare Datei ist und du den Ordner beschreiben darfst"
     },
-    "TEST_GROUP_INVALID": {
-      "cause": "der Name der Testgruppe nicht gültig ist",
-      "fix": "Bitte nenne die Gruppe nach einem Skill oder Baustein, zum Beispiel setup, und starte die Tests erneut"
-    },
     "TEST_CASE_UNKNOWN": {
       "cause": "es keinen Modellfall mit diesem Namen gibt",
       "fix": "Bitte nenne entweder einen vorhandenen Fall dieses Plugins oder lass den Namen weg, damit alle Fälle laufen"

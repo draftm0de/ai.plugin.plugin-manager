@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tests.support import bound
+from tests.support import bound, ensure_copy
 from tests.support.ensure_fixture import (
     MAKE_FILE,
     MODULES,
@@ -340,13 +340,14 @@ class ShippedTemplatesTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.repo = Path(temp.name).resolve()
+        self.script = ensure_copy.install(self)
 
     def ensure(self, *extra):
         result = subprocess.run(
             [
                 sys.executable,
                 "-B",
-                str(ROOT / ENSURE / "ensure.py"),
+                str(self.script),
                 "--skill",
                 "setup",
                 "--target",

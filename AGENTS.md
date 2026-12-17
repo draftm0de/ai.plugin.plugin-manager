@@ -25,7 +25,7 @@
   `make sync-templates`. Never edit `.plugins/plugin-manager/make.mk` or `tools/`. `ensure` uses `messages`, never the other way round. Each module has a
   `README.md`.
 - The rules `setup` delivers have their only source in `skills/setup/templates/sync/.plugins/plugin-manager/rules/`.
-- Checks: `make test`, `make verify`, `make check`, `make quality`.
+- Checks: `make test`, `make verify`, `make check`.
 
 <!-- plugin:coding-agent -->
 ## Coding-Agent

@@ -51,10 +51,6 @@
       "cause": "the language setting {path} cannot be read or written",
       "fix": "Please make sure that {path} is a readable file and that you may write to the folder"
     },
-    "TEST_GROUP_INVALID": {
-      "cause": "the name of the test group is not valid",
-      "fix": "Please name the group after a skill or component, such as setup, and start the tests again"
-    },
     "TEST_CASE_UNKNOWN": {
       "cause": "there is no model case with that name",
       "fix": "Please either name an existing case of this plugin or leave the name out to run all cases"

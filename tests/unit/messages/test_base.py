@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.support import manifest_scope
+
 ROOT = Path(__file__).resolve().parents[3]
 SHARED = ROOT / "skills/_shared"
 MESSAGES = ROOT / "skills/_plugins/plugin-manager/messages"
@@ -232,7 +234,10 @@ class MessagesBaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "skills/x/scripts").mkdir(parents=True)
-            self.assertIsNone(self.base.plugin_name_from(root / "skills/x/scripts/a.py"))
+            with manifest_scope.only_inside(
+                root
+            ):  # the test folder lies below the manifest of the checkout
+                self.assertIsNone(self.base.plugin_name_from(root / "skills/x/scripts/a.py"))
             (root / "plugin.json").write_text(json.dumps({"name": "word-counter"}))
             self.assertEqual(
                 "word-counter",

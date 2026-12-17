@@ -1,16 +1,17 @@
 """make.mk and its tools in a plugin repository that has nothing but what setup rolls out."""
 
 import json
-import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+from tests.support import ensure_copy
+from tests.support.make_binary import find_make
+
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
-ENSURE = ROOT / "skills/_plugins/plugin-manager/ensure/ensure.py"
-MAKE = shutil.which("make")
+MAKE = find_make()
 MANIFEST = {
     "name": "demo-plugin",
     "description": "A fictional plugin.",
@@ -38,7 +39,7 @@ class MakeTargetTests(unittest.TestCase):
             [
                 sys.executable,
                 "-B",
-                str(ENSURE),
+                str(ensure_copy.install(self)),
                 "--skill",
                 "setup",
                 "--target",

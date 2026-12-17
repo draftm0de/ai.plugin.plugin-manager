@@ -5,13 +5,40 @@ Describes the targets of this repository's Makefile and what AGENTS.md says abou
 - status: approved
 
 <a id="make-targets"></a>
-## The Makefile offers test, lint, ruff, quality and sync-templates
+## The Makefile offers quality-fix, sync-templates and install-hooks
 
 - status: approved
 - realised: yes
 - evidence: Makefile
 
-The Makefile defines test (deterministic tests, optional TEST_GROUP), lint and ruff (ruff check and format check), quality (both), quality-fix, sync-templates and install-hooks, and includes .plugins/*/make.mk for the shared targets.
+The Makefile defines quality-fix, sync-templates, install-hooks and help, and includes .plugins/*/make.mk for the shared targets; test, check and test case=<id> come from the engine of Coding Agent (.plugins/coding-agent/make.mk, engine set in .plugins/coding-agent/local.json). The repository holds no CI workflow.
+
+<a id="runner-and-ci-gone"></a>
+## The repository has no runner of its own and no CI workflow
+
+- status: approved
+- realised: yes
+- evidence: Makefile; git grep over the working tree for run_tests, TEST_GROUP, test-native and dm-verify finds no reference
+
+scripts/run_tests.py, tests/integration/run_tests/, the message code TEST_GROUP_INVALID and the CI workflow .github/workflows/dm-verify.yml do not exist. The Makefile has no test, test-native, lint, ruff or quality target and no TEST_GROUP.
+
+<a id="check-runs-through-engine"></a>
+## make check and make test run through the engine of Coding Agent
+
+- status: approved
+- realised: yes
+- evidence: .plugins/coding-agent/make.mk; engine run of make check on 2026-12-17 (Ruff lint, Ruff format, 55 test case files, 1018 tests, 0 failures); make verify exit 0
+
+make check runs Ruff lint, Ruff format and the unit, integration and contracts tests; make test runs the tests; make test case=<id> runs one case. make -n test resolves to the engine target test-coding-agent. quality-fix remains for local fixes.
+
+<a id="docs-and-knowledge-current"></a>
+## Documentation names the engine call
+
+- status: approved
+- realised: yes
+- evidence: tests/README.md; AGENTS.md
+
+tests/README.md and AGENTS.md name make test, make verify, make check and case=<id>; no text names run_tests.py or TEST_GROUP. Older run records (docs/handover/communication-standard.md, the limits below) keep naming make quality as it was run then.
 
 <a id="ruff-config"></a>
 ## Ruff targets Python 3.10 with line length 100
