@@ -11,7 +11,7 @@ Describes the targets of this repository's Makefile and what AGENTS.md says abou
 - realised: yes
 - evidence: Makefile
 
-The Makefile defines test (deterministic tests, optional TEST_GROUP), lint and ruff (ruff check and format check), quality (both), quality-fix, sync-templates, test-behavior and install-hooks, and includes .plugins/*/make.mk for the shared targets.
+The Makefile defines test (deterministic tests, optional TEST_GROUP), lint and ruff (ruff check and format check), quality (both), quality-fix, sync-templates and install-hooks, and includes .plugins/*/make.mk for the shared targets.
 
 <a id="ruff-config"></a>
 ## Ruff targets Python 3.10 with line length 100

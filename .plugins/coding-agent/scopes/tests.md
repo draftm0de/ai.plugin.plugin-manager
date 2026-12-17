@@ -5,13 +5,13 @@ Describes the test layout as tests/README.md states it; the tests themselves wer
 - status: approved
 
 <a id="test-layers"></a>
-## Tests are grouped into unit, integration, contracts, native and behavior
+## Tests are grouped into unit, integration, contracts and native
 
 - status: approved
 - realised: yes
 - evidence: tests/README.md
 
-tests/README.md sorts tests into unit and integration per area, contracts for the shipped files, native for a real external tool and behavior with a real model; fixtures and support hold only data and helpers.
+tests/README.md sorts tests into unit and integration per area, contracts for the shipped files, native for a real external tool; the repository holds no test layer with a real model; fixtures and support hold only data and helpers.
 
 <a id="default-run"></a>
 ## make test runs unit, integration and contracts only
@@ -20,7 +20,7 @@ tests/README.md sorts tests into unit and integration per area, contracts for th
 - realised: yes
 - evidence: tests/README.md
 
-make test never runs the native or behavior layers; behavior tests start a model, may consume credits and run only on explicit request.
+make test never runs the native layer.
 
 <a id="limits"></a>
 ## Limits

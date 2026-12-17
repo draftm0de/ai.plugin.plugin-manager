@@ -70,8 +70,7 @@
       "terms": [
         "unit",
         "integration",
-        "contracts",
-        "behavior"
+        "contracts"
       ],
       "files": [
         "tests/README.md",
