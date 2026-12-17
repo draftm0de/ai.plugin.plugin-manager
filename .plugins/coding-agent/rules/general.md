@@ -48,9 +48,12 @@ produces, wherever the string is written, in a function or in a constant it uses
 
 ## Test Types and Test Boundaries
 
-Unit checks a delimited rule; integration checks the interplay across real interfaces; E2E
-checks a user flow in the intended host. Language, process start or the number of temporary
-folders alone do not determine the type. Contracts is a subject of testing, not a fourth type.
+Tests lie in one folder per kind below `tests/`: `unit` checks a delimited rule, `integration`
+checks the interplay across real interfaces, `contracts` checks agreed interfaces and file
+formats, `external` and `model` are reserved names (how they run is not defined here). E2E is
+no folder: it is a term for a check of a user flow in the intended host, and its tests lie under
+`external` or `model`. Language, process start or the number of temporary folders alone do not
+determine the kind.
 
 The test boundary follows the acceptance criterion: if it requires a real interplay, at least
 one piece of evidence must actually pass through this interface. A mock of the response to be
