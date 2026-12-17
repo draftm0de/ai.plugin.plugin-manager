@@ -4,16 +4,14 @@ PYTHON ?= python3
 SOURCE ?= .
 TEST_GROUP ?=
 RUFF ?= ruff
-CLI ?= claude
 CASE ?=
-BEHAVIOR_OUTPUT ?=
 OUTPUT ?=
 LANGUAGES ?=
 DEFAULT_LANGUAGE ?=
 TITLE ?=
 .SUFFIXES:
 .DEFAULT_GOAL := help
-.PHONY: help test test-native lint ruff quality quality-fix test-behavior test-behavior-skills install-hooks scaffold sync-templates
+.PHONY: help test test-native lint ruff quality quality-fix install-hooks scaffold sync-templates
 
 help:
 	@echo 'sync / check          Generate / validate the committed host metadata'
@@ -24,7 +22,6 @@ help:
 	@echo 'quality               lint and ruff'
 	@echo 'quality-fix           Apply ruff check --fix and ruff format'
 	@echo 'sync-templates        Update the copies that setup rolls out, and those under .plugins/'
-	@echo 'test-behavior         Optional model cases, CLI=claude|codex (may consume credits)'
 	@echo 'install-hooks         Activate the pre-commit checks for this clone'
 	@echo 'Local installation: run make install-local in the marketplace of this plugin.'
 test:
@@ -39,10 +36,6 @@ quality: lint ruff
 quality-fix:
 	$(RUFF) check --fix .
 	$(RUFF) format .
-test-behavior:
-	$(PYTHON) -B tests/behavior/run_cases.py --cli $(CLI)
-test-behavior-skills:
-	$(PYTHON) -B tests/behavior/run_skills.py --cli "$(CLI)" $(if $(CASE),--case "$(CASE)",) $(if $(BEHAVIOR_OUTPUT),--output-dir "$(BEHAVIOR_OUTPUT)",)
 install-hooks:
 	git config core.hooksPath githooks
 scaffold:

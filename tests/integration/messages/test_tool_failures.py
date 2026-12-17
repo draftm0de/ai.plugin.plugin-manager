@@ -49,18 +49,6 @@ class ToolFailureTests(unittest.TestCase):
             "The test action could not be completed, because the name of the test group is not valid. Nothing was changed.",
         )
 
-    def test_the_case_runner_words_an_unknown_case(self):
-        self.assert_message(
-            run(
-                ROOT / "tests/behavior/run_cases.py",
-                "--case",
-                "no-such-case",
-                "--message-language",
-                "en",
-            ),
-            "The test-behavior action could not be completed, because there is no model case with that name.",
-        )
-
     def test_an_unforeseen_failure_of_a_check_speaks_the_saved_language_and_names_the_calling_action(
         self,
     ):
