@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "targets": [
+    {
+      "id": "skills",
+      "summary": "The five skills setup, docs, modify, skill and verify and what each may do.",
+      "terms": [
+        "skill",
+        "operator language",
+        "marketplace",
+        "plugin"
+      ],
+      "files": [
+        "skills/setup/SKILL.md",
+        "skills/docs/SKILL.md",
+        "skills/modify/SKILL.md",
+        "skills/skill/SKILL.md",
+        "skills/verify/SKILL.md",
+        ".plugins/coding-agent/scopes/skills.md"
+      ],
+      "scope": "scopes/skills.md",
+      "scope_rev": "02ccc17cb0176b2a"
+    },
+    {
+      "id": "shared-modules",
+      "summary": "The modules messages and ensure that setup rolls out to other plugins, and the message texts.",
+      "terms": [
+        "messages",
+        "ensure",
+        "operator language"
+      ],
+      "files": [
+        "skills/_plugins/plugin-manager/ensure/README.md",
+        "skills/_plugins/plugin-manager/ensure/ensure.py",
+        "skills/_plugins/plugin-manager/messages/README.md",
+        "skills/_plugins/plugin-manager/messages/base.py",
+        "skills/_shared/messages/plugin/de.json",
+        "skills/_shared/messages/plugin/en.json",
+        ".plugins/coding-agent/scopes/shared-modules.md"
+      ],
+      "scope": "scopes/shared-modules.md",
+      "scope_rev": "121b27d1017f0866"
+    },
+    {
+      "id": "delivery",
+      "summary": "Make targets of this repository and the templates and tools that setup delivers to other repositories.",
+      "terms": [
+        "make.mk",
+        "sync-templates",
+        "template"
+      ],
+      "files": [
+        "Makefile",
+        "pyproject.toml",
+        "scripts/sync_templates.py",
+        "skills/setup/templates/seed/Makefile",
+        ".plugins/coding-agent/scopes/delivery.md"
+      ],
+      "scope": "scopes/delivery.md",
+      "scope_rev": "6e651e54670bd910"
+    },
+    {
+      "id": "tests",
+      "summary": "Layout of the tests and which layers run by default.",
+      "terms": [
+        "unit",
+        "integration",
+        "contracts",
+        "behavior"
+      ],
+      "files": [
+        "tests/README.md",
+        "scripts/run_tests.py",
+        ".plugins/coding-agent/scopes/tests.md"
+      ],
+      "scope": "scopes/tests.md",
+      "scope_rev": "b9afbefd788e9b92"
+    }
+  ]
+}

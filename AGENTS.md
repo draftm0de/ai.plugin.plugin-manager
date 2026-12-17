@@ -24,3 +24,10 @@
 - The rules `setup` delivers have their only source in `skills/setup/templates/sync/.plugins/plugin-manager/rules/`.
 - Checks: `make test`, `make verify`, `make check`, `make quality`. `make test-behavior` starts a model and needs its
   own approval.
+
+<!-- plugin:coding-agent -->
+## Coding-Agent
+- Project knowledge: `.plugins/coding-agent/index.json` (under `.plugins/coding-agent/`)
+- Coding rules: `.plugins/coding-agent/rules/`
+- Changes via `coding-agent:work`, reviews via `coding-agent:review`, optimization via `coding-agent:optimize`
+<!-- /plugin:coding-agent -->
