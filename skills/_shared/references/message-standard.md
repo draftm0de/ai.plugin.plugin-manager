@@ -62,3 +62,5 @@ per line, and the remaining sentences follow the block. Nothing else uses a bloc
 Tests check that every entry has the layout in every language without technical words, that every code the scripts raise
 is worded in every language and that no other place builds the layout. Model cases check that the model writes
 the finished message unchanged; they show that the text steers a model, not how often.
+
+Accepted deviation: the fixed catalogue texts of the Plugin Manager keep their stored operator language and their informal German address and do not adapt to an explicit wish for another address; this deviates from the communication standard on purpose, and reworking the catalogue system is not part of the change.

@@ -7,9 +7,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.support.standard import refers_to_standard
+
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_file())
 CREATE = ROOT / "skills/setup/scripts/create.py"
 STRUCTURE = ROOT / "skills/_shared/scripts/verify/structure.py"
+ENSURE = ROOT / "skills/_plugins/plugin-manager/ensure/ensure.py"
 
 PLUGIN = (
     "--name",
@@ -97,6 +100,7 @@ class NewRepositoryTests(unittest.TestCase):
                 ".claude-plugin/plugin.json",
                 ".gitignore",
                 "plugin.json",
+                "skills/_shared/references/style.md",
                 "skills/greet/SKILL.md",
             ],
             files(plugin),
@@ -110,8 +114,64 @@ class NewRepositoryTests(unittest.TestCase):
     def test_the_first_skill_may_be_left_for_later(self):
         plugin = self.repo("fictional-plugin")
         self.create("plugin", plugin, *PLUGIN[:6])
-        self.assertEqual([".claude-plugin/plugin.json", ".gitignore", "plugin.json"], files(plugin))
+        self.assertEqual(
+            [
+                ".claude-plugin/plugin.json",
+                ".gitignore",
+                "plugin.json",
+                "skills/_shared/references/style.md",
+            ],
+            files(plugin),
+        )
         self.assert_valid(plugin)
+
+    def test_a_new_plugin_gets_the_standard_from_the_source_with_and_without_a_first_skill(self):
+        source = (ROOT / "skills/_shared/references/style.md").read_bytes()
+        for label, args in (("with-skill", PLUGIN), ("no-skill", PLUGIN[:6])):
+            with self.subTest(label):
+                plugin = self.repo(label)
+                self.create("plugin", plugin, *args)
+                self.assertEqual(
+                    source, (plugin / "skills/_shared/references/style.md").read_bytes()
+                )
+                self.assertFalse((plugin / "skills/_plugins").exists())
+
+    def test_a_new_plugin_holds_no_module_and_ensure_lists_none_for_it(self):
+        plugin = self.repo("fictional-plugin")
+        self.create("plugin", plugin, *PLUGIN)
+        found = files(plugin)
+        self.assertIn("skills/_shared/references/style.md", found)
+        self.assertIn("skills/greet/SKILL.md", found)
+        for module in ("ensure", "messages"):
+            self.assertFalse((plugin / "skills/_plugins/plugin-manager" / module).exists())
+        self.assertFalse((plugin / "skills/_plugins").exists())
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(ENSURE),
+                "--skill",
+                "setup",
+                "--target",
+                str(plugin),
+                "--message-language",
+                "en",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual((0, ""), (result.returncode, result.stderr))
+        listed = result.stdout.splitlines()
+        self.assertTrue(listed)  # the rules, make targets and the like are still brought
+        self.assertEqual([], [line for line in listed if "skills/_plugins" in line])
+        self.assertEqual([], [line for line in listed if line.endswith("rules/messages.md")])
+        self.assertEqual([], [line for line in listed if line.endswith("style.md")])  # equal
+
+    def test_the_first_skill_refers_to_the_standard_under_read_first(self):
+        plugin = self.repo("fictional-plugin")
+        self.create("plugin", plugin, *PLUGIN)
+        self.assertTrue(refers_to_standard((plugin / "skills/greet/SKILL.md").read_text()))
 
     def test_a_new_marketplace_has_no_plugins_and_passes_the_structure_check(self):
         market = self.repo("fictional-market")

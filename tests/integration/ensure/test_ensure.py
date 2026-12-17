@@ -17,7 +17,7 @@ from tests.support.ensure_fixture import (
     MODULES,
     RULES,
     RULES_FOLDER,
-    RUNTIME,
+    STANDARD,
     TOOLS,
     TOOLS_FOLDER,
 )
@@ -27,7 +27,7 @@ ROOT = next(p for p in Path(__file__).resolve().parents if (p / "Makefile").is_f
 SHARED = "skills/_shared"
 ENSURE = "skills/_plugins/plugin-manager/ensure"
 START, END = "<!-- plugin:demo-plugin -->", "<!-- /plugin:demo-plugin -->"
-DELIVERED = ["create " + relative for relative in RUNTIME]
+DELIVERED = ["create " + STANDARD]  # the modules come only when asked for
 RULED = ["create " + relative for relative in RULES]
 MADE = ["create " + relative for relative in TOOLS]
 HOME = [
@@ -360,7 +360,7 @@ class ShippedTemplatesTests(unittest.TestCase):
         self.assertEqual((0, ""), (result.returncode, result.stderr))
         return result.stdout.splitlines()
 
-    def test_an_empty_repository_gets_the_instruction_files_an_icon_and_the_runtime(
+    def test_an_empty_repository_gets_the_instruction_files_an_icon_and_the_standard_without_modules(
         self,
     ):
         self.assertEqual(

@@ -41,8 +41,8 @@ def new_plugin(
     message_language=None,
     ctx,
 ):
-    """plugin.json, its Claude manifest, a first skill if one is wanted and, when a marketplace folder is given, its entry
-    there."""
+    """plugin.json, its Claude manifest, the communication standard, a first skill if one is wanted and, when a
+    marketplace folder is given, its entry there."""
     import repo
     import skill as skills
     from documentation import MARKETPLACE_KEY, marketplace_entry
@@ -76,6 +76,7 @@ def new_plugin(
     }
     files = {root / "plugin.json": repo.encode(manifest)}
     files[root / ".claude-plugin/plugin.json"] = repo.encode(repo.claude_manifest(manifest))
+    files.update(skills.standard_file(root, ctx=ctx))
     if skill is not None:
         files[root / "skills" / skill / "SKILL.md"] = skills.skill_file(
             root, name, skill, skill_description, ctx=ctx

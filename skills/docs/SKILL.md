@@ -12,6 +12,7 @@ Creates the structure of the documentation, writes the generated pages anew and 
 - `../_shared/WORKFLOWS.md` for the rules every action shares.
 - `references/workflow.md` with the rules of this action.
 - `../_shared/references/operator-language.md` for the language of everything the person reads, with the repository as the project.
+- `../_shared/references/style.md` for how to talk with the person: language, questions, approvals, reports.
 
 ## Start
 

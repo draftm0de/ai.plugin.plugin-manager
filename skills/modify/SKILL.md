@@ -12,6 +12,7 @@ Changes what a plugin or marketplace states about itself: name, display name and
 - `../_shared/WORKFLOWS.md` for the rules every action shares; the rules of this action are here.
 - `../_shared/references/operator-language.md` for the language of everything the person reads, with the repository as the project.
 - Helper: `scripts/modify.py`; it takes the kind from the files of the repository, never from the call.
+- `../_shared/references/style.md` for how to talk with the person: language, questions, approvals, reports.
 
 ## Start
 

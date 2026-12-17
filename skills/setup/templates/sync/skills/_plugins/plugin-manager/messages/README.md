@@ -51,6 +51,8 @@ The script accepts `--message-language <tag>`. For a failure no script reported:
 
 `python3 -B skills/_plugins/plugin-manager/messages/base.py --skill <skill> --message-language <tag>`
 
+The module is optional. A plugin that has none gets it only on request: run the `ensure.py` of the Plugin Manager installation with `--skill setup --target "<plugin repository>" --module messages`, first without and then with `--apply`; `--only <exact path>` restricts the call to that path (the module `ensure` brings `messages` with `--module ensure`). Together with the module the rule file `.plugins/plugin-manager/rules/messages.md` is delivered.
+
 ## Limits
 
 - Change nothing in this folder; `setup` overwrites it. Own texts go into `skills/_shared/messages/plugin/`; they cannot replace the layout.

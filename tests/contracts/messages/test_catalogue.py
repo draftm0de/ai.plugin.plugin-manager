@@ -50,6 +50,7 @@ FACTS = {
     "folder": "F",
     "areas": "A, B",
     "cli": "claude",
+    "module": "messages",
     "version": "9.9.9",
 }
 

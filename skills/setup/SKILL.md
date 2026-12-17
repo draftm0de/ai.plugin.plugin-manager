@@ -14,6 +14,7 @@ Creates a new plugin or marketplace, or adds to an existing one what is missing.
 - Helper: `scripts/setup_state.py` for the operator language and the fixed wording of questions.
 - Language rules: `../_shared/references/operator-language.md`. The explicit change of a saved language goes through `flows/change-language.md`.
 - Resolve paths from this loaded SKILL.md; never search host caches.
+- `../_shared/references/style.md` for how to talk with the person: language, questions, approvals, reports.
 
 ## Start
 

@@ -56,3 +56,5 @@ Once the operator language is known, every visible text you write yourself uses 
 
 The command line of the helper (options, exit codes, stored format) is described in
 `operator-language-helper.md`; read it only when a call fails or you need an option.
+
+Accepted deviation: the fixed catalogue texts of the Plugin Manager keep their stored operator language and their informal German address and do not adapt to an explicit wish for another address; this deviates from the communication standard on purpose, and reworking the catalogue system is not part of the change.

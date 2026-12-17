@@ -17,8 +17,11 @@
 - What a person reads stands in `skills/_shared/messages/plugin/`, in German and English, never in code. The layout of a
   message stands only in `skills/_plugins/plugin-manager/messages/texts/`, what `ensure` says only in
   `skills/_plugins/plugin-manager/ensure/texts/`.
-- The modules `messages` and `ensure` in `skills/_plugins/plugin-manager/` are rolled out to other plugins by `setup`,
-  as are `make.mk` and its tools: after a change to any of these originals, `make.mk` or the texts the checks use, run
+- The modules `messages` and `ensure` in `skills/_plugins/plugin-manager/` are delivered to other plugins by `setup`
+  only on explicit request (`ensure.py --module`) or kept where they are present; `make.mk` and its tools are rolled
+  out by `setup` as before. `skills/_shared/references/style.md` is a further delivered copy: its source stands there,
+  the derived copy in `skills/setup/templates/sync/skills/_shared/references/` is written by `make sync-templates` and
+  never edited. After a change to any of these originals, `make.mk` or the texts the checks use, run
   `make sync-templates`. Never edit `.plugins/plugin-manager/make.mk` or `tools/`. `ensure` uses `messages`, never the other way round. Each module has a
   `README.md`.
 - The rules `setup` delivers have their only source in `skills/setup/templates/sync/.plugins/plugin-manager/rules/`.

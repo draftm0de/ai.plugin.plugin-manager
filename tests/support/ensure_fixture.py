@@ -1,4 +1,4 @@
-"""The files that setup rolls out into another plugin: the modules, and into its repository the rules, make.mk with its
+"""The files that setup rolls out into another plugin: the modules (on request), and into its repository the rules, make.mk with its
 tools and the section of the Makefile."""
 
 MODULES = "skills/_plugins/plugin-manager"
@@ -19,8 +19,14 @@ RUNTIME = tuple(
         "messages/texts/neutral.json",
     )
 )
+MESSAGES_FILES = tuple(name for name in RUNTIME if name.startswith(MESSAGES + "/"))
+ENSURE_FILES = tuple(name for name in RUNTIME if name.startswith(FOLDER + "/"))
+STANDARD = (
+    "skills/_shared/references/style.md"  # the communication standard, delivered like a module file
+)
 RULES_FOLDER = ".plugins/plugin-manager/rules"
 RULES = (RULES_FOLDER + "/general.md", RULES_FOLDER + "/python.md")
+MODULE_RULE = RULES_FOLDER + "/messages.md"  # belongs to the module messages, delivered with it
 MAKE_FILE = ".plugins/plugin-manager/make.mk"
 TOOLS_FOLDER = ".plugins/plugin-manager/tools"
 TOOLS = tuple(

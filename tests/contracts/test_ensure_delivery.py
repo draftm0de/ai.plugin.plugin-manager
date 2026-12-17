@@ -12,9 +12,11 @@ from tests.support.ensure_fixture import (
     FOLDER,
     MAKE_FILE,
     MESSAGES,
+    MODULE_RULE,
     MODULES,
     RULES,
     RUNTIME,
+    STANDARD,
     TOOLS,
     TOOLS_FOLDER,
 )
@@ -34,7 +36,10 @@ def files_below(folder):
 
 class CopiesTests(unittest.TestCase):
     def test_the_original_and_what_setup_rolls_out_hold_exactly_the_same_files(self):
-        self.assertEqual(sorted([*RULES, *RUNTIME, MAKE_FILE, *TOOLS]), files_below(TEMPLATES))
+        self.assertEqual(
+            sorted([*RULES, MODULE_RULE, *RUNTIME, STANDARD, MAKE_FILE, *TOOLS]),
+            files_below(TEMPLATES),
+        )
         self.assertEqual(
             sorted(RUNTIME),
             [MODULES + "/" + name for name in files_below(ROOT / MODULES)],
@@ -137,7 +142,7 @@ class ModuleTests(unittest.TestCase):
             )
 
     def test_every_file_the_rules_point_to_is_rolled_out(self):
-        for rule in RULES:
+        for rule in (*RULES, MODULE_RULE):
             text = (TEMPLATES / rule).read_text(encoding="utf-8")
             for named in re.findall(r"`(skills/_plugins/[^`]+)`", text):
                 self.assertIn(named, RUNTIME, rule)

@@ -16,14 +16,15 @@
         "skills/modify/SKILL.md",
         "skills/skill/SKILL.md",
         "skills/verify/SKILL.md",
+        "skills/skill/scripts/skill.py",
         ".plugins/coding-agent/scopes/skills.md"
       ],
       "scope": "scopes/skills.md",
-      "scope_rev": "02ccc17cb0176b2a"
+      "scope_rev": "250aa9878baea585"
     },
     {
       "id": "shared-modules",
-      "summary": "The modules messages and ensure that setup rolls out to other plugins, and the message texts.",
+      "summary": "The optional modules messages and ensure that setup delivers on request or keeps where present, and the message texts.",
       "terms": [
         "messages",
         "ensure",
@@ -39,25 +40,29 @@
         ".plugins/coding-agent/scopes/shared-modules.md"
       ],
       "scope": "scopes/shared-modules.md",
-      "scope_rev": "121b27d1017f0866"
+      "scope_rev": "70ad14d5f1ce3145"
     },
     {
       "id": "delivery",
-      "summary": "Make targets of this repository and the templates and tools that setup delivers to other repositories.",
+      "summary": "Make targets of this repository, the templates and tools that setup delivers to other repositories, and the communication standard with its delivery.",
       "terms": [
         "make.mk",
         "sync-templates",
-        "template"
+        "template",
+        "communication standard",
+        "style.md"
       ],
       "files": [
         "Makefile",
         "pyproject.toml",
         "scripts/sync_templates.py",
         "skills/setup/templates/seed/Makefile",
+        "skills/_shared/references/style.md",
         ".plugins/coding-agent/scopes/delivery.md"
       ],
       "scope": "scopes/delivery.md",
-      "scope_rev": "6e651e54670bd910"
+      "scope_rev": "2cdb44727970afcc",
+      "drafts": "drafts/delivery"
     },
     {
       "id": "tests",

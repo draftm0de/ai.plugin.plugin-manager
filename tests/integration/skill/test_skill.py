@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from tests.support import bound
 from tests.support.bound import Bound
+from tests.support.standard import SOURCE, STANDARD, refers_to_standard
 from tests.support.workflow_fixture import ROOT, WorkflowFixture, load
 
 SKILL = ROOT / "skills/skill/scripts/skill.py"
@@ -86,9 +87,47 @@ class AddTests(SkillBase):
         for relative in referred:
             self.assertTrue((entry.parent / relative).is_file(), relative)
 
-    def test_a_missing_file_is_not_referred_to(self):
+    def test_a_missing_rule_file_is_not_referred_to(self):
         self.add()
         self.assertNotIn("general.md", self.text("skills/count-words/SKILL.md"))
+
+    def test_the_new_skill_refers_to_the_standard_under_read_first_when_the_file_exists(self):
+        self.add()
+        self.assertTrue(refers_to_standard(self.text("skills/count-words/SKILL.md")))
+
+    def test_the_new_skill_refers_to_the_standard_when_the_plugin_lacks_the_file_and_writes_it(
+        self,
+    ):
+        (self.plugin / STANDARD).unlink()
+        result = self.add()
+        self.assertTrue(refers_to_standard(self.text("skills/count-words/SKILL.md")))
+        self.assertEqual(SOURCE.read_bytes(), (self.plugin / STANDARD).read_bytes())
+        self.assertIn(STANDARD, result["result_message"])
+        self.assertEqual(
+            sorted([STANDARD, "skills/count-words/SKILL.md"]),
+            sorted(os.path.relpath(path, self.plugin) for path in result["changed"]),
+        )
+
+    def test_an_existing_standard_is_never_overwritten(self):
+        own = self.plugin / STANDARD
+        own.write_text("# Own text of this fictional plugin\n")
+        result = self.add()
+        self.assertEqual("# Own text of this fictional plugin\n", own.read_text())
+        self.assertEqual(
+            ["skills/count-words/SKILL.md"],
+            [os.path.relpath(path, self.plugin) for path in result["changed"]],
+        )
+        self.assertTrue(refers_to_standard(self.text("skills/count-words/SKILL.md")))
+
+    def test_a_standard_that_is_a_link_stops_the_add_and_writes_nothing(self):
+        (self.plugin / STANDARD).unlink()
+        (self.plugin / STANDARD).symlink_to(self.root / "nowhere.md")
+        before = snapshot(self.plugin)
+        result = run(
+            "add", "--root", self.plugin, "--name", "count-words", "--description", "Count words."
+        )
+        self.assertEqual(1, result.returncode)
+        self.assertEqual(before, snapshot(self.plugin))
 
     def test_a_description_that_needs_quotes_is_read_back_unchanged(self):
         description = 'Count words: "fictional" ones # only'
@@ -122,18 +161,19 @@ class AddTests(SkillBase):
 
 
 class ListTests(SkillBase):
-    def test_list_answers_with_name_and_description_only_and_writes_nothing(self):
+    def test_list_answers_with_name_description_and_the_reference_and_writes_nothing(self):
         self.add()
         before = snapshot(self.plugin)
         result = self.done("list", "--root", self.plugin)
         self.assertEqual(["skills"], list(result))
         self.assertEqual(sorted(["count-words", self.first]), [s["name"] for s in result["skills"]])
         for skill in result["skills"]:
-            self.assertEqual(["name", "description"], list(skill))
+            self.assertEqual(["name", "description", "refers_to_standard"], list(skill))
         self.assertIn(
             {
                 "name": "count-words",
                 "description": "Count the words of a fictional text.",
+                "refers_to_standard": True,
             },
             result["skills"],
         )
@@ -320,6 +360,13 @@ class RollbackTests(SkillBase):
     def test_a_failed_write_while_adding_takes_every_file_and_folder_back(self):
         before = snapshot(self.plugin)
         with self.failing_at(1), self.assertRaises(OSError):
+            self.skill.add(self.plugin, "count-words", "Count words.")
+        self.assertEqual(before, snapshot(self.plugin))
+
+    def test_a_failed_write_of_the_skill_takes_the_standard_written_before_it_back(self):
+        (self.plugin / STANDARD).unlink()
+        before = snapshot(self.plugin)
+        with self.failing_at(2), self.assertRaises(OSError):
             self.skill.add(self.plugin, "count-words", "Count words.")
         self.assertEqual(before, snapshot(self.plugin))
 

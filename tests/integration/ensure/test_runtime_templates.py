@@ -48,6 +48,8 @@ class ForeignPluginTests(unittest.TestCase):
             str(self.plugin),
             "--only",
             MODULES,
+            "--module",
+            "ensure",
             "--apply",
         )
         write(
@@ -67,8 +69,10 @@ class ForeignPluginTests(unittest.TestCase):
         self.assertEqual((0, ""), (result.returncode, result.stderr))
         return result.stdout.splitlines()
 
-    def foreign(self, *extra, skill="work", target=None, language="en", variant=None):
+    def foreign(self, *extra, skill="work", target=None, language="en", variant=None, modules=()):
         extra = (*extra, "--variant", variant) if variant else extra
+        for module in modules:
+            extra = (*extra, "--module", module)
         return subprocess.run(
             [
                 sys.executable,
@@ -248,7 +252,7 @@ class ForeignPluginTests(unittest.TestCase):
                     self.assertEqual((1, ""), (result.returncode, result.stdout), result.stderr)
                     self.assertIn(headline, result.stderr)
                     self.assertIn(unchanged, result.stderr)
-                    for part in (*entry["cause"].split("{path}"), entry["fix"]):
+                    for part in (*re.split(r"\{\w+\}", entry["cause"]), entry["fix"]):
                         self.assertIn(part, result.stderr)
                     if "skill" in call:  # there is no such skill, so there is no call to name
                         self.assertNotIn("foreign-plugin:", result.stderr)
@@ -261,6 +265,9 @@ class ForeignPluginTests(unittest.TestCase):
 
     def case_variant_missing(self):
         return {"variant": "absent"}
+
+    def case_module_unavailable(self):
+        return {"modules": ("messages",)}  # the templates of this plugin hold no module
 
     def case_target_missing(self):
         return {"target": self.base / "absent"}
@@ -293,6 +300,21 @@ class ForeignPluginTests(unittest.TestCase):
         folder.chmod(0o555)
         self.addCleanup(folder.chmod, 0o755)
         return {}
+
+    def test_the_copy_refuses_a_module_because_only_the_plugin_manager_holds_the_templates(self):
+        before = sorted(p.relative_to(self.base).as_posix() for p in self.base.rglob("*"))
+        for modules in (("messages",), ("ensure",), ("messages", "ensure")):
+            for extra in ((), ("--apply",)):
+                with self.subTest(modules=modules, apply=bool(extra)):
+                    result = self.foreign(*extra, modules=modules)
+                    self.assertEqual((1, ""), (result.returncode, result.stdout), result.stderr)
+                    self.assertIn("holds no copy of the module " + modules[0], result.stderr)
+                    self.assertIn("Nothing was changed.", result.stderr)
+                    self.assertEqual(
+                        before,
+                        sorted(p.relative_to(self.base).as_posix() for p in self.base.rglob("*")),
+                    )
+        self.assertEqual("create docs/start.md\n", self.foreign().stdout)  # as before without it
 
     def test_every_message_of_ensure_in_both_languages(self):
         source = (self.plugin / ENSURE).read_text(encoding="utf-8")

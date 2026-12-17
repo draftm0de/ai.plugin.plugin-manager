@@ -1,6 +1,6 @@
-"""Write the copies that setup rolls out, from their originals: the modules into the templates, make.mk and its tools into
-the templates and into .plugins/ of this repository, and the tools and Makefile templates of a marketplace into its
-templates. Edit an original, then run `make sync-templates`."""
+"""Write the copies that setup rolls out, from their originals: the modules and the communication standard
+(skills/_shared/references/style.md) into the templates, make.mk and its tools into the templates and into .plugins/
+of this repository, and the tools and Makefile templates of a marketplace into its templates. Edit an original, then run `make sync-templates`."""
 
 import ast
 import json
@@ -11,6 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = "skills/setup/templates/sync"
 MARKETPLACE = "skills/setup/templates/marketplace"  # what setup rolls out into a marketplace
 MODULES = "skills/_plugins/plugin-manager"
+STANDARD = (
+    "skills/_shared/references/style.md"  # the communication standard, a copy of it is delivered
+)
 HOME = ".plugins/plugin-manager"
 TOOLS = HOME + "/tools"
 SCRIPTS = "skills/_shared/scripts"
@@ -88,6 +91,7 @@ def expected():
     """{path in this repository: content} of every copy. Each make.mk has its original in the templates, the Makefile
     templates of a marketplace are those of a plugin."""
     found = module_files()
+    found[TEMPLATES + "/" + STANDARD] = (ROOT / STANDARD).read_bytes()
     for relative, content in tool_files(PLUGIN_TOOLS).items():
         found[TEMPLATES + "/" + relative] = found[relative] = content
     for relative, content in tool_files(MARKETPLACE_TOOLS).items():

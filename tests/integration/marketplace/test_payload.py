@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 
 from tests.support.marketplace_tools import plugin_payload
+from tests.support.standard import SOURCE, STANDARD
+from tests.support.workflow_fixture import WorkflowFixture
 
 SKILL = "---\nname: setup\ndescription: Fictional.\n---\n# Setup\n"
 
@@ -99,6 +101,17 @@ class PayloadTests(unittest.TestCase):
         (self.root / "skills").mkdir()
         with self.assertRaisesRegex(ValueError, "PAYLOAD_SKILLS_MISSING"):
             plugin_payload.payload(self.root)
+
+
+class CreatedPluginPayloadTests(WorkflowFixture, unittest.TestCase):
+    """AC4: the standard that setup writes into a new plugin is in the package of that plugin."""
+
+    def test_the_standard_of_a_new_plugin_is_in_both_packages(self):
+        self.create()
+        _, portable, claude = plugin_payload.payload(self.plugin)
+        for files in (claude, plugin_payload.codex_payload(portable)):
+            self.assertEqual(SOURCE.read_bytes(), files.get(STANDARD))
+            self.assertIn("skills/fictional-skill/SKILL.md", files)
 
 
 if __name__ == "__main__":

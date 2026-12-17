@@ -35,6 +35,10 @@
     "ENSURE_WRITE_FAILED": {
       "cause": "{path} nicht geschrieben werden konnte",
       "fix": "Bitte prüfe die Schreibrechte und den freien Speicherplatz"
+    },
+    "ENSURE_MODULE_UNAVAILABLE": {
+      "cause": "dieses Plugin enthält keine Kopie des Moduls {module}, die es ausliefern könnte",
+      "fix": "Bitte füge das Modul mit dem Setup des Plugin Managers hinzu"
     }
   }
 }

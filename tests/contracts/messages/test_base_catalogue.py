@@ -78,6 +78,7 @@ class BaseCatalogueTests(unittest.TestCase):
                     codes="A, B",
                     failure_code="C",
                     cli="claude",
+                    module="messages",
                     version="9.9.9",
                     folder="F",
                     address="a",
