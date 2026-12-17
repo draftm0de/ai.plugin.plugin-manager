@@ -9,7 +9,7 @@ Describes the five skills as their own instruction files state them. Whether hel
 
 - status: approved
 - realised: yes
-- evidence: skills/setup/SKILL.md, skills/setup/flows/existing.md, tests/contracts/test_handover_communication_standard.py
+- evidence: skills/setup/SKILL.md; skills/setup/flows/existing.md; tests/contracts/test_handover_communication_standard.py
 
 setup follows the flow existing for a folder with plugin.json, marketplace for a folder with marketplace.json and no plugin.json, and new for neither. It adds what is missing and replaces nothing the person wrote. The regular flows hold no module question. A differing style.md (standard-outdated or standard-changed) is replaced only after its own approval question that says own changes in the file are lost and that the differences can be shown first; a newer one is reported and not offered. On the request to add a module, setup runs ensure.py with --module and the exact path in --only, first without and then with --apply.
 
@@ -36,7 +36,7 @@ modify changes name, display name and description of a plugin, or name and displ
 
 - status: approved
 - realised: yes
-- evidence: skills/skill/SKILL.md, skills/skill/scripts/skill.py, tests/integration/skill/test_skill_standard.py
+- evidence: skills/skill/SKILL.md; skills/skill/scripts/skill.py; tests/integration/skill/test_skill_standard.py
 
 skill works only in a plugin repository. It adds a skill or changes the description of one, writes only through its helper and writes no text about what the new skill does. Every new SKILL.md refers to the communication standard under "Read first" and skill add writes the standard file when it is missing. skill list shows per skill whether it refers to the standard. The command standard (dry run first, write only after an explicit yes) creates a missing style.md from the source, also for a skill that already refers to it, and inserts or appends the one reference line to a skill that lacks it; it plans nothing for a skill that refers to it when style.md exists too. It is reached only on request: neither the menu skill_task nor the short description names it (known potential for improvement).
 

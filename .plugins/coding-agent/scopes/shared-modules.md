@@ -9,7 +9,7 @@ Describes the modules as the repository's AGENTS.md, their READMEs and their tes
 
 - status: approved
 - realised: yes
-- evidence: skills/_plugins/plugin-manager/ensure/ensure.py, tests/integration/ensure/test_ensure_modules.py
+- evidence: skills/_plugins/plugin-manager/ensure/ensure.py; tests/integration/ensure/test_ensure_modules.py
 - replaced: "the modules messages and ensure are rolled out to other plugins by setup"
 
 The modules messages and ensure are no longer part of the default delivery. setup delivers them only on explicit request or keeps them where present: ensure.py --module messages brings the module messages and its rule file; --module ensure brings ensure and, because ensure uses messages and messages never uses ensure, messages in the same plan. Without the option a module that the target lacks is not created; a present module is listed as update when it differs; ensure present and messages missing is listed as create for messages; nothing is ever removed; plugin.json gets no new field. Only the ensure.py of the Plugin Manager installation holds the module templates: the copy in another plugin works as before for its own templates and refuses --module with its own message. The entry point for a plugin without a module is documented in the setup flow existing.md, the reference ensure.md, both READMEs and the AGENTS section delivered to plugins.
@@ -19,7 +19,7 @@ The modules messages and ensure are no longer part of the default delivery. setu
 
 - status: approved
 - realised: yes
-- evidence: skills/setup/templates/sync/.plugins/plugin-manager/rules/messages.md, tests/contracts/test_delivered_rules.py, tests/integration/ensure/test_ensure_modules.py
+- evidence: skills/setup/templates/sync/.plugins/plugin-manager/rules/messages.md; tests/contracts/test_delivered_rules.py; tests/integration/ensure/test_ensure_modules.py
 
 The delivered rules general.md and python.md are module-neutral (no fixed texts for people in code; failure and stop messages follow the communication standard) and hold no duty to use a module and name no module path or module name in code quotes. The detailed rules that need the module stand in .plugins/plugin-manager/rules/messages.md. That file is created only when the folder skills/_plugins/plugin-manager/messages/ exists in the target or --module requested messages (also as the dependency of ensure, in the same plan); where it exists it is kept, updated like the other rules and never removed. Existing plugins keep their delivered rules until setup updates them.
 

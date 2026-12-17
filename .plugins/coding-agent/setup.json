@@ -10,15 +10,15 @@
       },
       {
         "path": "scopes/skills.md",
-        "revision": "02ccc17cb0176b2aa26eec2c61c6d68b6be460f09f0b419710b632985bd97d46"
+        "revision": "ed9488df85a5b28549b1ae8ab8ee68154fbf57a047fbc938e7fe060423ac53d6"
       },
       {
         "path": "scopes/shared-modules.md",
-        "revision": "121b27d1017f0866a362d4909fd334aa437dda65c226ad58c30307431073d318"
+        "revision": "0d09ea56068e3c932ce04b06fa025e751734efb838171fd57d2bf7215073a162"
       },
       {
         "path": "scopes/delivery.md",
-        "revision": "6e651e54670bd9101c135461543915e667a86609a93273fae68721d4499cb9a0"
+        "revision": "6adec863f3f97838368790968a34e83d2394d9231c92b38e59fa9ed6a5773d95"
       },
       {
         "path": "scopes/tests.md",
@@ -36,11 +36,11 @@
       },
       {
         "path": "scopes/shared-modules.md",
-        "revision": "121b27d1017f0866a362d4909fd334aa437dda65c226ad58c30307431073d318"
+        "revision": "0d09ea56068e3c932ce04b06fa025e751734efb838171fd57d2bf7215073a162"
       },
       {
         "path": "scopes/delivery.md",
-        "revision": "6e651e54670bd9101c135461543915e667a86609a93273fae68721d4499cb9a0"
+        "revision": "6adec863f3f97838368790968a34e83d2394d9231c92b38e59fa9ed6a5773d95"
       }
     ],
     "tasks": []
