@@ -1,4 +1,7 @@
 {
+  "launcher": {
+    "help": "Startet ein Skript im Plugin. Gib den Pfad vom Plugin-Ordner aus an.\n{syntax}"
+  },
   "generator": {
     "area_plugin": "Plugin-Aufbau",
     "area_marketplace": "Marketplace-Aufbau",

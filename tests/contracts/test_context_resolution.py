@@ -11,6 +11,9 @@ RUNTIME = [
     if "templates" not in path.relative_to(ROOT / "skills").parts
 ]
 ENTRY_FILES = {
+    "skills/_plugins/plugin-manager/run.py",
+    "skills/_plugins/plugin-manager/plugin_manager/paths.py",
+    "skills/_plugins/plugin-manager/plugin_manager/context.py",
     "skills/setup/scripts/setup_state.py",
     "skills/setup/scripts/create.py",
     "skills/modify/scripts/modify.py",

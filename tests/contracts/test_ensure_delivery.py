@@ -10,6 +10,7 @@ from pathlib import Path
 
 from tests.support.ensure_fixture import (
     FOLDER,
+    LOCAL_ONLY,
     MAKE_FILE,
     MESSAGES,
     MODULE_RULE,
@@ -35,13 +36,13 @@ def files_below(folder):
 
 
 class CopiesTests(unittest.TestCase):
-    def test_the_original_and_what_setup_rolls_out_hold_exactly_the_same_files(self):
+    def test_exact_local_and_delivered_inventories(self):
         self.assertEqual(
             sorted([*RULES, MODULE_RULE, *RUNTIME, STANDARD, MAKE_FILE, *TOOLS]),
             files_below(TEMPLATES),
         )
         self.assertEqual(
-            sorted(RUNTIME),
+            sorted((*RUNTIME, *LOCAL_ONLY)),
             [MODULES + "/" + name for name in files_below(ROOT / MODULES)],
         )
 

@@ -4,6 +4,16 @@ tools and the section of the Makefile."""
 MODULES = "skills/_plugins/plugin-manager"
 FOLDER = MODULES + "/ensure"
 MESSAGES = MODULES + "/messages"
+LOCAL_ONLY = tuple(
+    MODULES + "/" + name
+    for name in (
+        "bundle.json",
+        "run.py",
+        "plugin_manager/__init__.py",
+        "plugin_manager/context.py",
+        "plugin_manager/paths.py",
+    )
+)
 RUNTIME = tuple(
     MODULES + "/" + name
     for name in (

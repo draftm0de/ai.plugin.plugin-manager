@@ -49,6 +49,29 @@ Jede Aufgabe soll eine verantwortliche Person und, wenn genannt, einen Termin ha
 Frag mich zuerst, was unklar ist.
 ```
 
+### Python-Skripte im eigenen Plugin starten
+
+In diesem Checkout kannst du mit Python ab 3.10 ein Skript über das eingebettete Paket starten.
+Speichere zum Beispiel diese Zeilen als `beispiel.py` im Plugin-Ordner.
+
+```python
+from plugin_manager import Context
+
+
+def main(ctx: Context):
+    print(ctx.plugin_name, ctx.language)
+
+
+main(context)
+```
+
+```sh
+python3 -B skills/_plugins/plugin-manager/run.py --language de script beispiel.py
+```
+
+Der Starter stellt `context` bereit. [BUNDLE.md](BUNDLE.md) beschreibt den Aufruf aus anderen
+Ordnern, die Pfade und die Übergabe aus Python. Die Einrichtung verteilt diesen Starter noch nicht.
+
 ## 🛠 Features
 
 ### :setup
