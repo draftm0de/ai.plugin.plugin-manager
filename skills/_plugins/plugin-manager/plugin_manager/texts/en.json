@@ -15,6 +15,14 @@
     "invalid_invocation": {
       "cause": "the request is incomplete or contains an unknown option",
       "fix": "Please check the arguments against the usage examples"
+    },
+    "checksum_input": {
+      "cause": "the supplied delivery data is invalid",
+      "fix": "Please check the entries and target paths against the examples"
+    },
+    "checksum_source": {
+      "cause": "the source file {path} cannot be read directly",
+      "fix": "Please supply a readable file inside the plugin with no symbolic links in its path"
     }
   }
 }

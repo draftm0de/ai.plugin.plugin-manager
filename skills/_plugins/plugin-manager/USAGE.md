@@ -80,3 +80,51 @@ The consumer supplies its manifest, domain catalogs, skill flow and communicatio
 Plugin Manager keeps its own verification catalog under `skills/_shared/messages/verify/`.
 Its sole editorial style source remains `skills/_shared/references/style.md` with its existing
 protected delivery. Neither style nor provisioning, versioning or host caches are engine inputs.
+
+## Compare provisioning content
+
+For this optional capability, include the [provisioning module](plugin_manager/provisioning/README.md)
+with the launcher, engine and resources above. No consumer catalog is required for these commands.
+Run one request per process. Feed UTF-8 JSON on stdin. The example uses the plugin's own manifest
+as a sample source. Replace it with actual selected files when measuring a delivery.
+
+```sh
+printf '%s\n' '[{"type":"file","source":"plugin.json","target":"sample.json"}]' |
+  python3 -I -B "$run" --json checksum
+printf '%s\n' '{"before":[],"after":[{"type":"file","source":"plugin.json","target":"sample.json"}]}' |
+  python3 -I -B "$run" --language de --json compare
+```
+
+In a script launched with the injected context above, the equivalent calls are
+
+```python
+from plugin_manager import checksum, compare
+
+entries = [{"type": "file", "source": "plugin.json", "target": "sample.json"}]
+print(checksum(context, entries))
+print(compare(context, [], entries))
+```
+
+Select the complete delivery or a specific variant yourself. Use plugin-relative sources and
+unique delivery-relative targets with forward slashes. For a `section`, supply a source containing
+only managed bytes. A `bundle` carries nested `entries` in place of a source. Declare
+`executable: true` only for files or sections that need it. The default is false.
+
+Mark updater scratch files with `temporary: true` and the destination's installation record
+with `installation_record: true`. Both flags default to false. Other files named `installed.json` count.
+Measurement ignores marked entries, directories named `.git` or `__pycache__` and their contents,
+and files matching `*.pyc`, `*.pyo`, `.DS_Store` or `Thumbs.db` on either path at every depth.
+Bundle targets count as directories.
+Only CRLF in valid UTF-8 without NUL becomes LF, in memory. All other bytes count.
+No files, permissions or metadata are written.
+
+Use the aggregate `digest` for equality and the sorted `entries` to inspect contributions.
+The comparison above returns `available: true`, `equal: false`, `added: ["sample.json"]` and
+empty `removed` and `changed` lists. Supply two resolved lists to locate differences.
+A digest on either side limits the result to equality. Missing data gives `available: false`.
+Never infer age, compatibility, authorship of local changes or a migration requirement.
+
+Success writes JSON to stdout and exits 0 even for differences or unavailable comparisons.
+Bad data (`checksum_input`) or unreadable sources including symlinks (`checksum_source`) exit 1.
+Invalid arguments exit 2. Read `code` and `facts` on stderr with `--json`, or omit that flag
+for a single localized diagnostic. Python raises `Failure` for data and source errors.

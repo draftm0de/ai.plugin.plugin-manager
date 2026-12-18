@@ -15,6 +15,14 @@
     "invalid_invocation": {
       "cause": "der Aufruf unvollständig ist oder eine unbekannte Option enthält",
       "fix": "Bitte prüfe die Angaben anhand der Aufrufbeispiele"
+    },
+    "checksum_input": {
+      "cause": "die Angaben zu den Lieferinhalten ungültig sind",
+      "fix": "Bitte prüfe die Einträge und Zielpfade anhand der Beispiele"
+    },
+    "checksum_source": {
+      "cause": "sich die Quelldatei {path} nicht direkt lesen lässt",
+      "fix": "Bitte gib eine lesbare Datei im Plugin ohne symbolische Links im Pfad an"
     }
   }
 }

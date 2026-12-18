@@ -15,6 +15,7 @@ from tests.support.ensure_fixture import (
     MESSAGES,
     MODULE_RULE,
     MODULES,
+    PROVISIONING_FILES,
     RULES,
     RUNTIME,
     STANDARD,
@@ -42,7 +43,7 @@ class CopiesTests(unittest.TestCase):
             files_below(TEMPLATES),
         )
         self.assertEqual(
-            sorted((*RUNTIME, *LOCAL_ONLY)),
+            sorted((*RUNTIME, *LOCAL_ONLY, *PROVISIONING_FILES)),
             [MODULES + "/" + name for name in files_below(ROOT / MODULES)],
         )
 

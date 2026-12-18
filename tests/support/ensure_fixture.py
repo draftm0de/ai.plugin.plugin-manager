@@ -20,6 +20,10 @@ LOCAL_ONLY = tuple(
         "USAGE.md",
     )
 )
+PROVISIONING_FILES = tuple(
+    MODULES + "/plugin_manager/provisioning/" + name
+    for name in ("__init__.py", "source.py", "cli.py", "README.md")
+)
 RUNTIME = tuple(
     MODULES + "/" + name
     for name in (

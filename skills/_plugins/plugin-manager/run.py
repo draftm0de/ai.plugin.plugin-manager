@@ -7,8 +7,9 @@ from importlib.machinery import ModuleSpec
 from importlib.util import module_from_spec
 from pathlib import Path
 
-SYNTAX = "run.py [--help] [--language TAG] [--json] (script PATH [ARG ...] | messages {text,question,failure,validate} [KEY] [NAME=VALUE ...])"
+SYNTAX = "run.py [--help] [--language TAG] [--json] (script PATH [ARG ...] | messages {text,question,failure,validate} [KEY] [NAME=VALUE ...] | checksum | compare)"
 MESSAGES = object()
+PROVISIONING = object()
 
 
 def bootstrap():
@@ -58,6 +59,9 @@ def options(args):
             language = args.pop(0)
         elif token == "messages":
             return language, machine, MESSAGES
+        elif token in ("checksum", "compare"):
+            args.insert(0, token)
+            return language, machine, PROVISIONING
         elif token == "script" and args:
             return language, machine, args.pop(0)
         else:
@@ -102,6 +106,15 @@ def main(args):
             from plugin_manager.commands import command
 
             return command(ctx, args, machine)
+        if relative is PROVISIONING:
+            folder = ctx.paths.bundle_root / "plugin_manager/provisioning"
+            for filename in ("__init__.py", "source.py", "cli.py"):
+                path = folder / filename
+                if not path.is_file() or path.resolve() != path:
+                    return report(machine, 1, "invalid_package")
+            from plugin_manager.provisioning.cli import command
+
+            return command(ctx, args.pop(0), args, machine)
         root = ctx.paths.plugin_root
         script = (root / relative).resolve()
         if not script.is_relative_to(root):

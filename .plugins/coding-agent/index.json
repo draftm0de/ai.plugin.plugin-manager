@@ -157,7 +157,7 @@
     },
     {
       "id": "provisioning",
-      "summary": "Plan and apply repository file changes with the existing ensure tool, including optional modules and protected standards.",
+      "summary": "Plan and apply repository file changes with the existing ensure tool, including optional modules and protected standards. Measure and compare resolved delivery content without writing files.",
       "terms": [
         "provisioning",
         "ensure",
@@ -172,7 +172,13 @@
         "standard-changed",
         "standard-newer",
         "variant",
-        "runtime_context"
+        "runtime_context",
+        "checksum",
+        "compare",
+        "sha256",
+        "digest",
+        "executable",
+        "resolved entries"
       ],
       "files": [
         "skills/_shared/references/ensure.md",
@@ -189,10 +195,22 @@
         "tests/integration/ensure/test_runtime_templates.py",
         "tests/unit/runtime_context/test_resolve.py",
         "tests/contracts/test_context_resolution.py",
+        "skills/_plugins/plugin-manager/USAGE.md",
+        "skills/_plugins/plugin-manager/run.py",
+        "skills/_plugins/plugin-manager/plugin_manager/__init__.py",
+        "skills/_plugins/plugin-manager/plugin_manager/texts/de.json",
+        "skills/_plugins/plugin-manager/plugin_manager/texts/en.json",
+        "skills/_plugins/plugin-manager/plugin_manager/provisioning/__init__.py",
+        "skills/_plugins/plugin-manager/plugin_manager/provisioning/README.md",
+        "skills/_plugins/plugin-manager/plugin_manager/provisioning/cli.py",
+        "skills/_plugins/plugin-manager/plugin_manager/provisioning/source.py",
+        "tests/integration/provisioning/test_checksum.py",
+        "tests/support/provisioning.py",
+        "tests/fixtures/provisioning/consumer.py",
         ".plugins/coding-agent/scopes/provisioning.md"
       ],
       "scope": "scopes/provisioning.md",
-      "scope_rev": "a59dfc1eabe7a1ea",
+      "scope_rev": "a8db836317a24e37",
       "drafts": "drafts/provisioning"
     },
     {
