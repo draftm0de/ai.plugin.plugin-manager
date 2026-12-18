@@ -11,6 +11,10 @@ from tests.support.ensure_fixture import LOCAL_ONLY, MODULES, RUNTIME
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def previous_marker(bundle):
+    shutil.copyfile(ROOT / "tests/fixtures/bundle/previous.json", bundle / "bundle.json")
+
+
 def plugin(root, legacy=False):
     for relative in (*LOCAL_ONLY, *(RUNTIME if legacy else ())):
         destination = root / relative

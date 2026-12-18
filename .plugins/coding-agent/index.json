@@ -366,6 +366,7 @@
         "tests/integration/plugin/test_bundle.py",
         "tests/support/bundle.py",
         "tests/fixtures/bundle/consumer.py",
+        "tests/fixtures/bundle/previous.json",
         "tests/contracts/test_context_resolution.py",
         "tests/support/ensure_fixture.py",
         "skills/_plugins/plugin-manager/bundle.json",
@@ -376,7 +377,7 @@
       ],
       "scope": "scopes/plugin.md",
       "drafts": "drafts/plugin",
-      "scope_rev": "356823452720739d"
+      "scope_rev": "3aa2c5763638df82"
     },
     {
       "id": "marketplace",

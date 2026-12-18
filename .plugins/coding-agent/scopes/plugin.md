@@ -50,7 +50,7 @@ The [local package builder](marketplace.md#local-packages) also uses plugin meta
 
 The runtime belongs to the plugin containing it. The launcher in `skills/_plugins/plugin-manager/run.py` loads the adjacent regular `plugin_manager` package and injects one frozen `context` into a trusted script in the same interpreter. Path checks do not isolate script execution. Target validation belongs to the caller. Optional resources are checked by consumers only when needed. The caller supplies language tags and the message renderer handles fallback.
 
-[Usage](../../../BUNDLE.md) and the [quick start](../../../README.md) show how to use the checkout without installation. Before `script`, use `--language`, `--help` and `--json` for launcher options. Script output remains independent. Exit codes are 0 for success, 1 for failure and 2 for invalid invocation. Only script execution is available. There is no root launcher, automatic distribution, package installation or change to [legacy delivery](#module-rules). The marker's 0.0.0 version and zero digest are placeholders. Validation checks syntax only. Checksum computation and release confirmation remain outside this capability.
+[Usage](../../../BUNDLE.md) and the [quick start](../../../README.md) show how to use the checkout without installation. Before `script`, use `--language`, `--help` and `--json` for launcher options. Script output remains independent. Exit codes are 0 for success, 1 for failure and 2 for invalid invocation. The same launcher exposes [messages](messages.md#engine-runtime-entry) and [checksum and compare](provisioning.md#checksum-access). There is no root launcher, automatic distribution, package installation or change to [legacy delivery](#module-rules). Marker validation is independent of payload hashing and release confirmation.
 
 <a id="runtime-public-access"></a>
 ### Start consumer scripts through the bundle
@@ -89,8 +89,9 @@ The runtime belongs to the plugin containing it. The launcher in `skills/_plugin
 
 - status: approved
 - realised: yes
-- interface: bundle.json at the bundle root, schema 1 with name, version and checksum.
-- measure: A schema-1 example with name plugin-manager, a MAJOR.MINOR.PATCH version and sha256 digest is readable. Missing required data and an unsupported schema produce a controlled failure. Reading metadata changes no file.
+- interface: The provider ships exactly `{"schema": 1, "name": "plugin-manager"}` in `bundle.json`. Both discovery and explicit root resolution use `plugin_manager/paths.py` to validate the integer schema and provider name. The host manifest supplies the plugin name.
+- measure: Load the provider and a differently named consumer. Accept the previous marker, either former field alone and arbitrary extra fields in valid JSON. Preserve bytes and modification time. Reject missing, unreadable, malformed, non-object or symlinked markers, missing keys, empty or wrong names and schemas such as true, "1", 1.0 or 2 before script execution. Never repair or migrate the marker.
+- compatibility: Ship the reduced marker with the updated runtime. The previous loader requires both version and checksum. Received copies stay unchanged until explicitly updated. From an unrelated working directory, isolated copies with either marker must agree on context, script dispatch, messages, SHA-256 and comparison results through Python and the launcher for identical inputs. A selected marker still contributes its actual bytes to the payload.
 
 <a id="runtime-transition"></a>
 ### Keep legacy users operational
@@ -104,4 +105,4 @@ The runtime belongs to the plugin containing it. The launcher in `skills/_plugin
 
 The interfaces above map to `plugin_manager/__init__.py`, `paths.py` and `context.py` beside the launcher. [Integration tests](../../../tests/integration/plugin/test_bundle.py) run [consumer scripts](../../../tests/fixtures/bundle/consumer.py) in [isolated copies](../../../tests/support/bundle.py). They cover the six measures above, including the direct and launched ensure previews and a separately copied metadata tool. [Entry checks](../../../tests/contracts/test_context_resolution.py) and [delivery checks](../../../tests/contracts/test_ensure_delivery.py) distinguish local sources from shipped copies.
 
-The reviewed implementation passed all eight integration cases and the full repository gate on Python 3.15.0 on 2026-12-18 (run test-697d955649764ad888735f99b53b3a5c). Ruff excludes skills/_plugins by default, so lint and format were also checked explicitly on the four new Python files. Python 3.10 execution and installed host behaviour were not tested.
+The [previous marker](../../../tests/fixtures/bundle/previous.json), [message examples](../../../tests/integration/messages/test_engine.py) and [checksum examples](../../../tests/integration/provisioning/test_checksum.py) exercise compatibility without an installed provider or Git history. The repository gate passed 1,072 tests without skips on Python 3.15.0 in the app sandbox (test-fce0fa1222c347b48b8f2936082e6750). The mode 000 case checks denial where permissions prevent reading. Explicit Ruff checks on the changed Python files passed formatting and reproduced existing TRY004 and PLW1510 diagnostics. Python 3.10 execution and installed hosts were not tested.

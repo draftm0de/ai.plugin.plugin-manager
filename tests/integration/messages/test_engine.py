@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.support.bundle import launch
+from tests.support.bundle import launch, previous_marker
 from tests.support.message_engine import CATALOG, consumer
 
 
@@ -40,6 +40,16 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(args, data["argv"])
         self.assertEqual(tag, data["language"])
         return data
+
+    def test_messages_with_both_markers(self):
+        args = ("de", "text", "labels.file", "path=map.svg")
+        api = self.example("de")
+        cli = self.command(*args)
+        self.assertEqual({"text": "Zeichnung map.svg"}, cli)
+        self.assertEqual(cli["text"], api["files"][0])
+        previous_marker(self.bundle)
+        self.assertEqual(api, self.example("de"))
+        self.assertEqual(cli, self.command(*args))
 
     def test_isolation_and_questions(self):
         before = set(self.cwd.parent.rglob("*"))

@@ -1,6 +1,7 @@
 """Exercise the real launcher, imported package, consumer scripts and legacy preview."""
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -8,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.support.bundle import ROOT, launch, plugin
+from tests.support.bundle import ROOT, launch, plugin, previous_marker
 from tests.support.ensure_fixture import FOLDER, TOOLS_FOLDER
 
 
@@ -86,35 +87,94 @@ class BundleTests(unittest.TestCase):
         result = launch(self.bundle, self.cwd, "--json", "script", "example.py")
         self.assertEqual(1, result.returncode, result.stderr)
         self.assertEqual("", result.stdout)
-        self.assertNotEqual("script_error", json.loads(result.stderr)["code"])
+        code = json.loads(result.stderr)["code"]
+        self.assertNotEqual("script_error", code)
+        return code
+
+    def test_provider_and_consumer_identity(self):
+        provider = ROOT / self.bundle.relative_to(self.root)
+        marker = json.loads((provider / "bundle.json").read_bytes())
+        self.assertEqual({"schema": 1, "name": "plugin-manager"}, marker)
+        self.assertIs(type(marker["schema"]), int)
+        for bundle, script, name, root in (
+            (provider, self.consumer.relative_to(ROOT), "plugin-manager", ROOT),
+            (self.bundle, "example.py", "first", self.root),
+        ):
+            result = launch(bundle, self.cwd, "script", script)
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertEqual([name, str(root)], json.loads(result.stdout)[:2])
 
     def test_metadata_is_read_only_and_checked(self):
         marker = self.bundle / "bundle.json"
-        data = {
-            "schema": 1,
-            "name": "plugin-manager",
-            "version": "2.10.3",
-            "checksum": "sha256:" + "ab" * 32,
-        }
-        marker.write_text(json.dumps(data))
-        stamp = marker.stat().st_mtime_ns
-        result = launch(self.bundle, self.cwd, "script", "example.py")
-        self.assertEqual(0, result.returncode, result.stderr)
-        self.assertEqual(stamp, marker.stat().st_mtime_ns)
-        for key in data:
-            marker.write_text(json.dumps({k: v for k, v in data.items() if k != key}))
-            self.assert_refusal()
-        for key, value in (
-            ("schema", 2),
-            ("schema", True),
-            ("name", "first"),
-            ("version", "1.2"),
-            ("checksum", "abc"),
-        ):
-            marker.write_text(json.dumps({**data, key: value}))
-            self.assert_refusal()
+        previous_marker(self.bundle)
+        old = json.loads(marker.read_bytes())
+        identity = {"schema": 1, "name": "plugin-manager"}
+        outside = self.cwd / "outside"
+        outside.mkdir()
+        variants = (
+            old,
+            identity | {"version": "2.10.3", "checksum": "sha256:" + "ab" * 32},
+            identity,
+            identity | {"version": old["version"]},
+            identity | {"checksum": old["checksum"]},
+            identity | {"version": "1.2", "checksum": "abc"},
+            identity | {"version": None, "checksum": [], "extra": {"schema": 2}},
+        )
+        large = b'{"schema":1,"name":"plugin-manager","extra":' + b"9" * 5000 + b"}"
+        for payload in (large, *(json.dumps(data).encode() for data in variants)):
+            with self.subTest(payload=payload):
+                marker.write_bytes(payload)
+                os.utime(marker, (100000, 100000))
+                stamp = marker.stat().st_mtime_ns
+                result = launch(self.bundle, outside, "script", "example.py")
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertEqual(
+                    ["first", str(self.root), str(self.root / "plugin.json"), None, []],
+                    json.loads(result.stdout),
+                )
+                self.assertEqual(payload, marker.read_bytes())
+                self.assertEqual(stamp, marker.stat().st_mtime_ns)
+
+    def test_invalid_markers_stop_before_dispatch(self):
+        marker = self.bundle / "bundle.json"
+        (self.root / "example.py").write_text("from pathlib import Path\nPath('ran').touch()")
+        identity = {"schema": 1, "name": "plugin-manager"}
+        invalid = [
+            [],
+            {"schema": 1},
+            {"name": "plugin-manager"},
+            identity | {"name": ""},
+            identity | {"name": "first"},
+            *(identity | {"extra": float(value)} for value in ("NaN", "Infinity", "-Infinity")),
+            *(identity | {"schema": value} for value in (True, "1", 1.0, 2)),
+        ]
+        for payload in (b"{", b"\xff", *(json.dumps(data).encode() for data in invalid)):
+            with self.subTest(payload=payload):
+                marker.write_bytes(payload)
+                os.utime(marker, (100000, 100000))
+                stamp = marker.stat().st_mtime_ns
+                self.assertEqual("invalid_bundle", self.assert_refusal())
+                self.assertEqual(payload, marker.read_bytes())
+                self.assertEqual(stamp, marker.stat().st_mtime_ns)
+        marker.write_text(json.dumps(identity))
+        mode = marker.stat().st_mode
+        marker.chmod(0)
+        try:
+            if not os.access(marker, os.R_OK):
+                self.assertEqual("invalid_bundle", self.assert_refusal())
+        finally:
+            marker.chmod(mode)
+        self.assertEqual(json.dumps(identity), marker.read_text())
         marker.unlink()
-        self.assert_refusal()
+        self.assertEqual("invalid_bundle", self.assert_refusal())
+        self.assertFalse(marker.exists())
+        external = self.cwd / "external.json"
+        external.write_text(json.dumps(identity))
+        marker.symlink_to(external)
+        self.assertEqual("invalid_bundle", self.assert_refusal())
+        self.assertEqual(external, marker.readlink())
+        self.assertEqual(json.dumps(identity), external.read_text())
+        self.assertFalse((self.cwd / "ran").exists())
 
     def test_invalid_invocations_do_not_run_external_scripts(self):
         outside = self.cwd / "outside.py"

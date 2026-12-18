@@ -1,9 +1,9 @@
 """Locate and validate one plugin without inspecting optional resources."""
 
 import json
-import re
 import sys
 from dataclasses import dataclass
+from decimal import Decimal
 from importlib.machinery import PathFinder
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
@@ -12,11 +12,11 @@ MANIFESTS = ("plugin.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.
 BUNDLE = Path("skills/_plugins/plugin-manager")
 
 
-def _read(path, code):
+def _read(path, code, **options):
     try:
         if path.resolve(strict=True) != path or not path.is_file():
             raise ValueError(code)
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"), **options)
     except (OSError, ValueError, RuntimeError) as exc:
         raise ValueError(code, path) from exc
     if not isinstance(data, dict):
@@ -24,19 +24,16 @@ def _read(path, code):
     return data
 
 
+def _reject_constant(token):
+    raise ValueError(token)
+
+
 def _check_bundle(bundle):
     marker = bundle / "bundle.json"
-    data = _read(marker, "invalid_bundle")
-    number = r"(?:0|[1-9][0-9]*)"
-    if not (
-        type(data.get("schema")) is int
-        and data["schema"] == 1
-        and data.get("name") == "plugin-manager"
-        and isinstance(data.get("version"), str)
-        and re.fullmatch(rf"{number}\.{number}\.{number}", data["version"])
-        and isinstance(data.get("checksum"), str)
-        and re.fullmatch(r"sha256:[0-9a-f]{64}", data["checksum"])
-    ):
+    # Only integer tokens become Decimal, avoiding int's digit limit on ignored fields.
+    data = _read(marker, "invalid_bundle", parse_constant=_reject_constant, parse_int=Decimal)
+    schema = data.get("schema")
+    if not isinstance(schema, Decimal) or schema != 1 or data.get("name") != "plugin-manager":
         raise ValueError("invalid_bundle", marker)
 
 

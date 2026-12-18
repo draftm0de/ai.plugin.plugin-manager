@@ -1,6 +1,4 @@
 {
   "schema": 1,
-  "name": "plugin-manager",
-  "version": "0.0.0",
-  "checksum": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  "name": "plugin-manager"
 }

@@ -9,6 +9,7 @@ import unittest
 from hashlib import sha256
 from pathlib import Path
 
+from tests.support.bundle import previous_marker
 from tests.support.provisioning import entry, excluded, portable, snapshot
 
 
@@ -47,6 +48,20 @@ class ChecksumTests(unittest.TestCase):
             "changed": list(changed),
         }
         self.assertEqual(expected, self.both("compare", {"before": before, "after": after}))
+
+    def test_same_payload_with_both_markers(self):
+        self.cwd = self.cwd / "outside"
+        self.cwd.mkdir()
+        (self.root / "payload").write_bytes(b"abc")
+        entries = [entry("payload")]
+        pair = {"before": entries, "after": [entry("payload", executable=True)]}
+        checksum = self.both("checksum", entries)
+        comparison = self.both("compare", pair)
+        self.assertEqual(sha256(b"abc").hexdigest(), checksum["entries"][0]["digest"])
+        self.assertEqual(["payload"], comparison["changed"])
+        previous_marker(self.launcher.parent)
+        self.assertEqual(checksum, self.both("checksum", entries))
+        self.assertEqual(comparison, self.both("compare", pair))
 
     def test_wire_format_and_independence_from_location_and_metadata(self):
         other = self.cwd / "paper"

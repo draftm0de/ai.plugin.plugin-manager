@@ -60,10 +60,14 @@ Explicit construction checks the given root directly. Neither form requires a ta
 | `provisioning` | `skills/_provisioning/` |
 
 The last three directories are optional. Consumers check them only when needed.
-The bundle marker `bundle.json` requires integer schema 1, name `plugin-manager`, a
-`MAJOR.MINOR.PATCH` version and a checksum written as `sha256:` plus 64 lowercase hex digits.
-Version `0.0.0` and the all-zero digest are development placeholders. Loading validates the
-format only. It neither calculates a digest nor confirms a release.
+
+The bundle marker `bundle.json` requires only `{"schema": 1, "name": "plugin-manager"}`.
+The schema must be an integer. The name identifies the bundle provider. The host plugin's
+name comes from its own manifest. Loading leaves the marker unchanged and ignores all other
+fields, including `version` and `checksum`. Payload hashing still uses the selected files.
+
+Keep the reduced marker together with the updated runtime. The previous loader requires the
+full marker with both a version and a checksum. The updated loader accepts either form.
 
 ## Messages
 
