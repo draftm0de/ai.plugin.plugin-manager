@@ -15,6 +15,8 @@ TEXT_FOLDERS = (
     "_plugins/plugin-manager/messages/texts",
     "_plugins/plugin-manager/ensure/texts",
     "_shared/messages/plugin",
+    "_shared/messages/verify",
+    "_plugins/plugin-manager/plugin_manager/texts",
 )
 FACTS = {
     "path": "/Users/demo/plugin.a",
@@ -61,7 +63,9 @@ class CatalogueTests(unittest.TestCase):
 
         self.base = messages
         self.texts = messages.Texts.of(
-            ROOT / "skills", ROOT / "skills/_plugins/plugin-manager/ensure/texts"
+            ROOT / "skills",
+            ROOT / "skills/_plugins/plugin-manager/ensure/texts",
+            ROOT / "skills/_plugins/plugin-manager/plugin_manager/texts",
         )
 
     def render(self, code, facts, language, changed):

@@ -1,11 +1,5 @@
 {
   "commands": {
-    "METADATA_STALE": [
-      "make sync"
-    ],
-    "CATALOG_STALE": [
-      "make sync"
-    ],
     "no_origin": [
       "git remote add origin https://github.com/<owner>/{repo}.git"
     ]
@@ -16,9 +10,5 @@
       "Deutsch",
       "English"
     ]
-  },
-  "local_configuration": {
-    "plugin": ".plugins/plugin-manager/local.json",
-    "marketplace": ".local/marketplace.json"
   }
 }

@@ -33,16 +33,20 @@ per line, and the remaining sentences follow the block. Nothing else uses a bloc
 ## Texts in files, layout in code
 
 - The layout lives once, in `skills/_plugins/plugin-manager/messages/base.py` (`render_failure`); no script builds it again.
-- The wording is data, never a constant in code. It stands in static files, one per supported language, in three places,
+- The wording is data, never a constant in code. It stands in static files, one per supported language, in these locations,
   and every message in only one of them: `skills/_plugins/plugin-manager/messages/texts/<language>.json` holds the layout
   sentences and what the command frame says; `skills/_plugins/plugin-manager/ensure/texts/<language>.json` holds what
   `ensure` itself says (both come from the plugin manager and are not edited in a plugin);
-  `skills/_shared/messages/plugin/<language>.json` holds everything else. What is the same in every language (shell
+  `skills/_plugins/plugin-manager/plugin_manager/texts/<language>.json` holds technical diagnostics for the portable engine.
+  `skills/_shared/messages/verify/<language>.json` holds findings and failures of verification and marketplace tools,
+  including codes shared with other skills. Keep other domain texts and fixed questions in
+  `skills/_shared/messages/plugin/<language>.json`. Use `setup_state.py questions` for the existing dialogue.
+  Keep each code in one catalog. What is the same in every language (shell
   commands of a fix) stands in the `neutral.json` of these folders.
 - `failures` maps a code to `cause`, `fix` and optionally `after`, each a whole sentence or part of one with
   `{placeholders}`. Every code stands in every language with the same placeholders. An own entry replaces the shipped
   entry of the same code as a whole; the layout is never replaced. Other texts a person reads from a script (questions,
-  lists, findings of checks) are further parts of the plugin's own files.
+  lists, findings of checks) are further sections in the corresponding catalog.
 - Code reads the texts through one explicit context (`messages.Texts`).
 - Scripts raise failures (`messages.Failure`) with a code and facts (path, address); the command frame
   `messages.run` prints the finished message, so that no script handles its own errors. The model

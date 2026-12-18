@@ -1,0 +1,14 @@
+{
+  "labels": {"file": "Drawing {path}"},
+  "questions": {
+    "owner": {"question": "Who owns the rights to {plugin}?", "choices": []},
+    "color": {
+      "question": "Which ink?",
+      "choices": [{"id": "red", "label": "Red"}, {"id": "blue", "label": "Blue"}]
+    }
+  },
+  "failures": {
+    "MISSING": {"cause": "the file {path} is missing", "fix": "Please restore the file"},
+    "STOP": {"cause": "you cancelled the export to {path}", "fix": "Please choose another destination"}
+  }
+}

@@ -29,7 +29,7 @@ MARKETPLACE_TOOLS = (
     "marketplace/marketplace.py",
     "marketplace/plugin_payload.py",
 )
-TEXTS = "skills/_shared/messages/plugin"
+TEXTS = "skills/_shared/messages/verify"
 LANGUAGE_FILES = ("de.json", "en.json", "neutral.json")
 
 
@@ -76,7 +76,7 @@ def constants(paths):
 
 
 def needed(name, texts, used):
-    """The part of the plugin's own texts that the tools use."""
+    """The part of the verification catalog that the tools use."""
     if name == "neutral.json":
         commands = {code: lines for code, lines in texts["commands"].items() if code in used}
         return {

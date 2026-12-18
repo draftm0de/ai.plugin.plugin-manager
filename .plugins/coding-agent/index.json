@@ -197,7 +197,7 @@
     },
     {
       "id": "messages",
-      "summary": "Define communication, operator language, bilingual catalogs and the optional message renderer.",
+      "summary": "Define communication, operator language, plugin and verification catalogs, the portable message engine and standalone renderer.",
       "terms": [
         "messages",
         "communication standard",
@@ -213,7 +213,14 @@
         "approval",
         "questions",
         "message layout",
-        "CLI help"
+        "CLI help",
+        "portable message engine",
+        "Messages",
+        "plugin_manager",
+        "catalog validation",
+        "named placeholders",
+        "run.py messages",
+        "verification catalog"
       ],
       "files": [
         "skills/_shared/references/style.md",
@@ -247,10 +254,28 @@
         "tests/unit/messages/test_base.py",
         "tests/unit/messages/test_messages.py",
         "tests/unit/operator_language/test_validation.py",
+        "skills/_plugins/plugin-manager/run.py",
+        "skills/_plugins/plugin-manager/USAGE.md",
+        "skills/_plugins/plugin-manager/plugin_manager/__init__.py",
+        "skills/_plugins/plugin-manager/plugin_manager/paths.py",
+        "skills/_plugins/plugin-manager/plugin_manager/catalog.py",
+        "skills/_plugins/plugin-manager/plugin_manager/commands.py",
+        "skills/_plugins/plugin-manager/plugin_manager/engine.py",
+        "skills/_plugins/plugin-manager/plugin_manager/texts/de.json",
+        "skills/_plugins/plugin-manager/plugin_manager/texts/en.json",
+        "skills/_shared/messages/verify/de.json",
+        "skills/_shared/messages/verify/en.json",
+        "skills/_shared/messages/verify/neutral.json",
+        "BUNDLE.md",
+        "scripts/sync_templates.py",
+        "tests/integration/messages/test_engine.py",
+        "tests/integration/messages/test_catalog_delivery.py",
+        "tests/support/bundle.py",
+        "tests/support/ensure_fixture.py",
         ".plugins/coding-agent/scopes/messages.md"
       ],
       "scope": "scopes/messages.md",
-      "scope_rev": "53b4f80cfc11637d",
+      "scope_rev": "9a2939f0665e80df",
       "drafts": "drafts/messages"
     },
     {

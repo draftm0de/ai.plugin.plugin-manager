@@ -14,7 +14,10 @@
 - A marketplace gets its own set from `skills/setup/templates/marketplace/`: its `make.mk` stands there, its tools are
   copies of `skills/_shared/scripts/marketplace/` and the checks.
 - Python 3.10+, standard library only.
-- What a person reads stands in `skills/_shared/messages/plugin/`, in German and English, never in code. The layout of a
+- Write texts in German and English, never in code. Keep plugin texts and fixed questions in
+  `skills/_shared/messages/plugin/` and findings, failures and commands of the verification and marketplace
+  tools in `skills/_shared/messages/verify/`. Keep each code in one catalog. Portable engine diagnostics belong in
+  `skills/_plugins/plugin-manager/plugin_manager/texts/`. The layout of a
   message stands only in `skills/_plugins/plugin-manager/messages/texts/`, what `ensure` says only in
   `skills/_plugins/plugin-manager/ensure/texts/`.
 - The modules `messages` and `ensure` in `skills/_plugins/plugin-manager/` are delivered to other plugins by `setup`

@@ -1,0 +1,20 @@
+{
+  "failures": {
+    "unknown_key": {
+      "cause": "there is no text for {key}",
+      "fix": "Please check the name in the list of available texts"
+    },
+    "missing_value": {
+      "cause": "the value for {key} is missing",
+      "fix": "Please supply the missing value"
+    },
+    "invalid_catalog": {
+      "cause": "the texts in {path} are missing or incomplete",
+      "fix": "Please check the language files and their placeholders"
+    },
+    "invalid_invocation": {
+      "cause": "the request is incomplete or contains an unknown option",
+      "fix": "Please check the arguments against the usage examples"
+    }
+  }
+}

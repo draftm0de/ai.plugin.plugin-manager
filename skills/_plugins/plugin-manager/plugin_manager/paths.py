@@ -2,7 +2,10 @@
 
 import json
 import re
+import sys
 from dataclasses import dataclass
+from importlib.machinery import PathFinder
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
 MANIFESTS = ("plugin.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json")
@@ -97,3 +100,24 @@ def _load(root, manifest):
     return Paths(
         root, bundle, manifest, skills, shared, shared / "messages", skills / "_provisioning"
     ), name
+
+
+def renderer():
+    """Share the local legacy class unless another package owns its import name."""
+    path = Path(__file__).absolute().parents[1] / "messages/base.py"
+    if not path.is_file() or path.resolve() != path:
+        raise ImportError("invalid_renderer")
+    package = sys.modules.get("messages")
+    locations = getattr(package, "__path__", None)
+    if package is None:
+        spec = PathFinder.find_spec("messages")
+        locations = spec.submodule_search_locations if spec else None
+    local = PathFinder.find_spec("messages.base", locations) if locations else None
+    if local and local.origin == str(path):
+        from messages import base
+
+        return base
+    spec = spec_from_file_location("plugin_manager._renderer", path)
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module

@@ -7,7 +7,8 @@ from importlib.machinery import ModuleSpec
 from importlib.util import module_from_spec
 from pathlib import Path
 
-SYNTAX = "run.py [--help] [--language TAG] [--json] script PATH [ARG ...]"
+SYNTAX = "run.py [--help] [--language TAG] [--json] (script PATH [ARG ...] | messages {text,question,failure,validate} [KEY] [NAME=VALUE ...])"
+MESSAGES = object()
 
 
 def bootstrap():
@@ -22,6 +23,14 @@ def bootstrap():
     for filename in ("__init__.py", "paths.py", "context.py"):
         path = package / filename
         if not path.is_file() or path.resolve() != path:
+            raise ValueError("invalid_package", path)
+    for path in (
+        package / "commands.py",
+        package / "catalog.py",
+        package / "engine.py",
+        bundle / "messages/base.py",
+    ):
+        if path.resolve() != path:
             raise ValueError("invalid_package", path)
     sys.path.insert(0, str(bundle))
     # The legacy module is a namespace package. A regular messages package
@@ -47,6 +56,8 @@ def options(args):
             machine = True
         elif token == "--language" and args and not args[0].startswith("-"):
             language = args.pop(0)
+        elif token == "messages":
+            return language, machine, MESSAGES
         elif token == "script" and args:
             return language, machine, args.pop(0)
         else:
@@ -80,13 +91,17 @@ def help_text(ctx):
 
 def main(args):
     language, machine, relative = options(args)
-    if relative == "" or (relative and Path(relative).is_absolute()):
+    if relative == "" or (isinstance(relative, str) and Path(relative).is_absolute()):
         return report(machine, 2, "invalid_invocation", syntax=SYNTAX)
     try:
         context_type = bootstrap()
         ctx = context_type.resolve(language=language)
         if relative is None:
             return report(machine, 0, "help", usage=help_text(ctx))
+        if relative is MESSAGES:
+            from plugin_manager.commands import command
+
+            return command(ctx, args, machine)
         root = ctx.paths.plugin_root
         script = (root / relative).resolve()
         if not script.is_relative_to(root):
@@ -106,6 +121,11 @@ def main(args):
             return 0
         return report(machine, 2 if exc.code == 2 else 1, "script_exit", path=relative)
     except Exception as exc:
+        base = sys.modules.get("messages.base")
+        if base and isinstance(exc, base.Failure):
+            from plugin_manager.commands import script_failure
+
+            return script_failure(ctx, exc, machine)
         return report(machine, 1, "script_error", path=relative, error=type(exc).__name__)
     return 0
 

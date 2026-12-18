@@ -1,0 +1,14 @@
+{
+  "labels": {"file": "Zeichnung {path}"},
+  "questions": {
+    "owner": {"question": "Wer hält die Rechte an {plugin}?", "choices": []},
+    "color": {
+      "question": "Welche Tinte?",
+      "choices": [{"id": "red", "label": "Rot"}, {"id": "blue", "label": "Blau"}]
+    }
+  },
+  "failures": {
+    "MISSING": {"cause": "die Datei {path} fehlt", "fix": "Bitte stelle die Datei wieder her"},
+    "STOP": {"cause": "du den Export nach {path} abgebrochen hast", "fix": "Bitte wähle ein anderes Ziel"}
+  }
+}

@@ -64,3 +64,8 @@ The bundle marker `bundle.json` requires integer schema 1, name `plugin-manager`
 `MAJOR.MINOR.PATCH` version and a checksum written as `sha256:` plus 64 lowercase hex digits.
 Version `0.0.0` and the all-zero digest are development placeholders. Loading validates the
 format only. It neither calculates a digest nor confirms a release.
+
+## Messages
+
+For fixed text, question data, failure rendering and bilingual catalog validation, see the
+[message examples and handoff inventory](skills/_plugins/plugin-manager/USAGE.md).

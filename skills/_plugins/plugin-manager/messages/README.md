@@ -6,6 +6,11 @@ Prints every failure message of a plugin in one layout, in German and English, f
 
 ## Usage
 
+When the full embedded bundle is present, its `run.py messages` command and
+`from plugin_manager import Messages, Failure` use this renderer. See `USAGE.md` beside
+`run.py` for the portable examples. The optional module delivered alone keeps the following
+standalone interface.
+
 Put the texts into `skills/_shared/messages/plugin/en.json` and `de.json`, one entry per code with the same placeholders in both:
 
 ```json

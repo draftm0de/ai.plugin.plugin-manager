@@ -1,0 +1,14 @@
+{
+  "commands": {
+    "METADATA_STALE": [
+      "make sync"
+    ],
+    "CATALOG_STALE": [
+      "make sync"
+    ]
+  },
+  "local_configuration": {
+    "plugin": ".plugins/plugin-manager/local.json",
+    "marketplace": ".local/marketplace.json"
+  }
+}

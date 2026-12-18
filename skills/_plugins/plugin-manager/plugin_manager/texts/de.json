@@ -1,0 +1,20 @@
+{
+  "failures": {
+    "unknown_key": {
+      "cause": "es für {key} keinen Text gibt",
+      "fix": "Bitte prüfe den Namen in der Liste der verfügbaren Texte"
+    },
+    "missing_value": {
+      "cause": "der Wert für {key} fehlt",
+      "fix": "Bitte gib den fehlenden Wert an"
+    },
+    "invalid_catalog": {
+      "cause": "die Texte in {path} fehlen oder unvollständig sind",
+      "fix": "Bitte prüfe die Sprachdateien und die darin verwendeten Platzhalter"
+    },
+    "invalid_invocation": {
+      "cause": "der Aufruf unvollständig ist oder eine unbekannte Option enthält",
+      "fix": "Bitte prüfe die Angaben anhand der Aufrufbeispiele"
+    }
+  }
+}

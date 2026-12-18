@@ -12,6 +12,12 @@ LOCAL_ONLY = tuple(
         "plugin_manager/__init__.py",
         "plugin_manager/context.py",
         "plugin_manager/paths.py",
+        "plugin_manager/catalog.py",
+        "plugin_manager/commands.py",
+        "plugin_manager/engine.py",
+        "plugin_manager/texts/de.json",
+        "plugin_manager/texts/en.json",
+        "USAGE.md",
     )
 )
 RUNTIME = tuple(

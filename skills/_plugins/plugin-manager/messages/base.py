@@ -5,8 +5,9 @@ This file is the only place that builds the layout of a failure message. The wor
 
     skills/_plugins/plugin-manager/messages/texts/   the layout and what the command frame says; comes with this module
     skills/_shared/messages/plugin/                  the plugin's own texts; optional, never touched by the plugin manager
+    skills/_shared/messages/verify/                  optional verification and marketplace tool texts
 
-Both hold de.json, en.json and neutral.json. An own file may add `failures` (code: cause, fix and optionally after) and
+These folders hold de.json, en.json and neutral.json. An own file may add `failures` (code: cause, fix and optionally after) and
 further sections, and neutral.json may add `commands` (code: shell lines); an own entry replaces the shipped one of the
 same code. Another module may bring a texts folder with failures of its own (Texts.of). The layout is never replaced. A
 plugin raises Failure with a code and facts and calls run or render_failure; it never builds the layout itself."""
@@ -90,7 +91,10 @@ class Texts:
     entry file of a command line locates them, code callers, tests included, pass their own. `modules` are the texts
     folders of other modules that have failures of their own. Reads only."""
 
-    def __init__(self, shipped, own, modules=()):
+    default_action = "language"
+
+    def __init__(self, shipped, own, modules=(), *, verify=None):
+        self.verify = None if verify is None else Path(verify)
         self.shipped = Path(shipped)
         self.own = None if own is None else Path(own)
         self.modules = tuple(Path(folder) for folder in modules)
@@ -99,7 +103,10 @@ class Texts:
     def of(cls, skills, *modules):
         """The texts of the plugin whose folder skills is `skills`."""
         own = Path(skills) / "_shared" / "messages" / "plugin"
-        return cls(Path(skills) / HOME / "texts", own, modules)
+        verify = own.with_name("verify")
+        return cls(
+            Path(skills) / HOME / "texts", own, modules, verify=verify if verify.is_dir() else None
+        )
 
     def _read(self, path, required=True):
         if not required and not path.exists():
@@ -119,11 +126,20 @@ class Texts:
         return [self._read(folder / (pick_language(language) + ".json")) for folder in self.modules]
 
     def _own(self, language):
-        if self.own is None or not self.own.is_dir():
-            return {}
-        data = self._read(self.own / (pick_language(language) + ".json"))
-        if "layout" in data:  # the layout is managed
-            raise TextsError(str(self.own))
+        data = {}
+        for folder in (self.verify, self.own):
+            if folder is None or not folder.is_dir():
+                continue
+            entries = self._read(folder / (pick_language(language) + ".json"))
+            if "layout" in entries:
+                raise TextsError(str(folder))
+            for name, value in entries.items():
+                if name in data:
+                    if not isinstance(data[name], dict) or not isinstance(value, dict):
+                        raise TextsError(name)
+                    data[name].update(value)
+                else:
+                    data[name] = value
         return data
 
     def layout(self, language):
@@ -171,8 +187,9 @@ class Texts:
         """A part of the neutral texts, what is the same in every language, such as shell commands: neutral.json of the
         shipped, the modules' and the own texts. Mappings are merged by key and an own entry replaces the shipped entry."""
         files = [folder / "neutral.json" for folder in (self.shipped, *self.modules)]
-        if self.own is not None:
-            files.append(self.own / "neutral.json")
+        for folder in (self.verify, self.own):
+            if folder is not None:
+                files.append(folder / "neutral.json")
         found = [
             data[name]
             for data in (self._read(path, required=False) for path in files)
@@ -215,7 +232,7 @@ def render_failure(
             facts,
         )
     except (TextsError, KeyError, IndexError, ValueError, TypeError, AttributeError):
-        first = EMERGENCY.format(action=skill or "language")
+        first = EMERGENCY.format(action=skill or texts.default_action)
         again = (
             f" Then call /{plugin}:{skill} (in Codex: ${plugin}:{skill}) again."
             if plugin and skill
@@ -231,7 +248,7 @@ def _build(texts, code, language, plugin, skill, changed, stopped, unsure, facts
     layout, entry = texts.layout(language), entries[code]
     values = _Facts(dict(facts, plugin=plugin or "", skill=skill or ""))
     first = layout["stopped" if stopped else "failed"].format(
-        action=skill or "language",
+        action=skill or texts.default_action,
         cause=entry["cause"].format_map(values),
         changed=changed or layout["unsure" if unsure else "nothing"],
     )

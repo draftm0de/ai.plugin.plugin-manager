@@ -36,7 +36,7 @@ class DocsFindingTexts(unittest.TestCase):
         self.assertGreater(len(codes), 30)
         english, german = (
             json.loads(
-                (ROOT / f"skills/_shared/messages/plugin/{language}.json").read_text(
+                (ROOT / f"skills/_shared/messages/verify/{language}.json").read_text(
                     encoding="utf-8"
                 )
             )["findings"]
