@@ -5,23 +5,23 @@
     "status": "complete",
     "results": [
       {
-        "path": "scope.md",
+        "path": "technical/history/2026-12-18/scope.md",
         "revision": "9af46e61f8d72f3ee818b11df5835f099cc204ab7c1f6ff76818cfa4d0999226"
       },
       {
-        "path": "scopes/skills.md",
+        "path": "technical/history/2026-12-18/skills.md",
         "revision": "ed9488df85a5b28549b1ae8ab8ee68154fbf57a047fbc938e7fe060423ac53d6"
       },
       {
-        "path": "scopes/shared-modules.md",
+        "path": "technical/history/2026-12-18/shared-modules.md",
         "revision": "0d09ea56068e3c932ce04b06fa025e751734efb838171fd57d2bf7215073a162"
       },
       {
-        "path": "scopes/delivery.md",
+        "path": "technical/history/2026-12-18/delivery.md",
         "revision": "938bea996d74e7784409b5b4e759d42257bcb614504d931a15a008ff7ac70ce7"
       },
       {
-        "path": "scopes/tests.md",
+        "path": "technical/history/2026-12-18/tests.md",
         "revision": "336523c9427c29b9bcae627f787c6eb1325c3cdc6e88107ddda6854b0ea6fd50"
       }
     ],
@@ -31,15 +31,15 @@
     "status": "complete",
     "results": [
       {
-        "path": "scope.md",
+        "path": "technical/history/2026-12-18/scope.md",
         "revision": "9af46e61f8d72f3ee818b11df5835f099cc204ab7c1f6ff76818cfa4d0999226"
       },
       {
-        "path": "scopes/shared-modules.md",
+        "path": "technical/history/2026-12-18/shared-modules.md",
         "revision": "0d09ea56068e3c932ce04b06fa025e751734efb838171fd57d2bf7215073a162"
       },
       {
-        "path": "scopes/delivery.md",
+        "path": "technical/history/2026-12-18/delivery.md",
         "revision": "938bea996d74e7784409b5b4e759d42257bcb614504d931a15a008ff7ac70ce7"
       }
     ],
