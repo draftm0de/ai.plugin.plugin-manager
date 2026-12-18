@@ -19,9 +19,9 @@ def _read(path, code, **options):
         data = json.loads(path.read_text(encoding="utf-8"), **options)
     except (OSError, ValueError, RuntimeError) as exc:
         raise ValueError(code, path) from exc
-    if not isinstance(data, dict):
-        raise ValueError(code, path)
-    return data
+    if isinstance(data, dict):
+        return data
+    raise ValueError(code, path)
 
 
 def _reject_constant(token):

@@ -230,6 +230,7 @@ class BundleTests(unittest.TestCase):
         args = ["--skill", "demo", "--target", str(target)]
         direct = subprocess.run(
             [sys.executable, "-B", self.root / relative, *args],
+            check=False,
             cwd=self.cwd,
             capture_output=True,
             text=True,
@@ -252,6 +253,7 @@ class BundleTests(unittest.TestCase):
         (target / ".claude-plugin/plugin.json").write_text(manifest)
         result = subprocess.run(
             [sys.executable, "-B", tools / "verify/metadata.py", "check", "--source", target],
+            check=False,
             cwd=self.cwd,
             capture_output=True,
             text=True,

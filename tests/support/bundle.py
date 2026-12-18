@@ -27,6 +27,7 @@ def plugin(root, legacy=False):
 def launch(bundle, cwd, *args):
     return subprocess.run(
         [sys.executable, "-I", "-B", str(bundle / "run.py"), *args],
+        check=False,
         cwd=cwd,
         capture_output=True,
         text=True,
